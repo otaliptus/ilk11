@@ -21,7 +21,8 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 const RULES = [
   "5 soru var. Her soruda bir sayı tahmin et.",
   "Tahmin gerçek değerin %5 içindeyse (en az ±1) 🟩 2 puan, %15 içindeyse (en az ±2) 🟨 1 puan.",
-  "Sayılar 2000/01 sezonundan bu yana oynanan Süper Lig maçlarını kapsar.",
+  "Aksi yazmadıkça sayılar 2000/01 sezonundan bu yana oynanan Süper Lig maçlarını kapsar.",
+  "Teknik direktör soruları tüm kulvarları ve tüm dönemleri kapsar.",
   "Bonservisler en yakın milyon €'ya yuvarlanır.",
 ]
 

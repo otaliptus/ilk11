@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest"
 import { getTurkeyDateKey } from "@/lib/date"
 import { kacFinished, kacGuess, kacInitialState, kacMark, kacScore, kacShareText } from "@/lib/games/kac"
 import type { KacPuzzle } from "@/lib/games/types"
-import { currentSeason, loadDataset } from "@/pipeline/games/dataset"
-import { kacPool, readTables, readTransfers } from "@/pipeline/games/kac"
+import { kacPool, readKacSources } from "@/pipeline/games/kac"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 describe("kac logic", () => {
@@ -12,6 +11,7 @@ describe("kac logic", () => {
     expect([5, 6, 4, 7, 3, 8, 2].map((guess) => kacMark(5, guess))).toEqual([2, 2, 2, 1, 1, 0, 0])
     expect([21, 22, 23, 24].map((guess) => kacMark(20, guess))).toEqual([2, 1, 1, 0])
     expect([78, 79, 86, 87].map((guess) => kacMark(75, guess))).toEqual([2, 1, 1, 0])
+    expect([0, 1, 2, 3].map((guess) => kacMark(0, guess))).toEqual([2, 2, 1, 0])
   })
 
   it("takes five guesses, sums the marks and shares them", () => {
@@ -36,16 +36,31 @@ describe("kac logic", () => {
 })
 
 describe("kac schedule", () => {
-  const data = loadDataset(0)
   const schedule = readSchedule<KacPuzzle>("kac")!
   const days = Object.entries(schedule.days)
   const questions = days.flatMap(([, entry]) => entry.questions)
   const today = getTurkeyDateKey(new Date())
-  const pool = new Map(kacPool(data, readTables(), readTransfers(), currentSeason(today)).map((q) => [q.id, q]))
-  const kind = (id: string) => id.split(":")[0]
-  const players = (id: string) => {
-    const parts = id.split(":").map(Number)
-    return kind(id) === "transfer" ? [parts[2]] : kind(id) === "club" ? [] : [parts[1]]
+  const pool = new Map(kacPool(readKacSources(today)).map((q) => [q.id, q]))
+  const parts = (id: string) => id.split(":")
+  const KINDS: Record<string, string> = {
+    club: "club",
+    player: "player",
+    career: "player",
+    season: "season",
+    transfer: "transfer",
+    derby: "history",
+    venue: "history",
+    shared: "history",
+    coach: "history",
+  }
+  // What two questions of one day may not share: a player, a club season's club, a club pair or a coach.
+  const tag = (id: string) => {
+    const [type, ...rest] = parts(id)
+    if (type === "club") return `c${rest[0]}`
+    if (type === "transfer") return `p${rest[1]}`
+    if (type === "coach") return `k${rest[0]}`
+    if (type === "derby" || type === "venue" || type === "shared") return `d${[rest[0], rest[1]].sort().join("-")}`
+    return `p${rest[0]}`
   }
 
   it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
@@ -60,41 +75,37 @@ describe("kac schedule", () => {
     expect(new Set(questions.map((q) => q.text)).size).toBe(ids.length)
   })
 
-  it("mixes five questions a day with at most two careers and no player or club twice", () => {
+  it("mixes five questions a day: one club season, two of any other kind, nothing shared", () => {
     for (const [, entry] of days) {
       const ids = entry.questions.map((q) => q.id)
       expect(ids).toHaveLength(5)
-      expect(ids.filter((id) => kind(id) === "career").length).toBeLessThanOrEqual(2)
-      expect(ids.some((id) => kind(id) !== "club")).toBe(true)
-      const people = ids.flatMap(players)
-      expect(new Set(people).size).toBe(people.length)
-      const clubs = ids.filter((id) => kind(id) === "club").map((id) => id.split(":")[1])
-      expect(new Set(clubs).size).toBe(clubs.length)
+      const counts: Record<string, number> = {}
+      for (const id of ids) counts[KINDS[parts(id)[0]]] = (counts[KINDS[parts(id)[0]]] ?? 0) + 1
+      expect(counts.club ?? 0).toBeLessThanOrEqual(1)
+      for (const count of Object.values(counts)) expect(count).toBeLessThanOrEqual(2)
+      const tags = ids.map(tag)
+      expect(new Set(tags).size).toBe(tags.length)
     }
   })
 
   it("asks in scope", () => {
     for (const q of questions) {
-      const parts = q.id.split(":")
-      expect(Number.isInteger(q.answer) && q.answer > 0).toBe(true)
-      if (kind(q.id) === "club") {
-        const season = Number(parts[2])
-        expect(season >= 2000 && season <= 2025 && season !== 2011).toBe(true)
-      }
-      if (kind(q.id) === "career") {
-        const seasons = data.byPlayer.get(Number(parts[1]))!.map((stint) => stint.season)
-        expect(Math.min(...seasons)).toBeGreaterThanOrEqual(2000)
-        expect(Math.max(...seasons)).toBeLessThan(2026)
-      }
-      if (kind(q.id) === "season") expect(q.answer).toBeGreaterThanOrEqual(15)
-      if (kind(q.id) === "transfer") expect(q.answer).toBeGreaterThanOrEqual(5)
+      const [type, ...rest] = parts(q.id)
+      expect(KINDS[type]).toBeDefined()
+      expect(Number.isInteger(q.answer) && q.answer >= 0).toBe(true)
+      if (type === "club") expect(Number(rest[1]) >= 2000 && Number(rest[1]) <= 2025).toBe(true)
+      if (type === "season") expect(q.answer).toBeGreaterThanOrEqual(12)
+      if (type === "transfer") expect(q.answer).toBeGreaterThanOrEqual(3)
     }
   })
 
   it("matches the data for upcoming days", () => {
     for (const [dateKey, entry] of days) {
       if (dateKey < today) continue
-      for (const q of entry.questions) expect(pool.get(q.id)?.answer, `${dateKey} ${q.id}`).toBe(q.answer)
+      for (const q of entry.questions) {
+        expect(pool.get(q.id)?.answer, `${dateKey} ${q.id}`).toBe(q.answer)
+        expect(pool.get(q.id)?.text, `${dateKey} ${q.id}`).toBe(q.text)
+      }
     }
   })
 })

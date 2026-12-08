@@ -15,7 +15,7 @@ import {
   kariyerCandidates,
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
-import { generateKac, kacPool, readTables, readTransfers } from "./kac"
+import { generateKac, kacPool, readKacSources } from "./kac"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 
 function option(name: string): string | undefined {
@@ -74,7 +74,7 @@ extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
   return generateHoca(dateKey, hoca.candidates, used)
 })
 
-const kac = kacPool(loadDataset(0), readTables(), readTransfers(), current)
+const kac = kacPool(readKacSources(today))
 console.log(`[schedule] kac pool: ${kac.length}`)
 extend<KacPuzzle>("kac", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).flatMap((entry) => entry.questions.map((question) => question.id)))
