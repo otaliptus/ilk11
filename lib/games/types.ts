@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef"
 
 export type ClubRef = { id: number; name: string }
 
@@ -75,6 +75,21 @@ export type KacQuestion = { id: string; text: string; detail: string; answer: nu
 
 export type KacPuzzle = { questions: KacQuestion[] }
 
+export type HedefStat = "goals" | "apps" | "assists"
+
+export type HedefPlayer = { id: number; name: string; value: number }
+
+export type HedefPuzzle = {
+  club: ClubRef
+  stat: HedefStat
+  target: number
+  // Player id -> total for the club, for every player above 0.
+  values: Record<string, number>
+  top: HedefPlayer[]
+  // One exact hit.
+  combo: HedefPlayer[]
+}
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
@@ -84,6 +99,7 @@ export type PuzzleByGame = {
   fazlalik: FazlalikPuzzle
   sirala: SiralaPuzzle
   kac: KacPuzzle
+  hedef: HedefPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {

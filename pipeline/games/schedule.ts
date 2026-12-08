@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { FazlalikPuzzle, HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
@@ -15,6 +15,7 @@ import {
   hangisiPools,
   kariyerCandidates,
 } from "./generate"
+import { generateHedef, hedefContext } from "./hedef"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKac, kacPool, readKacSources } from "./kac"
 import { generateKopru, kopruContext } from "./kopru"
@@ -99,3 +100,7 @@ extend<KacPuzzle>("kac", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).flatMap((entry) => entry.questions.map((question) => question.id)))
   return { questions: generateKac(dateKey, kac, used) }
 })
+
+const hedef = hedefContext(data, loadDataset(0))
+console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
+extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))

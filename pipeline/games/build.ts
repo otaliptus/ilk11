@@ -12,6 +12,7 @@ import type {
   DailyPuzzle,
   FazlalikPuzzle,
   HangisiPuzzle,
+  HedefPuzzle,
   HocaPuzzle,
   KacPuzzle,
   KariyerPuzzle,
@@ -22,6 +23,7 @@ import type {
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
+import { hedefCheck, hedefContext } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
 import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
@@ -145,6 +147,12 @@ emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
 const siralaProblems = siralaFairness(data, readTables())
 emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
   for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
+  return entry
+})
+
+const hedef = hedefContext(data, loadDataset(0))
+emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
+  for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
   return entry
 })
 

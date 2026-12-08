@@ -1,0 +1,153 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { GameShell } from "@/components/games/game-shell"
+import { PlayerSearch } from "@/components/games/player-search"
+import { ResultPanel } from "@/components/games/result-panel"
+import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import {
+  HEDEF_PICKS,
+  HEDEF_STAT_LABELS,
+  type HedefState,
+  hedefBust,
+  hedefFinished,
+  hedefInitialState,
+  hedefPick,
+  hedefPuzzleId,
+  hedefScore,
+  hedefShareText,
+  hedefStop,
+  hedefTotal,
+  hedefValue,
+} from "@/lib/games/hedef"
+import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import type { HedefPlayer } from "@/lib/games/types"
+
+const RULES = [
+  `En fazla ${HEDEF_PICKS} oyuncu seç. Her seçim, oyuncunun o kulüpteki toplamını gösterir.`,
+  "Toplamlar 2000/01–2025/26 Süper Lig sezonlarından sayılır.",
+  "Kulüpte oynamamış oyuncu 0 sayar, hak yine gider.",
+  "Hedefi aşarsan puanın 0 olur. İstediğin an durabilirsin.",
+  "Puan: toplam / hedef × 100.",
+]
+
+function Players({ players }: { players: HedefPlayer[] }) {
+  return (
+    <ol className="flex flex-col gap-1 text-sm">
+      {players.map((player) => (
+        <li key={player.id} className="flex justify-between gap-2">
+          <span className="truncate">{player.name}</span>
+          <span className="font-mono font-bold">{player.value}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function HedefGame() {
+  const { daily, error } = useDailyPuzzle("hedef")
+  const storageKey = daily ? `hedef:${daily.dateKey}:${hedefPuzzleId(daily.puzzle)}` : null
+  const { state, setState, ready } = useStoredState<HedefState>(storageKey, hedefInitialState)
+  const [message, setMessage] = useState<string | null>(null)
+
+  const puzzle = daily?.puzzle
+  const finished = Boolean(puzzle && ready && hedefFinished(puzzle, state))
+
+  const pick = (player: PlayerOption) => {
+    if (!puzzle) return
+    const outcome = hedefPick(puzzle, state, { player: player.id, name: player.name })
+    setState(outcome.state)
+    setMessage(outcome.result === "duplicate" ? "Bu oyuncu zaten seçildi." : null)
+  }
+
+  const stop = () => {
+    if (!puzzle) return
+    setMessage(null)
+    setState(hedefStop(puzzle, state))
+  }
+
+  const total = puzzle ? hedefTotal(puzzle, state) : 0
+  const bust = Boolean(puzzle && hedefBust(puzzle, state))
+
+  return (
+    <GameShell game="hedef" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
+      {puzzle && daily && (
+        <>
+          <div className="text-center">
+            <div className="text-xl font-extrabold">{puzzle.club.name}</div>
+            <div className="text-sm text-slate-300">{HEDEF_STAT_LABELS[puzzle.stat]}</div>
+            <div className="mt-1 font-mono text-3xl font-extrabold text-cyan-300">Hedef {puzzle.target}</div>
+          </div>
+
+          <div>
+            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-700/60">
+              <div
+                className={`h-full rounded-full transition-all ${bust ? "bg-red-500" : "bg-cyan-400"}`}
+                style={{ width: `${Math.min(100, (100 * total) / puzzle.target)}%` }}
+              />
+            </div>
+            <div className="mt-1 text-center font-mono text-sm">
+              <span className={`font-bold ${bust ? "text-red-400" : "text-white"}`}>{total}</span>
+              <span className="text-slate-400"> / {puzzle.target}</span>
+            </div>
+          </div>
+
+          <ol className="flex flex-col gap-2">
+            {Array.from({ length: HEDEF_PICKS }, (_, index) => {
+              const entry = state.picks[index]
+              return (
+                <li
+                  key={index}
+                  className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                    entry ? "border-white/10 bg-slate-800/70" : "border-dashed border-slate-600"
+                  }`}
+                >
+                  <span className="w-5 font-mono text-sm text-slate-400">{index + 1}</span>
+                  <span className="flex-1 min-w-0 truncate font-bold">{entry?.name ?? ""}</span>
+                  {entry && <span className="font-mono font-bold text-cyan-300">{hedefValue(puzzle, entry.player)}</span>}
+                </li>
+              )
+            })}
+          </ol>
+
+          {!finished && (
+            <>
+              <PlayerSearch onSelect={pick} hints="years" />
+              {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+              {state.picks.length > 0 && (
+                <Button onClick={stop} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
+                  Dur
+                </Button>
+              )}
+            </>
+          )}
+
+          {finished && (
+            <>
+              {(bust || total === puzzle.target) && (
+                <p className={`text-center font-bold ${bust ? "text-red-400" : "text-emerald-400"}`}>
+                  {bust ? "Hedefi aştın" : "Tam isabet"}
+                </p>
+              )}
+              <div className="glass rounded-2xl px-4 py-3">
+                <div className="mb-2 text-xs text-slate-400">İlk 10</div>
+                <Players players={puzzle.top} />
+              </div>
+              <div className="glass rounded-2xl px-4 py-3">
+                <div className="mb-2 text-xs text-slate-400">Tam isabet örneği</div>
+                <Players players={puzzle.combo} />
+              </div>
+              <ResultPanel
+                game="hedef"
+                dateKey={daily.dateKey}
+                score={hedefScore(puzzle, state)}
+                shareText={hedefShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hedef.path}`)}
+              />
+            </>
+          )}
+        </>
+      )}
+    </GameShell>
+  )
+}
