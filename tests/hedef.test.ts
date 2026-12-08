@@ -1,0 +1,183 @@
+import { describe, expect, it } from "vitest"
+import {
+  hedefBar,
+  hedefBust,
+  hedefFinished,
+  hedefInitialState,
+  hedefPick,
+  hedefScore,
+  hedefShareText,
+  hedefStop,
+  hedefTotal,
+  type HedefState,
+} from "@/lib/games/hedef"
+import { formatScore } from "@/lib/games/meta"
+import type { HedefPuzzle } from "@/lib/games/types"
+import { loadDataset } from "@/pipeline/games/dataset"
+import {
+  HEDEF_CLUB_GAP_DAYS,
+  HEDEF_PAIR_GAP_DAYS,
+  HEDEF_TOP_CLUBS,
+  HEDEF_TOP_SHARE,
+  hedefCheck,
+  hedefCombos,
+  hedefContext,
+  hedefKnown,
+} from "@/pipeline/games/hedef"
+import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
+
+function puzzle(target: number): HedefPuzzle {
+  return {
+    club: { id: 1, name: "Kulüp" },
+    stat: "goals",
+    target,
+    values: { 10: 40, 11: 30, 12: 30, 13: 25 },
+    top: [],
+    combo: [],
+  }
+}
+
+function play(entry: HedefPuzzle, players: number[]): HedefState {
+  return players.reduce((state, player) => hedefPick(entry, state, { player, name: String(player) }).state, hedefInitialState())
+}
+
+describe("hedef", () => {
+  it("adds each pick's value and counts a player who never played there as 0", () => {
+    const entry = puzzle(100)
+    let state = play(entry, [10, 11])
+    expect(hedefTotal(entry, state)).toBe(70)
+    expect(hedefFinished(entry, state)).toBe(false)
+    state = hedefPick(entry, state, { player: 99, name: "Yok" }).state
+    expect(state.picks).toHaveLength(3)
+    expect(hedefTotal(entry, state)).toBe(70)
+    expect(hedefFinished(entry, state)).toBe(true)
+    expect(hedefScore(entry, state)).toBe(70)
+    expect(hedefPick(entry, state, { player: 13, name: "13" }).result).toBe("over")
+    expect(hedefShareText(entry, state, 3, "https://x/hedef")).toBe(
+      ["Hedef #3", "70/100", "🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜", "https://x/hedef"].join("\n")
+    )
+    expect(formatScore("hedef", 70)).toBe("70/100")
+  })
+
+  it("rejects the same player twice without using a pick", () => {
+    const entry = puzzle(100)
+    const state = play(entry, [10])
+    const outcome = hedefPick(entry, state, { player: 10, name: "10" })
+    expect(outcome.result).toBe("duplicate")
+    expect(outcome.state).toBe(state)
+  })
+
+  it("ends on an exact hit with 100", () => {
+    const entry = puzzle(70)
+    const state = play(entry, [10, 11])
+    expect(hedefFinished(entry, state)).toBe(true)
+    expect(hedefScore(entry, state)).toBe(100)
+    expect(hedefBar(entry, state)).toBe("🟩".repeat(10))
+  })
+
+  it("ends on a bust with 0 and a red bar", () => {
+    const entry = puzzle(60)
+    const state = play(entry, [10, 11])
+    expect(hedefBust(entry, state)).toBe(true)
+    expect(hedefFinished(entry, state)).toBe(true)
+    expect(hedefScore(entry, state)).toBe(0)
+    expect(hedefShareText(entry, state, 1, "u")).toBe(["Hedef #1", "70/60", "🟥".repeat(10), "u"].join("\n"))
+  })
+
+  it("stops early after a pick", () => {
+    const entry = puzzle(100)
+    expect(hedefStop(entry, hedefInitialState())).toEqual(hedefInitialState())
+    const state = hedefStop(entry, play(entry, [13]))
+    expect(hedefFinished(entry, state)).toBe(true)
+    expect(hedefScore(entry, state)).toBe(25)
+    expect(hedefBar(entry, state)).toBe("🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜")
+  })
+
+  it("rounds the score and fills a square per full tenth", () => {
+    const entry = { ...puzzle(450), values: { 1: 449 } }
+    const state = play(entry, [1])
+    expect(hedefScore(entry, state)).toBe(100)
+    expect(hedefBar(entry, state)).toBe("🟩".repeat(9) + "⬜")
+    expect(hedefScore({ ...entry, values: { 1: 302 } }, state)).toBe(67)
+  })
+
+  it("finds every set of up to three known players on the target", () => {
+    const known: Array<[number, number]> = [
+      [1, 50],
+      [2, 30],
+      [3, 20],
+      [4, 20],
+      [5, 10],
+    ]
+    expect(hedefCombos(known, 50).map((combo) => combo.join("-"))).toEqual(["1", "2-3", "2-4", "3-4-5"])
+    expect(hedefCombos(known, 130)).toEqual([])
+  })
+
+  it("uses the club size for recognisable players", () => {
+    expect(hedefKnown(141, 100, 0)).toBe(true)
+    expect(hedefKnown(141, 99, 24)).toBe(false)
+    expect(hedefKnown(2293, 60, 0)).toBe(true)
+    expect(hedefKnown(2293, 59, 14)).toBe(false)
+    expect(hedefKnown(2293, 10, 15)).toBe(true)
+  })
+})
+
+describe("hedef schedule", () => {
+  const data = loadDataset()
+  const everyone = loadDataset(0)
+  const context = hedefContext(data, everyone)
+  const schedule = readSchedule<HedefPuzzle>("hedef")!
+  const days = Object.entries(schedule.days)
+
+  it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
+    expect(schedule.start).toBe("2026-12-08")
+    days.forEach(([dateKey], index) => expect(dateKey).toBe(addDays(schedule.start, index)))
+    expect(days.at(-1)![0] >= "2027-12-31").toBe(true)
+  })
+
+  it("matches the data with a valid target and an exact combo", () => {
+    for (const [dateKey, entry] of days) expect([dateKey, hedefCheck(context, entry)]).toEqual([dateKey, []])
+  })
+
+  it("counts Süper Lig seasons from 2000/01 to 2025/26 only", () => {
+    for (const [dateKey, entry] of days.filter((_, index) => index % 20 === 0)) {
+      const values: Record<string, number> = {}
+      for (const stint of everyone.stints) {
+        if (stint.club !== entry.club.id || stint.season < 2000 || stint.season > 2025) continue
+        values[stint.player] = (values[stint.player] ?? 0) + stint[entry.stat]
+      }
+      const expected = Object.fromEntries(Object.entries(values).filter(([, value]) => value > 0))
+      expect([dateKey, entry.values]).toEqual([dateKey, expected])
+    }
+  })
+
+  it("keeps players from before 2000/01 in the values but out of the combos", () => {
+    const earlier = new Set(everyone.stints.filter((stint) => stint.season < 2000).map((stint) => `${stint.club}:${stint.player}`))
+    let kept = 0
+    for (const [dateKey, entry] of days) {
+      kept += Object.keys(entry.values).filter((id) => earlier.has(`${entry.club.id}:${id}`)).length
+      for (const player of entry.combo) expect(earlier.has(`${entry.club.id}:${player.id}`), dateKey).toBe(false)
+    }
+    expect(kept).toBeGreaterThan(0)
+  })
+
+  it("never repeats a target, a club and stat within 14 days or a club within 4 days", () => {
+    const keys = days.map(([, entry]) => `${entry.club.id}:${entry.stat}:${entry.target}`)
+    expect(new Set(keys).size).toBe(keys.length)
+    days.forEach(([dateKey, entry], index) => {
+      for (const [otherKey, other] of days.slice(Math.max(0, index - HEDEF_PAIR_GAP_DAYS), index)) {
+        expect(other.club.id === entry.club.id && other.stat === entry.stat, `${otherKey} ${dateKey}`).toBe(false)
+      }
+      for (const [otherKey, other] of days.slice(Math.max(0, index - HEDEF_CLUB_GAP_DAYS), index)) {
+        expect(other.club.id === entry.club.id, `${otherKey} ${dateKey}`).toBe(false)
+      }
+    })
+    expect(HEDEF_PAIR_GAP_DAYS).toBe(14)
+    expect(HEDEF_CLUB_GAP_DAYS).toBe(4)
+  })
+
+  it("puts Galatasaray, Fenerbahçe, Beşiktaş and Trabzonspor on at most 55% of days", () => {
+    const top = days.filter(([, entry]) => HEDEF_TOP_CLUBS.includes(entry.club.id)).length
+    expect(top / days.length).toBeLessThanOrEqual(HEDEF_TOP_SHARE)
+  })
+})

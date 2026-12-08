@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { HangisiPuzzle, HedefPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import {
   type KesisimEntry,
@@ -14,6 +14,7 @@ import {
   hangisiPools,
   kariyerCandidates,
 } from "./generate"
+import { generateHedef, hedefContext } from "./hedef"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
@@ -86,3 +87,7 @@ extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
   siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
   return siralaPlan[dateKey]
 })
+
+const hedef = hedefContext(data, loadDataset(0))
+console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
+extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))
