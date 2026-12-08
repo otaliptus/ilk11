@@ -10,12 +10,18 @@ import { addDays } from "./schedule-file"
 // Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor.
 export const KIM_BIG = [141, 36, 114, 449]
 // No answer twice within this many days.
-export const KIM_REPEAT_DAYS = 365
-// Groups, eras and club counts are balanced over this many days.
-const BALANCE_DAYS = 30
+export const KIM_REPEAT_DAYS = 180
 
-// big: most apps for one big club.
-type Stats = { first: number; last: number; goals: number; apps: number; big: number; clubs: number[]; left: Map<number, number> }
+// big: [apps, goals] for each big club.
+type Stats = {
+  first: number
+  last: number
+  goals: number
+  apps: number
+  big: Array<[number, number]>
+  clubs: number[]
+  left: Map<number, number>
+}
 
 export type KimContext = {
   data: Dataset
@@ -32,18 +38,18 @@ function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
     const done = stints.filter((stint) => stint.season <= KIM_LAST_SEASON).sort((a, b) => a.season - b.season)
     // Clubs in order of the first season there, with the last season there.
     const left = new Map<number, number>()
-    const apps = new Map<number, number>()
-    for (const stint of done) {
-      left.set(stint.club, stint.season)
-      apps.set(stint.club, (apps.get(stint.club) ?? 0) + stint.apps)
-    }
+    for (const stint of done) left.set(stint.club, stint.season)
+    const at = (club: number) => done.filter((stint) => stint.club === club)
     const first = Math.max(KIM_FIRST_SEASON, Math.min(...(everyone.byPlayer.get(player) ?? stints).map((stint) => stint.season)))
     stats.set(player, {
       first,
       last: done.at(-1)?.season ?? first,
       goals: done.reduce((sum, stint) => sum + stint.goals, 0),
       apps: done.reduce((sum, stint) => sum + stint.apps, 0),
-      big: Math.max(...KIM_BIG.map((club) => apps.get(club) ?? 0)),
+      big: KIM_BIG.map((club) => [
+        at(club).reduce((sum, stint) => sum + stint.apps, 0),
+        at(club).reduce((sum, stint) => sum + stint.goals, 0),
+      ]),
       clubs: [...left.keys()],
       left,
     })
@@ -51,11 +57,16 @@ function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
   return stats
 }
 
-// Answers started in 2001/02 or later and are well known: 200+ apps, 50+ goals or 45+ apps for one big club.
+// Answers started in 2001/02 or later and are well known: 250+ apps, 60+ goals, 80+ apps for one big club or
+// 45+ apps and 15+ goals for one big club.
 export function kimContext(data: Dataset, everyone: Dataset): KimContext {
   const stats = playerStats(data, everyone)
   const pool = [...stats]
-    .filter(([, { first, apps, goals, big }]) => first > KIM_FIRST_SEASON && (apps >= 200 || goals >= 50 || big >= 45))
+    .filter(
+      ([, { first, apps, goals, big }]) =>
+        first > KIM_FIRST_SEASON &&
+        (apps >= 250 || goals >= 60 || big.some(([clubApps, clubGoals]) => clubApps >= 80 || (clubApps >= 45 && clubGoals >= 15)))
+    )
     .map(([player]) => player)
     .sort((a, b) => a - b)
   return { data, stats, pool }
@@ -90,17 +101,17 @@ function clubBand(clubs: number): number {
 }
 
 // The least used answers not seen in the last KIM_REPEAT_DAYS days; among them, the group, era and number of
-// clubs furthest below their share of the pool over the last BALANCE_DAYS days.
+// clubs furthest below their share of the pool over all earlier days.
 export function generateKim(context: KimContext, dateKey: string, days: Record<string, KimPuzzle>): KimPuzzle {
   const random = seededRandom(`kim:${dateKey}`)
   const blocked = new Set<number>()
   const uses = new Map<number, number>()
-  const recent: number[] = []
+  const earlier: number[] = []
   for (const [key, entry] of Object.entries(days)) {
     if (key >= dateKey) continue
     uses.set(entry.player, (uses.get(entry.player) ?? 0) + 1)
     if (key >= addDays(dateKey, -KIM_REPEAT_DAYS)) blocked.add(entry.player)
-    if (key >= addDays(dateKey, -BALANCE_DAYS)) recent.push(entry.player)
+    earlier.push(entry.player)
   }
   const open = context.pool.filter((player) => !blocked.has(player))
   if (open.length === 0) throw new Error(`kim: no answer for ${dateKey}`)
@@ -116,15 +127,15 @@ export function generateKim(context: KimContext, dateKey: string, days: Record<s
     return counts
   }
   const shares = keys.map((key) => count(context.pool, key))
-  const seen = keys.map((key) => count(recent, key))
+  const seen = keys.map((key) => count(earlier, key))
   const due = (player: number) =>
     keys.reduce((sum, key, index) => {
       const value = key(player)
-      return sum + ((shares[index].get(value) ?? 0) / context.pool.length) * (recent.length + 1) - (seen[index].get(value) ?? 0)
+      return sum + ((shares[index].get(value) ?? 0) / context.pool.length) * (earlier.length + 1) - (seen[index].get(value) ?? 0)
     }, 0)
   const scored = open
     .filter((player) => (uses.get(player) ?? 0) === least)
-    .map((player) => ({ player, score: due(player) + random() }))
+    .map((player) => ({ player, score: due(player) + random() / 2 }))
   return kimPuzzle(context, scored.reduce((a, b) => (b.score > a.score ? b : a)).player)
 }
 

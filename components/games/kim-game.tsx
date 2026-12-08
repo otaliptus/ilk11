@@ -98,7 +98,7 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
       </div>
       <div className="mt-1">
         <Cell tone={mark.correct ? "hit" : mark.clubs.length > 0 ? "near" : "miss"}>
-          <span className="mr-1.5 font-normal text-white/70">Ortak kulüp</span>
+          <span className="mr-1.5 shrink-0 font-normal text-white/70">Ortak kulüp</span>
           {mark.clubs.length > 0 ? mark.clubs.map((club) => club.name).join(", ") : "—"}
         </Cell>
       </div>

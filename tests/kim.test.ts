@@ -129,16 +129,19 @@ describe("kim schedule", () => {
       const done = all.filter((stint) => stint.season <= 2025)
       const apps = done.reduce((sum, stint) => sum + stint.apps, 0)
       const goals = done.reduce((sum, stint) => sum + stint.goals, 0)
-      const big = Math.max(
-        ...KIM_BIG.map((club) => done.filter((stint) => stint.club === club).reduce((sum, stint) => sum + stint.apps, 0))
-      )
-      expect(apps >= 200 || goals >= 50 || big >= 45, `${dateKey} ${entry.name}`).toBe(true)
+      const big = KIM_BIG.map((club) => {
+        const at = done.filter((stint) => stint.club === club)
+        return [at.reduce((sum, stint) => sum + stint.apps, 0), at.reduce((sum, stint) => sum + stint.goals, 0)]
+      })
+      const known = big.some(([clubApps, clubGoals]) => clubApps >= 80 || (clubApps >= 45 && clubGoals >= 15))
+      expect(apps >= 250 || goals >= 60 || known, `${dateKey} ${entry.name}`).toBe(true)
       expect([entry.apps, entry.goals], dateKey).toEqual([apps, goals])
       expect(entry.clubs.map((club) => club.id).sort(), dateKey).toEqual([...new Set(done.map((stint) => stint.club))].sort())
     }
   })
 
-  it("never repeats an answer within a year", () => {
+  it("repeats an answer only after 180 days", () => {
+    expect(KIM_REPEAT_DAYS).toBe(180)
     const last = new Map<number, string>()
     for (const [dateKey, entry] of days) {
       const before = last.get(entry.player)
@@ -154,8 +157,12 @@ describe("kim schedule", () => {
       const eras = new Set(window.map((entry) => Math.min(2020, entry.first - (entry.first % 5))))
       expect(groups.size, days[index][0]).toBe(4)
       expect(eras.size, days[index][0]).toBe(5)
-      expect(window.filter((entry) => entry.group === 3).length, days[index][0]).toBeLessThanOrEqual(12)
+      expect(window.filter((entry) => entry.group === 3).length, days[index][0]).toBeLessThanOrEqual(13)
     }
+  })
+
+  it("keeps one-club players to 30% of the year", () => {
+    expect(days.filter(([, entry]) => entry.clubs.length === 1).length / days.length).toBeLessThanOrEqual(0.3)
   })
 
   it("ships every search index player with the answer's values", () => {
