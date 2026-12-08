@@ -102,8 +102,15 @@ async function main() {
   for (const [dateKey, entry] of Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))) {
     if (dateKey < today || (entry.gaps && !all)) continue
     const rows = entry.rows
+    // Only careers with a break need the transfer history.
+    let gaps = kariyerGaps(rows, { moves: [], injuries: [] }, leagueClubs)
+    if (gaps !== "injuries" && gaps.length === 0) {
+      schedule.days[dateKey] = { ...entry, gaps }
+      updated += 1
+      continue
+    }
     const career: Career = { moves: await moves(entry.player) }
-    let gaps = kariyerGaps(rows, career, leagueClubs)
+    gaps = kariyerGaps(rows, career, leagueClubs)
     if (gaps === "injuries") {
       career.injuries = await injuries(entry.player)
       gaps = kariyerGaps(rows, career, leagueClubs)
