@@ -10,6 +10,12 @@ export const NEW_GAME_KEYS = Object.keys(NEW_GAMES) as NewGameKey[]
 
 export const SHARE_ORIGIN = "https://play.otaliptus.com"
 
+// Kariyer stores 7 - guesses so higher is better; show it as guesses used.
+export function formatScore(game: NewGameKey, score: number): string {
+  if (game === "kariyer") return score === 0 ? "X/6" : `${7 - score}/6`
+  return `${score}/${NEW_GAMES[game].maxScore}`
+}
+
 export function isNewGameKey(value: unknown): value is NewGameKey {
   return typeof value === "string" && value in NEW_GAMES
 }

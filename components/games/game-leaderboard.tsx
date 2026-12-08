@@ -5,7 +5,7 @@ import { Trophy } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { formatDateForDisplay, getLastNDates } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
-import { NEW_GAMES } from "@/lib/games/meta"
+import { NEW_GAMES, formatScore } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
 
 type Props = {
@@ -23,7 +23,6 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const hideScores = selectedDate === today && !finished
-  const max = NEW_GAMES[game].maxScore
 
   useEffect(() => {
     if (!open) return
@@ -93,7 +92,7 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
                 </span>
                 <span className="flex-1 text-sm text-white truncate font-medium">{entry.nickname}</span>
                 <span className="w-20 text-right text-sm font-bold text-emerald-300 flex-shrink-0">
-                  {hideScores ? <span className="text-slate-500">•••</span> : `${entry.score}/${max}`}
+                  {hideScores ? <span className="text-slate-500">•••</span> : formatScore(game, entry.score)}
                 </span>
               </div>
             ))}

@@ -9,6 +9,7 @@ import {
   kariyerRevealed,
   kariyerScore,
 } from "@/lib/games/kariyer"
+import { formatScore } from "@/lib/games/meta"
 import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
 import type { HangisiPuzzle, KariyerPuzzle, KesisimPuzzle } from "@/lib/games/types"
 
@@ -86,6 +87,12 @@ describe("kariyer", () => {
     expect(kariyerFinished(puzzle, state)).toBe(true)
     expect(kariyerScore(puzzle, state)).toBe(5)
     expect(kariyerRevealed(puzzle, state)).toBe(5)
+  })
+
+  it("shows leaderboard scores as guesses used", () => {
+    expect(formatScore("kariyer", 5)).toBe("2/6")
+    expect(formatScore("kariyer", 0)).toBe("X/6")
+    expect(formatScore("hangisi", 7)).toBe("7/10")
   })
 
   it("fails after six wrong guesses", () => {
