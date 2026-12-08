@@ -9,7 +9,9 @@ import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { hocaFlag } from "@/lib/games/hoca"
 import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import type { FazlalikPuzzle } from "@/lib/games/types"
 import { clubName, loadDataset, playerHint } from "./dataset"
+import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
@@ -106,6 +108,12 @@ emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
 })
 writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
 console.log(`[games] squads: ${squads.squads.length}`)
+
+const fazlalik = fazlalikContext(data, loadDataset(0))
+emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
+  for (const error of fazlalikCheck(fazlalik, entry)) errors.push(`fazlalik ${dateKey}: ${error}`)
+  return entry
+})
 
 const siralaProblems = siralaFairness(data, readTables())
 emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
