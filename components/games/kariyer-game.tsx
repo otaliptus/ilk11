@@ -1,0 +1,129 @@
+"use client"
+
+import { useState } from "react"
+import { GameShell } from "@/components/games/game-shell"
+import { PlayerSearch } from "@/components/games/player-search"
+import { ResultPanel } from "@/components/games/result-panel"
+import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import {
+  KARIYER_GUESSES,
+  type KariyerState,
+  kariyerFinished,
+  kariyerGuess,
+  kariyerInitialState,
+  kariyerPuzzleId,
+  kariyerRevealed,
+  kariyerScore,
+  kariyerShareText,
+  kariyerSolved,
+} from "@/lib/games/kariyer"
+import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+
+const RULES = [
+  "Süper Lig kariyerinden oyuncuyu bul.",
+  "Her yanlış tahminde yeni bir ipucu açılır: önce sıradaki kulüp, sonra mevki ve uyruk.",
+  "Sadece Süper Lig kulüpleri gösterilir.",
+  `${KARIYER_GUESSES} hakkın var.`,
+]
+
+export function KariyerGame() {
+  const { daily, error } = useDailyPuzzle("kariyer")
+  const storageKey = daily ? `kariyer:${daily.dateKey}:${kariyerPuzzleId(daily.puzzle)}` : null
+  const { state, setState, ready } = useStoredState<KariyerState>(storageKey, kariyerInitialState)
+  const [message, setMessage] = useState<string | null>(null)
+
+  const puzzle = daily?.puzzle
+  const finished = Boolean(puzzle && ready && kariyerFinished(puzzle, state))
+  const revealed = puzzle ? kariyerRevealed(puzzle, state) : 0
+
+  const guess = (player: PlayerOption) => {
+    if (!puzzle) return
+    const outcome = kariyerGuess(puzzle, state, { player: player.id, name: player.name })
+    setState(outcome.state)
+    setMessage(outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null)
+  }
+
+  return (
+    <GameShell game="kariyer" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
+      {puzzle && (
+        <>
+          <div className="glass rounded-2xl overflow-hidden">
+            {puzzle.rows.map((row, index) => (
+              <div
+                key={`${row.from}-${row.club}`}
+                className={`flex items-center gap-3 px-3 py-2.5 ${index > 0 ? "border-t border-white/5" : ""}`}
+              >
+                <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-400">
+                  {row.from}–{row.to}
+                </span>
+                {index < revealed ? (
+                  <>
+                    <span className="flex-1 font-bold text-white truncate">{row.club}</span>
+                    <span className="text-xs text-slate-300 flex-shrink-0">
+                      {row.apps} maç · {row.goals} gol
+                    </span>
+                  </>
+                ) : (
+                  <span className="flex-1 h-4 rounded bg-slate-700/60" />
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="glass-light rounded-xl px-3 py-2">
+              <div className="text-[11px] text-slate-400">Mevki</div>
+              <div className="font-bold">{revealed > puzzle.rows.length ? puzzle.position : "?"}</div>
+            </div>
+            <div className="glass-light rounded-xl px-3 py-2">
+              <div className="text-[11px] text-slate-400">Uyruk</div>
+              <div className="font-bold">{revealed > puzzle.rows.length + 1 ? puzzle.nationality : "?"}</div>
+            </div>
+          </div>
+
+          {finished ? (
+            <div
+              className={`rounded-xl px-4 py-3 text-center font-bold text-lg ${
+                kariyerSolved(puzzle, state) ? "bg-emerald-600/70" : "bg-red-700/60"
+              }`}
+            >
+              {puzzle.name}
+            </div>
+          ) : (
+            <>
+              <div className="text-sm text-slate-300">
+                Kalan hak: <span className="font-bold text-white">{KARIYER_GUESSES - state.guesses.length}</span>
+              </div>
+              <PlayerSearch onSelect={guess} hints="years" />
+            </>
+          )}
+          {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+
+          {state.guesses.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {state.guesses.map((entry) => (
+                <li
+                  key={entry.player}
+                  className={`rounded-lg px-3 py-1.5 text-sm ${
+                    entry.player === puzzle.player ? "bg-emerald-600/40 text-emerald-100" : "bg-red-900/30 text-red-200"
+                  }`}
+                >
+                  {entry.player === puzzle.player ? "✓" : "✗"} {entry.name}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {finished && daily && (
+            <ResultPanel
+              game="kariyer"
+              dateKey={daily.dateKey}
+              score={kariyerScore(puzzle, state)}
+              shareText={kariyerShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kariyer.path}`)}
+            />
+          )}
+        </>
+      )}
+    </GameShell>
+  )
+}

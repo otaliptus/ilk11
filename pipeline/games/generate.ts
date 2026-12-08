@@ -1,0 +1,251 @@
+import type { HangisiRound, HangisiSide, KariyerPuzzle, KariyerRow } from "@/lib/games/types"
+import { seededRandom, shuffle } from "@/lib/games/rng"
+import { type Dataset, type Stint, clubName, playerHint, seasonLabel, totals } from "./dataset"
+import { countryLabel, positionLabel } from "./labels"
+
+const BIG_FOUR = [141, 36, 114, 449]
+
+function pickWeighted<T>(items: T[], weight: (item: T) => number, random: () => number): T {
+  const total = items.reduce((sum, item) => sum + weight(item), 0)
+  let target = random() * total
+  for (const item of items) {
+    target -= weight(item)
+    if (target <= 0) return item
+  }
+  return items[items.length - 1]
+}
+
+// ---- Kesişim ----
+
+export type KesisimEntry = { rows: number[]; cols: number[] }
+
+export const KESISIM_MIN_ANSWERS = 4
+
+export function clubMembers(data: Dataset): Map<number, Set<number>> {
+  const members = new Map<number, Set<number>>()
+  for (const stint of data.stints) {
+    const set = members.get(stint.club) ?? new Set<number>()
+    set.add(stint.player)
+    members.set(stint.club, set)
+  }
+  return members
+}
+
+export function kesisimAnswers(members: Map<number, Set<number>>, entry: KesisimEntry): number[][] {
+  const answers: number[][] = []
+  for (const row of entry.rows) {
+    for (const col of entry.cols) {
+      const a = members.get(row) ?? new Set<number>()
+      const b = members.get(col) ?? new Set<number>()
+      answers.push([...a].filter((player) => b.has(player)).sort((x, y) => x - y))
+    }
+  }
+  return answers
+}
+
+export function generateKesisim(data: Dataset, dateKey: string, recent: KesisimEntry[]): KesisimEntry {
+  const random = seededRandom(`kesisim:${dateKey}`)
+  const members = clubMembers(data)
+  const seasonsByClub = new Map<number, Set<number>>()
+  for (const stint of data.stints) {
+    const set = seasonsByClub.get(stint.club) ?? new Set<number>()
+    set.add(stint.season)
+    seasonsByClub.set(stint.club, set)
+  }
+  const eligible = [...seasonsByClub].filter(([, seasons]) => seasons.size >= 6).map(([club]) => club)
+  const recentSets = new Set(recent.map((entry) => [...entry.rows, ...entry.cols].sort().join("-")))
+
+  for (let attempt = 0; attempt < 50_000; attempt += 1) {
+    const big = shuffle(BIG_FOUR, random).slice(0, 1 + Math.floor(random() * 3))
+    // Weighted shuffle: clubs with more Süper Lig seasons come up more often.
+    const others = eligible
+      .filter((club) => !BIG_FOUR.includes(club))
+      .map((club) => ({ club, order: -Math.log(1 - random()) / (seasonsByClub.get(club)?.size ?? 1) }))
+      .sort((a, b) => a.order - b.order)
+      .slice(0, 6 - big.length)
+      .map(({ club }) => club)
+    const clubs = shuffle([...big, ...others], random)
+    const entry = { rows: clubs.slice(0, 3), cols: clubs.slice(3) }
+    if (recentSets.has([...clubs].sort().join("-"))) continue
+    if (kesisimAnswers(members, entry).every((cell) => cell.length >= KESISIM_MIN_ANSWERS)) return entry
+  }
+  throw new Error(`kesisim: no grid for ${dateKey}`)
+}
+
+// ---- Kariyer ----
+
+function careerRows(data: Dataset, stints: Stint[]): KariyerRow[] | null {
+  const seasons = [...new Set(stints.map((stint) => stint.season))].sort((a, b) => a - b)
+  const ordered: Stint[] = []
+  for (let index = 0; index < seasons.length; index += 1) {
+    const inSeason = stints.filter((stint) => stint.season === seasons[index])
+    if (inSeason.length > 2) return null
+    if (inSeason.length === 2) {
+      // Order within a season is unknown; resolve it from the neighbouring seasons.
+      const [x, y] = inSeason
+      const previous = seasons[index - 1] === seasons[index] - 1 ? ordered.at(-1)?.club : undefined
+      const nextSeason = stints.filter((stint) => stint.season === seasons[index] + 1)
+      const next = nextSeason.length === 1 ? nextSeason[0].club : undefined
+      if (previous === x.club || next === y.club) ordered.push(x, y)
+      else if (previous === y.club || next === x.club) ordered.push(y, x)
+      else return null
+    } else {
+      ordered.push(inSeason[0])
+    }
+  }
+
+  const rows: KariyerRow[] = []
+  let lastSeason = -1
+  for (const stint of ordered) {
+    const row = rows.at(-1)
+    if (row && row.club === clubName(data, stint.club) && stint.season <= lastSeason + 1) {
+      row.to = stint.season + 1
+      row.apps += stint.apps
+      row.goals += stint.goals
+    } else {
+      rows.push({ from: stint.season, to: stint.season + 1, club: clubName(data, stint.club), apps: stint.apps, goals: stint.goals })
+    }
+    lastSeason = stint.season
+  }
+  return rows
+}
+
+export function kariyerPuzzle(data: Dataset, playerId: number): KariyerPuzzle | null {
+  const player = data.players.get(playerId)
+  const stints = data.byPlayer.get(playerId)
+  if (!player || !stints) return null
+  const rows = careerRows(data, stints)
+  if (!rows) return null
+  return {
+    player: playerId,
+    name: player.name,
+    rows,
+    position: positionLabel(player.pos),
+    nationality: player.nat.map(countryLabel).join(", "),
+  }
+}
+
+export function kariyerCandidates(data: Dataset, current: number): number[] {
+  const candidates: number[] = []
+  for (const [player, stints] of data.byPlayer) {
+    const seasons = stints.map((stint) => stint.season)
+    if (Math.min(...seasons) < 2001 || Math.max(...seasons) >= current) continue
+    if (new Set(stints.map((stint) => stint.club)).size < 2) continue
+    if (totals(stints).apps < 80) continue
+    const puzzle = kariyerPuzzle(data, player)
+    if (!puzzle || puzzle.rows.length < 2 || puzzle.rows.length > 8) continue
+    candidates.push(player)
+  }
+  return candidates.sort((a, b) => a - b)
+}
+
+export function generateKariyer(
+  data: Dataset,
+  dateKey: string,
+  candidates: number[],
+  used: Set<number>
+): KariyerPuzzle {
+  const random = seededRandom(`kariyer:${dateKey}`)
+  const open = candidates.filter((player) => !used.has(player))
+  if (open.length === 0) throw new Error(`kariyer: no candidates for ${dateKey}`)
+  const player = pickWeighted(open, (id) => Math.sqrt(totals(data.byPlayer.get(id) ?? []).apps), random)
+  return kariyerPuzzle(data, player) as KariyerPuzzle
+}
+
+// ---- Hangisi ----
+
+type HangisiItem = { player: number; value: number; detail: string; key: string }
+
+export type HangisiPools = {
+  seasonGoals: Map<number, HangisiItem[]>
+  careerGoals: HangisiItem[]
+  careerApps: HangisiItem[]
+}
+
+export function hangisiPools(data: Dataset, current: number): HangisiPools {
+  const seasonGoals = new Map<number, HangisiItem[]>()
+  const careerGoals: HangisiItem[] = []
+  const careerApps: HangisiItem[] = []
+
+  for (const [player, stints] of data.byPlayer) {
+    const bySeason = new Map<number, Stint[]>()
+    for (const stint of stints) bySeason.set(stint.season, [...(bySeason.get(stint.season) ?? []), stint])
+    for (const [season, list] of bySeason) {
+      if (season >= current) continue
+      const goals = list.reduce((sum, stint) => sum + stint.goals, 0)
+      if (goals < 5) continue
+      const items = seasonGoals.get(season) ?? []
+      items.push({
+        player,
+        value: goals,
+        detail: list.map((stint) => clubName(data, stint.club)).join(" / "),
+        key: `s${season}`,
+      })
+      seasonGoals.set(season, items)
+    }
+
+    const seasons = stints.map((stint) => stint.season)
+    if (Math.min(...seasons) < 2001 || Math.max(...seasons) >= current) continue
+    const sum = totals(stints)
+    const detail = playerHint(data, stints)
+    if (sum.goals >= 15) careerGoals.push({ player, value: sum.goals, detail, key: "goals" })
+    if (sum.apps >= 100) careerApps.push({ player, value: sum.apps, detail, key: "apps" })
+  }
+  return { seasonGoals, careerGoals, careerApps }
+}
+
+function side(data: Dataset, item: HangisiItem): HangisiSide {
+  return { player: item.player, name: data.players.get(item.player)?.name ?? String(item.player), detail: item.detail, value: item.value }
+}
+
+function pickPair(
+  items: HangisiItem[],
+  random: () => number,
+  usedPlayers: Set<number>
+): [HangisiItem, HangisiItem] | null {
+  const open = items.filter((item) => !usedPlayers.has(item.player))
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const a = pickWeighted(open, (item) => item.value, random)
+    const options = open.filter(
+      (item) =>
+        item.player !== a.player &&
+        item.value !== a.value &&
+        Math.max(item.value, a.value) / Math.min(item.value, a.value) <= 1.8
+    )
+    if (options.length === 0) continue
+    const b = options[Math.floor(random() * options.length)]
+    return random() < 0.5 ? [a, b] : [b, a]
+  }
+  return null
+}
+
+export function generateHangisi(data: Dataset, dateKey: string, pools: HangisiPools): HangisiRound[] {
+  const random = seededRandom(`hangisi:${dateKey}`)
+  const usedPlayers = new Set<number>()
+  const kinds = shuffle(["season", "season", "season", "season", "goals", "goals", "goals", "apps", "apps", "apps"], random)
+  const seasons = [...pools.seasonGoals.keys()].filter((season) => (pools.seasonGoals.get(season)?.length ?? 0) >= 20)
+  const rounds: HangisiRound[] = []
+
+  for (const kind of kinds) {
+    let metric = ""
+    let pair: [HangisiItem, HangisiItem] | null = null
+    for (let attempt = 0; attempt < 50 && !pair; attempt += 1) {
+      if (kind === "season") {
+        const season = seasons[Math.floor(random() * seasons.length)]
+        metric = `${seasonLabel(season)} sezonu Süper Lig golü`
+        pair = pickPair(pools.seasonGoals.get(season) ?? [], random, usedPlayers)
+      } else if (kind === "goals") {
+        metric = "Süper Lig'de toplam gol"
+        pair = pickPair(pools.careerGoals, random, usedPlayers)
+      } else {
+        metric = "Süper Lig'de toplam maç"
+        pair = pickPair(pools.careerApps, random, usedPlayers)
+      }
+    }
+    if (!pair) throw new Error(`hangisi: no pair for ${dateKey}`)
+    usedPlayers.add(pair[0].player)
+    usedPlayers.add(pair[1].player)
+    rounds.push({ metric, a: side(data, pair[0]), b: side(data, pair[1]) })
+  }
+  return rounds
+}

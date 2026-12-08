@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// Parses cached Transfermarkt pages into data/superlig/*.json.
+// Usage: node pipeline/superlig/build.mjs
+
+import fs from "node:fs/promises"
+import path from "node:path"
+import * as cheerio from "cheerio"
+
+const CACHE = path.resolve(process.env.TM_CACHE ?? "pipeline/.cache/tm")
+const OUT = path.resolve(process.env.SUPERLIG_OUT ?? "data/superlig")
+
+// Display names where Transfermarkt drops Turkish letters or uses an old name.
+const CLUB_NAMES = {
+  126: "Çaykur Rizespor",
+  740: "Yimpaş Yozgatspor",
+  820: "Gençlerbirliği",
+  825: "Eskişehirspor",
+  845: "Diyarbakırspor",
+  924: "İstanbulspor",
+  1506: "Kardemir Karabükspor",
+  1511: "Akçaabat Sebatspor",
+  2292: "Elazığspor",
+  2375: "Altay",
+  2944: "Ankaraspor",
+  3216: "Mersin İdmanyurdu",
+  6890: "Başakşehir",
+  6646: "Fatih Karagümrük",
+  6894: "Kayseri Erciyesspor",
+  10484: "Kasımpaşa",
+  19771: "Akhisarspor",
+  19789: "Yeni Malatyaspor",
+  20698: "Balıkesirspor",
+  37951: "Çorum FK",
+}
+
+const int = (text) => {
+  const value = Number(String(text ?? "").replace(/[^\d-]/g, ""))
+  return Number.isFinite(value) && String(text ?? "").trim() !== "-" ? value : 0
+}
+
+export function parseTable(html, season) {
+  const $ = cheerio.load(html)
+  const rows = []
+  $("table.items tbody tr").each((_, tr) => {
+    const cells = $(tr).children("td")
+    if (cells.length < 10) return
+    const link = $(cells[2]).find(`a[href*="/spielplan/verein/"]`).first()
+    const href = link.attr("href") ?? ""
+    const id = href.match(/\/verein\/(\d+)\//)?.[1]
+    if (!id) return
+    const [gf, ga] = $(cells[7]).text().trim().split(":").map(int)
+    rows.push({
+      pos: int($(cells[0]).clone().children().remove().end().text()),
+      club: id,
+      name: link.text().trim(),
+      slug: href.split("/")[1],
+      p: int($(cells[3]).text()),
+      w: int($(cells[4]).text()),
+      d: int($(cells[5]).text()),
+      l: int($(cells[6]).text()),
+      gf,
+      ga,
+      pts: int($(cells[9]).text()),
+    })
+  })
+  if (rows.length < 16) throw new Error(`table ${season}: ${rows.length} rows`)
+  return rows
+}
+
+export function parseClub(html) {
+  const $ = cheerio.load(html)
+  const players = []
+  $("table.items > tbody > tr").each((_, tr) => {
+    const cells = $(tr).children("td")
+    const link = $(cells[1]).find(`a[href*="/profil/spieler/"]`).first()
+    const id = (link.attr("href") ?? "").match(/\/spieler\/(\d+)/)?.[1]
+    if (!id) return
+    const position = $(cells[1]).find("table.inline-table tr").eq(1).text().trim()
+    const nat = $(cells[3])
+      .find("img.flaggenrahmen")
+      .map((__, img) => $(img).attr("title"))
+      .get()
+    const unused = Number($(cells[5]).attr("colspan") ?? 1) > 1
+    const stat = (index) => (unused ? 0 : int($(cells[index]).text()))
+    players.push({
+      id,
+      name: link.attr("title") || link.text().trim(),
+      position,
+      nat,
+      number: int($(cells[0]).text()) || null,
+      apps: stat(5),
+      goals: stat(6),
+      assists: stat(7),
+      subsOn: stat(11),
+      minutes: unused ? 0 : int($(cells[cells.length - 1]).text()),
+    })
+  })
+  return players
+}
+
+async function main() {
+  const files = await fs.readdir(CACHE)
+  const seasons = files
+    .map((file) => file.match(/^table-(\d{4})\.html$/)?.[1])
+    .filter(Boolean)
+    .map(Number)
+    .sort((a, b) => a - b)
+
+  const clubs = {}
+  const players = {}
+  const stints = []
+  const tables = []
+  const warnings = []
+
+  for (const season of seasons) {
+    const table = parseTable(await fs.readFile(path.join(CACHE, `table-${season}.html`), "utf8"), season)
+    tables.push({ season, rows: table.map(({ name, slug, ...row }) => row) })
+    for (const row of table) {
+      const file = path.join(CACHE, `club-${season}-${row.club}.html`)
+      let html
+      try {
+        html = await fs.readFile(file, "utf8")
+      } catch {
+        throw new Error(`missing ${file}`)
+      }
+      clubs[row.club] = { name: CLUB_NAMES[row.club] ?? row.name, slug: row.slug, last: season }
+      const squad = parseClub(html)
+      let apps = 0
+      let subsOn = 0
+      let goals = 0
+      for (const player of squad) {
+        apps += player.apps
+        subsOn += player.subsOn
+        goals += player.goals
+        const known = players[player.id]
+        if (!known || season >= known.last) {
+          players[player.id] = { name: player.name, nat: player.nat, pos: player.position, last: season }
+        }
+        if (player.apps > 0) {
+          stints.push([
+            Number(player.id),
+            season,
+            Number(row.club),
+            player.apps,
+            player.goals,
+            player.assists,
+            player.minutes,
+            player.number,
+          ])
+        }
+      }
+      const starts = apps - subsOn
+      if (Math.abs(starts - row.p * 11) > 11) warnings.push(`${season} ${row.name}: starts ${starts} vs ${row.p * 11}`)
+      if (goals > row.gf) warnings.push(`${season} ${row.name}: goals ${goals} > gf ${row.gf}`)
+      if (squad.length < 15) warnings.push(`${season} ${row.name}: squad ${squad.length}`)
+    }
+  }
+
+  const usedPlayers = new Set(stints.map((stint) => String(stint[0])))
+  const playerList = Object.fromEntries(
+    Object.entries(players)
+      .filter(([id]) => usedPlayers.has(id))
+      .map(([id, { last, ...player }]) => [id, player])
+  )
+  const clubList = Object.fromEntries(Object.entries(clubs).map(([id, { name, slug }]) => [id, { name, slug }]))
+
+  stints.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+
+  await fs.mkdir(OUT, { recursive: true })
+  await fs.writeFile(path.join(OUT, "tables.json"), `${JSON.stringify(tables)}\n`)
+  await fs.writeFile(path.join(OUT, "clubs.json"), `${JSON.stringify(clubList, null, 1)}\n`)
+  await fs.writeFile(path.join(OUT, "players.json"), `${JSON.stringify(playerList)}\n`)
+  await fs.writeFile(
+    path.join(OUT, "stints.json"),
+    `{"fields":["player","season","club","apps","goals","assists","minutes","number"],"rows":[\n${stints
+      .map((stint) => JSON.stringify(stint))
+      .join(",\n")}\n]}\n`
+  )
+
+  console.log(
+    `[build] seasons=${seasons[0]}-${seasons.at(-1)} clubs=${Object.keys(clubList).length} players=${Object.keys(playerList).length} stints=${stints.length}`
+  )
+  for (const warning of warnings) console.log(`[build] warn ${warning}`)
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main()

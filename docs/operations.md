@@ -32,6 +32,24 @@ Tracked data scripts are intentionally limited to the scripts required by build/
 
 Other local scraper/backfill helpers stay ignored unless they become part of the normal build.
 
+## Kesişim, Kariyer, Hangisi
+
+Source data is Transfermarkt Süper Lig tables and club league stats from 2000/01, stored in `data/superlig/`.
+
+```bash
+npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache
+npm run games:data                                             # parse the cache into data/superlig/*.json
+npm run games:schedule -- --until 2028-06-30                   # append days to data/schedule/*.json
+```
+
+`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer and Hangisi days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time.
+
+`npm run build` runs `games:build`, which writes `public/data/games/` and `public/data/home/`. It fails when a schedule has fewer than 30 days left.
+
+## İlk11 and İlk10 Lock
+
+`tests/golden/ilk11.json` and `tests/golden/ilk10.json` hold the daily picks for 2026-2027. `npm test` fails if a code or data change moves any of them. New İlk10 questions go in as `draft` (`npm run ilk10:drafts` adds Transfermarkt top-10 lists as drafts). After an intended rotation change, run `npm run test:golden:update`.
+
 ## Generated Files
 
 Do not commit these generated build outputs:
@@ -41,6 +59,9 @@ Do not commit these generated build outputs:
 - `out-ilk10/`
 - `out-ilk11/`
 - `public/data/daily/`
+- `public/data/games/`
+- `public/data/home/`
+- `pipeline/.cache/`
 
 The deployed site still includes `public/data/daily/` because `npm run build` creates it before static export.
 
@@ -50,6 +71,7 @@ Leaderboard storage is D1:
 
 - `scores` for İlk11
 - `ilk10_scores` for İlk10
+- `game_scores` for Kesişim, Kariyer and Hangisi (`/api/leaderboard`, one row per device per day)
 
 The API returns a bounded leaderboard (`100` rows per table view; İlk11 is `100` per difficulty). This protects D1 reads and keeps response size predictable.
 
@@ -58,6 +80,7 @@ Apply migrations in order:
 ```bash
 npm run db:migrate:0002
 npm run db:migrate:0003
+npm run db:migrate:0004
 ```
 
 For local D1:
@@ -65,6 +88,7 @@ For local D1:
 ```bash
 npm run db:migrate:0002:local
 npm run db:migrate:0003:local
+npm run db:migrate:0004:local
 ```
 
 ## Deploy Flow
@@ -72,9 +96,11 @@ npm run db:migrate:0003:local
 Before deploy:
 
 ```bash
-npm run data:validate:all
 npm run lint
+npm run typecheck
+npm test
 npm run build
+npm run data:validate:all
 npm run build:ilk10-subdomain
 npm run build:ilk11-subdomain
 ```

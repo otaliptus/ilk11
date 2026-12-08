@@ -1,0 +1,139 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import { GameShell } from "@/components/games/game-shell"
+import { PlayerSearch } from "@/components/games/player-search"
+import { ResultPanel } from "@/components/games/result-panel"
+import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
+import {
+  KESISIM_GUESSES,
+  type KesisimState,
+  kesisimFilled,
+  kesisimFinished,
+  kesisimGuess,
+  kesisimInitialState,
+  kesisimPuzzleId,
+  kesisimShareText,
+} from "@/lib/games/kesisim"
+import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+
+const RULES = [
+  "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
+  "2000/01 sezonundan bu yana oynanan maçlar sayılır.",
+  "9 hakkın var. Yanlış tahmin de bir hak harcar.",
+  "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
+]
+
+const MESSAGES: Record<string, string> = {
+  wrong: "Bu oyuncu iki takımda da oynamadı.",
+  duplicate: "Bu oyuncuyu zaten kullandın.",
+}
+
+export function KesisimGame() {
+  const { daily, error } = useDailyPuzzle("kesisim")
+  const storageKey = daily ? `kesisim:${daily.dateKey}:${kesisimPuzzleId(daily.puzzle)}` : null
+  const { state, setState, ready } = useStoredState<KesisimState>(storageKey, kesisimInitialState)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const { players } = usePlayerIndex()
+  const names = useMemo(() => new Map(players?.map((player) => [player.id, player.name]) ?? []), [players])
+
+  const puzzle = daily?.puzzle
+  const finished = ready && kesisimFinished(state)
+
+  const guess = (player: PlayerOption) => {
+    if (!puzzle || selected === null) return
+    const outcome = kesisimGuess(puzzle, state, selected, player)
+    setState(outcome.state)
+    setMessage(MESSAGES[outcome.result] ?? null)
+    if (outcome.result === "correct" || outcome.result === "wrong") setSelected(null)
+  }
+
+  return (
+    <GameShell game="kesisim" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
+      {puzzle && (
+        <>
+          <div className="flex items-center justify-between text-sm text-slate-300">
+            <span>
+              Kalan hak: <span className="font-bold text-white">{KESISIM_GUESSES - state.used}</span>
+            </span>
+            <span>
+              Skor: <span className="font-bold text-emerald-300">{kesisimFilled(state)}/9</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,1fr))] gap-1.5">
+            <div />
+            {puzzle.cols.map((club) => (
+              <div key={club.id} className="flex items-end justify-center text-center text-[11px] sm:text-sm font-bold text-sky-200 px-0.5 pb-1 leading-tight break-words">
+                {club.name}
+              </div>
+            ))}
+            {puzzle.rows.map((rowClub, row) => (
+              <div key={rowClub.id} className="contents">
+                <div className="flex items-center justify-end text-right text-[11px] sm:text-sm font-bold text-sky-200 pr-1 leading-tight break-words">
+                  {rowClub.name}
+                </div>
+                {puzzle.cols.map((colClub, col) => {
+                  const index = row * 3 + col
+                  const cell = state.cells[index]
+                  const answers = puzzle.answers[index]
+                  const isSelected = selected === index
+                  return (
+                    <button
+                      key={colClub.id}
+                      type="button"
+                      disabled={finished || Boolean(cell)}
+                      onClick={() => {
+                        setSelected(isSelected ? null : index)
+                        setMessage(null)
+                      }}
+                      className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center text-center transition-colors ${
+                        cell
+                          ? "bg-emerald-600/70 border-emerald-400/50"
+                          : isSelected
+                            ? "bg-sky-700/60 border-sky-300/70"
+                            : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
+                      }`}
+                    >
+                      {cell ? (
+                        <span className="text-[11px] sm:text-xs font-bold leading-tight break-words">{cell.name}</span>
+                      ) : finished ? (
+                        <span className="flex flex-col gap-0.5">
+                          <span className="text-[10px] sm:text-[11px] text-slate-300 leading-tight break-words">
+                            {names.get(answers[0]) ?? ""}
+                          </span>
+                          <span className="text-[10px] text-slate-500">{answers.length} oyuncu</span>
+                        </span>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+
+          {!finished && selected !== null && (
+            <div className="flex flex-col gap-1">
+              <p className="text-xs text-slate-400 text-center">
+                {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
+              </p>
+              <PlayerSearch onSelect={guess} autoFocus />
+            </div>
+          )}
+          {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}
+          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+
+          {finished && daily && (
+            <ResultPanel
+              game="kesisim"
+              dateKey={daily.dateKey}
+              score={kesisimFilled(state)}
+              shareText={kesisimShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kesisim.path}`)}
+            />
+          )}
+        </>
+      )}
+    </GameShell>
+  )
+}

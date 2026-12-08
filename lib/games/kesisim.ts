@@ -1,0 +1,48 @@
+import type { KesisimPuzzle } from "@/lib/games/types"
+
+export const KESISIM_GUESSES = 9
+
+export type KesisimCell = { player: number; name: string } | null
+
+export type KesisimState = { cells: KesisimCell[]; used: number }
+
+export type KesisimResult = "correct" | "wrong" | "duplicate" | "filled" | "over"
+
+export function kesisimInitialState(): KesisimState {
+  return { cells: Array.from({ length: 9 }, () => null), used: 0 }
+}
+
+export function kesisimPuzzleId(puzzle: KesisimPuzzle): string {
+  return [...puzzle.rows, ...puzzle.cols].map((club) => club.id).join("-")
+}
+
+export function kesisimFilled(state: KesisimState): number {
+  return state.cells.filter(Boolean).length
+}
+
+export function kesisimFinished(state: KesisimState): boolean {
+  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === 9
+}
+
+export function kesisimGuess(
+  puzzle: KesisimPuzzle,
+  state: KesisimState,
+  cell: number,
+  player: { id: number; name: string }
+): { state: KesisimState; result: KesisimResult } {
+  if (kesisimFinished(state)) return { state, result: "over" }
+  if (state.cells[cell]) return { state, result: "filled" }
+  if (state.cells.some((entry) => entry?.player === player.id)) return { state, result: "duplicate" }
+
+  const correct = puzzle.answers[cell]?.includes(player.id) ?? false
+  const cells = [...state.cells]
+  if (correct) cells[cell] = { player: player.id, name: player.name }
+  return { state: { cells, used: state.used + 1 }, result: correct ? "correct" : "wrong" }
+}
+
+export function kesisimShareText(state: KesisimState, number: number, url: string): string {
+  const rows = [0, 1, 2].map((row) =>
+    [0, 1, 2].map((col) => (state.cells[row * 3 + col] ? "🟩" : "⬜")).join("")
+  )
+  return [`Kesişim #${number}`, `${kesisimFilled(state)}/9`, ...rows, url].join("\n")
+}

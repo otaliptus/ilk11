@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Trophy } from "lucide-react"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
 import { ILK10_PATH, ILK11_PATH } from "@/lib/routes"
-import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
-import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { getTurkeyDateKey } from "@/lib/date"
+import { NEW_GAMES, NEW_GAME_KEYS } from "@/lib/games/meta"
 import {
   type Ilk11RuntimePoolFile,
   decodeIlk11DailyPayload,
@@ -26,10 +25,10 @@ function dailyUrl(dateKey: string) {
   return `/data/daily/${dateKey}.json?v=${encodeURIComponent(BUILD_ID)}`
 }
 
-function getIlk10TodayTeaser(): string {
-  const live = getLiveIlk10QuestionsForDate(ILK10_QUESTIONS, new Date())
-  const pick = pickDailyIlk10Question(live, new Date(), ILK10_DATE_OVERRIDES, ILK10_DATE_INSERTIONS)
-  return pick.question.shortLabel
+const TILE_COLORS = {
+  kesisim: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
+  kariyer: "bg-amber-700/50 hover:bg-amber-600/60 border-amber-400/30 hover:border-amber-400/50",
+  hangisi: "bg-rose-700/50 hover:bg-rose-600/60 border-rose-400/30 hover:border-rose-400/50",
 }
 
 export default function LandingPage() {
@@ -38,9 +37,14 @@ export default function LandingPage() {
   const [ilk11Descriptions, setIlk11Descriptions] = useState<{ easy: string; hard: string } | null>(null)
 
   useEffect(() => {
-    setIlk10Teaser(getIlk10TodayTeaser())
-
     let cancelled = false
+    fetch(`/data/home/${getTurkeyDateKey(new Date())}.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => (res.ok ? (res.json() as Promise<{ ilk10?: string }>) : null))
+      .then((home) => {
+        if (!cancelled && home?.ilk10) setIlk10Teaser(home.ilk10)
+      })
+      .catch(() => {})
+
     const loadIlk11Descriptions = async () => {
       try {
         const today = getTurkeyDateKey(new Date())
@@ -139,6 +143,19 @@ export default function LandingPage() {
               <span className="text-[11px] font-normal text-emerald-100/80">Bugün · {ilk10Teaser}</span>
             )}
           </Link>
+
+          <div className="grid grid-cols-3 gap-3">
+            {NEW_GAME_KEYS.map((key) => (
+              <Link
+                key={key}
+                href={NEW_GAMES[key].path}
+                className={`relative py-4 px-2 rounded-xl border text-white transition-all duration-200 flex flex-col items-center gap-1 text-center active:scale-[0.97] ${TILE_COLORS[key]}`}
+              >
+                <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">{NEW_GAMES[key].title}</span>
+                <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>
+              </Link>
+            ))}
+          </div>
         </section>
 
         <footer className="mt-auto pt-6 flex justify-center">

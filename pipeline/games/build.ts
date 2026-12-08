@@ -1,0 +1,93 @@
+// Writes public/data/games/** and public/data/home/** from the committed schedules.
+// Fails when a schedule ends within MIN_DAYS_AHEAD days or a puzzle is invalid.
+// Usage: npx tsx pipeline/games/build.ts
+
+import fs from "node:fs"
+import path from "node:path"
+import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
+import { getTurkeyDateKey } from "@/lib/date"
+import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
+import type { DailyPuzzle, HangisiPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import { clubName, loadDataset, playerHint } from "./dataset"
+import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
+import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
+
+const MIN_DAYS_AHEAD = 30
+const HOME_DAYS = 400
+const PUBLIC = path.resolve(__dirname, "../../public/data")
+
+const today = getTurkeyDateKey(new Date())
+const firstDate = addDays(today, -2)
+const data = loadDataset()
+const members = clubMembers(data)
+const errors: string[] = []
+
+function writeJson(file: string, value: unknown) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(value))
+}
+
+function load<T>(game: NewGameKey): Schedule<T> {
+  const schedule = readSchedule<T>(game)
+  if (!schedule) throw new Error(`missing schedule: ${game}`)
+  const last = Object.keys(schedule.days).sort().at(-1) ?? schedule.start
+  if (last < addDays(today, MIN_DAYS_AHEAD)) {
+    errors.push(`${game}: schedule ends ${last}; run npm run games:schedule -- --until <date>`)
+  }
+  return schedule
+}
+
+function emit<T, P>(game: NewGameKey, schedule: Schedule<T>, toPuzzle: (entry: T, dateKey: string) => P) {
+  fs.rmSync(path.join(PUBLIC, "games", game), { recursive: true, force: true })
+  let written = 0
+  for (const [dateKey, entry] of Object.entries(schedule.days)) {
+    if (dateKey < firstDate) continue
+    const daily = { game, dateKey, number: dayNumber(schedule.start, dateKey), puzzle: toPuzzle(entry, dateKey) }
+    writeJson(path.join(PUBLIC, "games", game, `${dateKey}.json`), daily as DailyPuzzle<NewGameKey>)
+    written += 1
+  }
+  console.log(`[games] ${game}: ${written} days`)
+}
+
+emit("kesisim", load<KesisimEntry>("kesisim"), (entry, dateKey) => {
+  const answers = kesisimAnswers(members, entry)
+  answers.forEach((cell, index) => {
+    if (cell.length < KESISIM_MIN_ANSWERS) errors.push(`kesisim ${dateKey}: cell ${index} has ${cell.length} answers`)
+  })
+  const ref = (id: number) => ({ id, name: clubName(data, id) })
+  return { rows: entry.rows.map(ref), cols: entry.cols.map(ref), answers }
+})
+
+emit("kariyer", load<KariyerPuzzle>("kariyer"), (entry, dateKey) => {
+  if (!data.players.has(entry.player)) errors.push(`kariyer ${dateKey}: unknown player ${entry.player}`)
+  return entry
+})
+
+emit("hangisi", load<HangisiPuzzle>("hangisi"), (entry, dateKey) => {
+  entry.rounds.forEach((round, index) => {
+    if (round.a.value === round.b.value) errors.push(`hangisi ${dateKey}: round ${index} is a tie`)
+    if (round.a.player === round.b.player) errors.push(`hangisi ${dateKey}: round ${index} repeats a player`)
+  })
+  return entry
+})
+
+const index: PlayerIndexRow[] = [...data.byPlayer]
+  .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])
+  .sort((a, b) => a[1].localeCompare(b[1], "tr"))
+writeJson(path.join(PUBLIC, "games", "players.json"), index)
+console.log(`[games] players: ${index.length}`)
+
+fs.rmSync(path.join(PUBLIC, "home"), { recursive: true, force: true })
+for (let offset = 0; offset < HOME_DAYS; offset += 1) {
+  const dateKey = addDays(firstDate, offset)
+  const date = new Date(`${dateKey}T09:00:00Z`)
+  const live = getLiveIlk10QuestionsForDate(ILK10_QUESTIONS, date)
+  const ilk10 = pickDailyIlk10Question(live, date, ILK10_DATE_OVERRIDES, ILK10_DATE_INSERTIONS).question.shortLabel
+  writeJson(path.join(PUBLIC, "home", `${dateKey}.json`), { dateKey, ilk10 })
+}
+console.log(`[games] home: ${HOME_DAYS} days`)
+
+if (errors.length > 0) {
+  for (const error of errors) console.error(`[games] ${error}`)
+  process.exit(1)
+}

@@ -1,6 +1,12 @@
-# Ilk 11 - Turkish Football Lineup Guessing Game
+# Ilk 11 - Turkish Football Guessing Games
 
-This is a Wordle-like game where you guess the starting lineup from the Turkish Super League matches starting from 2021. Lineups change daily.
+Daily Süper Lig games:
+
+- İlk 11: guess a starting lineup, letter by letter.
+- İlk 10: name a top 10 list.
+- Kesişim: fill a 3x3 grid with players who played for both clubs.
+- Kariyer: find a player from his Süper Lig clubs.
+- Hangisi: pick which player has the higher number.
 
 I've built this as a fun game to play with friends as there was no version of this game for Turkish Super League. For the original version, you can visit https://missing11.com.
 

@@ -1,0 +1,222 @@
+{
+ "6": {
+  "name": "Adanaspor",
+  "slug": "adanaspor"
+ },
+ "20": {
+  "name": "Bursaspor",
+  "slug": "bursaspor"
+ },
+ "36": {
+  "name": "Fenerbahçe",
+  "slug": "fenerbahce-istanbul"
+ },
+ "114": {
+  "name": "Beşiktaş",
+  "slug": "besiktas-istanbul"
+ },
+ "120": {
+  "name": "Kocaelispor",
+  "slug": "kocaelispor"
+ },
+ "126": {
+  "name": "Çaykur Rizespor",
+  "slug": "caykur-rizespor"
+ },
+ "141": {
+  "name": "Galatasaray",
+  "slug": "galatasaray-istanbul"
+ },
+ "152": {
+  "name": "Samsunspor",
+  "slug": "samsunspor"
+ },
+ "449": {
+  "name": "Trabzonspor",
+  "slug": "trabzonspor"
+ },
+ "524": {
+  "name": "Gaziantepspor",
+  "slug": "gaziantepspor"
+ },
+ "589": {
+  "name": "Antalyaspor",
+  "slug": "antalyaspor"
+ },
+ "740": {
+  "name": "Yimpaş Yozgatspor",
+  "slug": "yozgatspor-tic-as"
+ },
+ "820": {
+  "name": "Gençlerbirliği",
+  "slug": "genclerbirligi-ankara"
+ },
+ "825": {
+  "name": "Eskişehirspor",
+  "slug": "eskisehirspor"
+ },
+ "833": {
+  "name": "Denizlispor",
+  "slug": "denizlispor"
+ },
+ "845": {
+  "name": "Diyarbakırspor",
+  "slug": "diyarbakirspor"
+ },
+ "868": {
+  "name": "Ankaragücü",
+  "slug": "mke-ankaragucu"
+ },
+ "924": {
+  "name": "İstanbulspor",
+  "slug": "istanbulspor"
+ },
+ "1264": {
+  "name": "Malatyaspor",
+  "slug": "malatyaspor"
+ },
+ "1267": {
+  "name": "Manisaspor",
+  "slug": "manisaspor"
+ },
+ "1291": {
+  "name": "Siirt Jetpa",
+  "slug": "siirtspor"
+ },
+ "1467": {
+  "name": "Göztepe",
+  "slug": "goztepe"
+ },
+ "1506": {
+  "name": "Kardemir Karabükspor",
+  "slug": "kardemir-karabukspor"
+ },
+ "1511": {
+  "name": "Akçaabat Sebatspor",
+  "slug": "akcaabat-sebatspor"
+ },
+ "1766": {
+  "name": "Erzurumspor",
+  "slug": "erzurumspor"
+ },
+ "2292": {
+  "name": "Elazığspor",
+  "slug": "elazigspor"
+ },
+ "2293": {
+  "name": "Konyaspor",
+  "slug": "konyaspor"
+ },
+ "2323": {
+  "name": "Orduspor",
+  "slug": "orduspor"
+ },
+ "2375": {
+  "name": "Altay",
+  "slug": "altay-sk"
+ },
+ "2381": {
+  "name": "Sivasspor",
+  "slug": "sivasspor"
+ },
+ "2463": {
+  "name": "Sakaryaspor",
+  "slug": "sakaryaspor"
+ },
+ "2750": {
+  "name": "Bucaspor",
+  "slug": "bucaspor"
+ },
+ "2832": {
+  "name": "Gaziantep FK",
+  "slug": "gaziantep-fk"
+ },
+ "2944": {
+  "name": "Ankaraspor",
+  "slug": "ankaraspor"
+ },
+ "3205": {
+  "name": "Kayserispor",
+  "slug": "kayserispor"
+ },
+ "3209": {
+  "name": "Pendikspor",
+  "slug": "pendikspor"
+ },
+ "3216": {
+  "name": "Mersin İdmanyurdu",
+  "slug": "mersin-idmanyurdu"
+ },
+ "3840": {
+  "name": "Adana Demirspor",
+  "slug": "adana-demirspor"
+ },
+ "6646": {
+  "name": "Fatih Karagümrük",
+  "slug": "fatih-karagumruk"
+ },
+ "6890": {
+  "name": "Başakşehir",
+  "slug": "istanbul-basaksehir-fk"
+ },
+ "6894": {
+  "name": "Kayseri Erciyesspor",
+  "slug": "kayseri-erciyesspor"
+ },
+ "7160": {
+  "name": "Eyüpspor",
+  "slug": "eyupspor"
+ },
+ "7775": {
+  "name": "Hatayspor",
+  "slug": "hatayspor"
+ },
+ "10483": {
+  "name": "Hacettepe",
+  "slug": "hacettepe-spor"
+ },
+ "10484": {
+  "name": "Kasımpaşa",
+  "slug": "kasimpasa"
+ },
+ "11282": {
+  "name": "Alanyaspor",
+  "slug": "alanyaspor"
+ },
+ "11688": {
+  "name": "Giresunspor",
+  "slug": "giresunspor"
+ },
+ "12382": {
+  "name": "Amed SK",
+  "slug": "amed-sk"
+ },
+ "19771": {
+  "name": "Akhisarspor",
+  "slug": "akhisarspor"
+ },
+ "19789": {
+  "name": "Yeni Malatyaspor",
+  "slug": "yeni-malatyaspor"
+ },
+ "20698": {
+  "name": "Balıkesirspor",
+  "slug": "balikesirspor"
+ },
+ "24245": {
+  "name": "Ümraniyespor",
+  "slug": "umraniyespor"
+ },
+ "37951": {
+  "name": "Çorum FK",
+  "slug": "corum-fk"
+ },
+ "39722": {
+  "name": "Erzurumspor FK",
+  "slug": "buyuksehir-belediye-erzurumspor"
+ },
+ "44006": {
+  "name": "Bodrum FK",
+  "slug": "bodrumspor"
+ }
+}
