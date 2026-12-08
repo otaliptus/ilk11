@@ -55,7 +55,7 @@ function SideButton({
       className={`flex-1 rounded-2xl border p-4 flex flex-col items-center justify-center gap-1 text-center min-h-[9rem] transition-colors ${tone}`}
     >
       <span className="font-bold text-base leading-tight">{data.name}</span>
-      <span className="text-[11px] text-slate-300 leading-tight">{data.detail}</span>
+      {data.detail && <span className="text-[11px] text-slate-300 leading-tight">{data.detail}</span>}
       {reveal && <span className="mt-1 font-mono text-2xl font-extrabold">{data.value}</span>}
     </button>
   )

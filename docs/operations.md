@@ -34,21 +34,22 @@ Other local scraper/backfill helpers stay ignored unless they become part of the
 
 ## Kesişim, Kariyer, Hangisi
 
-Source data is Transfermarkt Süper Lig tables and club league stats from 2000/01, stored in `data/superlig/`.
+Source data is Transfermarkt Süper Lig tables and club league stats from 1985/86, stored in `data/superlig/`. Kesişim, Kariyer and Hangisi use 2000/01 onwards; İlk10 drafts use every season.
 
 ```bash
 npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache
 npm run games:data                                             # parse the cache into data/superlig/*.json
 npm run games:schedule -- --until 2028-06-30                   # append days to data/schedule/*.json
+npm run games:kariyer-gaps                                     # label career gaps for new Kariyer days
 ```
 
-`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer and Hangisi days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time.
+`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer and Hangisi days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time. Kariyer gaps (yurt dışı, alt lig, sakat, emekli) come from Transfermarkt transfer and injury histories; the build fails for a day from today on without them.
 
 `npm run build` runs `games:build`, which writes `public/data/games/` and `public/data/home/`. It fails when a schedule has fewer than 30 days left.
 
 ## İlk11 and İlk10 Lock
 
-`tests/golden/ilk11.json` and `tests/golden/ilk10.json` hold the daily picks for 2026-2027. `npm test` fails if a code or data change moves any of them. New İlk10 questions go in as `draft` (`npm run ilk10:drafts` adds Transfermarkt top-10 lists as drafts). After an intended rotation change, run `npm run test:golden:update`.
+`tests/golden/ilk11.json` and `tests/golden/ilk10.json` hold the daily picks for 2026-2027. `npm test` fails if a code or data change moves any of them. New İlk10 questions go in as `draft`: `npm run ilk10:fetch` downloads referee, coach and transfer data into `data/ilk10-sources/`, and `npm run ilk10:drafts` adds Transfermarkt top-10 lists as drafts. After an intended rotation change, run `npm run test:golden:update`.
 
 ## Generated Files
 

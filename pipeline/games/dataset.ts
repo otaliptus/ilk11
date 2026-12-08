@@ -9,6 +9,13 @@ export type Stint = {
   goals: number
   assists: number
   minutes: number
+  number: number | null
+  yellow: number
+  secondYellow: number
+  red: number
+  subsOn: number
+  subsOff: number
+  age: number | null
 }
 
 export type Player = { name: string; nat: string[]; pos: string }
@@ -27,7 +34,10 @@ function read<T>(file: string): T {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8")) as T
 }
 
-export function loadDataset(): Dataset {
+// Kesişim, Kariyer and Hangisi use 2000/01 onwards; İlk10 drafts pass 0 to use every season.
+export const GAMES_FROM = 2000
+
+export function loadDataset(from = GAMES_FROM): Dataset {
   const players = new Map(
     Object.entries(read<Record<string, Player>>("players.json")).map(([id, player]) => [Number(id), player])
   )
@@ -35,15 +45,25 @@ export function loadDataset(): Dataset {
     Object.entries(read<Record<string, { name: string }>>("clubs.json")).map(([id, club]) => [Number(id), club])
   )
   const raw = read<{ rows: number[][] }>("stints.json")
-  const stints = raw.rows.map(([player, season, club, apps, goals, assists, minutes]) => ({
-    player,
-    season,
-    club,
-    apps,
-    goals,
-    assists,
-    minutes,
-  }))
+  const stints = raw.rows.map(
+    ([player, season, club, apps, goals, assists, minutes, number, yellow, secondYellow, red, subsOn, subsOff, age]) => ({
+      player,
+      season,
+      club,
+      apps,
+      goals,
+      assists,
+      minutes,
+      number: number ?? null,
+      yellow: yellow ?? 0,
+      secondYellow: secondYellow ?? 0,
+      red: red ?? 0,
+      subsOn: subsOn ?? 0,
+      subsOff: subsOff ?? 0,
+      age: age ?? null,
+    })
+  )
+    .filter((stint) => stint.season >= from)
   const byPlayer = new Map<number, Stint[]>()
   for (const stint of stints) {
     const list = byPlayer.get(stint.player) ?? []
@@ -81,9 +101,12 @@ export function mainClub(stints: Stint[]): number {
   return [...apps].sort((a, b) => b[1] - a[1])[0][0]
 }
 
-export function playerHint(data: Dataset, stints: Stint[]): string {
+export function careerSpan(stints: Stint[]): string {
   const first = Math.min(...stints.map((stint) => stint.season))
   const last = Math.max(...stints.map((stint) => stint.season))
-  const span = first === last ? seasonLabel(first) : `${first}-${last + 1}`
-  return `${clubName(data, mainClub(stints))} · ${span}`
+  return first === last ? seasonLabel(first) : `${first}-${last + 1}`
+}
+
+export function playerHint(data: Dataset, stints: Stint[]): string {
+  return `${clubName(data, mainClub(stints))} · ${careerSpan(stints)}`
 }

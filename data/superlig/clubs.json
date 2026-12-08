@@ -35,6 +35,10 @@
   "name": "Trabzonspor",
   "slug": "trabzonspor"
  },
+ "518": {
+  "name": "Sarıyer",
+  "slug": "sariyer"
+ },
  "524": {
   "name": "Gaziantepspor",
   "slug": "gaziantepspor"
@@ -91,6 +95,10 @@
   "name": "Kardemir Karabükspor",
   "slug": "kardemir-karabukspor"
  },
+ "1507": {
+  "name": "Dardanelspor",
+  "slug": "canakkale-dardanel-sk"
+ },
  "1511": {
   "name": "Akçaabat Sebatspor",
   "slug": "akcaabat-sebatspor"
@@ -110,6 +118,10 @@
  "2323": {
   "name": "Orduspor",
   "slug": "orduspor"
+ },
+ "2330": {
+  "name": "Karşıyaka",
+  "slug": "karsiyaka"
  },
  "2375": {
   "name": "Altay",
@@ -135,9 +147,17 @@
   "name": "Ankaraspor",
   "slug": "ankaraspor"
  },
+ "3202": {
+  "name": "Bakırköyspor",
+  "slug": "bakirkoyspor"
+ },
  "3205": {
   "name": "Kayserispor",
   "slug": "kayserispor"
+ },
+ "3207": {
+  "name": "Boluspor",
+  "slug": "boluspor"
  },
  "3209": {
   "name": "Pendikspor",
@@ -150,6 +170,14 @@
  "3840": {
   "name": "Adana Demirspor",
   "slug": "adana-demirspor"
+ },
+ "5743": {
+  "name": "Şekerspor",
+  "slug": "turan-spor"
+ },
+ "5745": {
+  "name": "Zeytinburnuspor",
+  "slug": "zeytinburnuspor"
  },
  "6646": {
   "name": "Fatih Karagümrük",
@@ -191,6 +219,10 @@
   "name": "Amed SK",
   "slug": "amed-sk"
  },
+ "12452": {
+  "name": "Kahramanmaraşspor",
+  "slug": "kahramanmarasspor"
+ },
  "19771": {
   "name": "Akhisarspor",
   "slug": "akhisarspor"
@@ -202,6 +234,10 @@
  "20698": {
   "name": "Balıkesirspor",
   "slug": "balikesirspor"
+ },
+ "23766": {
+  "name": "Petrol Ofisi",
+  "slug": "petrolofisi"
  },
  "24245": {
   "name": "Ümraniyespor",
@@ -215,8 +251,20 @@
   "name": "Erzurumspor FK",
   "slug": "buyuksehir-belediye-erzurumspor"
  },
+ "40181": {
+  "name": "Vanspor",
+  "slug": "vanspor"
+ },
  "44006": {
   "name": "Bodrum FK",
   "slug": "bodrumspor"
+ },
+ "45132": {
+  "name": "Zonguldakspor",
+  "slug": "fener-spor"
+ },
+ "45468": {
+  "name": "Aydınspor",
+  "slug": "aydinspor"
  }
 }

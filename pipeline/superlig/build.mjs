@@ -12,6 +12,13 @@ const OUT = path.resolve(process.env.SUPERLIG_OUT ?? "data/superlig")
 // Display names where Transfermarkt drops Turkish letters or uses an old name.
 const CLUB_NAMES = {
   126: "Çaykur Rizespor",
+  518: "Sarıyer",
+  2330: "Karşıyaka",
+  3202: "Bakırköyspor",
+  5743: "Şekerspor",
+  12452: "Kahramanmaraşspor",
+  23766: "Petrol Ofisi",
+  45468: "Aydınspor",
   740: "Yimpaş Yozgatspor",
   820: "Gençlerbirliği",
   825: "Eskişehirspor",
@@ -88,10 +95,15 @@ export function parseClub(html) {
       position,
       nat,
       number: int($(cells[0]).text()) || null,
+      age: int($(cells[2]).text()) || null,
       apps: stat(5),
       goals: stat(6),
       assists: stat(7),
+      yellow: stat(8),
+      secondYellow: stat(9),
+      red: stat(10),
       subsOn: stat(11),
+      subsOff: stat(12),
       minutes: unused ? 0 : int($(cells[cells.length - 1]).text()),
     })
   })
@@ -146,6 +158,12 @@ async function main() {
             player.assists,
             player.minutes,
             player.number,
+            player.yellow,
+            player.secondYellow,
+            player.red,
+            player.subsOn,
+            player.subsOff,
+            player.age,
           ])
         }
       }
@@ -172,7 +190,7 @@ async function main() {
   await fs.writeFile(path.join(OUT, "players.json"), `${JSON.stringify(playerList)}\n`)
   await fs.writeFile(
     path.join(OUT, "stints.json"),
-    `{"fields":["player","season","club","apps","goals","assists","minutes","number"],"rows":[\n${stints
+    `{"fields":["player","season","club","apps","goals","assists","minutes","number","yellow","secondYellow","red","subsOn","subsOff","age"],"rows":[\n${stints
       .map((stint) => JSON.stringify(stint))
       .join(",\n")}\n]}\n`
   )

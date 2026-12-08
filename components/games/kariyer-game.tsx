@@ -22,7 +22,7 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 const RULES = [
   "Süper Lig kariyerinden oyuncuyu bul.",
   "Her yanlış tahminde yeni bir ipucu açılır: önce sıradaki kulüp, sonra mevki ve uyruk.",
-  "Sadece Süper Lig kulüpleri gösterilir.",
+  "Süper Lig dışındaki yıllar yurt dışı, alt lig, sakat veya emekli olarak yazılır.",
   `${KARIYER_GUESSES} hakkın var.`,
 ]
 
@@ -48,26 +48,42 @@ export function KariyerGame() {
       {puzzle && (
         <>
           <div className="glass rounded-2xl overflow-hidden">
-            {puzzle.rows.map((row, index) => (
-              <div
-                key={`${row.from}-${row.club}`}
-                className={`flex items-center gap-3 px-3 py-2.5 ${index > 0 ? "border-t border-white/5" : ""}`}
-              >
-                <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-400">
-                  {row.from}–{row.to}
-                </span>
-                {index < revealed ? (
-                  <>
-                    <span className="flex-1 font-bold text-white truncate">{row.club}</span>
-                    <span className="text-xs text-slate-300 flex-shrink-0">
-                      {row.apps} maç · {row.goals} gol
-                    </span>
-                  </>
-                ) : (
-                  <span className="flex-1 h-4 rounded bg-slate-700/60" />
-                )}
-              </div>
-            ))}
+            {[
+              ...puzzle.rows.map((row, index) => ({ from: row.from, row, index })),
+              ...(puzzle.gaps ?? []).map((gap) => ({ from: gap.from, gap })),
+            ]
+              .sort((a, b) => a.from - b.from)
+              .map((item, position) => (
+                <div
+                  key={"row" in item ? `${item.from}-${item.row.club}` : `gap-${item.from}`}
+                  className={`flex items-center gap-3 px-3 py-2.5 ${position > 0 ? "border-t border-white/5" : ""}`}
+                >
+                  {"row" in item ? (
+                    <>
+                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-400">
+                        {item.row.from}–{item.row.to}
+                      </span>
+                      {item.index < revealed ? (
+                        <>
+                          <span className="flex-1 font-bold text-white truncate">{item.row.club}</span>
+                          <span className="text-xs text-slate-300 flex-shrink-0">
+                            {item.row.apps} maç · {item.row.goals} gol
+                          </span>
+                        </>
+                      ) : (
+                        <span className="flex-1 h-4 rounded bg-slate-700/60" />
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-500">
+                        {item.gap.from}–{item.gap.to}
+                      </span>
+                      <span className="flex-1 text-sm italic text-slate-400">{item.gap.reason}</span>
+                    </>
+                  )}
+                </div>
+              ))}
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-sm">

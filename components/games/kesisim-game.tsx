@@ -83,14 +83,14 @@ export function KesisimGame() {
                     <button
                       key={colClub.id}
                       type="button"
-                      disabled={finished || Boolean(cell)}
+                      disabled={!finished && Boolean(cell)}
                       onClick={() => {
                         setSelected(isSelected ? null : index)
                         setMessage(null)
                       }}
                       className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center text-center transition-colors ${
                         cell
-                          ? "bg-emerald-600/70 border-emerald-400/50"
+                          ? `bg-emerald-600/70 ${isSelected ? "border-sky-300" : "border-emerald-400/50"}`
                           : isSelected
                             ? "bg-sky-700/60 border-sky-300/70"
                             : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
@@ -118,11 +118,34 @@ export function KesisimGame() {
               <p className="text-xs text-slate-400 text-center">
                 {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
               </p>
-              <PlayerSearch onSelect={guess} autoFocus />
+              <PlayerSearch onSelect={guess} hints="years" autoFocus />
             </div>
           )}
           {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}
           {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+
+          {finished && selected === null && <p className="text-sm text-slate-400 text-center">Oyuncuları görmek için bir kutu seç.</p>}
+          {finished && selected !== null && (
+            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 flex flex-col gap-2">
+              <p className="text-xs text-slate-400 text-center">
+                {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name} · {puzzle.answers[selected].length} oyuncu
+              </p>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 max-h-60 overflow-y-auto text-sm">
+                {puzzle.answers[selected]
+                  .map((id) => ({ id, name: names.get(id) ?? "" }))
+                  .filter((player) => player.name)
+                  .sort((a, b) => a.name.localeCompare(b.name, "tr"))
+                  .map((player) => (
+                    <li
+                      key={player.id}
+                      className={state.cells[selected]?.player === player.id ? "font-bold text-emerald-300" : "text-slate-200"}
+                    >
+                      {player.name}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
 
           {finished && daily && (
             <ResultPanel

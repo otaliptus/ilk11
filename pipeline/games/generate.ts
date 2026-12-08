@@ -1,6 +1,6 @@
-import type { HangisiRound, HangisiSide, KariyerPuzzle, KariyerRow } from "@/lib/games/types"
+import type { HangisiRound, HangisiSide, KariyerGap, KariyerPuzzle, KariyerRow } from "@/lib/games/types"
 import { seededRandom, shuffle } from "@/lib/games/rng"
-import { type Dataset, type Stint, clubName, playerHint, seasonLabel, totals } from "./dataset"
+import { type Dataset, type Stint, clubName, seasonLabel, totals } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
 
 const BIG_FOUR = [141, 36, 114, 449]
@@ -110,6 +110,65 @@ function careerRows(data: Dataset, stints: Stint[]): KariyerRow[] | null {
   return rows
 }
 
+export type CareerMove = { date: string; club: number; name: string; turkish: boolean; special: boolean }
+export type CareerInjury = { from: string; until: string }
+export type Career = { moves: CareerMove[]; injuries?: CareerInjury[] }
+
+const YOUTH = /\b(U\d{2}|Yth\.?|Youth|Jgd\.?|II|B)$/i
+
+// Where the player was on a given date, from Transfermarkt's transfer history.
+function clubAt(career: Career, date: string): CareerMove | null {
+  let found: CareerMove | null = null
+  for (const move of career.moves) if (move.date <= date) found = move
+  return found
+}
+
+function injuredDays(career: Career, season: number): number {
+  const start = Date.parse(`${season}-07-01`)
+  const end = Date.parse(`${season + 1}-06-30`)
+  let days = 0
+  for (const injury of career.injuries ?? []) {
+    const from = Math.max(start, Date.parse(injury.from))
+    const until = Math.min(end, Date.parse(injury.until || `${season + 1}-06-30`))
+    if (until > from) days += (until - from) / 86_400_000
+  }
+  return days
+}
+
+export type GapNeed = "injuries"
+
+// Seasons with no Süper Lig appearance between two rows, labelled from the transfer history.
+// Returns "injuries" when a gap was spent at a Süper Lig club and the injury history is needed.
+export function kariyerGaps(rows: KariyerRow[], career: Career, leagueClubs: Map<number, Set<number>>): KariyerGap[] | GapNeed {
+  const gaps: KariyerGap[] = []
+  let covered = rows[0]?.from ?? 0
+  for (const row of rows) {
+    if (row.from > covered) {
+      const reasons: string[] = []
+      const counts = new Map<string, number>()
+      for (let season = covered; season < row.from; season += 1) {
+        for (const date of [`${season}-10-01`, `${season + 1}-03-01`]) {
+          const move = clubAt(career, date)
+          let reason = "Takımsız"
+          if (move?.special) reason = /retired/i.test(move.name) ? "Emekli" : "Takımsız"
+          else if (move && !move.turkish) reason = "Yurt dışı"
+          else if (move && (leagueClubs.get(season)?.has(move.club) || YOUTH.test(move.name))) {
+            if (!career.injuries) return "injuries"
+            reason = injuredDays(career, season) >= 120 ? "Sakat" : "Forma giymedi"
+          } else if (move) reason = "Alt lig"
+          if (!reasons.includes(reason)) reasons.push(reason)
+          counts.set(reason, (counts.get(reason) ?? 0) + 1)
+        }
+      }
+      // The reason that covers most of the gap; several when they cover it equally.
+      const most = Math.max(...counts.values())
+      gaps.push({ from: covered, to: row.from, reason: reasons.filter((reason) => counts.get(reason) === most).join(" · ") })
+    }
+    covered = Math.max(covered, row.to)
+  }
+  return gaps
+}
+
 export function kariyerPuzzle(data: Dataset, playerId: number): KariyerPuzzle | null {
   const player = data.players.get(playerId)
   const stints = data.byPlayer.get(playerId)
@@ -129,7 +188,7 @@ export function kariyerCandidates(data: Dataset, current: number): number[] {
   const candidates: number[] = []
   for (const [player, stints] of data.byPlayer) {
     const seasons = stints.map((stint) => stint.season)
-    if (Math.min(...seasons) < 2001 || Math.max(...seasons) >= current) continue
+    if (Math.min(...seasons) <= data.seasons[0] || Math.max(...seasons) >= current) continue
     if (new Set(stints.map((stint) => stint.club)).size < 2) continue
     if (totals(stints).apps < 80) continue
     const puzzle = kariyerPuzzle(data, player)
@@ -162,12 +221,17 @@ export type HangisiPools = {
   careerApps: HangisiItem[]
 }
 
+// The Hangisi rules text says totals start in 2000/01.
+const HANGISI_FROM = 2000
+
 export function hangisiPools(data: Dataset, current: number): HangisiPools {
   const seasonGoals = new Map<number, HangisiItem[]>()
   const careerGoals: HangisiItem[] = []
   const careerApps: HangisiItem[] = []
 
-  for (const [player, stints] of data.byPlayer) {
+  for (const [player, all] of data.byPlayer) {
+    const stints = all.filter((stint) => stint.season >= HANGISI_FROM)
+    if (stints.length === 0) continue
     const bySeason = new Map<number, Stint[]>()
     for (const stint of stints) bySeason.set(stint.season, [...(bySeason.get(stint.season) ?? []), stint])
     for (const [season, list] of bySeason) {
@@ -178,7 +242,7 @@ export function hangisiPools(data: Dataset, current: number): HangisiPools {
       items.push({
         player,
         value: goals,
-        detail: list.map((stint) => clubName(data, stint.club)).join(" / "),
+        detail: "",
         key: `s${season}`,
       })
       seasonGoals.set(season, items)
@@ -187,7 +251,7 @@ export function hangisiPools(data: Dataset, current: number): HangisiPools {
     const seasons = stints.map((stint) => stint.season)
     if (Math.min(...seasons) < 2001 || Math.max(...seasons) >= current) continue
     const sum = totals(stints)
-    const detail = playerHint(data, stints)
+    const detail = ""
     if (sum.goals >= 15) careerGoals.push({ player, value: sum.goals, detail, key: "goals" })
     if (sum.apps >= 100) careerApps.push({ player, value: sum.apps, detail, key: "apps" })
   }

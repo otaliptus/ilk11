@@ -60,6 +60,7 @@ emit("kesisim", load<KesisimEntry>("kesisim"), (entry, dateKey) => {
 
 emit("kariyer", load<KariyerPuzzle>("kariyer"), (entry, dateKey) => {
   if (!data.players.has(entry.player)) errors.push(`kariyer ${dateKey}: unknown player ${entry.player}`)
+  if (dateKey >= today && !entry.gaps) errors.push(`kariyer ${dateKey}: no gaps; run npm run games:kariyer-gaps`)
   return entry
 })
 

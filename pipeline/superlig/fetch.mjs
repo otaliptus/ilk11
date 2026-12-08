@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Downloads Süper Lig tables and club league stats from Transfermarkt into pipeline/.cache.
-// Usage: node pipeline/superlig/fetch.mjs [--from 2000] [--to 2026] [--refresh 2026]
+// Usage: node pipeline/superlig/fetch.mjs [--from 1985] [--to 2026] [--refresh 2026]
 
 import fs from "node:fs/promises"
 import path from "node:path"
@@ -17,7 +17,7 @@ function option(name, fallback) {
   return index >= 0 ? process.argv[index + 1] : fallback
 }
 
-const from = Number(option("--from", "2000"))
+const from = Number(option("--from", "1985"))
 const to = Number(option("--to", "2026"))
 const refresh = new Set(String(option("--refresh", "")).split(",").filter(Boolean).map(Number))
 

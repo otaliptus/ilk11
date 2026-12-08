@@ -11,10 +11,14 @@ export type KesisimPuzzle = {
 
 export type KariyerRow = { from: number; to: number; club: string; apps: number; goals: number }
 
+// Seasons between two Süper Lig rows, with where the player was: "Yurt dışı", "Alt lig", "Sakat", ...
+export type KariyerGap = { from: number; to: number; reason: string }
+
 export type KariyerPuzzle = {
   player: number
   name: string
   rows: KariyerRow[]
+  gaps?: KariyerGap[]
   position: string
   nationality: string
 }
