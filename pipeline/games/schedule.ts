@@ -4,8 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
-import type { FazlalikPuzzle } from "@/lib/games/types"
+import type { FazlalikPuzzle, HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
@@ -17,6 +16,7 @@ import {
   kariyerCandidates,
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
+import { generateKac, kacPool, readKacSources } from "./kac"
 import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 import { type SiralaPuzzle, planSirala, readTables, siralaCandidates } from "./sirala"
@@ -91,4 +91,11 @@ let siralaPlan: Record<string, SiralaPuzzle> | null = null
 extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
   siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
   return siralaPlan[dateKey]
+})
+
+const kac = kacPool(readKacSources(today))
+console.log(`[schedule] kac pool: ${kac.length}`)
+extend<KacPuzzle>("kac", (dateKey, schedule) => {
+  const used = new Set(Object.values(schedule.days).flatMap((entry) => entry.questions.map((question) => question.id)))
+  return { questions: generateKac(dateKey, kac, used) }
 })

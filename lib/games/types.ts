@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac"
 
 export type ClubRef = { id: number; name: string }
 
@@ -70,6 +70,11 @@ export type SiralaClub = { id: number; name: string; pos: number; pts: number }
 // Clubs in alphabetical order; pos and pts are from the season's final table.
 export type SiralaPuzzle = { season: number; clubs: SiralaClub[] }
 
+// id starts with the kind: club, player, career, season, transfer, derby, shared or coach
+export type KacQuestion = { id: string; text: string; detail: string; answer: number; unit: string }
+
+export type KacPuzzle = { questions: KacQuestion[] }
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
@@ -78,6 +83,7 @@ export type PuzzleByGame = {
   kopru: KopruPuzzle
   fazlalik: FazlalikPuzzle
   sirala: SiralaPuzzle
+  kac: KacPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {
