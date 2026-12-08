@@ -1,0 +1,9461 @@
+{
+ "start": "2026-12-08",
+ "days": {
+  "2026-12-08": {
+   "player": 21488,
+   "name": "Tita",
+   "first": 2004,
+   "last": 2015,
+   "goals": 58,
+   "apps": 328,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2026-12-09": {
+   "player": 35537,
+   "name": "Felipe Melo",
+   "first": 2011,
+   "last": 2015,
+   "goals": 13,
+   "apps": 108,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2026-12-10": {
+   "player": 55605,
+   "name": "Hasan Ali Kaldırım",
+   "first": 2009,
+   "last": 2024,
+   "goals": 7,
+   "apps": 345,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2026-12-11": {
+   "player": 380415,
+   "name": "Henry Onyekuru",
+   "first": 2018,
+   "last": 2025,
+   "goals": 28,
+   "apps": 100,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    }
+   ]
+  },
+  "2026-12-12": {
+   "player": 181380,
+   "name": "Arthur Masuaku",
+   "first": 2022,
+   "last": 2024,
+   "goals": 2,
+   "apps": 82,
+   "nat": "Demokratik Kongo",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2026-12-13": {
+   "player": 204176,
+   "name": "Taylan Antalyalı",
+   "first": 2014,
+   "last": 2025,
+   "goals": 14,
+   "apps": 221,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 44006,
+     "name": "Bodrum FK"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2026-12-14": {
+   "player": 1081,
+   "name": "Souleymane Youla",
+   "first": 2001,
+   "last": 2009,
+   "goals": 69,
+   "apps": 183,
+   "nat": "Gine",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    }
+   ]
+  },
+  "2026-12-15": {
+   "player": 16816,
+   "name": "Tolga Zengin",
+   "first": 2005,
+   "last": 2018,
+   "goals": 0,
+   "apps": 191,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2026-12-16": {
+   "player": 369316,
+   "name": "Ferdi Kadıoğlu",
+   "first": 2019,
+   "last": 2024,
+   "goals": 11,
+   "apps": 148,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2026-12-17": {
+   "player": 39724,
+   "name": "Mehmet Ekici",
+   "first": 2014,
+   "last": 2019,
+   "goals": 19,
+   "apps": 100,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2026-12-18": {
+   "player": 10143,
+   "name": "Umut Bulut",
+   "first": 2001,
+   "last": 2020,
+   "goals": 163,
+   "apps": 515,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2026-12-19": {
+   "player": 10298,
+   "name": "Saša Ilić",
+   "first": 2005,
+   "last": 2006,
+   "goals": 22,
+   "apps": 59,
+   "nat": "Sırbistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2026-12-20": {
+   "player": 291739,
+   "name": "Milot Rashica",
+   "first": 2022,
+   "last": 2025,
+   "goals": 13,
+   "apps": 108,
+   "nat": "Kosova",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2026-12-21": {
+   "player": 44608,
+   "name": "Cem Can",
+   "first": 2003,
+   "last": 2015,
+   "goals": 6,
+   "apps": 344,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2026-12-22": {
+   "player": 45671,
+   "name": "Cenk Tosun",
+   "first": 2010,
+   "last": 2025,
+   "goals": 106,
+   "apps": 302,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2026-12-23": {
+   "player": 10471,
+   "name": "Luiz Gustavo",
+   "first": 2019,
+   "last": 2021,
+   "goals": 5,
+   "apps": 84,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2026-12-24": {
+   "player": 26936,
+   "name": "Tomas Sivok",
+   "first": 2008,
+   "last": 2016,
+   "goals": 17,
+   "apps": 199,
+   "nat": "Çekya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2026-12-25": {
+   "player": 82130,
+   "name": "Gökhan Töre",
+   "first": 2013,
+   "last": 2023,
+   "goals": 17,
+   "apps": 149,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2026-12-26": {
+   "player": 318077,
+   "name": "Lucas Torreira",
+   "first": 2022,
+   "last": 2025,
+   "goals": 9,
+   "apps": 128,
+   "nat": "Uruguay",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2026-12-27": {
+   "player": 7319,
+   "name": "Egemen Korkmaz",
+   "first": 2001,
+   "last": 2018,
+   "goals": 14,
+   "apps": 285,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    }
+   ]
+  },
+  "2026-12-28": {
+   "player": 37934,
+   "name": "Hugo Rodallega",
+   "first": 2015,
+   "last": 2020,
+   "goals": 69,
+   "apps": 190,
+   "nat": "Kolombiya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    }
+   ]
+  },
+  "2026-12-29": {
+   "player": 74641,
+   "name": "İsmail Köybaşı",
+   "first": 2007,
+   "last": 2025,
+   "goals": 9,
+   "apps": 236,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2026-12-30": {
+   "player": 16101,
+   "name": "Atiba Hutchinson",
+   "first": 2013,
+   "last": 2022,
+   "goals": 24,
+   "apps": 270,
+   "nat": "Kanada",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2026-12-31": {
+   "player": 29387,
+   "name": "Hasan Kabze",
+   "first": 2004,
+   "last": 2015,
+   "goals": 39,
+   "apps": 168,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    }
+   ]
+  },
+  "2027-01-01": {
+   "player": 216662,
+   "name": "Deniz Türüç",
+   "first": 2015,
+   "last": 2025,
+   "goals": 47,
+   "apps": 337,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-01-02": {
+   "player": 55382,
+   "name": "Cristian",
+   "first": 2009,
+   "last": 2013,
+   "goals": 18,
+   "apps": 133,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-03": {
+   "player": 38414,
+   "name": "Ryan Donk",
+   "first": 2013,
+   "last": 2022,
+   "goals": 21,
+   "apps": 234,
+   "nat": "Surinam",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-01-04": {
+   "player": 16058,
+   "name": "Serkan Kırıntılı",
+   "first": 2003,
+   "last": 2022,
+   "goals": 0,
+   "apps": 385,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 6,
+     "name": "Adanaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 24245,
+     "name": "Ümraniyespor"
+    }
+   ]
+  },
+  "2027-01-05": {
+   "player": 179184,
+   "name": "Michy Batshuayi",
+   "first": 2021,
+   "last": 2024,
+   "goals": 43,
+   "apps": 97,
+   "nat": "Belçika",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-01-06": {
+   "player": 77710,
+   "name": "Necip Uysal",
+   "first": 2009,
+   "last": 2025,
+   "goals": 4,
+   "apps": 336,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-01-07": {
+   "player": 110695,
+   "name": "Ömer Ali Şahiner",
+   "first": 2013,
+   "last": 2025,
+   "goals": 35,
+   "apps": 356,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-01-08": {
+   "player": 234189,
+   "name": "Trezeguet",
+   "first": 2017,
+   "last": 2024,
+   "goals": 49,
+   "apps": 132,
+   "nat": "Mısır",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-01-09": {
+   "player": 3520,
+   "name": "Pierre van Hooijdonk",
+   "first": 2003,
+   "last": 2004,
+   "goals": 32,
+   "apps": 53,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-10": {
+   "player": 44402,
+   "name": "Mehmet Topal",
+   "first": 2006,
+   "last": 2021,
+   "goals": 20,
+   "apps": 345,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-01-11": {
+   "player": 157993,
+   "name": "Caner Osmanpaşa",
+   "first": 2013,
+   "last": 2023,
+   "goals": 8,
+   "apps": 305,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-01-12": {
+   "player": 433049,
+   "name": "Youssef En-Nesyri",
+   "first": 2024,
+   "last": 2025,
+   "goals": 27,
+   "apps": 50,
+   "nat": "Fas",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-13": {
+   "player": 278654,
+   "name": "Emre Akbaba",
+   "first": 2015,
+   "last": 2025,
+   "goals": 66,
+   "apps": 289,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-01-14": {
+   "player": 7041,
+   "name": "Servet Çetin",
+   "first": 2001,
+   "last": 2015,
+   "goals": 24,
+   "apps": 339,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-01-15": {
+   "player": 36200,
+   "name": "Olcay Şahan",
+   "first": 2012,
+   "last": 2020,
+   "goals": 42,
+   "apps": 244,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2027-01-16": {
+   "player": 40500,
+   "name": "Gustavo Colman",
+   "first": 2008,
+   "last": 2013,
+   "goals": 19,
+   "apps": 152,
+   "nat": "Arjantin",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-01-17": {
+   "player": 7237,
+   "name": "Sabri Sarıoğlu",
+   "first": 2002,
+   "last": 2017,
+   "goals": 14,
+   "apps": 383,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2027-01-18": {
+   "player": 396908,
+   "name": "Yunus Akgün",
+   "first": 2018,
+   "last": 2025,
+   "goals": 24,
+   "apps": 134,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    }
+   ]
+  },
+  "2027-01-19": {
+   "player": 54177,
+   "name": "Mahmut Tekdemir",
+   "first": 2007,
+   "last": 2023,
+   "goals": 16,
+   "apps": 392,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-01-20": {
+   "player": 51894,
+   "name": "Mert Günok",
+   "first": 2010,
+   "last": 2025,
+   "goals": 0,
+   "apps": 237,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-01-21": {
+   "player": 80059,
+   "name": "Serdar Dursun",
+   "first": 2021,
+   "last": 2025,
+   "goals": 28,
+   "apps": 122,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    }
+   ]
+  },
+  "2027-01-22": {
+   "player": 7152,
+   "name": "Yalçın Ayhan",
+   "first": 2001,
+   "last": 2019,
+   "goals": 23,
+   "apps": 392,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-01-23": {
+   "player": 45865,
+   "name": "Óscar Cardozo",
+   "first": 2014,
+   "last": 2015,
+   "goals": 25,
+   "apps": 50,
+   "nat": "Paraguay",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-01-24": {
+   "player": 162571,
+   "name": "Anastasios Bakasetas",
+   "first": 2019,
+   "last": 2023,
+   "goals": 43,
+   "apps": 151,
+   "nat": "Yunanistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-01-25": {
+   "player": 44996,
+   "name": "Serdar Aziz",
+   "first": 2008,
+   "last": 2023,
+   "goals": 20,
+   "apps": 286,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-26": {
+   "player": 238055,
+   "name": "Rafa Silva",
+   "first": 2024,
+   "last": 2025,
+   "goals": 17,
+   "apps": 45,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-01-27": {
+   "player": 17140,
+   "name": "Mehmet Topuz",
+   "first": 2004,
+   "last": 2015,
+   "goals": 40,
+   "apps": 304,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-28": {
+   "player": 117586,
+   "name": "Ömer Bayram",
+   "first": 2012,
+   "last": 2021,
+   "goals": 4,
+   "apps": 239,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-01-29": {
+   "player": 34987,
+   "name": "Burak Yılmaz",
+   "first": 2006,
+   "last": 2019,
+   "goals": 187,
+   "apps": 323,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-01-30": {
+   "player": 149829,
+   "name": "Miha Zajc",
+   "first": 2018,
+   "last": 2023,
+   "goals": 15,
+   "apps": 86,
+   "nat": "Slovenya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-01-31": {
+   "player": 7072,
+   "name": "Mustafa Keçeli",
+   "first": 2002,
+   "last": 2012,
+   "goals": 6,
+   "apps": 269,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-02-01": {
+   "player": 46658,
+   "name": "Bogdan Stancu",
+   "first": 2010,
+   "last": 2020,
+   "goals": 85,
+   "apps": 264,
+   "nat": "Romanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-02-02": {
+   "player": 3499,
+   "name": "Shabani Nonda",
+   "first": 2007,
+   "last": 2009,
+   "goals": 22,
+   "apps": 61,
+   "nat": "Demokratik Kongo",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-02-03": {
+   "player": 469787,
+   "name": "Berkan Kutlu",
+   "first": 2020,
+   "last": 2025,
+   "goals": 7,
+   "apps": 162,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-02-04": {
+   "player": 7264,
+   "name": "İbrahim Toraman",
+   "first": 2001,
+   "last": 2014,
+   "goals": 29,
+   "apps": 330,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-02-05": {
+   "player": 58088,
+   "name": "Fernando Muslera",
+   "first": 2011,
+   "last": 2024,
+   "goals": 2,
+   "apps": 437,
+   "nat": "Uruguay",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-02-06": {
+   "player": 208848,
+   "name": "Emre Kılınç",
+   "first": 2017,
+   "last": 2025,
+   "goals": 34,
+   "apps": 264,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    }
+   ]
+  },
+  "2027-02-07": {
+   "player": 37216,
+   "name": "Ceyhun Gülselam",
+   "first": 2008,
+   "last": 2021,
+   "goals": 14,
+   "apps": 274,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 2375,
+     "name": "Altay"
+    }
+   ]
+  },
+  "2027-02-08": {
+   "player": 45624,
+   "name": "Aurélien Chedjou",
+   "first": 2013,
+   "last": 2019,
+   "goals": 9,
+   "apps": 110,
+   "nat": "Kamerun",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-02-09": {
+   "player": 15821,
+   "name": "Mert Nobre",
+   "first": 2003,
+   "last": 2013,
+   "goals": 109,
+   "apps": 291,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-02-10": {
+   "player": 386726,
+   "name": "Yusuf Yazıcı",
+   "first": 2015,
+   "last": 2022,
+   "goals": 23,
+   "apps": 100,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-02-11": {
+   "player": 99186,
+   "name": "Alper Potuk",
+   "first": 2008,
+   "last": 2021,
+   "goals": 19,
+   "apps": 299,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-02-12": {
+   "player": 358948,
+   "name": "Bright Osayi-Samuel",
+   "first": 2020,
+   "last": 2024,
+   "goals": 6,
+   "apps": 120,
+   "nat": "Nijerya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-02-13": {
+   "player": 16135,
+   "name": "Ryan Babel",
+   "first": 2013,
+   "last": 2021,
+   "goals": 51,
+   "apps": 197,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-02-14": {
+   "player": 7444,
+   "name": "Bilal Kısa",
+   "first": 2002,
+   "last": 2018,
+   "goals": 32,
+   "apps": 313,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 1264,
+     "name": "Malatyaspor"
+    },
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-02-15": {
+   "player": 55839,
+   "name": "Giray Kaçar",
+   "first": 2007,
+   "last": 2014,
+   "goals": 8,
+   "apps": 186,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10483,
+     "name": "Gençlerbirliği OFTAŞ"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-02-16": {
+   "player": 34870,
+   "name": "Roberto Soldado",
+   "first": 2017,
+   "last": 2018,
+   "goals": 15,
+   "apps": 47,
+   "nat": "İspanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-02-17": {
+   "player": 16791,
+   "name": "Manuel Fernandes",
+   "first": 2010,
+   "last": 2021,
+   "goals": 15,
+   "apps": 102,
+   "nat": "Portekiz",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-02-18": {
+   "player": 21480,
+   "name": "Wederson",
+   "first": 2004,
+   "last": 2015,
+   "goals": 37,
+   "apps": 330,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-02-19": {
+   "player": 541537,
+   "name": "Barış Alper Yılmaz",
+   "first": 2021,
+   "last": 2025,
+   "goals": 30,
+   "apps": 141,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-02-20": {
+   "player": 32380,
+   "name": "Kadir Bekmezci",
+   "first": 2007,
+   "last": 2015,
+   "goals": 6,
+   "apps": 253,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 10483,
+     "name": "Hacettepe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-02-21": {
+   "player": 52979,
+   "name": "Paulo Henrique",
+   "first": 2011,
+   "last": 2017,
+   "goals": 25,
+   "apps": 101,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    }
+   ]
+  },
+  "2027-02-22": {
+   "player": 46083,
+   "name": "Domagoj Vida",
+   "first": 2017,
+   "last": 2021,
+   "goals": 15,
+   "apps": 137,
+   "nat": "Hırvatistan",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-02-23": {
+   "player": 6862,
+   "name": "Óscar Córdoba",
+   "first": 2002,
+   "last": 2006,
+   "goals": 0,
+   "apps": 131,
+   "nat": "Kolombiya",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-02-24": {
+   "player": 90959,
+   "name": "Musa Çağıran",
+   "first": 2010,
+   "last": 2023,
+   "goals": 25,
+   "apps": 261,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    }
+   ]
+  },
+  "2027-02-25": {
+   "player": 33958,
+   "name": "Burhan Eşer",
+   "first": 2005,
+   "last": 2015,
+   "goals": 41,
+   "apps": 270,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 845,
+     "name": "Diyarbakırspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-02-26": {
+   "player": 439022,
+   "name": "Marcão",
+   "first": 2018,
+   "last": 2021,
+   "goals": 0,
+   "apps": 106,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-02-27": {
+   "player": 17123,
+   "name": "İbrahim Akın",
+   "first": 2002,
+   "last": 2015,
+   "goals": 45,
+   "apps": 250,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2375,
+     "name": "Altay"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-02-28": {
+   "player": 337800,
+   "name": "Gedson Fernandes",
+   "first": 2020,
+   "last": 2024,
+   "goals": 16,
+   "apps": 124,
+   "nat": "Portekiz",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-03-01": {
+   "player": 110686,
+   "name": "Kamil Ahmet Çörekçi",
+   "first": 2010,
+   "last": 2025,
+   "goals": 0,
+   "apps": 257,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2750,
+     "name": "Bucaspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-03-02": {
+   "player": 3216,
+   "name": "Milan Baros",
+   "first": 2008,
+   "last": 2013,
+   "goals": 50,
+   "apps": 101,
+   "nat": "Çekya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-03-03": {
+   "player": 18537,
+   "name": "Alex",
+   "first": 2004,
+   "last": 2012,
+   "goals": 136,
+   "apps": 241,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-04": {
+   "player": 163053,
+   "name": "Mame Thiam",
+   "first": 2019,
+   "last": 2025,
+   "goals": 70,
+   "apps": 188,
+   "nat": "Senegal",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 3209,
+     "name": "Pendikspor"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-03-05": {
+   "player": 172163,
+   "name": "Uğur Çiftçi",
+   "first": 2013,
+   "last": 2024,
+   "goals": 7,
+   "apps": 331,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-03-06": {
+   "player": 320748,
+   "name": "Sebastian Szymański",
+   "first": 2023,
+   "last": 2025,
+   "goals": 14,
+   "apps": 86,
+   "nat": "Polonya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-07": {
+   "player": 3413,
+   "name": "Rodrigo Tello",
+   "first": 2007,
+   "last": 2013,
+   "goals": 20,
+   "apps": 174,
+   "nat": "Şili",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    }
+   ]
+  },
+  "2027-03-08": {
+   "player": 7277,
+   "name": "Fabio Luciano",
+   "first": 2003,
+   "last": 2005,
+   "goals": 11,
+   "apps": 90,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-09": {
+   "player": 177031,
+   "name": "Emrah Başsan",
+   "first": 2011,
+   "last": 2024,
+   "goals": 30,
+   "apps": 287,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-03-10": {
+   "player": 306462,
+   "name": "Mert Hakan Yandaş",
+   "first": 2017,
+   "last": 2024,
+   "goals": 13,
+   "apps": 165,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-11": {
+   "player": 39333,
+   "name": "Caner Erkin",
+   "first": 2005,
+   "last": 2024,
+   "goals": 20,
+   "apps": 408,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-03-12": {
+   "player": 6100,
+   "name": "Faryd Mondragón",
+   "first": 2001,
+   "last": 2006,
+   "goals": 0,
+   "apps": 185,
+   "nat": "Kolombiya",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-03-13": {
+   "player": 196524,
+   "name": "Sinan Gümüş",
+   "first": 2014,
+   "last": 2024,
+   "goals": 27,
+   "apps": 126,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-03-14": {
+   "player": 32844,
+   "name": "Barış Özbek",
+   "first": 2007,
+   "last": 2015,
+   "goals": 7,
+   "apps": 104,
+   "nat": "Almanya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-03-15": {
+   "player": 272855,
+   "name": "Paul Onuachu",
+   "first": 2023,
+   "last": 2025,
+   "goals": 37,
+   "apps": 51,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-03-16": {
+   "player": 395862,
+   "name": "Hüseyin Türkmen",
+   "first": 2017,
+   "last": 2025,
+   "goals": 0,
+   "apps": 119,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-03-17": {
+   "player": 6994,
+   "name": "Adem Koçak",
+   "first": 2001,
+   "last": 2015,
+   "goals": 7,
+   "apps": 364,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-03-18": {
+   "player": 98512,
+   "name": "Serdar Gürler",
+   "first": 2012,
+   "last": 2025,
+   "goals": 57,
+   "apps": 314,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-03-19": {
+   "player": 88374,
+   "name": "Veysel Sarı",
+   "first": 2009,
+   "last": 2025,
+   "goals": 29,
+   "apps": 443,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-03-20": {
+   "player": 175988,
+   "name": "Anthony Nwakaeme",
+   "first": 2018,
+   "last": 2025,
+   "goals": 42,
+   "apps": 155,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-03-21": {
+   "player": 7421,
+   "name": "Mehmet Aurélio",
+   "first": 2001,
+   "last": 2011,
+   "goals": 29,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-03-22": {
+   "player": 170644,
+   "name": "Ziya Erdal",
+   "first": 2010,
+   "last": 2024,
+   "goals": 6,
+   "apps": 293,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-03-23": {
+   "player": 382528,
+   "name": "Kerem Aktürkoğlu",
+   "first": 2020,
+   "last": 2025,
+   "goals": 47,
+   "apps": 167,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-24": {
+   "player": 77707,
+   "name": "Emre Çolak",
+   "first": 2009,
+   "last": 2021,
+   "goals": 10,
+   "apps": 152,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    }
+   ]
+  },
+  "2027-03-25": {
+   "player": 34161,
+   "name": "Hakan Aslantaş",
+   "first": 2004,
+   "last": 2017,
+   "goals": 2,
+   "apps": 284,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 1264,
+     "name": "Malatyaspor"
+    },
+    {
+     "id": 10483,
+     "name": "Gençlerbirliği OFTAŞ"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    }
+   ]
+  },
+  "2027-03-26": {
+   "player": 4383,
+   "name": "Johan Elmander",
+   "first": 2011,
+   "last": 2012,
+   "goals": 16,
+   "apps": 46,
+   "nat": "İsveç",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-03-27": {
+   "player": 258626,
+   "name": "Talisca",
+   "first": 2016,
+   "last": 2025,
+   "goals": 55,
+   "apps": 101,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-03-28": {
+   "player": 56386,
+   "name": "Volkan Şen",
+   "first": 2007,
+   "last": 2017,
+   "goals": 35,
+   "apps": 252,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-03-29": {
+   "player": 755,
+   "name": "Deniz Barış",
+   "first": 2002,
+   "last": 2013,
+   "goals": 9,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-03-30": {
+   "player": 77966,
+   "name": "Oğuzhan Özyakup",
+   "first": 2012,
+   "last": 2021,
+   "goals": 29,
+   "apps": 226,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-03-31": {
+   "player": 118287,
+   "name": "Rachid Ghezzal",
+   "first": 2020,
+   "last": 2024,
+   "goals": 19,
+   "apps": 127,
+   "nat": "Cezayir",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-04-01": {
+   "player": 292199,
+   "name": "Uğurcan Çakır",
+   "first": 2017,
+   "last": 2025,
+   "goals": 0,
+   "apps": 260,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-04-02": {
+   "player": 13829,
+   "name": "Diego Lugano",
+   "first": 2006,
+   "last": 2010,
+   "goals": 21,
+   "apps": 125,
+   "nat": "Uruguay",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-04-03": {
+   "player": 31867,
+   "name": "Yasin Öztekin",
+   "first": 2010,
+   "last": 2020,
+   "goals": 49,
+   "apps": 263,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-04-04": {
+   "player": 7346,
+   "name": "Uğur Boral",
+   "first": 2002,
+   "last": 2014,
+   "goals": 20,
+   "apps": 192,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-04-05": {
+   "player": 441170,
+   "name": "Valentin Rosier",
+   "first": 2020,
+   "last": 2023,
+   "goals": 3,
+   "apps": 103,
+   "nat": "Fransa",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-04-06": {
+   "player": 37736,
+   "name": "Aydın Yılmaz",
+   "first": 2005,
+   "last": 2015,
+   "goals": 4,
+   "apps": 116,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-04-07": {
+   "player": 137616,
+   "name": "Okay Yokuşlu",
+   "first": 2011,
+   "last": 2025,
+   "goals": 11,
+   "apps": 202,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-04-08": {
+   "player": 215679,
+   "name": "Georges-Kevin N'Koudou",
+   "first": 2019,
+   "last": 2022,
+   "goals": 19,
+   "apps": 94,
+   "nat": "Kamerun",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-04-09": {
+   "player": 6885,
+   "name": "Tayfun Cora",
+   "first": 2002,
+   "last": 2010,
+   "goals": 7,
+   "apps": 157,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-04-10": {
+   "player": 6910,
+   "name": "Hasan Üçüncü",
+   "first": 2001,
+   "last": 2012,
+   "goals": 3,
+   "apps": 161,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-04-11": {
+   "player": 58602,
+   "name": "Mustafa Pektemek",
+   "first": 2006,
+   "last": 2022,
+   "goals": 68,
+   "apps": 309,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2463,
+     "name": "Sakaryaspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-04-12": {
+   "player": 59333,
+   "name": "Diego Ângelo",
+   "first": 2010,
+   "last": 2020,
+   "goals": 25,
+   "apps": 294,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    }
+   ]
+  },
+  "2027-04-13": {
+   "player": 199953,
+   "name": "Caleb Ekuban",
+   "first": 2018,
+   "last": 2020,
+   "goals": 20,
+   "apps": 83,
+   "nat": "Gana",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-04-14": {
+   "player": 20137,
+   "name": "José Sosa",
+   "first": 2014,
+   "last": 2021,
+   "goals": 30,
+   "apps": 194,
+   "nat": "Arjantin",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-04-15": {
+   "player": 119031,
+   "name": "Kaan Ayhan",
+   "first": 2022,
+   "last": 2025,
+   "goals": 3,
+   "apps": 89,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-04-16": {
+   "player": 6917,
+   "name": "İbrahim Yattara",
+   "first": 2003,
+   "last": 2012,
+   "goals": 30,
+   "apps": 197,
+   "nat": "Gine",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-04-17": {
+   "player": 933,
+   "name": "Uğur İnceman",
+   "first": 2005,
+   "last": 2015,
+   "goals": 18,
+   "apps": 262,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-04-18": {
+   "player": 500091,
+   "name": "Ersin Destanoğlu",
+   "first": 2019,
+   "last": 2025,
+   "goals": 0,
+   "apps": 122,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-04-19": {
+   "player": 4188,
+   "name": "Ricardo Quaresma",
+   "first": 2010,
+   "last": 2019,
+   "goals": 25,
+   "apps": 174,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-04-20": {
+   "player": 52281,
+   "name": "Güray Vural",
+   "first": 2007,
+   "last": 2025,
+   "goals": 34,
+   "apps": 433,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2832,
+     "name": "Gaziantep FK"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-04-21": {
+   "player": 17386,
+   "name": "Hürriyet Gücer",
+   "first": 2004,
+   "last": 2015,
+   "goals": 10,
+   "apps": 303,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    }
+   ]
+  },
+  "2027-04-22": {
+   "player": 197170,
+   "name": "Djaniny",
+   "first": 2020,
+   "last": 2022,
+   "goals": 18,
+   "apps": 77,
+   "nat": "Yeşil Burun Adaları",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-04-23": {
+   "player": 291758,
+   "name": "Ahmet Oğuz",
+   "first": 2014,
+   "last": 2025,
+   "goals": 4,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    }
+   ]
+  },
+  "2027-04-24": {
+   "player": 341019,
+   "name": "Güven Yalçın",
+   "first": 2018,
+   "last": 2025,
+   "goals": 35,
+   "apps": 145,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    }
+   ]
+  },
+  "2027-04-25": {
+   "player": 8691,
+   "name": "Sedat Ağçay",
+   "first": 2003,
+   "last": 2019,
+   "goals": 12,
+   "apps": 312,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-04-26": {
+   "player": 60709,
+   "name": "Semih Kaya",
+   "first": 2008,
+   "last": 2021,
+   "goals": 6,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2027-04-27": {
+   "player": 4010,
+   "name": "Dirk Kuyt",
+   "first": 2012,
+   "last": 2014,
+   "goals": 26,
+   "apps": 95,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-04-28": {
+   "player": 73741,
+   "name": "Souza",
+   "first": 2015,
+   "last": 2023,
+   "goals": 18,
+   "apps": 182,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-04-29": {
+   "player": 6934,
+   "name": "Tuncay Şanlı",
+   "first": 2002,
+   "last": 2013,
+   "goals": 60,
+   "apps": 193,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-04-30": {
+   "player": 341429,
+   "name": "Davinson Sánchez",
+   "first": 2023,
+   "last": 2025,
+   "goals": 6,
+   "apps": 84,
+   "nat": "Kolombiya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-05-01": {
+   "player": 299,
+   "name": "Fabian Ernst",
+   "first": 2008,
+   "last": 2012,
+   "goals": 7,
+   "apps": 129,
+   "nat": "Almanya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-05-02": {
+   "player": 47543,
+   "name": "Eren Derdiyok",
+   "first": 2014,
+   "last": 2022,
+   "goals": 35,
+   "apps": 107,
+   "nat": "İsviçre",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-05-03": {
+   "player": 6887,
+   "name": "Ronaldo Guiaro",
+   "first": 2001,
+   "last": 2004,
+   "goals": 8,
+   "apps": 109,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-05-04": {
+   "player": 45001,
+   "name": "Murat Duruer",
+   "first": 2005,
+   "last": 2017,
+   "goals": 13,
+   "apps": 257,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-05-05": {
+   "player": 91945,
+   "name": "Ertuğrul Taşkıran",
+   "first": 2011,
+   "last": 2025,
+   "goals": 0,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    }
+   ]
+  },
+  "2027-05-06": {
+   "player": 15185,
+   "name": "Lukas Podolski",
+   "first": 2015,
+   "last": 2020,
+   "goals": 26,
+   "apps": 96,
+   "nat": "Almanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-05-07": {
+   "player": 422951,
+   "name": "Victor Nelsson",
+   "first": 2021,
+   "last": 2024,
+   "goals": 3,
+   "apps": 112,
+   "nat": "Danimarka",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-05-08": {
+   "player": 7087,
+   "name": "Bülent Ertuğrul",
+   "first": 2001,
+   "last": 2012,
+   "goals": 8,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    }
+   ]
+  },
+  "2027-05-09": {
+   "player": 37944,
+   "name": "Bobô",
+   "first": 2005,
+   "last": 2018,
+   "goals": 78,
+   "apps": 203,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    }
+   ]
+  },
+  "2027-05-10": {
+   "player": 9824,
+   "name": "Hugo Almeida",
+   "first": 2010,
+   "last": 2013,
+   "goals": 36,
+   "apps": 85,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-05-11": {
+   "player": 107665,
+   "name": "Filip Novak",
+   "first": 2017,
+   "last": 2021,
+   "goals": 19,
+   "apps": 112,
+   "nat": "Çekya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-12": {
+   "player": 17465,
+   "name": "Hakan Özmert",
+   "first": 2004,
+   "last": 2022,
+   "goals": 21,
+   "apps": 333,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2463,
+     "name": "Sakaryaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-05-13": {
+   "player": 109217,
+   "name": "Edin Visca",
+   "first": 2011,
+   "last": 2025,
+   "goals": 101,
+   "apps": 414,
+   "nat": "Bosna-Hersek",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-05-14": {
+   "player": 8186,
+   "name": "Dani Güiza",
+   "first": 2008,
+   "last": 2010,
+   "goals": 23,
+   "apps": 62,
+   "nat": "İspanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-15": {
+   "player": 616894,
+   "name": "Eren Elmalı",
+   "first": 2020,
+   "last": 2025,
+   "goals": 4,
+   "apps": 160,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-05-16": {
+   "player": 118022,
+   "name": "Younès Belhanda",
+   "first": 2017,
+   "last": 2023,
+   "goals": 36,
+   "apps": 165,
+   "nat": "Fas",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    }
+   ]
+  },
+  "2027-05-17": {
+   "player": 7079,
+   "name": "Volkan Demirel",
+   "first": 2002,
+   "last": 2018,
+   "goals": 0,
+   "apps": 390,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-18": {
+   "player": 76176,
+   "name": "Mustafa Yumlu",
+   "first": 2010,
+   "last": 2020,
+   "goals": 19,
+   "apps": 246,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    }
+   ]
+  },
+  "2027-05-19": {
+   "player": 6800,
+   "name": "Deivid",
+   "first": 2006,
+   "last": 2009,
+   "goals": 23,
+   "apps": 94,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-20": {
+   "player": 7025,
+   "name": "Selçuk Şahin",
+   "first": 2001,
+   "last": 2017,
+   "goals": 25,
+   "apps": 360,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2027-05-21": {
+   "player": 199316,
+   "name": "Abdülkerim Bardakcı",
+   "first": 2013,
+   "last": 2025,
+   "goals": 18,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-05-22": {
+   "player": 33789,
+   "name": "Isaac Promise",
+   "first": 2005,
+   "last": 2016,
+   "goals": 65,
+   "apps": 271,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 20698,
+     "name": "Balıkesirspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    }
+   ]
+  },
+  "2027-05-23": {
+   "player": 69374,
+   "name": "Adem Ljajic",
+   "first": 2018,
+   "last": 2023,
+   "goals": 16,
+   "apps": 84,
+   "nat": "Sırbistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    }
+   ]
+  },
+  "2027-05-24": {
+   "player": 28396,
+   "name": "Edin Džeko",
+   "first": 2023,
+   "last": 2024,
+   "goals": 35,
+   "apps": 71,
+   "nat": "Bosna-Hersek",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-25": {
+   "player": 2587,
+   "name": "Elyasa Süme",
+   "first": 2004,
+   "last": 2016,
+   "goals": 10,
+   "apps": 298,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 845,
+     "name": "Diyarbakırspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-05-26": {
+   "player": 29622,
+   "name": "Veli Kavlak",
+   "first": 2011,
+   "last": 2015,
+   "goals": 6,
+   "apps": 110,
+   "nat": "Avusturya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-05-27": {
+   "player": 271966,
+   "name": "Mbaye Diagne",
+   "first": 2017,
+   "last": 2022,
+   "goals": 76,
+   "apps": 111,
+   "nat": "Senegal",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    }
+   ]
+  },
+  "2027-05-28": {
+   "player": 35275,
+   "name": "Serdar Kurtuluş",
+   "first": 2006,
+   "last": 2016,
+   "goals": 5,
+   "apps": 223,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-05-29": {
+   "player": 37091,
+   "name": "İlhan Parlak",
+   "first": 2004,
+   "last": 2022,
+   "goals": 67,
+   "apps": 393,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    }
+   ]
+  },
+  "2027-05-30": {
+   "player": 53536,
+   "name": "Tolgay Arslan",
+   "first": 2014,
+   "last": 2019,
+   "goals": 0,
+   "apps": 113,
+   "nat": "Almanya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-05-31": {
+   "player": 56416,
+   "name": "Dries Mertens",
+   "first": 2022,
+   "last": 2024,
+   "goals": 20,
+   "apps": 100,
+   "nat": "Belçika",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-06-01": {
+   "player": 33793,
+   "name": "Gökhan Gönül",
+   "first": 2007,
+   "last": 2021,
+   "goals": 21,
+   "apps": 408,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-06-02": {
+   "player": 170838,
+   "name": "Salih Uçan",
+   "first": 2012,
+   "last": 2025,
+   "goals": 10,
+   "apps": 206,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-06-03": {
+   "player": 4380,
+   "name": "Robin van Persie",
+   "first": 2015,
+   "last": 2017,
+   "goals": 25,
+   "apps": 57,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-04": {
+   "player": 18547,
+   "name": "Ali Turan",
+   "first": 2004,
+   "last": 2019,
+   "goals": 0,
+   "apps": 326,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-06-05": {
+   "player": 85291,
+   "name": "Soner Aydoğdu",
+   "first": 2008,
+   "last": 2025,
+   "goals": 36,
+   "apps": 355,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    }
+   ]
+  },
+  "2027-06-06": {
+   "player": 6888,
+   "name": "Daniel Pancu",
+   "first": 2002,
+   "last": 2007,
+   "goals": 18,
+   "apps": 112,
+   "nat": "Romanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-06-07": {
+   "player": 3270,
+   "name": "Joseph Yobo",
+   "first": 2010,
+   "last": 2013,
+   "goals": 3,
+   "apps": 84,
+   "nat": "Nijerya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-08": {
+   "player": 336077,
+   "name": "Altay Bayındır",
+   "first": 2018,
+   "last": 2023,
+   "goals": 0,
+   "apps": 133,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-09": {
+   "player": 82713,
+   "name": "Abdullah Durak",
+   "first": 2008,
+   "last": 2022,
+   "goals": 5,
+   "apps": 285,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-06-10": {
+   "player": 139503,
+   "name": "Enner Valencia",
+   "first": 2020,
+   "last": 2022,
+   "goals": 48,
+   "apps": 90,
+   "nat": "Ekvador",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-11": {
+   "player": 120630,
+   "name": "Emmanuel Emenike",
+   "first": 2010,
+   "last": 2016,
+   "goals": 34,
+   "apps": 94,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-12": {
+   "player": 7005,
+   "name": "Burak Özsaraç",
+   "first": 2001,
+   "last": 2011,
+   "goals": 10,
+   "apps": 288,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    }
+   ]
+  },
+  "2027-06-13": {
+   "player": 8886,
+   "name": "Matías Delgado",
+   "first": 2006,
+   "last": 2010,
+   "goals": 18,
+   "apps": 83,
+   "nat": "Arjantin",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-06-14": {
+   "player": 271495,
+   "name": "Abdülkadir Ömür",
+   "first": 2016,
+   "last": 2025,
+   "goals": 22,
+   "apps": 206,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-06-15": {
+   "player": 98131,
+   "name": "Zeki Yavru",
+   "first": 2012,
+   "last": 2025,
+   "goals": 11,
+   "apps": 298,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 11688,
+     "name": "Giresunspor"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    }
+   ]
+  },
+  "2027-06-16": {
+   "player": 33797,
+   "name": "Kerem Şeras",
+   "first": 2003,
+   "last": 2014,
+   "goals": 8,
+   "apps": 256,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-06-17": {
+   "player": 68863,
+   "name": "Mauro Icardi",
+   "first": 2022,
+   "last": 2025,
+   "goals": 65,
+   "apps": 96,
+   "nat": "Arjantin",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-06-18": {
+   "player": 3059,
+   "name": "Ekrem Dag",
+   "first": 2005,
+   "last": 2013,
+   "goals": 13,
+   "apps": 217,
+   "nat": "Avusturya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-06-19": {
+   "player": 483063,
+   "name": "Berat Özdemir",
+   "first": 2019,
+   "last": 2025,
+   "goals": 6,
+   "apps": 178,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-06-20": {
+   "player": 22382,
+   "name": "Moussa Sow",
+   "first": 2011,
+   "last": 2017,
+   "goals": 67,
+   "apps": 142,
+   "nat": "Senegal",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-06-21": {
+   "player": 56747,
+   "name": "Onur Kıvrak",
+   "first": 2007,
+   "last": 2018,
+   "goals": 0,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-06-22": {
+   "player": 29411,
+   "name": "Ergün Teber",
+   "first": 2004,
+   "last": 2014,
+   "goals": 3,
+   "apps": 258,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2463,
+     "name": "Sakaryaspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    }
+   ]
+  },
+  "2027-06-23": {
+   "player": 54148,
+   "name": "Adem Büyük",
+   "first": 2011,
+   "last": 2021,
+   "goals": 68,
+   "apps": 277,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-06-24": {
+   "player": 191614,
+   "name": "Fred",
+   "first": 2023,
+   "last": 2025,
+   "goals": 11,
+   "apps": 86,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-06-25": {
+   "player": 7388,
+   "name": "Zafer Biryol",
+   "first": 2001,
+   "last": 2007,
+   "goals": 67,
+   "apps": 176,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-06-26": {
+   "player": 57162,
+   "name": "Sofiane Feghouli",
+   "first": 2017,
+   "last": 2023,
+   "goals": 27,
+   "apps": 160,
+   "nat": "Cezayir",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    }
+   ]
+  },
+  "2027-06-27": {
+   "player": 3241,
+   "name": "Harry Kewell",
+   "first": 2008,
+   "last": 2010,
+   "goals": 22,
+   "apps": 63,
+   "nat": "Avustralya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-06-28": {
+   "player": 1419,
+   "name": "Rigobert Song",
+   "first": 2004,
+   "last": 2009,
+   "goals": 4,
+   "apps": 154,
+   "nat": "Kamerun",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-06-29": {
+   "player": 73480,
+   "name": "Aatif Chahechouhe",
+   "first": 2012,
+   "last": 2020,
+   "goals": 66,
+   "apps": 233,
+   "nat": "Fas",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    }
+   ]
+  },
+  "2027-06-30": {
+   "player": 137582,
+   "name": "Martin Linnes",
+   "first": 2015,
+   "last": 2020,
+   "goals": 2,
+   "apps": 101,
+   "nat": "Norveç",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-01": {
+   "player": 191391,
+   "name": "Yusuf Erdoğan",
+   "first": 2013,
+   "last": 2024,
+   "goals": 40,
+   "apps": 314,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-07-02": {
+   "player": 182923,
+   "name": "Stefano Denswil",
+   "first": 2021,
+   "last": 2025,
+   "goals": 4,
+   "apps": 113,
+   "nat": "Surinam",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-07-03": {
+   "player": 35026,
+   "name": "Selçuk İnan",
+   "first": 2005,
+   "last": 2019,
+   "goals": 61,
+   "apps": 408,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-04": {
+   "player": 343463,
+   "name": "Cyle Larin",
+   "first": 2017,
+   "last": 2021,
+   "goals": 31,
+   "apps": 83,
+   "nat": "Kanada",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-07-05": {
+   "player": 8491,
+   "name": "Olcan Adın",
+   "first": 2003,
+   "last": 2017,
+   "goals": 50,
+   "apps": 266,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    }
+   ]
+  },
+  "2027-07-06": {
+   "player": 85127,
+   "name": "Hakan Arslan",
+   "first": 2011,
+   "last": 2023,
+   "goals": 38,
+   "apps": 318,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-07-07": {
+   "player": 29494,
+   "name": "Hakan Balta",
+   "first": 2005,
+   "last": 2016,
+   "goals": 19,
+   "apps": 302,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-08": {
+   "player": 401923,
+   "name": "Victor Osimhen",
+   "first": 2024,
+   "last": 2025,
+   "goals": 41,
+   "apps": 52,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-09": {
+   "player": 7401,
+   "name": "Bekir İrtegün",
+   "first": 2001,
+   "last": 2016,
+   "goals": 10,
+   "apps": 270,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-07-10": {
+   "player": 159908,
+   "name": "Aytaç Kara",
+   "first": 2012,
+   "last": 2024,
+   "goals": 47,
+   "apps": 300,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2027-07-11": {
+   "player": 4358,
+   "name": "Mateja Kežman",
+   "first": 2006,
+   "last": 2007,
+   "goals": 20,
+   "apps": 46,
+   "nat": "Sırbistan",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-07-12": {
+   "player": 6926,
+   "name": "Michael Petkovic",
+   "first": 2002,
+   "last": 2009,
+   "goals": 1,
+   "apps": 205,
+   "nat": "Avustralya",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-07-13": {
+   "player": 147487,
+   "name": "Vincent Aboubakar",
+   "first": 2016,
+   "last": 2024,
+   "goals": 52,
+   "apps": 116,
+   "nat": "Kamerun",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    }
+   ]
+  },
+  "2027-07-14": {
+   "player": 4673,
+   "name": "Wesley Sneijder",
+   "first": 2012,
+   "last": 2016,
+   "goals": 35,
+   "apps": 124,
+   "nat": "Hollanda",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-15": {
+   "player": 44982,
+   "name": "Ersan Gülüm",
+   "first": 2006,
+   "last": 2020,
+   "goals": 3,
+   "apps": 113,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-07-16": {
+   "player": 6915,
+   "name": "Mehmet Yılmaz",
+   "first": 2001,
+   "last": 2012,
+   "goals": 61,
+   "apps": 277,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    }
+   ]
+  },
+  "2027-07-17": {
+   "player": 263380,
+   "name": "Attila Szalai",
+   "first": 2020,
+   "last": 2025,
+   "goals": 6,
+   "apps": 99,
+   "nat": "Macaristan",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-07-18": {
+   "player": 22388,
+   "name": "Bafétimbi Gomis",
+   "first": 2017,
+   "last": 2022,
+   "goals": 46,
+   "apps": 71,
+   "nat": "Fransa",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-07-19": {
+   "player": 216603,
+   "name": "İrfan Can Kahveci",
+   "first": 2014,
+   "last": 2025,
+   "goals": 45,
+   "apps": 331,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-07-20": {
+   "player": 6912,
+   "name": "Erdinç Yavuz",
+   "first": 2002,
+   "last": 2013,
+   "goals": 9,
+   "apps": 189,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 2463,
+     "name": "Sakaryaspor"
+    },
+    {
+     "id": 845,
+     "name": "Diyarbakırspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-07-21": {
+   "player": 36478,
+   "name": "Alanzinho",
+   "first": 2008,
+   "last": 2014,
+   "goals": 12,
+   "apps": 149,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 20698,
+     "name": "Balıkesirspor"
+    }
+   ]
+  },
+  "2027-07-22": {
+   "player": 50655,
+   "name": "Efecan Karaca",
+   "first": 2016,
+   "last": 2025,
+   "goals": 24,
+   "apps": 303,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    }
+   ]
+  },
+  "2027-07-23": {
+   "player": 31336,
+   "name": "Ruud Boffin",
+   "first": 2012,
+   "last": 2022,
+   "goals": 0,
+   "apps": 268,
+   "nat": "Belçika",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-07-24": {
+   "player": 613725,
+   "name": "İsmail Yüksek",
+   "first": 2020,
+   "last": 2025,
+   "goals": 1,
+   "apps": 100,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-07-25": {
+   "player": 83560,
+   "name": "Muhammet Demir",
+   "first": 2008,
+   "last": 2023,
+   "goals": 70,
+   "apps": 279,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 2832,
+     "name": "Gaziantep FK"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-07-26": {
+   "player": 13492,
+   "name": "Önder Turacı",
+   "first": 2004,
+   "last": 2010,
+   "goals": 6,
+   "apps": 147,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-07-27": {
+   "player": 83886,
+   "name": "Fernandão",
+   "first": 2013,
+   "last": 2017,
+   "goals": 58,
+   "apps": 111,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-07-28": {
+   "player": 13217,
+   "name": "João Pereira",
+   "first": 2016,
+   "last": 2020,
+   "goals": 3,
+   "apps": 106,
+   "nat": "Portekiz",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-07-29": {
+   "player": 236471,
+   "name": "Ozan Tufan",
+   "first": 2012,
+   "last": 2025,
+   "goals": 26,
+   "apps": 246,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-07-30": {
+   "player": 21369,
+   "name": "Arda Turan",
+   "first": 2004,
+   "last": 2021,
+   "goals": 37,
+   "apps": 215,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-07-31": {
+   "player": 45004,
+   "name": "Özer Hurmacı",
+   "first": 2006,
+   "last": 2018,
+   "goals": 30,
+   "apps": 296,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    }
+   ]
+  },
+  "2027-08-01": {
+   "player": 54155,
+   "name": "Mariano",
+   "first": 2017,
+   "last": 2019,
+   "goals": 2,
+   "apps": 84,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-08-02": {
+   "player": 16589,
+   "name": "Pierre Webó",
+   "first": 2011,
+   "last": 2016,
+   "goals": 61,
+   "apps": 162,
+   "nat": "Kamerun",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    }
+   ]
+  },
+  "2027-08-03": {
+   "player": 13937,
+   "name": "Stjepan Tomas",
+   "first": 2003,
+   "last": 2010,
+   "goals": 0,
+   "apps": 138,
+   "nat": "Hırvatistan",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2750,
+     "name": "Bucaspor"
+    }
+   ]
+  },
+  "2027-08-04": {
+   "player": 36139,
+   "name": "Dušan Tadić",
+   "first": 2023,
+   "last": 2024,
+   "goals": 21,
+   "apps": 73,
+   "nat": "Sırbistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-08-05": {
+   "player": 21245,
+   "name": "Filip Holosko",
+   "first": 2005,
+   "last": 2014,
+   "goals": 68,
+   "apps": 240,
+   "nat": "Slovakya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-08-06": {
+   "player": 36200,
+   "name": "Olcay Şahan",
+   "first": 2012,
+   "last": 2020,
+   "goals": 42,
+   "apps": 244,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2027-08-07": {
+   "player": 149829,
+   "name": "Miha Zajc",
+   "first": 2018,
+   "last": 2023,
+   "goals": 15,
+   "apps": 86,
+   "nat": "Slovenya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-08-08": {
+   "player": 55605,
+   "name": "Hasan Ali Kaldırım",
+   "first": 2009,
+   "last": 2024,
+   "goals": 7,
+   "apps": 345,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-08-09": {
+   "player": 15821,
+   "name": "Mert Nobre",
+   "first": 2003,
+   "last": 2013,
+   "goals": 109,
+   "apps": 291,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-08-10": {
+   "player": 318077,
+   "name": "Lucas Torreira",
+   "first": 2022,
+   "last": 2025,
+   "goals": 9,
+   "apps": 128,
+   "nat": "Uruguay",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-08-11": {
+   "player": 110695,
+   "name": "Ömer Ali Şahiner",
+   "first": 2013,
+   "last": 2025,
+   "goals": 35,
+   "apps": 356,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-08-12": {
+   "player": 34987,
+   "name": "Burak Yılmaz",
+   "first": 2006,
+   "last": 2019,
+   "goals": 187,
+   "apps": 323,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-08-13": {
+   "player": 17140,
+   "name": "Mehmet Topuz",
+   "first": 2004,
+   "last": 2015,
+   "goals": 40,
+   "apps": 304,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-08-14": {
+   "player": 369316,
+   "name": "Ferdi Kadıoğlu",
+   "first": 2019,
+   "last": 2024,
+   "goals": 11,
+   "apps": 148,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-08-15": {
+   "player": 45671,
+   "name": "Cenk Tosun",
+   "first": 2010,
+   "last": 2025,
+   "goals": 106,
+   "apps": 302,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-08-16": {
+   "player": 16058,
+   "name": "Serkan Kırıntılı",
+   "first": 2003,
+   "last": 2022,
+   "goals": 0,
+   "apps": 385,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 6,
+     "name": "Adanaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 24245,
+     "name": "Ümraniyespor"
+    }
+   ]
+  },
+  "2027-08-17": {
+   "player": 99186,
+   "name": "Alper Potuk",
+   "first": 2008,
+   "last": 2021,
+   "goals": 19,
+   "apps": 299,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-08-18": {
+   "player": 181380,
+   "name": "Arthur Masuaku",
+   "first": 2022,
+   "last": 2024,
+   "goals": 2,
+   "apps": 82,
+   "nat": "Demokratik Kongo",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-08-19": {
+   "player": 162571,
+   "name": "Anastasios Bakasetas",
+   "first": 2019,
+   "last": 2023,
+   "goals": 43,
+   "apps": 151,
+   "nat": "Yunanistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-08-20": {
+   "player": 46658,
+   "name": "Bogdan Stancu",
+   "first": 2010,
+   "last": 2020,
+   "goals": 85,
+   "apps": 264,
+   "nat": "Romanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-08-21": {
+   "player": 40500,
+   "name": "Gustavo Colman",
+   "first": 2008,
+   "last": 2013,
+   "goals": 19,
+   "apps": 152,
+   "nat": "Arjantin",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-08-22": {
+   "player": 7237,
+   "name": "Sabri Sarıoğlu",
+   "first": 2002,
+   "last": 2017,
+   "goals": 14,
+   "apps": 383,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2027-08-23": {
+   "player": 179184,
+   "name": "Michy Batshuayi",
+   "first": 2021,
+   "last": 2024,
+   "goals": 43,
+   "apps": 97,
+   "nat": "Belçika",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-08-24": {
+   "player": 16101,
+   "name": "Atiba Hutchinson",
+   "first": 2013,
+   "last": 2022,
+   "goals": 24,
+   "apps": 270,
+   "nat": "Kanada",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-08-25": {
+   "player": 7319,
+   "name": "Egemen Korkmaz",
+   "first": 2001,
+   "last": 2018,
+   "goals": 14,
+   "apps": 285,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    }
+   ]
+  },
+  "2027-08-26": {
+   "player": 208848,
+   "name": "Emre Kılınç",
+   "first": 2017,
+   "last": 2025,
+   "goals": 34,
+   "apps": 264,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    }
+   ]
+  },
+  "2027-08-27": {
+   "player": 37216,
+   "name": "Ceyhun Gülselam",
+   "first": 2008,
+   "last": 2021,
+   "goals": 14,
+   "apps": 274,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 2375,
+     "name": "Altay"
+    }
+   ]
+  },
+  "2027-08-28": {
+   "player": 45865,
+   "name": "Óscar Cardozo",
+   "first": 2014,
+   "last": 2015,
+   "goals": 25,
+   "apps": 50,
+   "nat": "Paraguay",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-08-29": {
+   "player": 7264,
+   "name": "İbrahim Toraman",
+   "first": 2001,
+   "last": 2014,
+   "goals": 29,
+   "apps": 330,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-08-30": {
+   "player": 234189,
+   "name": "Trezeguet",
+   "first": 2017,
+   "last": 2024,
+   "goals": 49,
+   "apps": 132,
+   "nat": "Mısır",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-08-31": {
+   "player": 77710,
+   "name": "Necip Uysal",
+   "first": 2009,
+   "last": 2025,
+   "goals": 4,
+   "apps": 336,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-09-01": {
+   "player": 38414,
+   "name": "Ryan Donk",
+   "first": 2013,
+   "last": 2022,
+   "goals": 21,
+   "apps": 234,
+   "nat": "Surinam",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-09-02": {
+   "player": 6862,
+   "name": "Óscar Córdoba",
+   "first": 2002,
+   "last": 2006,
+   "goals": 0,
+   "apps": 131,
+   "nat": "Kolombiya",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-09-03": {
+   "player": 433049,
+   "name": "Youssef En-Nesyri",
+   "first": 2024,
+   "last": 2025,
+   "goals": 27,
+   "apps": 50,
+   "nat": "Fas",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-04": {
+   "player": 44996,
+   "name": "Serdar Aziz",
+   "first": 2008,
+   "last": 2023,
+   "goals": 20,
+   "apps": 286,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-05": {
+   "player": 204176,
+   "name": "Taylan Antalyalı",
+   "first": 2014,
+   "last": 2025,
+   "goals": 14,
+   "apps": 221,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 44006,
+     "name": "Bodrum FK"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-09-06": {
+   "player": 216662,
+   "name": "Deniz Türüç",
+   "first": 2015,
+   "last": 2025,
+   "goals": 47,
+   "apps": 337,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-09-07": {
+   "player": 18537,
+   "name": "Alex",
+   "first": 2004,
+   "last": 2012,
+   "goals": 136,
+   "apps": 241,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-08": {
+   "player": 3216,
+   "name": "Milan Baros",
+   "first": 2008,
+   "last": 2013,
+   "goals": 50,
+   "apps": 101,
+   "nat": "Çekya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-09-09": {
+   "player": 157993,
+   "name": "Caner Osmanpaşa",
+   "first": 2013,
+   "last": 2023,
+   "goals": 8,
+   "apps": 305,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-09-10": {
+   "player": 320748,
+   "name": "Sebastian Szymański",
+   "first": 2023,
+   "last": 2025,
+   "goals": 14,
+   "apps": 86,
+   "nat": "Polonya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-11": {
+   "player": 396908,
+   "name": "Yunus Akgün",
+   "first": 2018,
+   "last": 2025,
+   "goals": 24,
+   "apps": 134,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    }
+   ]
+  },
+  "2027-09-12": {
+   "player": 44608,
+   "name": "Cem Can",
+   "first": 2003,
+   "last": 2015,
+   "goals": 6,
+   "apps": 344,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-09-13": {
+   "player": 52979,
+   "name": "Paulo Henrique",
+   "first": 2011,
+   "last": 2017,
+   "goals": 25,
+   "apps": 101,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    }
+   ]
+  },
+  "2027-09-14": {
+   "player": 10298,
+   "name": "Saša Ilić",
+   "first": 2005,
+   "last": 2006,
+   "goals": 22,
+   "apps": 59,
+   "nat": "Sırbistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-09-15": {
+   "player": 21480,
+   "name": "Wederson",
+   "first": 2004,
+   "last": 2015,
+   "goals": 37,
+   "apps": 330,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-09-16": {
+   "player": 291739,
+   "name": "Milot Rashica",
+   "first": 2022,
+   "last": 2025,
+   "goals": 13,
+   "apps": 108,
+   "nat": "Kosova",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-09-17": {
+   "player": 58088,
+   "name": "Fernando Muslera",
+   "first": 2011,
+   "last": 2024,
+   "goals": 2,
+   "apps": 437,
+   "nat": "Uruguay",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-09-18": {
+   "player": 278654,
+   "name": "Emre Akbaba",
+   "first": 2015,
+   "last": 2025,
+   "goals": 66,
+   "apps": 289,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-09-19": {
+   "player": 3413,
+   "name": "Rodrigo Tello",
+   "first": 2007,
+   "last": 2013,
+   "goals": 20,
+   "apps": 174,
+   "nat": "Şili",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    }
+   ]
+  },
+  "2027-09-20": {
+   "player": 7041,
+   "name": "Servet Çetin",
+   "first": 2001,
+   "last": 2015,
+   "goals": 24,
+   "apps": 339,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-09-21": {
+   "player": 175988,
+   "name": "Anthony Nwakaeme",
+   "first": 2018,
+   "last": 2025,
+   "goals": 42,
+   "apps": 155,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-09-22": {
+   "player": 16791,
+   "name": "Manuel Fernandes",
+   "first": 2010,
+   "last": 2021,
+   "goals": 15,
+   "apps": 102,
+   "nat": "Portekiz",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-09-23": {
+   "player": 26936,
+   "name": "Tomas Sivok",
+   "first": 2008,
+   "last": 2016,
+   "goals": 17,
+   "apps": 199,
+   "nat": "Çekya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-09-24": {
+   "player": 3520,
+   "name": "Pierre van Hooijdonk",
+   "first": 2003,
+   "last": 2004,
+   "goals": 32,
+   "apps": 53,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-25": {
+   "player": 39724,
+   "name": "Mehmet Ekici",
+   "first": 2014,
+   "last": 2019,
+   "goals": 19,
+   "apps": 100,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-26": {
+   "player": 55839,
+   "name": "Giray Kaçar",
+   "first": 2007,
+   "last": 2014,
+   "goals": 8,
+   "apps": 186,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10483,
+     "name": "Gençlerbirliği OFTAŞ"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-09-27": {
+   "player": 272855,
+   "name": "Paul Onuachu",
+   "first": 2023,
+   "last": 2025,
+   "goals": 37,
+   "apps": 51,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-09-28": {
+   "player": 258626,
+   "name": "Talisca",
+   "first": 2016,
+   "last": 2025,
+   "goals": 55,
+   "apps": 101,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-09-29": {
+   "player": 34161,
+   "name": "Hakan Aslantaş",
+   "first": 2004,
+   "last": 2017,
+   "goals": 2,
+   "apps": 284,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 1264,
+     "name": "Malatyaspor"
+    },
+    {
+     "id": 10483,
+     "name": "Gençlerbirliği OFTAŞ"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    }
+   ]
+  },
+  "2027-09-30": {
+   "player": 196524,
+   "name": "Sinan Gümüş",
+   "first": 2014,
+   "last": 2024,
+   "goals": 27,
+   "apps": 126,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-10-01": {
+   "player": 54177,
+   "name": "Mahmut Tekdemir",
+   "first": 2007,
+   "last": 2023,
+   "goals": 16,
+   "apps": 392,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-10-02": {
+   "player": 118287,
+   "name": "Rachid Ghezzal",
+   "first": 2020,
+   "last": 2024,
+   "goals": 19,
+   "apps": 127,
+   "nat": "Cezayir",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    }
+   ]
+  },
+  "2027-10-03": {
+   "player": 755,
+   "name": "Deniz Barış",
+   "first": 2002,
+   "last": 2013,
+   "goals": 9,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-10-04": {
+   "player": 98512,
+   "name": "Serdar Gürler",
+   "first": 2012,
+   "last": 2025,
+   "goals": 57,
+   "apps": 314,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-10-05": {
+   "player": 292199,
+   "name": "Uğurcan Çakır",
+   "first": 2017,
+   "last": 2025,
+   "goals": 0,
+   "apps": 260,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-10-06": {
+   "player": 55382,
+   "name": "Cristian",
+   "first": 2009,
+   "last": 2013,
+   "goals": 18,
+   "apps": 133,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-10-07": {
+   "player": 117586,
+   "name": "Ömer Bayram",
+   "first": 2012,
+   "last": 2021,
+   "goals": 4,
+   "apps": 239,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-10-08": {
+   "player": 17123,
+   "name": "İbrahim Akın",
+   "first": 2002,
+   "last": 2015,
+   "goals": 45,
+   "apps": 250,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2375,
+     "name": "Altay"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-10-09": {
+   "player": 386726,
+   "name": "Yusuf Yazıcı",
+   "first": 2015,
+   "last": 2022,
+   "goals": 23,
+   "apps": 100,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-10-10": {
+   "player": 80059,
+   "name": "Serdar Dursun",
+   "first": 2021,
+   "last": 2025,
+   "goals": 28,
+   "apps": 122,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    }
+   ]
+  },
+  "2027-10-11": {
+   "player": 39333,
+   "name": "Caner Erkin",
+   "first": 2005,
+   "last": 2024,
+   "goals": 20,
+   "apps": 408,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7160,
+     "name": "Eyüpspor"
+    }
+   ]
+  },
+  "2027-10-12": {
+   "player": 177031,
+   "name": "Emrah Başsan",
+   "first": 2011,
+   "last": 2024,
+   "goals": 30,
+   "apps": 287,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 39722,
+     "name": "BB Erzurumspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-10-13": {
+   "player": 7277,
+   "name": "Fabio Luciano",
+   "first": 2003,
+   "last": 2005,
+   "goals": 11,
+   "apps": 90,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-10-14": {
+   "player": 44402,
+   "name": "Mehmet Topal",
+   "first": 2006,
+   "last": 2021,
+   "goals": 20,
+   "apps": 345,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-10-15": {
+   "player": 10471,
+   "name": "Luiz Gustavo",
+   "first": 2019,
+   "last": 2021,
+   "goals": 5,
+   "apps": 84,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-10-16": {
+   "player": 82130,
+   "name": "Gökhan Töre",
+   "first": 2013,
+   "last": 2023,
+   "goals": 17,
+   "apps": 149,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-10-17": {
+   "player": 7072,
+   "name": "Mustafa Keçeli",
+   "first": 2002,
+   "last": 2012,
+   "goals": 6,
+   "apps": 269,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-10-18": {
+   "player": 541537,
+   "name": "Barış Alper Yılmaz",
+   "first": 2021,
+   "last": 2025,
+   "goals": 30,
+   "apps": 141,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-10-19": {
+   "player": 32380,
+   "name": "Kadir Bekmezci",
+   "first": 2007,
+   "last": 2015,
+   "goals": 6,
+   "apps": 253,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 10483,
+     "name": "Hacettepe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-10-20": {
+   "player": 45624,
+   "name": "Aurélien Chedjou",
+   "first": 2013,
+   "last": 2019,
+   "goals": 9,
+   "apps": 110,
+   "nat": "Kamerun",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-10-21": {
+   "player": 199953,
+   "name": "Caleb Ekuban",
+   "first": 2018,
+   "last": 2020,
+   "goals": 20,
+   "apps": 83,
+   "nat": "Gana",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-10-22": {
+   "player": 7421,
+   "name": "Mehmet Aurélio",
+   "first": 2001,
+   "last": 2011,
+   "goals": 29,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-10-23": {
+   "player": 58602,
+   "name": "Mustafa Pektemek",
+   "first": 2006,
+   "last": 2022,
+   "goals": 68,
+   "apps": 309,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2463,
+     "name": "Sakaryaspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-10-24": {
+   "player": 291758,
+   "name": "Ahmet Oğuz",
+   "first": 2014,
+   "last": 2025,
+   "goals": 4,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    }
+   ]
+  },
+  "2027-10-25": {
+   "player": 500091,
+   "name": "Ersin Destanoğlu",
+   "first": 2019,
+   "last": 2025,
+   "goals": 0,
+   "apps": 122,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-10-26": {
+   "player": 29387,
+   "name": "Hasan Kabze",
+   "first": 2004,
+   "last": 2015,
+   "goals": 39,
+   "apps": 168,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    }
+   ]
+  },
+  "2027-10-27": {
+   "player": 469787,
+   "name": "Berkan Kutlu",
+   "first": 2020,
+   "last": 2025,
+   "goals": 7,
+   "apps": 162,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-10-28": {
+   "player": 170644,
+   "name": "Ziya Erdal",
+   "first": 2010,
+   "last": 2024,
+   "goals": 6,
+   "apps": 293,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-10-29": {
+   "player": 33958,
+   "name": "Burhan Eşer",
+   "first": 2005,
+   "last": 2015,
+   "goals": 41,
+   "apps": 270,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 845,
+     "name": "Diyarbakırspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-10-30": {
+   "player": 8691,
+   "name": "Sedat Ağçay",
+   "first": 2003,
+   "last": 2019,
+   "goals": 12,
+   "apps": 312,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-10-31": {
+   "player": 380415,
+   "name": "Henry Onyekuru",
+   "first": 2018,
+   "last": 2025,
+   "goals": 28,
+   "apps": 100,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    }
+   ]
+  },
+  "2027-11-01": {
+   "player": 13829,
+   "name": "Diego Lugano",
+   "first": 2006,
+   "last": 2010,
+   "goals": 21,
+   "apps": 125,
+   "nat": "Uruguay",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-11-02": {
+   "player": 20137,
+   "name": "José Sosa",
+   "first": 2014,
+   "last": 2021,
+   "goals": 30,
+   "apps": 194,
+   "nat": "Arjantin",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-11-03": {
+   "player": 382528,
+   "name": "Kerem Aktürkoğlu",
+   "first": 2020,
+   "last": 2025,
+   "goals": 47,
+   "apps": 167,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-11-04": {
+   "player": 6887,
+   "name": "Ronaldo Guiaro",
+   "first": 2001,
+   "last": 2004,
+   "goals": 8,
+   "apps": 109,
+   "nat": "Brezilya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-05": {
+   "player": 51894,
+   "name": "Mert Günok",
+   "first": 2010,
+   "last": 2025,
+   "goals": 0,
+   "apps": 237,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-06": {
+   "player": 37736,
+   "name": "Aydın Yılmaz",
+   "first": 2005,
+   "last": 2015,
+   "goals": 4,
+   "apps": 116,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6890,
+     "name": "İstanbul BB"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-11-07": {
+   "player": 7444,
+   "name": "Bilal Kısa",
+   "first": 2002,
+   "last": 2018,
+   "goals": 32,
+   "apps": 313,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 1264,
+     "name": "Malatyaspor"
+    },
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-11-08": {
+   "player": 395862,
+   "name": "Hüseyin Türkmen",
+   "first": 2017,
+   "last": 2025,
+   "goals": 0,
+   "apps": 119,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-11-09": {
+   "player": 9824,
+   "name": "Hugo Almeida",
+   "first": 2010,
+   "last": 2013,
+   "goals": 36,
+   "apps": 85,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-10": {
+   "player": 337800,
+   "name": "Gedson Fernandes",
+   "first": 2020,
+   "last": 2024,
+   "goals": 16,
+   "apps": 124,
+   "nat": "Portekiz",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-11": {
+   "player": 88374,
+   "name": "Veysel Sarı",
+   "first": 2009,
+   "last": 2025,
+   "goals": 29,
+   "apps": 443,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-11-12": {
+   "player": 34870,
+   "name": "Roberto Soldado",
+   "first": 2017,
+   "last": 2018,
+   "goals": 15,
+   "apps": 47,
+   "nat": "İspanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-11-13": {
+   "player": 7087,
+   "name": "Bülent Ertuğrul",
+   "first": 2001,
+   "last": 2012,
+   "goals": 8,
+   "apps": 254,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 2292,
+     "name": "Elazığspor"
+    }
+   ]
+  },
+  "2027-11-14": {
+   "player": 31867,
+   "name": "Yasin Öztekin",
+   "first": 2010,
+   "last": 2020,
+   "goals": 49,
+   "apps": 263,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-11-15": {
+   "player": 60709,
+   "name": "Semih Kaya",
+   "first": 2008,
+   "last": 2021,
+   "goals": 6,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2027-11-16": {
+   "player": 4383,
+   "name": "Johan Elmander",
+   "first": 2011,
+   "last": 2012,
+   "goals": 16,
+   "apps": 46,
+   "nat": "İsveç",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-11-17": {
+   "player": 7346,
+   "name": "Uğur Boral",
+   "first": 2002,
+   "last": 2014,
+   "goals": 20,
+   "apps": 192,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 120,
+     "name": "Kocaelispor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-18": {
+   "player": 46083,
+   "name": "Domagoj Vida",
+   "first": 2017,
+   "last": 2021,
+   "goals": 15,
+   "apps": 137,
+   "nat": "Hırvatistan",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-19": {
+   "player": 21488,
+   "name": "Tita",
+   "first": 2004,
+   "last": 2015,
+   "goals": 58,
+   "apps": 328,
+   "nat": "Brezilya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-11-20": {
+   "player": 299,
+   "name": "Fabian Ernst",
+   "first": 2008,
+   "last": 2012,
+   "goals": 7,
+   "apps": 129,
+   "nat": "Almanya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-11-21": {
+   "player": 441170,
+   "name": "Valentin Rosier",
+   "first": 2020,
+   "last": 2023,
+   "goals": 3,
+   "apps": 103,
+   "nat": "Fransa",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-11-22": {
+   "player": 47543,
+   "name": "Eren Derdiyok",
+   "first": 2014,
+   "last": 2022,
+   "goals": 35,
+   "apps": 107,
+   "nat": "İsviçre",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-11-23": {
+   "player": 73741,
+   "name": "Souza",
+   "first": 2015,
+   "last": 2023,
+   "goals": 18,
+   "apps": 182,
+   "nat": "Brezilya",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-11-24": {
+   "player": 33789,
+   "name": "Isaac Promise",
+   "first": 2005,
+   "last": 2016,
+   "goals": 65,
+   "apps": 271,
+   "nat": "Nijerya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 20698,
+     "name": "Balıkesirspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    }
+   ]
+  },
+  "2027-11-25": {
+   "player": 119031,
+   "name": "Kaan Ayhan",
+   "first": 2022,
+   "last": 2025,
+   "goals": 3,
+   "apps": 89,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-11-26": {
+   "player": 137616,
+   "name": "Okay Yokuşlu",
+   "first": 2011,
+   "last": 2025,
+   "goals": 11,
+   "apps": 202,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-11-27": {
+   "player": 1081,
+   "name": "Souleymane Youla",
+   "first": 2001,
+   "last": 2009,
+   "goals": 69,
+   "apps": 183,
+   "nat": "Gine",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    }
+   ]
+  },
+  "2027-11-28": {
+   "player": 6100,
+   "name": "Faryd Mondragón",
+   "first": 2001,
+   "last": 2006,
+   "goals": 0,
+   "apps": 185,
+   "nat": "Kolombiya",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-11-29": {
+   "player": 35275,
+   "name": "Serdar Kurtuluş",
+   "first": 2006,
+   "last": 2016,
+   "goals": 5,
+   "apps": 223,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-11-30": {
+   "player": 37934,
+   "name": "Hugo Rodallega",
+   "first": 2015,
+   "last": 2020,
+   "goals": 69,
+   "apps": 190,
+   "nat": "Kolombiya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 19771,
+     "name": "Akhisar Belediyespor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    }
+   ]
+  },
+  "2027-12-01": {
+   "player": 90959,
+   "name": "Musa Çağıran",
+   "first": 2010,
+   "last": 2023,
+   "goals": 25,
+   "apps": 261,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 1506,
+     "name": "Kardemir Karabükspor"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    }
+   ]
+  },
+  "2027-12-02": {
+   "player": 616894,
+   "name": "Eren Elmalı",
+   "first": 2020,
+   "last": 2025,
+   "goals": 4,
+   "apps": 160,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-12-03": {
+   "player": 4380,
+   "name": "Robin van Persie",
+   "first": 2015,
+   "last": 2017,
+   "goals": 25,
+   "apps": 57,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-12-04": {
+   "player": 6910,
+   "name": "Hasan Üçüncü",
+   "first": 2001,
+   "last": 2012,
+   "goals": 3,
+   "apps": 161,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 3216,
+     "name": "Mersin İdmanyurdu"
+    }
+   ]
+  },
+  "2027-12-05": {
+   "player": 8186,
+   "name": "Dani Güiza",
+   "first": 2008,
+   "last": 2010,
+   "goals": 23,
+   "apps": 62,
+   "nat": "İspanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-12-06": {
+   "player": 172163,
+   "name": "Uğur Çiftçi",
+   "first": 2013,
+   "last": 2024,
+   "goals": 7,
+   "apps": 331,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 2381,
+     "name": "Sivasspor"
+    }
+   ]
+  },
+  "2027-12-07": {
+   "player": 17386,
+   "name": "Hürriyet Gücer",
+   "first": 2004,
+   "last": 2015,
+   "goals": 10,
+   "apps": 303,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 2944,
+     "name": "Ankaraspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 825,
+     "name": "Eskişehirspor"
+    }
+   ]
+  },
+  "2027-12-08": {
+   "player": 4188,
+   "name": "Ricardo Quaresma",
+   "first": 2010,
+   "last": 2019,
+   "goals": 25,
+   "apps": 174,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  },
+  "2027-12-09": {
+   "player": 52281,
+   "name": "Güray Vural",
+   "first": 2007,
+   "last": 2025,
+   "goals": 34,
+   "apps": 433,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 2832,
+     "name": "Gaziantep FK"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    }
+   ]
+  },
+  "2027-12-10": {
+   "player": 215679,
+   "name": "Georges-Kevin N'Koudou",
+   "first": 2019,
+   "last": 2022,
+   "goals": 19,
+   "apps": 94,
+   "nat": "Kamerun",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-12-11": {
+   "player": 170838,
+   "name": "Salih Uçan",
+   "first": 2012,
+   "last": 2025,
+   "goals": 10,
+   "apps": 206,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    }
+   ]
+  },
+  "2027-12-12": {
+   "player": 422951,
+   "name": "Victor Nelsson",
+   "first": 2021,
+   "last": 2024,
+   "goals": 3,
+   "apps": 112,
+   "nat": "Danimarka",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-12-13": {
+   "player": 16816,
+   "name": "Tolga Zengin",
+   "first": 2005,
+   "last": 2018,
+   "goals": 0,
+   "apps": 191,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-12-14": {
+   "player": 6888,
+   "name": "Daniel Pancu",
+   "first": 2002,
+   "last": 2007,
+   "goals": 18,
+   "apps": 112,
+   "nat": "Romanya",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    }
+   ]
+  },
+  "2027-12-15": {
+   "player": 118022,
+   "name": "Younès Belhanda",
+   "first": 2017,
+   "last": 2023,
+   "goals": 36,
+   "apps": 165,
+   "nat": "Fas",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    }
+   ]
+  },
+  "2027-12-16": {
+   "player": 4010,
+   "name": "Dirk Kuyt",
+   "first": 2012,
+   "last": 2014,
+   "goals": 26,
+   "apps": 95,
+   "nat": "Hollanda",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    }
+   ]
+  },
+  "2027-12-17": {
+   "player": 7152,
+   "name": "Yalçın Ayhan",
+   "first": 2001,
+   "last": 2019,
+   "goals": 23,
+   "apps": 392,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6894,
+     "name": "Kayseri Erciyesspor"
+    },
+    {
+     "id": 1267,
+     "name": "Manisaspor"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 2323,
+     "name": "Orduspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 2944,
+     "name": "Osmanlıspor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    }
+   ]
+  },
+  "2027-12-18": {
+   "player": 45001,
+   "name": "Murat Duruer",
+   "first": 2005,
+   "last": 2017,
+   "goals": 13,
+   "apps": 257,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 589,
+     "name": "Antalyaspor"
+    },
+    {
+     "id": 126,
+     "name": "Çaykur Rizespor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    }
+   ]
+  },
+  "2027-12-19": {
+   "player": 238055,
+   "name": "Rafa Silva",
+   "first": 2024,
+   "last": 2025,
+   "goals": 17,
+   "apps": 45,
+   "nat": "Portekiz",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    }
+   ]
+  },
+  "2027-12-20": {
+   "player": 199316,
+   "name": "Abdülkerim Bardakcı",
+   "first": 2013,
+   "last": 2025,
+   "goals": 18,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-12-21": {
+   "player": 341019,
+   "name": "Güven Yalçın",
+   "first": 2018,
+   "last": 2025,
+   "goals": 35,
+   "apps": 145,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 11282,
+     "name": "Alanyaspor"
+    }
+   ]
+  },
+  "2027-12-22": {
+   "player": 7025,
+   "name": "Selçuk Şahin",
+   "first": 2001,
+   "last": 2017,
+   "goals": 25,
+   "apps": 360,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 924,
+     "name": "İstanbulspor"
+    },
+    {
+     "id": 36,
+     "name": "Fenerbahçe"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 1467,
+     "name": "Göztepe"
+    }
+   ]
+  },
+  "2027-12-23": {
+   "player": 3499,
+   "name": "Shabani Nonda",
+   "first": 2007,
+   "last": 2009,
+   "goals": 22,
+   "apps": 61,
+   "nat": "Demokratik Kongo",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-12-24": {
+   "player": 98131,
+   "name": "Zeki Yavru",
+   "first": 2012,
+   "last": 2025,
+   "goals": 11,
+   "apps": 298,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 820,
+     "name": "Gençlerbirliği"
+    },
+    {
+     "id": 19771,
+     "name": "Akhisarspor"
+    },
+    {
+     "id": 833,
+     "name": "Denizlispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    },
+    {
+     "id": 11688,
+     "name": "Giresunspor"
+    },
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    }
+   ]
+  },
+  "2027-12-25": {
+   "player": 69374,
+   "name": "Adem Ljajic",
+   "first": 2018,
+   "last": 2023,
+   "goals": 16,
+   "apps": 84,
+   "nat": "Sırbistan",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 114,
+     "name": "Beşiktaş"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    }
+   ]
+  },
+  "2027-12-26": {
+   "player": 10143,
+   "name": "Umut Bulut",
+   "first": 2001,
+   "last": 2020,
+   "goals": 163,
+   "apps": 515,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 3205,
+     "name": "Kayserispor"
+    },
+    {
+     "id": 19789,
+     "name": "Yeni Malatyaspor"
+    }
+   ]
+  },
+  "2027-12-27": {
+   "player": 341429,
+   "name": "Davinson Sánchez",
+   "first": 2023,
+   "last": 2025,
+   "goals": 6,
+   "apps": 84,
+   "nat": "Kolombiya",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    }
+   ]
+  },
+  "2027-12-28": {
+   "player": 77707,
+   "name": "Emre Çolak",
+   "first": 2009,
+   "last": 2021,
+   "goals": 10,
+   "apps": 152,
+   "nat": "Türkiye",
+   "group": 2,
+   "clubs": [
+    {
+     "id": 141,
+     "name": "Galatasaray"
+    },
+    {
+     "id": 6646,
+     "name": "Fatih Karagümrük"
+    },
+    {
+     "id": 6890,
+     "name": "Başakşehir"
+    },
+    {
+     "id": 7775,
+     "name": "Hatayspor"
+    }
+   ]
+  },
+  "2027-12-29": {
+   "player": 191391,
+   "name": "Yusuf Erdoğan",
+   "first": 2013,
+   "last": 2024,
+   "goals": 40,
+   "apps": 314,
+   "nat": "Türkiye",
+   "group": 3,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    },
+    {
+     "id": 20,
+     "name": "Bursaspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    },
+    {
+     "id": 3840,
+     "name": "Adana Demirspor"
+    },
+    {
+     "id": 2293,
+     "name": "Konyaspor"
+    }
+   ]
+  },
+  "2027-12-30": {
+   "player": 56747,
+   "name": "Onur Kıvrak",
+   "first": 2007,
+   "last": 2018,
+   "goals": 0,
+   "apps": 203,
+   "nat": "Türkiye",
+   "group": 0,
+   "clubs": [
+    {
+     "id": 449,
+     "name": "Trabzonspor"
+    }
+   ]
+  },
+  "2027-12-31": {
+   "player": 2587,
+   "name": "Elyasa Süme",
+   "first": 2004,
+   "last": 2016,
+   "goals": 10,
+   "apps": 298,
+   "nat": "Türkiye",
+   "group": 1,
+   "clubs": [
+    {
+     "id": 152,
+     "name": "Samsunspor"
+    },
+    {
+     "id": 845,
+     "name": "Diyarbakırspor"
+    },
+    {
+     "id": 868,
+     "name": "Ankaragücü"
+    },
+    {
+     "id": 524,
+     "name": "Gaziantepspor"
+    },
+    {
+     "id": 10484,
+     "name": "Kasımpaşa"
+    }
+   ]
+  }
+ }
+}

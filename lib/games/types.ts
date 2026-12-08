@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef" | "esle"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef" | "esle" | "kim"
 
 export type ClubRef = { id: number; name: string }
 
@@ -96,6 +96,20 @@ export type EslePlayer = { id: number; name: string; apps: number[] }
 // Clubs in alphabetical order, with today's names.
 export type EslePuzzle = { players: EslePlayer[]; clubs: ClubRef[] }
 
+
+// Süper Lig 2000/01–2025/26. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
+export type KimPuzzle = {
+  player: number
+  name: string
+  first: number
+  last: number
+  goals: number
+  apps: number
+  nat: string
+  group: number
+  clubs: ClubRef[]
+}
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
@@ -107,6 +121,7 @@ export type PuzzleByGame = {
   kac: KacPuzzle
   hedef: HedefPuzzle
   esle: EslePuzzle
+  kim: KimPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {

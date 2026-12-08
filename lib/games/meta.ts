@@ -86,6 +86,14 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     scoreAs: "tries",
     tile: "bg-fuchsia-700/50 hover:bg-fuchsia-600/60 border-fuchsia-400/30 hover:border-fuchsia-400/50",
   },
+  kim: {
+    title: "Kim",
+    path: "/kim",
+    subtitle: "Gizli oyuncuyu 8 tahminde bul",
+    maxScore: 8,
+    scoreAs: "tries",
+    tile: "bg-pink-700/50 hover:bg-pink-600/60 border-pink-400/30 hover:border-pink-400/50",
+  },
 }
 
 export const NEW_GAME_KEYS = Object.keys(NEW_GAMES) as NewGameKey[]

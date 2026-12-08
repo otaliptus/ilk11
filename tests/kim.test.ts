@@ -1,0 +1,182 @@
+import { describe, expect, it } from "vitest"
+import {
+  KIM_GROUPS,
+  type KimPlayers,
+  kimFinished,
+  kimGroup,
+  kimGuess,
+  kimInitialState,
+  kimLine,
+  kimMarks,
+  kimRow,
+  kimScore,
+  kimSeasonLabel,
+  kimShareText,
+} from "@/lib/games/kim"
+import { formatScore } from "@/lib/games/meta"
+import type { KimPuzzle } from "@/lib/games/types"
+import { loadDataset } from "@/pipeline/games/dataset"
+import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayers } from "@/pipeline/games/kim"
+import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
+
+const puzzle: KimPuzzle = {
+  player: 1,
+  name: "Gizli",
+  first: 2006,
+  last: 2020,
+  goals: 187,
+  apps: 412,
+  nat: "Türkiye",
+  group: 3,
+  clubs: [
+    { id: 449, name: "Trabzonspor" },
+    { id: 141, name: "Galatasaray" },
+  ],
+}
+
+const players: KimPlayers = {
+  nats: [
+    ["Türkiye", "🇹🇷"],
+    ["Brezilya", "🇧🇷"],
+  ],
+  players: {
+    1: [2006, 187, 412, 0, 3, 449, 141],
+    2: [2000, 40, 300, 1, 2, 36, 141, 449],
+    3: [2006, 200, 100, 0, 3, 114],
+  },
+}
+
+describe("kim logic", () => {
+  it("maps positions to four groups", () => {
+    const groups = {
+      Kaleci: ["Goalkeeper"],
+      Defans: ["Centre-Back", "Sweeper", "Defender", "Left-Back", "Right-Back"],
+      "Orta saha": ["Defensive Midfield", "Central Midfield", "Left Midfield", "Midfield", "Attacking Midfield"],
+      Forvet: ["Left Winger", "Right Winger", "Second Striker", "Centre-Forward", "Attack"],
+    }
+    for (const [label, positions] of Object.entries(groups)) {
+      for (const position of positions) expect(KIM_GROUPS[kimGroup(position)], position).toBe(label)
+    }
+  })
+
+  it("compares a guess with the answer", () => {
+    const mark = kimMarks(puzzle, 2, kimRow(players, 2)!)
+    expect(mark).toEqual({
+      correct: false,
+      nat: false,
+      group: false,
+      clubs: [
+        { id: 449, name: "Trabzonspor" },
+        { id: 141, name: "Galatasaray" },
+      ],
+      first: "up",
+      goals: "up",
+      apps: "up",
+    })
+    const other = kimMarks(puzzle, 3, kimRow(players, 3)!)
+    expect([other.nat, other.group, other.clubs, other.first, other.goals, other.apps]).toEqual([true, true, [], "equal", "down", "up"])
+    expect(kimRow(players, 9)).toBeNull()
+    expect(kimSeasonLabel(2000)).toBe("≤2000/01")
+    expect(kimSeasonLabel(2009)).toBe("2009/10")
+    expect(kimLine(puzzle)).toBe("Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol")
+  })
+
+  it("takes eight guesses, scores 9 minus guesses used and shares one row per guess", () => {
+    let state = kimInitialState()
+    state = kimGuess(puzzle, state, { player: 2, name: "B" }).state
+    expect(kimGuess(puzzle, state, { player: 2, name: "B" }).result).toBe("duplicate")
+    state = kimGuess(puzzle, state, { player: 3, name: "C" }).state
+    const last = kimGuess(puzzle, state, { player: 1, name: "Gizli" })
+    expect(last.result).toBe("correct")
+    state = last.state
+    expect(kimFinished(puzzle, state)).toBe(true)
+    expect(kimGuess(puzzle, state, { player: 4, name: "D" }).result).toBe("over")
+    expect(kimScore(puzzle, state)).toBe(6)
+    expect(formatScore("kim", 6)).toBe("3/8")
+    const marks = state.guesses.map((guess) => kimMarks(puzzle, guess.player, kimRow(players, guess.player)!))
+    expect(kimShareText(marks, 4, "u")).toBe("Kim #4\n3/8\n⬜⬜🟨⬆️⬆️⬆️\n🟩🟩⬜🟩⬇️⬆️\n🟩🟩🟩🟩🟩🟩\nu")
+
+    let lost = kimInitialState()
+    for (let player = 10; player < 18; player += 1) lost = kimGuess(puzzle, lost, { player, name: "x" }).state
+    expect(kimFinished(puzzle, lost)).toBe(true)
+    expect(kimScore(puzzle, lost)).toBe(0)
+    expect(kimShareText([], 5, "u")).toBe("Kim #5\nX/8\nu")
+  })
+})
+
+describe("kim schedule", () => {
+  const data = loadDataset()
+  const everyone = loadDataset(0)
+  const context = kimContext(data, everyone)
+  const file = kimPlayers(context)
+  const schedule = readSchedule<KimPuzzle>("kim")!
+  const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
+
+  it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
+    expect(schedule.start).toBe("2026-12-08")
+    days.forEach(([key], index) => expect(key).toBe(addDays(schedule.start, index)))
+    expect(days.at(-1)![0] >= "2027-12-31").toBe(true)
+  })
+
+  it("passes the build check", () => {
+    for (const [dateKey, entry] of days) expect(kimCheck(context, dateKey, entry, schedule.days, true), dateKey).toEqual([])
+  })
+
+  it("picks well-known players who started in 2001/02 or later, with totals up to 2025/26", () => {
+    for (const [dateKey, entry] of days) {
+      const all = everyone.byPlayer.get(entry.player)!
+      expect(Math.min(...all.map((stint) => stint.season)), dateKey).toBeGreaterThanOrEqual(2001)
+      const done = all.filter((stint) => stint.season <= 2025)
+      const apps = done.reduce((sum, stint) => sum + stint.apps, 0)
+      const goals = done.reduce((sum, stint) => sum + stint.goals, 0)
+      const big = KIM_BIG.map((club) => {
+        const at = done.filter((stint) => stint.club === club)
+        return [at.reduce((sum, stint) => sum + stint.apps, 0), at.reduce((sum, stint) => sum + stint.goals, 0)]
+      })
+      const known = big.some(([clubApps, clubGoals]) => clubApps >= 80 || (clubApps >= 45 && clubGoals >= 15))
+      expect(apps >= 250 || goals >= 60 || known, `${dateKey} ${entry.name}`).toBe(true)
+      expect([entry.apps, entry.goals], dateKey).toEqual([apps, goals])
+      expect(entry.clubs.map((club) => club.id).sort(), dateKey).toEqual([...new Set(done.map((stint) => stint.club))].sort())
+    }
+  })
+
+  it("repeats an answer only after 180 days", () => {
+    expect(KIM_REPEAT_DAYS).toBe(180)
+    const last = new Map<number, string>()
+    for (const [dateKey, entry] of days) {
+      const before = last.get(entry.player)
+      if (before) expect(before < addDays(dateKey, -KIM_REPEAT_DAYS), `${dateKey} ${entry.name}`).toBe(true)
+      last.set(entry.player, dateKey)
+    }
+  })
+
+  it("mixes positions and eras", () => {
+    for (let index = 0; index + 30 <= days.length; index += 1) {
+      const window = days.slice(index, index + 30).map(([, entry]) => entry)
+      const groups = new Set(window.map((entry) => entry.group))
+      const eras = new Set(window.map((entry) => Math.min(2020, entry.first - (entry.first % 5))))
+      expect(groups.size, days[index][0]).toBe(4)
+      expect(eras.size, days[index][0]).toBe(5)
+      expect(window.filter((entry) => entry.group === 3).length, days[index][0]).toBeLessThanOrEqual(13)
+    }
+  })
+
+  it("keeps one-club players to 30% of the year", () => {
+    expect(days.filter(([, entry]) => entry.clubs.length === 1).length / days.length).toBeLessThanOrEqual(0.3)
+  })
+
+  it("ships every search index player with the answer's values", () => {
+    expect(Object.keys(file.players).map(Number).sort((a, b) => a - b)).toEqual([...data.byPlayer.keys()].sort((a, b) => a - b))
+    for (const [dateKey, entry] of days) {
+      const row = kimRow(file, entry.player)!
+      expect([row.first, row.goals, row.apps, row.nat, row.group, row.clubs], dateKey).toEqual([
+        entry.first,
+        entry.goals,
+        entry.apps,
+        entry.nat,
+        entry.group,
+        entry.clubs.map((club) => club.id),
+      ])
+    }
+  })
+})
