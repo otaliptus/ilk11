@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 import {
   type KopruSquads,
+  kopruBoard,
   kopruFinished,
   kopruGuess,
   kopruInitialState,
   kopruLink,
   kopruLinkLabel,
+  kopruPath,
   kopruScore,
   kopruShareText,
   kopruSolved,
@@ -42,28 +44,37 @@ describe("kopru", () => {
     expect(kopruLink(teams, 10, 13)).toBeNull()
   })
 
-  it("accepts teammates of the last player and ends at a teammate of b", () => {
+  it("builds from both ends and finishes when the sides meet", () => {
     let state = kopruInitialState()
     let outcome = kopruGuess(puzzle, state, teams, { player: 99, name: "Z" })
     expect(outcome.result).toBe("no")
     state = outcome.state
     expect(kopruGuess(puzzle, state, teams, { player: 99, name: "Z" }).result).toBe("duplicate")
     expect(kopruGuess(puzzle, state, teams, { player: 13, name: "B" }).result).toBe("duplicate")
-    outcome = kopruGuess(puzzle, state, teams, { player: 11, name: "X" })
+    // Y played with B, so he joins b's side.
+    outcome = kopruGuess(puzzle, state, teams, { player: 12, name: "Y" })
     expect(outcome.result).toBe("ok")
     state = outcome.state
-    expect(kopruGuess(puzzle, state, teams, { player: 10, name: "A" }).result).toBe("duplicate")
-    // Rejected before, tried again against a new last player.
-    outcome = kopruGuess(puzzle, state, teams, { player: 99, name: "Z" })
-    expect(outcome.result).toBe("no")
-    state = outcome.state
+    expect(kopruBoard(puzzle, state, teams).nodes).toMatchObject([{ player: 12, side: "b", parent: 13 }])
     expect(kopruSolved(puzzle, state, teams)).toBe(false)
-    state = kopruGuess(puzzle, state, teams, { player: 12, name: "Y" }).state
+    // X played with A and with Y: the bridge is done.
+    state = kopruGuess(puzzle, state, teams, { player: 11, name: "X" }).state
     expect(kopruSolved(puzzle, state, teams)).toBe(true)
-    expect(kopruFinished(puzzle, state, teams)).toBe(true)
+    expect(kopruPath(puzzle, kopruBoard(puzzle, state, teams))?.map((player) => player.id)).toEqual([10, 11, 12, 13])
     expect(kopruGuess(puzzle, state, teams, { player: 1, name: "x" }).result).toBe("over")
-    expect(kopruScore(puzzle, state, teams)).toBe(3)
-    expect(kopruShareText(puzzle, state, teams, 5, "u")).toBe("Köprü #5\n4/6 · en kısa 2\n🟥🟩🟥🟩\nu")
+    expect(kopruScore(puzzle, state, teams)).toBe(4)
+    expect(kopruShareText(puzzle, state, teams, 5, "u")).toBe("Köprü #5\n3/6 · en kısa 2\n🟥🟩🟩\nu")
+  })
+
+  it("places a waiting guess once one of his teammates is on the board", () => {
+    const wide = kopruTeams({ ...squads, squads: [...squads.squads, [2, 2013, 12, 50]] })
+    let state = kopruGuess(puzzle, kopruInitialState(), wide, { player: 50, name: "W" }).state
+    expect(kopruBoard(puzzle, state, wide).pending.map((entry) => entry.player)).toEqual([50])
+    state = kopruGuess(puzzle, state, wide, { player: 12, name: "Y" }).state
+    const board = kopruBoard(puzzle, state, wide)
+    expect(board.pending).toEqual([])
+    expect(board.nodes.find((node) => node.player === 50)).toMatchObject({ side: "b", parent: 12 })
+    expect(kopruShareText(puzzle, state, wide, 1, "u").split("\n")[2]).toBe("🟩🟩")
   })
 
   it("fails after six guesses without reaching b", () => {
