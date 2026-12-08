@@ -158,19 +158,19 @@ describe("hoca", () => {
     expect(outcome.result).toBe("correct")
     state = outcome.state
     expect(hocaFinished(puzzle, state)).toBe(true)
-    expect(hocaClues(puzzle, state)).toBe(4)
+    expect(hocaClues(puzzle, state)).toBe(5)
     expect(hocaGuess(puzzle, state, { id: 1, name: "x" }).result).toBe("over")
-    expect(hocaScore(puzzle, state)).toBe(3)
-    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/5\n🟥🟥🟩\nu")
+    expect(hocaScore(puzzle, state)).toBe(4)
+    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/6\n🟥🟥🟩\nu")
   })
 
-  it("ends after five wrong guesses", () => {
+  it("ends after six wrong guesses", () => {
     let state = hocaInitialState()
-    for (const id of [1, 2, 3, 4, 5]) state = hocaGuess(puzzle, state, { id, name: "x" }).state
+    for (const id of [1, 2, 3, 4, 5, 6]) state = hocaGuess(puzzle, state, { id, name: "x" }).state
     expect(hocaFinished(puzzle, state)).toBe(true)
     expect(hocaScore(puzzle, state)).toBe(0)
-    expect(hocaShareText(puzzle, state, 1, "u").split("\n")[1]).toBe("X/5")
-    expect(formatScore("hoca", 3)).toBe("3/5")
+    expect(hocaShareText(puzzle, state, 1, "u").split("\n")[1]).toBe("X/6")
+    expect(formatScore("hoca", 4)).toBe("3/6")
   })
 
   it("draws flags", () => {

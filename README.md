@@ -7,7 +7,7 @@ Daily Süper Lig games:
 - Kesişim: fill a 3x3 grid with players who played for both clubs.
 - Kariyer: find a player from his Süper Lig clubs.
 - Hangisi: pick which player has the higher number.
-- Hoca: find the team from an XI's nationalities; each wrong guess opens a clue (shirt numbers, season, coach, opponent).
+- Hoca: find the team from an XI's nationalities; each wrong guess opens a clue (shirt numbers, season, region, coach, opponent).
 - Köprü: link two players through teammates.
 - Sırala: put five clubs in a season's final order.
 - Fazlalık: pick the player who never played with the other three.

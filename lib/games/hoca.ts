@@ -1,10 +1,26 @@
 import type { HocaPuzzle } from "@/lib/games/types"
 import { TEAM_CONFIGS, type TeamConfig } from "@/lib/teams"
 
-export const HOCA_GUESSES = 5
+export const HOCA_GUESSES = 6
 
 // Opened one per wrong guess, in this order.
-export const HOCA_CLUES = ["Forma numaraları", "Sezon", "Teknik direktör", "Rakip"] as const
+export const HOCA_CLUES = ["Forma numaraları", "Sezon", "Bölge", "Teknik direktör", "Rakip"] as const
+
+// Geographic region of every club that can be a Hoca team, by Transfermarkt club id.
+export const HOCA_REGIONS: Record<number, string> = {
+  141: "Marmara", 36: "Marmara", 114: "Marmara", 6890: "Marmara", 10484: "Marmara", 924: "Marmara",
+  6646: "Marmara", 7160: "Marmara", 24245: "Marmara", 3209: "Marmara", 20: "Marmara", 120: "Marmara",
+  2463: "Marmara", 20698: "Marmara",
+  1467: "Ege", 2375: "Ege", 833: "Ege", 1267: "Ege", 19771: "Ege", 2750: "Ege", 44006: "Ege",
+  589: "Akdeniz", 11282: "Akdeniz", 3840: "Akdeniz", 6: "Akdeniz", 3216: "Akdeniz", 7775: "Akdeniz",
+  820: "İç Anadolu", 868: "İç Anadolu", 2944: "İç Anadolu", 10483: "İç Anadolu", 3205: "İç Anadolu",
+  6894: "İç Anadolu", 2381: "İç Anadolu", 2293: "İç Anadolu", 825: "İç Anadolu", 740: "İç Anadolu",
+  449: "Karadeniz", 126: "Karadeniz", 152: "Karadeniz", 11688: "Karadeniz", 2323: "Karadeniz",
+  1511: "Karadeniz", 1506: "Karadeniz", 37951: "Karadeniz",
+  1264: "Doğu Anadolu", 19789: "Doğu Anadolu", 2292: "Doğu Anadolu", 39722: "Doğu Anadolu",
+  524: "Güneydoğu Anadolu", 2832: "Güneydoğu Anadolu", 845: "Güneydoğu Anadolu", 1291: "Güneydoğu Anadolu",
+  12382: "Güneydoğu Anadolu",
+}
 
 export type HocaGuess = { id: number; name: string }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
+import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -10,18 +11,22 @@ import {
   type KopruSquads,
   type KopruState,
   type KopruTeams,
-  type KopruBoard,
-  kopruBoard,
+  type KopruChains,
+  kopruBench,
+  kopruChains,
   kopruFinished,
+  kopruFromBench,
+  kopruGiveUp,
   kopruGuess,
   kopruInitialState,
   kopruLink,
   kopruLinkLabel,
-  kopruPath,
   kopruPuzzleId,
   kopruScore,
   kopruShareText,
+  kopruSolved,
   kopruTeams,
+  kopruToBench,
 } from "@/lib/games/kopru"
 import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 import type { KopruPlayer, KopruPuzzle } from "@/lib/games/types"
@@ -29,11 +34,11 @@ import type { KopruPlayer, KopruPuzzle } from "@/lib/games/types"
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
-  "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşları üzerinden bağla.",
+  "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
   "Takım arkadaşı: aynı sezon aynı kulüpte, ikisi de en az 10 Süper Lig maçına çıkmış oyuncular. 2000/01–2025/26 sezonları sayılır.",
-  "Köprü iki uçtan da kurulabilir: tahmin, iki taraftan birindeki herhangi bir oyuncunun takım arkadaşıysa o tarafa eklenir.",
-  "Bağlanmayan tahmin kenarda bekler; sonradan bir takım arkadaşı eklenirse köprüye katılır. İki taraf birleşince köprü tamamlanır.",
-  `${KOPRU_GUESSES} hakkın var. Her tahmin bir hak harcar.`,
+  "Tahmin zincirin üst ya da alt ucundaki oyuncuyla oynamışsa zincire eklenir, oynamamışsa yedeğe gider.",
+  "Yedekteki oyuncuya dokunursan uca eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",
+  `${KOPRU_GUESSES} tahmin hakkın var.`,
 ]
 
 function useTeams() {
@@ -91,45 +96,74 @@ function Route({ players, teams, open }: { players: KopruPlayer[]; teams: KopruT
   )
 }
 
-// One side of an unfinished bridge: each placed player with the teammate and club-season that link him.
-function Side({ nodes, names, side }: { nodes: KopruBoard["nodes"]; names: Map<number, string>; side: "a" | "b" }) {
-  const list = nodes.filter((node) => node.side === side)
-  if (list.length === 0) return null
+function Dot({ end }: { end: boolean }) {
+  return <span className={`h-3 w-3 flex-shrink-0 rounded-full ${end ? "bg-indigo-400" : "bg-slate-300"}`} />
+}
+
+function LinkLine({ label, dashed }: { label: string; dashed?: boolean }) {
   return (
-    <ul className={`ml-[5px] flex flex-col gap-1.5 border-l-2 border-indigo-400/50 pl-4 ${side === "a" ? "pt-2" : "pb-2"}`}>
-      {(side === "a" ? list : [...list].reverse()).map((node) => (
-        <li key={node.player}>
-          <div className="text-slate-100">{node.name}</div>
-          <div className="text-xs text-slate-400">
-            {names.get(node.parent)} · {kopruLinkLabel(node.link)}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div
+      className={`ml-[5px] border-l-2 pl-4 text-xs ${
+        dashed ? "border-dashed border-slate-600 py-3 text-slate-500" : "border-indigo-400/50 py-1.5 text-slate-400"
+      }`}
+    >
+      {label}
+    </div>
   )
 }
 
-function Board({ puzzle, board, teams }: { puzzle: KopruPuzzle; board: KopruBoard; teams: KopruTeams }) {
-  const path = kopruPath(puzzle, board)
-  if (path) return <Route players={path} teams={teams} open={false} />
-  const names = new Map([
-    [puzzle.a.id, puzzle.a.name],
-    [puzzle.b.id, puzzle.b.name],
-    ...board.nodes.map((node): [number, string] => [node.player, node.name]),
-  ])
-  const end = (player: KopruPlayer) => (
+// a, the chain below it, the gap, the chain above b, b. The player at an open end can be sent to the bench.
+function Chain({
+  puzzle,
+  chains,
+  names,
+  teams,
+  solved,
+  onBench,
+}: {
+  puzzle: KopruPuzzle
+  chains: KopruChains
+  names: Map<number, string>
+  teams: KopruTeams
+  solved: boolean
+  onBench: ((player: number) => void) | null
+}) {
+  const top = [puzzle.a.id, ...chains.top]
+  const bottom = [...chains.bottom, puzzle.b.id]
+  const label = (a: number, b: number) => {
+    const link = kopruLink(teams, a, b)
+    return link ? kopruLinkLabel(link) : ""
+  }
+  const row = (player: number, isEnd: boolean, movable: boolean) => (
     <div className="flex items-center gap-3">
-      <span className="h-3 w-3 flex-shrink-0 rounded-full bg-indigo-400" />
-      <span className="font-bold text-white">{player.name}</span>
+      <Dot end={isEnd} />
+      <span className={`flex-1 ${isEnd ? "font-bold text-white" : "text-slate-100"}`}>{names.get(player)}</span>
+      {movable && onBench && (
+        <button
+          type="button"
+          onClick={() => onBench(player)}
+          className="rounded-md border border-white/15 px-2 py-0.5 text-xs text-slate-300 hover:bg-white/10"
+        >
+          Yedeğe al
+        </button>
+      )}
     </div>
   )
   return (
     <div className="flex flex-col">
-      {end(puzzle.a)}
-      <Side nodes={board.nodes} names={names} side="a" />
-      <div className="ml-[5px] border-l-2 border-dashed border-slate-600 py-3 pl-4 text-xs text-slate-500">?</div>
-      <Side nodes={board.nodes} names={names} side="b" />
-      {end(puzzle.b)}
+      {top.map((player, index) => (
+        <div key={player}>
+          {index > 0 && <LinkLine label={label(top[index - 1], player)} />}
+          {row(player, index === 0, index > 0 && index === top.length - 1)}
+        </div>
+      ))}
+      {solved ? <LinkLine label={label(top.at(-1)!, bottom[0])} /> : <LinkLine label="?" dashed />}
+      {bottom.map((player, index) => (
+        <div key={player}>
+          {index > 0 && <LinkLine label={label(bottom[index - 1], player)} />}
+          {row(player, index === bottom.length - 1, index === 0 && index < bottom.length - 1)}
+        </div>
+      ))}
     </div>
   )
 }
@@ -143,15 +177,31 @@ export function KopruGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && teams && ready && kopruFinished(puzzle, state, teams))
-  const board = puzzle && teams ? kopruBoard(puzzle, state, teams) : null
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || !teams) return
     const outcome = kopruGuess(puzzle, state, teams, { player: player.id, name: player.name })
     setState(outcome.state)
     setMessage(
-      outcome.result === "duplicate" ? "Bu oyuncu zaten kullanıldı." : outcome.result === "no" ? "Henüz bağlanmadı, kenarda bekliyor." : null
+      outcome.result === "duplicate"
+        ? "Bu oyuncu zaten kullanıldı."
+        : outcome.result === "bench"
+          ? `${player.name} iki uçla da oynamadı, yedeğe alındı.`
+          : null
     )
+  }
+
+  const fromBench = (player: number, name: string) => {
+    if (!puzzle || !teams) return
+    const next = kopruFromBench(puzzle, state, teams, player)
+    if (next) setState(next)
+    setMessage(next ? null : `${name} iki uçla da oynamadı.`)
+  }
+
+  const toBench = (player: number) => {
+    if (!puzzle || !teams) return
+    setState(kopruToBench(puzzle, state, teams, player))
+    setMessage(null)
   }
 
   return (
@@ -163,10 +213,23 @@ export function KopruGame() {
       error={error ?? teamsError}
       loading={!daily || !ready || !teams}
     >
-      {puzzle && daily && teams && board && (
+      {puzzle && daily && teams && (
         <>
           <div className="glass rounded-2xl px-4 py-3">
-            <Board puzzle={puzzle} board={board} teams={teams} />
+            <Chain
+              puzzle={puzzle}
+              chains={kopruChains(puzzle, state, teams)}
+              names={
+                new Map([
+                  [puzzle.a.id, puzzle.a.name],
+                  [puzzle.b.id, puzzle.b.name],
+                  ...state.guesses.map((entry): [number, string] => [entry.player, entry.name]),
+                ])
+              }
+              teams={teams}
+              solved={kopruSolved(puzzle, state, teams)}
+              onBench={finished ? null : toBench}
+            />
           </div>
 
           <div className="flex justify-between text-sm text-slate-300">
@@ -180,20 +243,32 @@ export function KopruGame() {
             )}
           </div>
 
-          {!finished && <PlayerSearch onSelect={guess} hints="years" />}
+          {!finished && state.guesses.length < KOPRU_GUESSES && <PlayerSearch onSelect={guess} hints="years" />}
           {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
-          {board.pending.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <div className="text-xs text-slate-400">Bekleyen</div>
-              <ul className="flex flex-wrap gap-1.5">
-                {board.pending.map((entry) => (
-                  <li key={entry.player} className="rounded-lg bg-slate-800/80 px-3 py-1.5 text-sm text-slate-300">
+          {kopruBench(puzzle, state, teams).length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <div className="text-xs text-slate-400">Yedekler</div>
+              <div className="flex flex-wrap gap-1.5">
+                {kopruBench(puzzle, state, teams).map((entry) => (
+                  <button
+                    key={entry.player}
+                    type="button"
+                    disabled={finished}
+                    onClick={() => fromBench(entry.player, entry.name)}
+                    className="rounded-lg border border-white/10 bg-slate-800/80 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-700/80 disabled:opacity-60"
+                  >
                     {entry.name}
-                  </li>
+                  </button>
                 ))}
-              </ul>
+              </div>
             </div>
+          )}
+
+          {!finished && state.guesses.length >= KOPRU_GUESSES && (
+            <Button onClick={() => setState(kopruGiveUp(state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
+              Bitir
+            </Button>
           )}
 
           {finished && (

@@ -8,7 +8,7 @@ import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { haftaKey } from "@/lib/games/hafta"
-import { hocaFlag } from "@/lib/games/hoca"
+import { HOCA_REGIONS, hocaFlag } from "@/lib/games/hoca"
 import type {
   AlfabePuzzle,
   DailyPuzzle,
@@ -114,6 +114,7 @@ emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
     if (!hocaFlag(player.country)) errors.push(`hoca ${dateKey}: no flag for ${player.country}`)
   }
   if (!coachIds.has(entry.coach.id)) errors.push(`hoca ${dateKey}: coach ${entry.coach.id} not in index`)
+  if (!HOCA_REGIONS[entry.team.id]) errors.push(`hoca ${dateKey}: no region for ${entry.team.name}`)
   if (!teamIds.has(entry.team.id) || !teamIds.has(entry.opponent.id)) errors.push(`hoca ${dateKey}: unknown team`)
   return entry
 })

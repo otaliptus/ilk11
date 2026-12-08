@@ -10,6 +10,7 @@ import {
   HOCA_GREY_KIT,
   HOCA_GUESSES,
   HOCA_KITS,
+  HOCA_REGIONS,
   type HocaState,
   hocaClues,
   hocaFinished,
@@ -28,7 +29,7 @@ import { DEFAULT_TEAM_CONFIG, type TeamConfig } from "@/lib/teams"
 
 const RULES = [
   "Bir Süper Lig maçında sahaya çıkan ilk 11'in uyrukları verilir. Takımı bul.",
-  "Her yanlış tahminde bir ipucu açılır: önce forma numaraları, sonra sezon, teknik direktör ve rakip.",
+  "Her yanlış tahminde bir ipucu açılır: önce forma numaraları, sonra sezon, bölge, teknik direktör ve rakip.",
   `${HOCA_GUESSES} hakkın var. Maçlar 2000/01 sezonundan bu yana seçilir.`,
 ]
 
@@ -113,9 +114,9 @@ function formatDate(date: string): string {
 }
 
 function clueValue(puzzle: HocaPuzzle, clue: number): [string, string?] {
-  if (clue === 0) return ["Formalarda"]
   if (clue === 1) return [hocaSeasonLabel(puzzle.season)]
-  if (clue === 2) return [puzzle.coach.name]
+  if (clue === 2) return [HOCA_REGIONS[puzzle.team.id] ?? ""]
+  if (clue === 3) return [puzzle.coach.name]
   return [`${puzzle.opponent.name} · ${puzzle.home ? "iç saha" : "deplasman"}`, formatDate(puzzle.date)]
 }
 
@@ -145,6 +146,13 @@ export function HocaGame() {
 
           <ol className="glass rounded-2xl overflow-hidden text-sm">
             {HOCA_CLUES.map((label, index) => {
+              if (index === 0 && open > 0) {
+                return (
+                  <li key={label} className="px-3 py-2 text-center font-bold text-emerald-400">
+                    {label}
+                  </li>
+                )
+              }
               const [value, detail] = clueValue(puzzle, index)
               return (
                 <li key={label} className={`flex items-center gap-3 px-3 py-2 ${index > 0 ? "border-t border-white/5" : ""}`}>

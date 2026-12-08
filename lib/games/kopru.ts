@@ -1,5 +1,5 @@
 import { eraClubName } from "@/lib/games/club-names"
-import type { KopruPlayer, KopruPuzzle } from "@/lib/games/types"
+import type { KopruPuzzle } from "@/lib/games/types"
 
 export const KOPRU_GUESSES = 6
 export const KOPRU_FIRST_SEASON = 2000
@@ -39,93 +39,66 @@ export function kopruLinkLabel(link: KopruLink): string {
   return `${link.club} ${link.season}/${String(link.season + 1).slice(-2)}`
 }
 
-// ok is from the old one-sided rules and is ignored; the board is rebuilt from the guesses.
-export type KopruGuess = { player: number; name: string; ok?: boolean }
+export type KopruGuess = { player: number; name: string }
 
-export type KopruState = { guesses: KopruGuess[] }
+// top: the chain hanging from a, in order. bottom: the chain leading into b, top to bottom.
+// Guesses in neither are on the bench. Old saves have only guesses and are rebuilt from them.
+export type KopruState = { guesses: KopruGuess[]; top?: number[]; bottom?: number[]; done?: boolean }
 
-export type KopruResult = "ok" | "no" | "duplicate" | "over"
+export type KopruResult = "top" | "bottom" | "bench" | "duplicate" | "over"
 
-export type KopruSide = "a" | "b"
-
-// A placed guess, linked to a teammate already on the same side.
-export type KopruNode = { player: number; name: string; side: KopruSide; parent: number; link: KopruLink }
-
-export type KopruBoard = {
-  nodes: KopruNode[]
-  // Guesses with no teammate on the board yet.
-  pending: KopruGuess[]
-  // The teammates that join the two sides.
-  bridge: { a: number; b: number } | null
-}
+export type KopruChains = { top: number[]; bottom: number[] }
 
 export function kopruInitialState(): KopruState {
-  return { guesses: [] }
+  return { guesses: [], top: [], bottom: [] }
 }
 
 export function kopruPuzzleId(puzzle: KopruPuzzle): string {
   return `${puzzle.a.id}-${puzzle.b.id}`
 }
 
-// Each guess joins the side of its first teammate on the board; waiting guesses join as soon as one appears.
-export function kopruBoard(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): KopruBoard {
-  const nodes: KopruNode[] = []
-  const sides = new Map<number, KopruSide>([
-    [puzzle.a.id, "a"],
-    [puzzle.b.id, "b"],
-  ])
-  let pending: KopruGuess[] = []
-  let bridge: KopruBoard["bridge"] = null
+const topEnd = (puzzle: KopruPuzzle, chains: KopruChains) => chains.top.at(-1) ?? puzzle.a.id
+const bottomEnd = (puzzle: KopruPuzzle, chains: KopruChains) => chains.bottom[0] ?? puzzle.b.id
 
-  const place = (guess: KopruGuess): boolean => {
-    const links = [...sides]
-      .map(([id, side]) => ({ id, side, link: kopruLink(teams, id, guess.player) }))
-      .filter((entry): entry is { id: number; side: KopruSide; link: KopruLink } => entry.link !== null)
-    if (links.length === 0) return false
-    const first = links[0]
-    nodes.push({ player: guess.player, name: guess.name, side: first.side, parent: first.id, link: first.link })
-    sides.set(guess.player, first.side)
-    const other = links.find((entry) => entry.side !== first.side)
-    if (other && !bridge) bridge = first.side === "a" ? { a: guess.player, b: other.id } : { a: other.id, b: guess.player }
-    return true
-  }
-
-  for (const guess of state.guesses) {
-    if (bridge) break
-    if (!place(guess)) {
-      pending.push(guess)
-      continue
-    }
-    for (let changed = true; changed && !bridge; ) {
-      changed = false
-      const waiting = pending.find((entry) => place(entry))
-      if (waiting) {
-        pending = pending.filter((entry) => entry.player !== waiting.player)
-        changed = true
-      }
-    }
-  }
-  return { nodes, pending, bridge }
+// Where a player would join: below the top end, above the bottom end, or nowhere.
+function placement(puzzle: KopruPuzzle, chains: KopruChains, teams: KopruTeams, player: number): "top" | "bottom" | null {
+  if (kopruLink(teams, topEnd(puzzle, chains), player)) return "top"
+  if (kopruLink(teams, bottomEnd(puzzle, chains), player)) return "bottom"
+  return null
 }
 
-// a to b through the board, once the sides are joined.
-export function kopruPath(puzzle: KopruPuzzle, board: KopruBoard): KopruPlayer[] | null {
-  if (!board.bridge) return null
-  const byId = new Map(board.nodes.map((node) => [node.player, node]))
-  const toRoot = (id: number) => {
-    const list: KopruPlayer[] = []
-    for (let node = byId.get(id); node; node = byId.get(node.parent)) list.push({ id: node.player, name: node.name })
-    return list
+function place(chains: KopruChains, player: number, side: "top" | "bottom"): KopruChains {
+  return side === "top" ? { ...chains, top: [...chains.top, player] } : { ...chains, bottom: [player, ...chains.bottom] }
+}
+
+export function kopruChains(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): KopruChains {
+  if (state.top && state.bottom) return { top: state.top, bottom: state.bottom }
+  let chains: KopruChains = { top: [], bottom: [] }
+  for (const guess of state.guesses) {
+    if (kopruLink(teams, topEnd(puzzle, chains), bottomEnd(puzzle, chains))) break
+    const side = placement(puzzle, chains, teams, guess.player)
+    if (side) chains = place(chains, guess.player, side)
   }
-  return [puzzle.a, ...toRoot(board.bridge.a).reverse(), ...toRoot(board.bridge.b), puzzle.b]
+  return chains
+}
+
+export function kopruBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): KopruGuess[] {
+  const chains = kopruChains(puzzle, state, teams)
+  const used = new Set([...chains.top, ...chains.bottom])
+  return state.guesses.filter((guess) => !used.has(guess.player))
 }
 
 export function kopruSolved(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): boolean {
-  return kopruBoard(puzzle, state, teams).bridge !== null
+  const chains = kopruChains(puzzle, state, teams)
+  return kopruLink(teams, topEnd(puzzle, chains), bottomEnd(puzzle, chains)) !== null
 }
 
+// Out of guesses ends the game once no bench player fits either end.
 export function kopruFinished(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): boolean {
-  return kopruSolved(puzzle, state, teams) || state.guesses.length >= KOPRU_GUESSES
+  if (kopruSolved(puzzle, state, teams) || state.done) return true
+  if (state.guesses.length < KOPRU_GUESSES) return false
+  const chains = kopruChains(puzzle, state, teams)
+  return !kopruBench(puzzle, state, teams).some((guess) => placement(puzzle, chains, teams, guess.player))
 }
 
 export function kopruGuess(
@@ -134,13 +107,39 @@ export function kopruGuess(
   teams: KopruTeams,
   guess: { player: number; name: string }
 ): { state: KopruState; result: KopruResult } {
-  if (kopruFinished(puzzle, state, teams)) return { state, result: "over" }
+  if (kopruFinished(puzzle, state, teams) || state.guesses.length >= KOPRU_GUESSES) return { state, result: "over" }
   if ([puzzle.a.id, puzzle.b.id, ...state.guesses.map((entry) => entry.player)].includes(guess.player)) {
     return { state, result: "duplicate" }
   }
-  const next = { guesses: [...state.guesses, { player: guess.player, name: guess.name }] }
-  const placed = kopruBoard(puzzle, next, teams).nodes.some((node) => node.player === guess.player)
-  return { state: next, result: placed ? "ok" : "no" }
+  let chains = kopruChains(puzzle, state, teams)
+  const side = placement(puzzle, chains, teams, guess.player)
+  if (side) chains = place(chains, guess.player, side)
+  return {
+    state: { guesses: [...state.guesses, { player: guess.player, name: guess.name }], ...chains },
+    result: side ?? "bench",
+  }
+}
+
+// A bench player joins the chain if he fits an end; this costs no guess.
+export function kopruFromBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams, player: number): KopruState | null {
+  if (kopruFinished(puzzle, state, teams)) return null
+  if (!kopruBench(puzzle, state, teams).some((guess) => guess.player === player)) return null
+  const chains = kopruChains(puzzle, state, teams)
+  const side = placement(puzzle, chains, teams, player)
+  return side ? { ...state, ...place(chains, player, side) } : null
+}
+
+// An end player goes back to the bench; this costs no guess.
+export function kopruToBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams, player: number): KopruState {
+  if (kopruFinished(puzzle, state, teams)) return state
+  const chains = kopruChains(puzzle, state, teams)
+  if (chains.top.at(-1) === player) return { ...state, ...chains, top: chains.top.slice(0, -1) }
+  if (chains.bottom[0] === player) return { ...state, ...chains, bottom: chains.bottom.slice(1) }
+  return state
+}
+
+export function kopruGiveUp(state: KopruState): KopruState {
+  return { ...state, done: true }
 }
 
 export function kopruScore(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): number {
@@ -154,9 +153,11 @@ export function kopruShareText(
   number: number,
   url: string
 ): string {
-  const board = kopruBoard(puzzle, state, teams)
-  const placed = new Set(board.nodes.map((node) => node.player))
-  const used = board.bridge ? state.guesses.length : "X"
-  const squares = state.guesses.map((guess) => (placed.has(guess.player) ? "🟩" : "🟥")).join("")
-  return [`Köprü #${number}`, `${used}/${KOPRU_GUESSES} · en kısa ${puzzle.route.length}`, squares, url].join("\n")
+  const chains = kopruChains(puzzle, state, teams)
+  const used = new Set([...chains.top, ...chains.bottom])
+  const solved = kopruSolved(puzzle, state, teams)
+  const squares = state.guesses.map((guess) => (used.has(guess.player) ? "🟩" : "🟥")).join("")
+  return [`Köprü #${number}`, `${solved ? state.guesses.length : "X"}/${KOPRU_GUESSES} · en kısa ${puzzle.route.length}`, squares, url].join(
+    "\n"
+  )
 }
