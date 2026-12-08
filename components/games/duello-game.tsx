@@ -29,7 +29,7 @@ import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 const RULES = [
   "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
   "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
-  "Her takımı maç boyunca bir kez seçebilirsin.",
+  "Her takımı maç boyunca bir kez seçebilirsin. Ortak oyuncusu olmayan iki takım seçilirse ikisi de tekrar seçilemez.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
@@ -524,7 +524,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
               {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
             </p>
           )}
-          <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Yeniden seçin."}</p>
+          <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
         </div>
       )}
       {view.you === null ? (

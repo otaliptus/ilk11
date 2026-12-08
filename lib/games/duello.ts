@@ -190,15 +190,17 @@ export function duelloPick(
     return true
   }
   const answers = a === b ? [] : shared(a, b)
+  const used = room.used ?? [[], []]
   if (!answers.length) {
     room.notice = a === b ? "same" : "none"
     room.rejected = [a, b]
+    // Two clubs with no shared player are used up; the same club is not.
+    if (a !== b) room.used = [[...used[0], a], [...used[1], b]]
     round.teams = [null, null]
     round.deadline = null
     return true
   }
   room.notice = null
-  const used = room.used ?? [[], []]
   room.used = [[...used[0], a], [...used[1], b]]
   round.answers = answers
   round.deadline = now + DUELLO_GUESS_SECONDS * 1000
