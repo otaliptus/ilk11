@@ -46,6 +46,7 @@ const PUBLIC = path.resolve(__dirname, "../../public/data")
 const today = getTurkeyDateKey(new Date())
 const firstDate = addDays(today, -2)
 const data = loadDataset()
+const allSeasons = loadDataset(0)
 const members = clubMembers(data)
 const errors: string[] = []
 
@@ -147,7 +148,7 @@ emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
 writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
 console.log(`[games] squads: ${squads.squads.length}`)
 
-const fazlalik = fazlalikContext(data, loadDataset(0))
+const fazlalik = fazlalikContext(data, allSeasons)
 emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
   for (const error of fazlalikCheck(fazlalik, entry)) errors.push(`fazlalik ${dateKey}: ${error}`)
   return entry
@@ -159,20 +160,20 @@ emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
   return entry
 })
 
-const hedef = hedefContext(data, loadDataset(0))
+const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
   return entry
 })
 
-const esle = esleContext(data, loadDataset(0))
+const esle = esleContext(data, allSeasons)
 emit("esle", load<EslePuzzle>("esle"), (entry, dateKey) => {
   for (const error of esleCheck(esle, entry)) errors.push(`esle ${dateKey}: ${error}`)
   return entry
 })
 
 // Upcoming answers must still match the data.
-const kim = kimContext(data, loadDataset(0))
+const kim = kimContext(data, allSeasons)
 const kimSchedule = load<KimPuzzle>("kim")
 emit("kim", kimSchedule, (entry, dateKey) => {
   for (const error of kimCheck(kim, dateKey, entry, kimSchedule.days, dateKey >= today)) errors.push(`kim ${dateKey}: ${error}`)

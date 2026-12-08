@@ -41,6 +41,7 @@ if (!until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) {
 }
 
 const data = loadDataset()
+const allSeasons = loadDataset(0)
 const current = currentSeason(today)
 
 function extend<T>(game: NewGameKey, make: (dateKey: string, schedule: Schedule<T>) => T) {
@@ -82,11 +83,11 @@ extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
   return generateHoca(dateKey, hoca.candidates, used)
 })
 
-const kopru = kopruContext(data, loadDataset(0))
+const kopru = kopruContext(data, allSeasons)
 console.log(`[schedule] kopru pool: ${kopru.pool.length}`)
 extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey, schedule.days))
 
-const fazlalik = fazlalikContext(data, loadDataset(0))
+const fazlalik = fazlalikContext(data, allSeasons)
 console.log(`[schedule] fazlalik trios: ${fazlalik.trios.length}, players: ${fazlalik.known.size}`)
 extend<FazlalikPuzzle>("fazlalik", (dateKey, schedule) => generateFazlalik(fazlalik, dateKey, schedule.days))
 
@@ -105,15 +106,15 @@ extend<KacPuzzle>("kac", (dateKey, schedule) => {
   return { questions: generateKac(dateKey, kac, used) }
 })
 
-const hedef = hedefContext(data, loadDataset(0))
+const hedef = hedefContext(data, allSeasons)
 console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
 extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))
 
-const esle = esleContext(data, loadDataset(0))
+const esle = esleContext(data, allSeasons)
 console.log(`[schedule] esle pool: ${esle.pool.length}`)
 extend<EslePuzzle>("esle", (dateKey, schedule) => generateEsle(esle, dateKey, schedule.days))
 
-const kim = kimContext(data, loadDataset(0))
+const kim = kimContext(data, allSeasons)
 console.log(`[schedule] kim pool: ${kim.pool.length}`)
 extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedule.days))
 

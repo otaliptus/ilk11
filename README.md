@@ -7,6 +7,16 @@ Daily Süper Lig games:
 - Kesişim: fill a 3x3 grid with players who played for both clubs.
 - Kariyer: find a player from his Süper Lig clubs.
 - Hangisi: pick which player has the higher number.
+- Hoca: from an XI's shirt numbers and nationalities, find the team, season, opponent and coach.
+- Köprü: link two players through teammates.
+- Sırala: put five clubs in a season's final order.
+- Fazlalık: pick the player who never played with the other three.
+- Kaç: estimate five numbers from Süper Lig history.
+- Hedef: reach a club total with up to three players.
+- Eşle: match players to the club they played most for.
+- Kim: find the mystery player from comparisons.
+- Alfabe: name a club's player for each letter.
+- Hafta: pick 1X2 for a past round.
 
 I've built this as a fun game to play with friends as there was no version of this game for Turkish Super League. For the original version, you can visit https://missing11.com.
 

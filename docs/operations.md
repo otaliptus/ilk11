@@ -32,9 +32,9 @@ Tracked data scripts are intentionally limited to the scripts required by build/
 
 Other local scraper/backfill helpers stay ignored unless they become part of the normal build.
 
-## Kesişim, Kariyer, Hangisi
+## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Sırala, Fazlalık, Kaç, Hedef, Eşle, Kim, Alfabe, Hafta)
 
-Source data is Transfermarkt Süper Lig tables and club league stats from 1985/86, stored in `data/superlig/`. Kesişim, Kariyer and Hangisi use 2000/01 onwards; İlk10 drafts use every season.
+Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. The games use 2000/01 onwards; İlk10 drafts use every season. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
 
 ```bash
 npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache
