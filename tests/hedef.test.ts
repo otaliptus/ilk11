@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   hedefBar,
-  hedefBust,
+  hedefOver,
   hedefFinished,
   hedefInitialState,
   hedefPick,
@@ -77,13 +77,14 @@ describe("hedef", () => {
     expect(hedefBar(entry, state)).toBe("🟩".repeat(10))
   })
 
-  it("ends on a bust with 0 and a red bar", () => {
+  it("allows going over and scores by distance from the target", () => {
     const entry = puzzle(60)
     const state = play(entry, [10, 11])
-    expect(hedefBust(entry, state)).toBe(true)
+    expect(hedefOver(entry, state)).toBe(true)
     expect(hedefFinished(entry, state)).toBe(true)
-    expect(hedefScore(entry, state)).toBe(0)
-    expect(hedefShareText(entry, state, 1, "u")).toBe(["Hedef #1", "70/60", "🟥".repeat(10), "u"].join("\n"))
+    expect(hedefScore(entry, state)).toBe(83)
+    expect(hedefShareText(entry, state, 1, "u")).toBe(["Hedef #1", "70/60", "🟩".repeat(8) + "⬜⬜", "u"].join("\n"))
+    expect(hedefScore({ ...entry, target: 30 }, state)).toBe(0)
   })
 
   it("stops early after a pick", () => {
@@ -95,7 +96,7 @@ describe("hedef", () => {
     expect(hedefBar(entry, state)).toBe("🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜")
   })
 
-  it("scores 100 only for an exact hit and fills a square per full tenth", () => {
+  it("scores 100 only for an exact hit and fills a square per ten points", () => {
     const entry = { ...puzzle(450), values: { 1: 449 } }
     const state = play(entry, [1])
     expect(hedefScore(entry, state)).toBe(99)

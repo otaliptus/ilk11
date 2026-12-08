@@ -33,10 +33,11 @@ export function hedefTotal(puzzle: HedefPuzzle, state: HedefState): number {
   return state.picks.reduce((sum, pick) => sum + hedefValue(puzzle, pick.player), 0)
 }
 
-export function hedefBust(puzzle: HedefPuzzle, state: HedefState): boolean {
+export function hedefOver(puzzle: HedefPuzzle, state: HedefState): boolean {
   return hedefTotal(puzzle, state) > puzzle.target
 }
 
+// Reaching or passing the target ends the game: another pick can only add.
 export function hedefFinished(puzzle: HedefPuzzle, state: HedefState): boolean {
   return state.stopped || state.picks.length >= HEDEF_PICKS || hedefTotal(puzzle, state) >= puzzle.target
 }
@@ -56,15 +57,15 @@ export function hedefStop(puzzle: HedefPuzzle, state: HedefState): HedefState {
   return { ...state, stopped: true }
 }
 
+// 100 for an exact hit, one point less for each percent off the target, above or below.
 export function hedefScore(puzzle: HedefPuzzle, state: HedefState): number {
-  const total = hedefTotal(puzzle, state)
-  return total > puzzle.target ? 0 : Math.floor((100 * total) / puzzle.target)
+  const off = Math.abs(hedefTotal(puzzle, state) - puzzle.target)
+  return Math.max(0, Math.floor(100 - (100 * off) / puzzle.target))
 }
 
-// Ten squares: one per full tenth of the target, all red on a bust.
+// Ten squares: one per full ten points of score.
 export function hedefBar(puzzle: HedefPuzzle, state: HedefState): string {
-  if (hedefBust(puzzle, state)) return "🟥".repeat(10)
-  const filled = Math.floor((10 * hedefTotal(puzzle, state)) / puzzle.target)
+  const filled = Math.floor(hedefScore(puzzle, state) / 10)
   return "🟩".repeat(filled) + "⬜".repeat(10 - filled)
 }
 

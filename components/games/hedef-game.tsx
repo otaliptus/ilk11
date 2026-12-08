@@ -10,7 +10,7 @@ import {
   HEDEF_PICKS,
   HEDEF_STAT_LABELS,
   type HedefState,
-  hedefBust,
+  hedefOver,
   hedefFinished,
   hedefInitialState,
   hedefPick,
@@ -28,8 +28,8 @@ const RULES = [
   `En fazla ${HEDEF_PICKS} oyuncu seç. Her seçim, oyuncunun o kulüpteki toplamını gösterir.`,
   "Toplamlar 2000/01–2025/26 Süper Lig sezonlarından sayılır.",
   "Kulüpte oynamamış oyuncu 0 sayar, hak yine gider.",
-  "Hedefi aşarsan puanın 0 olur. İstediğin an durabilirsin.",
-  "Puan: toplam / hedef × 100.",
+  "Hedefi aşmak serbest. Puan hedefe yakınlığa göre: tam isabet 100, her %1 sapma 1 puan.",
+  "Hedefe ulaşınca ya da geçince oyun biter. İstediğin an durabilirsin.",
 ]
 
 function Players({ players }: { players: HedefPlayer[] }) {
@@ -68,7 +68,7 @@ export function HedefGame() {
   }
 
   const total = puzzle ? hedefTotal(puzzle, state) : 0
-  const bust = Boolean(puzzle && hedefBust(puzzle, state))
+  const over = Boolean(puzzle && hedefOver(puzzle, state))
 
   return (
     <GameShell game="hedef" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
@@ -83,12 +83,12 @@ export function HedefGame() {
           <div>
             <div className="h-3 w-full overflow-hidden rounded-full bg-slate-700/60">
               <div
-                className={`h-full rounded-full transition-all ${bust ? "bg-red-500" : "bg-cyan-400"}`}
+                className={`h-full rounded-full transition-all ${over ? "bg-amber-400" : "bg-cyan-400"}`}
                 style={{ width: `${Math.min(100, (100 * total) / puzzle.target)}%` }}
               />
             </div>
             <div className="mt-1 text-center font-mono text-sm">
-              <span className={`font-bold ${bust ? "text-red-400" : "text-white"}`}>{total}</span>
+              <span className={`font-bold ${over ? "text-amber-300" : "text-white"}`}>{total}</span>
               <span className="text-slate-400"> / {puzzle.target}</span>
             </div>
           </div>
@@ -125,11 +125,11 @@ export function HedefGame() {
 
           {finished && (
             <>
-              {(bust || total === puzzle.target) && (
-                <p className={`text-center font-bold ${bust ? "text-red-400" : "text-emerald-400"}`}>
-                  {bust ? "Hedefi aştın" : "Tam isabet"}
-                </p>
-              )}
+              <p className={`text-center font-bold ${total === puzzle.target ? "text-emerald-400" : "text-slate-200"}`}>
+                {total === puzzle.target
+                  ? "Tam isabet"
+                  : `${Math.abs(total - puzzle.target)} ${over ? "fazla" : "eksik"} · ${hedefScore(puzzle, state)} puan`}
+              </p>
               <div className="glass rounded-2xl px-4 py-3">
                 <div className="mb-2 text-xs text-slate-400">İlk 10</div>
                 <Players players={puzzle.top} />
