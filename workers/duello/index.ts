@@ -27,7 +27,7 @@ let dataCache: { origin: string; data: Promise<DuelloData> } | null = null
 
 function loadData(origin: string): Promise<DuelloData> {
   if (!dataCache || dataCache.origin !== origin) {
-    const data = fetch(`${origin}/data/games/duello.json`).then((res) => {
+    const data = fetch(`${origin}/data/games/duello.json?t=${Date.now()}`).then((res) => {
       if (!res.ok) throw new Error(`duello.json ${res.status}`)
       return res.json() as Promise<DuelloData>
     })
