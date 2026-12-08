@@ -1,3 +1,4 @@
+import { eraClubName } from "@/lib/games/club-names"
 import type { KopruPuzzle } from "@/lib/games/types"
 
 export const KOPRU_GUESSES = 6
@@ -31,7 +32,7 @@ export function kopruLink(teams: KopruTeams, a: number, b: number): KopruLink | 
   const index = (teams.byPlayer.get(a) ?? []).find((squad) => other.has(squad))
   if (index === undefined) return null
   const [club, season] = teams.squads.squads[index]
-  return { club: teams.squads.clubs[club] ?? String(club), season }
+  return { club: eraClubName(club, season) ?? teams.squads.clubs[club] ?? String(club), season }
 }
 
 export function kopruLinkLabel(link: KopruLink): string {

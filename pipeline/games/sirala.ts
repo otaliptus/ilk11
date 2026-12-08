@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import { eraClubName } from "@/lib/games/club-names"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { SiralaPuzzle } from "@/lib/games/types"
 import { type Dataset, GAMES_FROM, clubName } from "./dataset"
@@ -20,15 +21,6 @@ const SIRALA_DECK_TRIES = 10
 export const BIG_FOUR = [141, 36, 114, 449]
 const BIG = [...BIG_FOUR, 6890]
 const KNOWN_SEASONS = 15
-
-// [club, first season, last season, name used then]
-const ERA_NAMES: Array<[number, number, number, string]> = [
-  [6890, 2000, 2013, "İstanbul BB"],
-  [2944, 2015, 2017, "Osmanlıspor"],
-  [10483, 2007, 2007, "Gençlerbirliği OFTAŞ"],
-  [19771, 2012, 2016, "Akhisar Belediyespor"],
-  [39722, 2018, 2020, "BB Erzurumspor"],
-]
 
 const collator = new Intl.Collator("tr")
 
@@ -62,8 +54,7 @@ export function playableTables(tables: SeasonTable[]): Map<number, SeasonTable> 
 }
 
 export function siralaClubName(data: Dataset, club: number, season: number): string {
-  const era = ERA_NAMES.find(([id, from, to]) => id === club && from <= season && season <= to)
-  return era ? era[3] : clubName(data, club)
+  return eraClubName(club, season) ?? clubName(data, club)
 }
 
 export function sortByName<T extends { name: string }>(clubs: T[]): T[] {
