@@ -26,6 +26,8 @@ const DATA: DuelloData = {
     1: [[10, 50], [11, 5], [12, 30]],
     2: [[10, 20], [12, 100], [13, 40]],
     3: [[14, 10]],
+    4: [[12, 10]],
+    5: [[12, 10]],
   },
 }
 const shared = (a: number, b: number) => duelloShared(DATA, a, b)
@@ -106,6 +108,29 @@ describe("düello", () => {
     expect(room.phase).toBe("pick")
   })
 
+  it("lets each player pick a club once per match; rejected picks do not count", () => {
+    const room = started()
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 1, 0, shared)
+    expect(room.used).toEqual([[], []])
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 2, 0, shared)
+    expect(room.used).toEqual([[1], [2]])
+    duelloGuess(room, A, 12, 0)
+    expect(duelloPick(room, A, 1, 0, shared)).toBe(false)
+    expect(duelloPick(room, B, 1, 0, shared)).toBe(true)
+    expect(duelloView(room, A, online, 0, 0).used).toEqual([[1], [2]])
+  })
+
+  it("starts each match with every club available again", () => {
+    const room = started()
+    room.used = [[1], [2]]
+    room.phase = "done"
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    expect(room.used).toEqual([[], []])
+  })
+
   it("gives the round to the only player who picked in time", () => {
     const room = started()
     duelloPick(room, B, 2, 0, shared)
@@ -152,9 +177,9 @@ describe("düello", () => {
 
   it("ends at three wins and restarts when both are ready again", () => {
     const room = started()
-    for (let i = 0; i < 3; i++) {
-      duelloPick(room, A, 1, 0, shared)
-      duelloPick(room, B, 2, 0, shared)
+    for (const [a, b] of [[1, 2], [4, 5], [2, 1]]) {
+      duelloPick(room, A, a, 0, shared)
+      duelloPick(room, B, b, 0, shared)
       duelloGuess(room, A, 12, 0)
     }
     expect(room.phase).toBe("done")

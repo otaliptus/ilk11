@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
   disabled?: boolean
   autoFocus?: boolean
   placeholder?: string
+  // Ids left out of the results.
+  exclude?: number[]
 }
 
 export function PlayerSearch({
@@ -20,12 +22,19 @@ export function PlayerSearch({
   disabled,
   autoFocus,
   placeholder = "Oyuncu ara",
+  exclude,
 }: Props) {
   const { players, error } = usePlayerIndex(source)
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const results = useSearch(players, query)
+  const excluded = exclude?.join(",") ?? ""
+  const pool = useMemo(() => {
+    if (!players || !excluded) return players
+    const skip = new Set(excluded.split(",").map(Number))
+    return players.filter((player) => !skip.has(player.id))
+  }, [players, excluded])
+  const results = useSearch(pool, query)
 
   useEffect(() => setActive(0), [query])
 

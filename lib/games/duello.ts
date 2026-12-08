@@ -30,6 +30,8 @@ export type DuelloRoom = {
   round: DuelloRound | null
   last: DuelloRound | null
   notice: DuelloNotice
+  // Clubs each player has already played this match; a club can be picked once.
+  used?: [number[], number[]]
 }
 
 export type DuelloSeatView = { name: string; ready: boolean; online: boolean }
@@ -47,12 +49,13 @@ export type DuelloView = {
   } | null
   last: DuelloRound | null
   notice: DuelloNotice
+  used: [number[], number[]]
   watchers: number
   now: number
 }
 
 export function duelloRoom(): DuelloRoom {
-  return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null }
+  return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null, used: [[], []] }
 }
 
 export function duelloCode(random: () => number = Math.random): string {
@@ -110,6 +113,7 @@ export function duelloReady(room: DuelloRoom, token: string, ready: boolean): bo
     room.round = newRound(1)
     room.last = null
     room.notice = null
+    room.used = [[], []]
   }
   return true
 }
@@ -156,6 +160,7 @@ export function duelloPick(
   const own = seatOf(room, token)
   const round = room.round
   if (own === null || room.phase !== "pick" || !round || round.teams[own] !== null) return false
+  if (room.used?.[own].includes(team)) return false
   round.teams[own] = team
   const [a, b] = round.teams
   if (a === null || b === null) {
@@ -170,6 +175,8 @@ export function duelloPick(
     return true
   }
   room.notice = null
+  const used = room.used ?? [[], []]
+  room.used = [[...used[0], a], [...used[1], b]]
   round.answers = answers
   round.deadline = now + DUELLO_GUESS_SECONDS * 1000
   room.phase = "guess"
@@ -226,6 +233,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
       : null,
     last: room.last,
     notice: room.notice,
+    used: room.used ?? [[], []],
     watchers,
     now,
   }

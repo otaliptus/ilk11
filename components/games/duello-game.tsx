@@ -27,6 +27,7 @@ import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 const RULES = [
   "İki kişilik. Odayı kur, linki rakibine gönder. Linke giren diğer herkes izler.",
   "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
+  "Her takımı maç boyunca bir kez seçebilirsin.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `${DUELLO_WINS} tur alan kazanır.`,
@@ -406,6 +407,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
+      <p className="text-center text-sm font-bold text-emerald-400">Her takımı maç boyunca bir kez seçebilirsin.</p>
       {view.notice && (
         <p className="text-sm text-amber-300 text-center">
           {view.notice === "same" ? "İkiniz de aynı takımı seçtiniz. Yeniden seçin." : "Bu iki takımda oynamış oyuncu yok. Yeniden seçin."}
@@ -414,11 +416,20 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
       {view.you === null ? (
         <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
       ) : mine === null ? (
-        <PlayerSearch source="teams" hints="years" placeholder="Takımını seç" onSelect={(team) => send({ t: "pick", team: team.id })} />
+        <PlayerSearch
+          source="teams"
+          hints="years"
+          placeholder="Takımını seç"
+          exclude={view.used[view.you]}
+          onSelect={(team) => send({ t: "pick", team: team.id })}
+        />
       ) : (
         <p className="text-center text-sm text-slate-300">
           Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
         </p>
+      )}
+      {view.you !== null && view.used[view.you].length > 0 && (
+        <p className="text-center text-xs text-slate-400">Seçtiklerin: {view.used[view.you].map(names.team).join(", ")}</p>
       )}
       {left !== null && <Countdown left={left} total={DUELLO_PICK_SECONDS} />}
     </div>
