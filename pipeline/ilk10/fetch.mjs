@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Downloads Süper Lig referee stats, club coach histories and summer transfers from Transfermarkt
-// into pipeline/.cache/tm-ilk10, then writes data/ilk10-sources/{referees,coaches,transfers}.json.
+// into pipeline/.cache/tm-ilk10, then writes data/ilk10-sources/{referees,coaches,transfers}.json (paid transfers only).
 // Usage: node pipeline/ilk10/fetch.mjs [--refresh]
 
 import fs from "node:fs/promises"
@@ -161,8 +161,13 @@ async function main() {
   await fs.mkdir(OUT, { recursive: true })
   await fs.writeFile(path.join(OUT, "coaches.json"), `[\n${coaches.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`)
   for (let season = 1990; season <= lastSeason; season += 1) {
-    const url = `${BASE}/super-lig/schiedsrichter/wettbewerb/TR1/saison_id/${season}`
-    referees.push(...parseReferees(await get(url, path.join(CACHE, `referees-${season}.html`)), season))
+    for (let page = 1; page <= 4; page += 1) {
+      const url = `${BASE}/super-lig/schiedsrichter/wettbewerb/TR1/saison_id/${season}/page/${page}`
+      const file = path.join(CACHE, page === 1 ? `referees-${season}.html` : `referees-${season}-${page}.html`)
+      const rows = parseReferees(await get(url, file), season)
+      referees.push(...rows)
+      if (rows.length < 25) break
+    }
     console.log(`[fetch] referees ${season}`)
   }
   for (let season = 2000; season <= lastSeason; season += 1) {
@@ -176,7 +181,7 @@ async function main() {
     fs.writeFile(path.join(OUT, `${name}.json`), `[\n${rows.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`)
   await write("referees", referees)
   await write("coaches", coaches)
-  await write("transfers", transfers)
+  await write("transfers", transfers.filter((row) => row.fee))
   console.log(`[fetch] referees=${referees.length} coaches=${coaches.length} transfers=${transfers.length}`)
 }
 
