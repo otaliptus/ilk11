@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import { eraClubName } from "@/lib/games/club-names"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { KacQuestion } from "@/lib/games/types"
 import { type Dataset, type Stint, GAMES_FROM, careerSpan, clubName, loadDataset, mainClub, seasonLabel, totals } from "./dataset"
@@ -14,12 +15,6 @@ const CLUBS = [
   ...TOP,
   20, 2381, 3205, 820, 589, 2293, 126, 524, 868, 10484, 833, 152, 11282, 1467, 825, 120, 1264, 1506, 19771,
 ]
-// [season of the rename, name before it, name from then on]
-const ERA_NAMES: Record<number, [number, string, string]> = {
-  6890: [2014, "İstanbul BB", "Başakşehir"],
-  2944: [2014, "Ankaraspor", "Osmanlıspor"],
-  19771: [2017, "Akhisar Belediyespor", "Akhisarspor"],
-}
 // Last completed season. Totals of players still playing stop here and say so.
 const LAST = 2025
 const UNTIL = `${seasonLabel(LAST)} sezonu sonuna kadar`
@@ -28,25 +23,17 @@ const PLAYOFF_SEASON = 2011
 const NO_PLAYOFF = `${seasonLabel(PLAYOFF_SEASON)} play-off hariç`
 // Clubs that withdrew mid-season; their rows count forfeits.
 const WITHDRAWN = ["2009:2944", "2022:7775", "2022:2832"]
-const DERBY_WINDOWS: Array<[number, number]> = [
-  [2000, LAST],
-  [2000, 2009],
-  [2010, 2019],
-  [2020, LAST],
-  [2000, 2004],
-  [2005, 2009],
-  [2010, 2014],
-  [2015, 2019],
-  [2005, 2014],
-  [LAST - 9, LAST],
-]
-// Home-and-away splits only over the longer windows.
-const VENUE_WINDOWS = DERBY_WINDOWS.slice(0, 4)
+const ALL_SEASONS: [number, number] = [GAMES_FROM, LAST]
+// All seasons, then the 2000s, the 2010s and the 2020s so far.
+const DERBY_WINDOWS: Array<[number, number]> = [ALL_SEASONS, [2000, 2009], [2010, 2019], [2020, LAST]]
+// Smaller counts make a percentage guess a coin toss.
+const MIN_COUNT = 5
 const DAY_SIZE = 5
 
-export type KacKind = "club" | "player" | "season" | "transfer" | "history"
+// fact: season goals and transfers; extra: shared players and coaches.
+export type KacKind = "club" | "player" | "fact" | "derby" | "extra"
 
-const MAX_PER_DAY: Record<KacKind, number> = { club: 1, player: 2, season: 2, transfer: 2, history: 2 }
+const MAX_PER_DAY: Record<KacKind, number> = { club: 1, player: 2, fact: 1, derby: 1, extra: 1 }
 
 // tags: questions sharing a tag never meet on one day (same player, club season, derby pair or coach).
 export type KacCandidate = KacQuestion & { kind: KacKind; tags: string[] }
@@ -207,19 +194,23 @@ const FOREIGN_CLUBS: Record<string, string> = {
   "Zenit St. Petersburg": "Zenit",
 }
 
-function eraName(data: Dataset, club: number, season: number): string {
-  const era = ERA_NAMES[club]
-  return era ? era[season < era[0] ? 1 : 2] : clubName(data, club)
+function seasonName(data: Dataset, club: number, season: number): string {
+  return eraClubName(club, season) ?? clubName(data, club)
 }
 
-// Named as in the busiest season there.
-function stintClub(data: Dataset, stints: Stint[], club: number): string {
-  const busiest = stints.filter((stint) => stint.club === club).sort((a, b) => b.apps - a.apps)[0]
-  return eraName(data, club, busiest.season)
+// An earlier name only when the club carried it for the whole span, otherwise today's.
+function spanName(data: Dataset, club: number, from: number, to: number): string {
+  const name = eraClubName(club, from)
+  return name && name === eraClubName(club, to) ? name : clubName(data, club)
+}
+
+function stintsName(data: Dataset, stints: Stint[], club: number): string {
+  const seasons = stints.filter((stint) => stint.club === club).map((stint) => stint.season)
+  return spanName(data, club, Math.min(...seasons), Math.max(...seasons))
 }
 
 function transferClub(data: Dataset, club: number, otherName: string, season: number): string {
-  if (data.clubs.has(club)) return eraName(data, club, season)
+  if (data.clubs.has(club)) return seasonName(data, club, season)
   const name = otherName.trim()
   return FOREIGN_CLUBS[name] ?? name.replace(/\s*\(.*\)$/, "")
 }
@@ -240,6 +231,7 @@ const CLUB_STATS = [
 ] as const
 
 // Top clubs every season; others when they finished top three or last with 22 points or fewer or 75+ conceded.
+// Counts under MIN_COUNT are left out.
 function clubQuestions({ data, tables }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
   for (const table of tables) {
@@ -249,9 +241,10 @@ function clubQuestions({ data, tables }: KacSources): KacCandidate[] {
       if (WITHDRAWN.includes(`${table.season}:${club}`) || (table.season === PLAYOFF_SEASON && row.pos <= 8)) continue
       const worst = row.pos === table.rows.length && (row.pts <= 22 || row.ga >= 75)
       if (!TOP.includes(club) && row.pos > 3 && !worst) continue
-      const name = eraName(data, club, table.season)
+      const name = seasonName(data, club, table.season)
       const deducted = row.w * 3 + row.d - row.pts
       for (const [stat, ask, unit] of CLUB_STATS) {
+        if (row[stat] < MIN_COUNT) continue
         out.push({
           id: `club:${club}:${table.season}:${stat}`,
           kind: "club",
@@ -267,8 +260,8 @@ function clubQuestions({ data, tables }: KacSources): KacCandidate[] {
   return out
 }
 
-// Apps (100+) and goals for one club, then for the whole Süper Lig career. A long-time club counts only for a
-// known player; a top-club striker needs 20+ goals from 50+ apps. Players still playing get totals up to LAST.
+// Apps and goals for one club: 80+ apps at a top club, 100+ at a long-time club for a known player; a top-club
+// striker needs 20+ goals from 50+ apps. Then the whole Süper Lig career. Players still playing get totals up to LAST.
 function playerQuestions({ data }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
   for (const [player, all] of data.byPlayer) {
@@ -288,9 +281,9 @@ function playerQuestions({ data }: KacSources): KacCandidate[] {
       const atDone = at.filter((stint) => stint.season <= LAST)
       const sum = totals(atDone)
       const top = TOP.includes(club)
-      const apps = (top || (famous && CLUBS.includes(club))) && sum.apps >= 100
-      const goals = top ? (sum.apps >= 100 && sum.goals >= 10) || (sum.apps >= 50 && sum.goals >= 20) : apps && sum.goals >= 20
-      const prefix = `${name}, ${until(at)}${stintClub(data, at, club)} formasıyla Süper Lig'de`
+      const apps = top ? sum.apps >= 80 : famous && CLUBS.includes(club) && sum.apps >= 100
+      const goals = top ? (sum.apps >= 80 && sum.goals >= 10) || (sum.apps >= 50 && sum.goals >= 20) : apps && sum.goals >= 20
+      const prefix = `${name}, ${until(at)}${stintsName(data, atDone, club)} formasıyla Süper Lig'de`
       const base = { kind: "player" as const, detail: careerSpan(atDone), tags }
       if (apps) {
         out.push({ ...base, id: `player:${player}:${club}:apps`, text: `${prefix} kaç maça çıktı?`, answer: sum.apps, unit: "maç" })
@@ -305,7 +298,7 @@ function playerQuestions({ data }: KacSources): KacCandidate[] {
     if (!famous || Math.min(...all.map((stint) => stint.season)) < GAMES_FROM) continue
     const sum = career
     const prefix = `${name}, ${until(all)}Süper Lig'de toplam`
-    const base = { kind: "player" as const, detail: `${stintClub(data, done, mainClub(done))} · ${careerSpan(done)}`, tags }
+    const base = { kind: "player" as const, detail: `${stintsName(data, done, mainClub(done))} · ${careerSpan(done)}`, tags }
     if (sum.apps >= 150 && best.apps < sum.apps * 0.9) {
       out.push({ ...base, id: `career:${player}:apps`, text: `${prefix} kaç maça çıktı?`, answer: sum.apps, unit: "maç" })
     }
@@ -316,7 +309,7 @@ function playerQuestions({ data }: KacSources): KacCandidate[] {
   return out
 }
 
-// 20+ goals; 15+ at a long-time club; 12+ for a top-club player or a 100-match regular.
+// 20+ goals; 15+ at a long-time club; 12+ for a top-club player or a 100-match regular; 10+ at a top club.
 function seasonQuestions({ data, tables }: KacSources): KacCandidate[] {
   const playoff = new Set(
     tables.find((table) => table.season === PLAYOFF_SEASON)?.rows.filter((row) => row.pos <= 8).map((row) => Number(row.club))
@@ -329,14 +322,15 @@ function seasonQuestions({ data, tables }: KacSources): KacCandidate[] {
     for (const [season, list] of bySeason) {
       if (season < GAMES_FROM || season > LAST) continue
       const goals = list.reduce((sum, stint) => sum + stint.goals, 0)
-      const ok = goals >= 20 || (goals >= 15 && list.some((stint) => CLUBS.includes(stint.club))) || (goals >= 12 && known)
+      const at = (clubs: number[]) => list.some((stint) => clubs.includes(stint.club))
+      const ok = goals >= 20 || (goals >= 15 && at(CLUBS)) || (goals >= 12 && known) || (goals >= 10 && at(TOP))
       if (!ok) continue
       out.push({
         id: `season:${player}:${season}`,
-        kind: "season",
+        kind: "fact",
         text: `${playerName(data, player)}, ${seasonLabel(season)} Süper Lig sezonunda ${list.length > 1 ? "toplam " : ""}kaç gol attı?`,
         detail: [
-          list.map((stint) => eraName(data, stint.club, season)).join(", "),
+          list.map((stint) => seasonName(data, stint.club, season)).join(", "),
           ...(season === PLAYOFF_SEASON && list.some((stint) => playoff.has(stint.club)) ? [NO_PLAYOFF] : []),
         ].join(" · "),
         answer: goals,
@@ -367,7 +361,7 @@ function transferQuestions({ data, transfers }: KacSources): KacCandidate[] {
     const buyer = transferClub(data, to, transfer.otherName, transfer.season)
     out.push({
       id,
-      kind: "transfer",
+      kind: "fact",
       text: `${buyer}, ${transfer.season} yazında ${playerName(data, transfer.player)} için kaç milyon € ödedi?`,
       detail: `${seller} → ${buyer}`,
       answer: Math.round(transfer.fee / 1_000_000),
@@ -382,16 +376,16 @@ function windowLabel([from, to]: [number, number]): string {
   return `${seasonLabel(from)}–${seasonLabel(to)} arasında`
 }
 
-type Pair = { a: number; b: number; windows: Array<[number, number]>; venues: Array<[number, number]>; sides: boolean }
+type Pair = { a: number; b: number; windows: Array<[number, number]>; sides: boolean }
 
-// Derbies among the top clubs over every window; the big four against long-time clubs over all seasons.
+// Derbies among the top clubs by decade; the big four against long-time clubs over all seasons.
 function pairs(): Pair[] {
   const out: Pair[] = []
   TOP.forEach((a, index) => {
-    for (const b of TOP.slice(index + 1)) out.push({ a, b, windows: DERBY_WINDOWS, venues: VENUE_WINDOWS, sides: true })
+    for (const b of TOP.slice(index + 1)) out.push({ a, b, windows: DERBY_WINDOWS, sides: true })
   })
   for (const a of BIG) {
-    for (const b of CLUBS.filter((club) => !TOP.includes(club))) out.push({ a, b, windows: [[GAMES_FROM, LAST]], venues: [], sides: false })
+    for (const b of CLUBS.filter((club) => !TOP.includes(club))) out.push({ a, b, windows: [ALL_SEASONS], sides: false })
   }
   return out
 }
@@ -402,63 +396,38 @@ const draws = (games: Fixture[]) => games.filter((game) => game.hg === game.ag).
 const goalsOf = (games: Fixture[], club: number) =>
   games.reduce((sum, game) => sum + (game.home === club ? game.hg : game.ag), 0)
 
-// Wins, draws and goals in Süper Lig games between two clubs, overall and by home side. A window needs 6+ games.
+// Wins, draws and goals in Süper Lig games between two clubs, under today's names. Counts under MIN_COUNT are left out.
 function pairQuestions({ data, fixtures }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
-  for (const { a, b, windows, venues, sides } of pairs()) {
-    const tags = [`d${a}-${b}`]
-    const between = ([from, to]: [number, number]) =>
-      fixtures.filter(
+  const name = (club: number) => clubName(data, club)
+  for (const { a, b, windows, sides } of pairs()) {
+    for (const window of windows) {
+      const [from, to] = window
+      const games = fixtures.filter(
         (game) =>
           game.season >= from &&
           game.season <= to &&
           ((game.home === a && game.away === b) || (game.home === b && game.away === a))
       )
-
-    // The big four met again in the 2011/12 play-offs.
-    const detail = (games: Fixture[], [from, to]: [number, number]) =>
-      BIG.includes(a) && BIG.includes(b) && from <= PLAYOFF_SEASON && PLAYOFF_SEASON <= to
-        ? `${games.length} maç · ${NO_PLAYOFF}`
-        : `${games.length} maç`
-
-    for (const window of windows) {
-      const games = between(window)
-      if (games.length < 6) continue
-      const name = (club: number) => eraName(data, club, window[1])
+      // The big four met again in the 2011/12 play-offs.
+      const playoff = BIG.includes(a) && BIG.includes(b) && from <= PLAYOFF_SEASON && PLAYOFF_SEASON <= to
+      const detail = playoff ? `${games.length} maç · ${NO_PLAYOFF}` : `${games.length} maç`
+      const base = { kind: "derby" as const, detail, tags: [`d${a}-${b}`] }
       const prefix = `${windowLabel(window)} Süper Lig'deki ${name(a)}–${name(b)} maçlarında`
-      const base = { kind: "history" as const, detail: detail(games, window), tags }
-      const id = `derby:${a}:${b}:${window[0]}:${window[1]}`
-      out.push(
+      const id = `derby:${a}:${b}:${from}:${to}`
+      const questions = [
         { ...base, id: `${id}:${a}`, text: `${prefix} ${name(a)} kaç kez kazandı?`, answer: wins(games, a), unit: "galibiyet" },
         { ...base, id: `${id}:${b}`, text: `${prefix} ${name(b)} kaç kez kazandı?`, answer: wins(games, b), unit: "galibiyet" },
         { ...base, id: `${id}:draw`, text: `${prefix} kaç maç berabere bitti?`, answer: draws(games), unit: "beraberlik" },
-        { ...base, id: `${id}:goals`, text: `${prefix} toplam kaç gol atıldı?`, answer: goalsOf(games, a) + goalsOf(games, b), unit: "gol" }
-      )
+        { ...base, id: `${id}:goals`, text: `${prefix} toplam kaç gol atıldı?`, answer: goalsOf(games, a) + goalsOf(games, b), unit: "gol" },
+      ]
       if (sides) {
-        out.push(
+        questions.push(
           { ...base, id: `${id}:goals:${a}`, text: `${prefix} ${name(a)} kaç gol attı?`, answer: goalsOf(games, a), unit: "gol" },
           { ...base, id: `${id}:goals:${b}`, text: `${prefix} ${name(b)} kaç gol attı?`, answer: goalsOf(games, b), unit: "gol" }
         )
       }
-    }
-
-    for (const window of venues) {
-      for (const [home, away] of [
-        [a, b],
-        [b, a],
-      ]) {
-        const games = between(window).filter((game) => game.home === home)
-        if (games.length < 6) continue
-        const name = (club: number) => eraName(data, club, window[1])
-        const prefix = `${windowLabel(window)} Süper Lig'deki ${name(home)}–${name(away)} maçlarında (ev sahibi ${name(home)})`
-        const base = { kind: "history" as const, detail: detail(games, window), tags }
-        const id = `venue:${home}:${away}:${window[0]}:${window[1]}`
-        out.push(
-          { ...base, id: `${id}:${home}`, text: `${prefix} ${name(home)} kaç kez kazandı?`, answer: wins(games, home), unit: "galibiyet" },
-          { ...base, id: `${id}:${away}`, text: `${prefix} ${name(away)} kaç kez kazandı?`, answer: wins(games, away), unit: "galibiyet" },
-          { ...base, id: `${id}:draw`, text: `${prefix} kaç maç berabere bitti?`, answer: draws(games), unit: "beraberlik" }
-        )
-      }
+      out.push(...questions.filter((question) => question.answer >= MIN_COUNT))
     }
   }
   return out
@@ -474,11 +443,11 @@ function sharedQuestions({ data }: KacSources): KacCandidate[] {
   }
   for (const { a, b } of pairs()) {
     const both = [...(members.get(a) ?? [])].filter((player) => members.get(b)?.has(player)).length
-    if (both < 5) continue
+    if (both < MIN_COUNT) continue
     out.push({
       id: `shared:${a}:${b}`,
-      kind: "history",
-      text: `${windowLabel([GAMES_FROM, LAST])} hem ${clubName(data, a)} hem ${clubName(data, b)} formasıyla Süper Lig maçına çıkan kaç oyuncu var?`,
+      kind: "extra",
+      text: `${windowLabel(ALL_SEASONS)} hem ${clubName(data, a)} hem ${clubName(data, b)} formasıyla Süper Lig maçına çıkan kaç oyuncu var?`,
       detail: "",
       answer: both,
       unit: "oyuncu",
@@ -509,10 +478,11 @@ function coachQuestions({ data, tables, coaches, today }: KacSources): KacCandid
     const matches = rows.reduce((sum, row) => sum + row.matches, 0)
     if (matches < (TOP.includes(club) ? 50 : CLUBS.includes(club) ? 150 : Infinity)) continue
     const years = `${first.slice(0, 4)}-${last.slice(0, 4)}`
+    const season = (date: string) => Number(date.slice(0, 4)) - (date.slice(5) < "07-01" ? 1 : 0)
     out.push({
       id: `coach:${key}`,
-      kind: "history",
-      text: `${name}, ${eraName(data, club, Number(last.slice(0, 4)) - 1)} teknik direktörü olarak ${rows.length > 1 ? "toplam " : ""}kaç maçta takımın başındaydı?`,
+      kind: "extra",
+      text: `${name}, ${spanName(data, club, season(first), season(last))} teknik direktörü olarak ${rows.length > 1 ? "toplam " : ""}kaç maçta takımın başındaydı?`,
       detail: rows.length > 1 ? `Tüm kulvarlar · ${rows.length} dönem · ${years}` : `Tüm kulvarlar · ${years}`,
       answer: matches,
       unit: "maç",

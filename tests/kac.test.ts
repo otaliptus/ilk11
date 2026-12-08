@@ -46,20 +46,20 @@ describe("kac schedule", () => {
     club: "club",
     player: "player",
     career: "player",
-    season: "season",
-    transfer: "transfer",
-    derby: "history",
-    venue: "history",
-    shared: "history",
-    coach: "history",
+    season: "fact",
+    transfer: "fact",
+    derby: "derby",
+    shared: "extra",
+    coach: "extra",
   }
+  const CAPS: Record<string, number> = { club: 1, player: 2, fact: 1, derby: 1, extra: 1 }
   // What two questions of one day may not share: a player, a club season's club, a club pair or a coach.
   const tag = (id: string) => {
     const [type, ...rest] = parts(id)
     if (type === "club") return `c${rest[0]}`
     if (type === "transfer") return `p${rest[1]}`
     if (type === "coach") return `k${rest[0]}`
-    if (type === "derby" || type === "venue" || type === "shared") return `d${[rest[0], rest[1]].sort().join("-")}`
+    if (type === "derby" || type === "shared") return `d${[rest[0], rest[1]].sort().join("-")}`
     return `p${rest[0]}`
   }
 
@@ -75,14 +75,13 @@ describe("kac schedule", () => {
     expect(new Set(questions.map((q) => q.text)).size).toBe(ids.length)
   })
 
-  it("mixes five questions a day: one club season, two of any other kind, nothing shared", () => {
+  it("mixes five questions a day within each kind's cap, nothing shared", () => {
     for (const [, entry] of days) {
       const ids = entry.questions.map((q) => q.id)
       expect(ids).toHaveLength(5)
       const counts: Record<string, number> = {}
       for (const id of ids) counts[KINDS[parts(id)[0]]] = (counts[KINDS[parts(id)[0]]] ?? 0) + 1
-      expect(counts.club ?? 0).toBeLessThanOrEqual(1)
-      for (const count of Object.values(counts)) expect(count).toBeLessThanOrEqual(2)
+      for (const [kind, count] of Object.entries(counts)) expect(count).toBeLessThanOrEqual(CAPS[kind])
       const tags = ids.map(tag)
       expect(new Set(tags).size).toBe(tags.length)
     }
@@ -94,7 +93,9 @@ describe("kac schedule", () => {
       expect(KINDS[type]).toBeDefined()
       expect(Number.isInteger(q.answer) && q.answer >= 0).toBe(true)
       if (type === "club") expect(Number(rest[1]) >= 2000 && Number(rest[1]) <= 2025).toBe(true)
-      if (type === "season") expect(q.answer).toBeGreaterThanOrEqual(12)
+      if (type === "club" || type === "derby") expect(q.answer).toBeGreaterThanOrEqual(5)
+      if (type === "derby") expect(["2000:2025", "2000:2009", "2010:2019", "2020:2025"]).toContain(`${rest[2]}:${rest[3]}`)
+      if (type === "season") expect(q.answer).toBeGreaterThanOrEqual(10)
       if (type === "transfer") expect(q.answer).toBeGreaterThanOrEqual(3)
     }
   })
