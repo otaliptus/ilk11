@@ -9,6 +9,7 @@ export type Stint = {
   goals: number
   assists: number
   minutes: number
+  number: number | null
 }
 
 export type Player = { name: string; nat: string[]; pos: string }
@@ -35,7 +36,7 @@ export function loadDataset(): Dataset {
     Object.entries(read<Record<string, { name: string }>>("clubs.json")).map(([id, club]) => [Number(id), club])
   )
   const raw = read<{ rows: number[][] }>("stints.json")
-  const stints = raw.rows.map(([player, season, club, apps, goals, assists, minutes]) => ({
+  const stints = raw.rows.map(([player, season, club, apps, goals, assists, minutes, number]) => ({
     player,
     season,
     club,
@@ -43,6 +44,7 @@ export function loadDataset(): Dataset {
     goals,
     assists,
     minutes,
+    number: number ?? null,
   }))
   const byPlayer = new Map<number, Stint[]>()
   for (const stint of stints) {

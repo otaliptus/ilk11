@@ -11,7 +11,17 @@ import {
 } from "@/lib/games/kariyer"
 import { formatScore } from "@/lib/games/meta"
 import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
-import type { HangisiPuzzle, KariyerPuzzle, KesisimPuzzle } from "@/lib/games/types"
+import {
+  hocaFinished,
+  hocaFlag,
+  hocaGuess,
+  hocaInitialState,
+  hocaScore,
+  hocaSeasons,
+  hocaShareText,
+} from "@/lib/games/hoca"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle } from "@/lib/games/types"
+import { coachesAt, matchSeason, parseMatchLabel, surnameMatches } from "@/pipeline/games/hoca"
 
 const grid: KesisimPuzzle = {
   rows: [1, 2, 3].map((id) => ({ id, name: `R${id}` })),
@@ -118,5 +128,71 @@ describe("hangisi", () => {
     expect(hangisiFinished(puzzle, state)).toBe(true)
     expect(hangisiScore(puzzle, state)).toBe(1)
     expect(hangisiPick(puzzle, state, "a")).toBe(state)
+  })
+})
+
+describe("hoca", () => {
+  const puzzle: HocaPuzzle = {
+    match: 1,
+    team: { id: 36, name: "Fenerbahçe" },
+    opponent: { id: 120, name: "Kocaelispor" },
+    home: false,
+    date: "2000-08-11",
+    season: 2000,
+    formation: "3-5-2",
+    players: Array.from({ length: 11 }, (_, index) => ({ number: index + 1, country: "Türkiye" })),
+    coach: { id: 9, name: "Mustafa Denizli" },
+  }
+
+  it("takes one guess per stage and scores correct stages", () => {
+    let state = hocaInitialState()
+    state = hocaGuess(state, { id: 36, name: "Fenerbahçe" })
+    state = hocaGuess(state, { id: 2001, name: "2001/02" })
+    state = hocaGuess(state, { id: 120, name: "Kocaelispor" })
+    expect(hocaFinished(state)).toBe(false)
+    state = hocaGuess(state, { id: 9, name: "Mustafa Denizli" })
+    expect(hocaFinished(state)).toBe(true)
+    expect(hocaGuess(state, { id: 1, name: "x" })).toBe(state)
+    expect(hocaScore(puzzle, state)).toBe(3)
+    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/4\n🟩🟥🟩🟩\nu")
+  })
+
+  it("lists seasons up to the running one", () => {
+    expect(hocaSeasons("2026-12-08").at(-1)).toBe(2026)
+    expect(hocaSeasons("2027-07-15").at(-1)).toBe(2026)
+    expect(hocaSeasons("2026-12-08")[0]).toBe(2000)
+  })
+
+  it("draws flags", () => {
+    expect(hocaFlag("Türkiye")).toBe("🇹🇷")
+    expect(hocaFlag("İngiltere")).toBe("🏴󠁧󠁢󠁥󠁮󠁧󠁿")
+  })
+
+  it("parses games.csv labels and seasons", () => {
+    expect(parseMatchLabel("Kocaelispor vs. Fenerbahce - Friday August 11 - 2000")).toEqual({
+      home: "Kocaelispor",
+      away: "Fenerbahce",
+      date: "2000-08-11",
+    })
+    expect(parseMatchLabel("A vs. B - Monday February 30 - 2026")?.date).toBeNull()
+    expect(matchSeason("2020-07-26")).toBe(2019)
+    expect(matchSeason("2020-09-12")).toBe(2020)
+  })
+
+  it("matches CSV surnames as whole words", () => {
+    expect(surnameMatches("RECBER", "Rüştü Reçber")).toBe(true)
+    expect(surnameMatches("AHMED HASSAN", "Ahmed Hassan")).toBe(true)
+    expect(surnameMatches("AK", "Akın Vardar")).toBe(false)
+  })
+
+  it("picks the latest spell when coach spells overlap", () => {
+    const rows = [
+      { coach: 1, name: "A", club: 5, from: "2010-07-01", to: "2011-03-01", matches: 30 },
+      { coach: 2, name: "B", club: 5, from: "2011-03-01", to: null, matches: 40 },
+      { coach: 3, name: "C", club: 6, from: "2010-07-01", to: null, matches: 40 },
+    ]
+    expect(coachesAt(rows, 5, "2011-03-01", "2026-12-08").map((row) => row.coach)).toEqual([2, 1])
+    expect(coachesAt(rows, 5, "2012-01-01", "2026-12-08").map((row) => row.coach)).toEqual([2])
+    expect(coachesAt(rows, 5, "2009-01-01", "2026-12-08")).toEqual([])
   })
 })

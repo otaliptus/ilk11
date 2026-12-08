@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
-import type { HangisiPuzzle, KariyerPuzzle } from "@/lib/games/types"
+import { hocaFlag } from "@/lib/games/hoca"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "@/pipeline/games/generate"
+import { coachIndex, matchSeason, readCoaches, teamIndex } from "@/pipeline/games/hoca"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const data = loadDataset()
@@ -51,5 +53,46 @@ describe("hangisi schedule", () => {
       expect(new Set(ids).size).toBe(ids.length)
       for (const round of entry.rounds) expect(round.a.value).not.toBe(round.b.value)
     }
+  })
+})
+
+describe("hoca schedule", () => {
+  const schedule = readSchedule<HocaPuzzle>("hoca")!
+  const entries = Object.values(schedule.days)
+  const coaches = new Set(coachIndex(data, readCoaches(), "2026-12-08").map(([id]) => id))
+  const teams = new Set(teamIndex(data).map(([id]) => id))
+
+  it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
+    expect(schedule.start).toBe("2026-12-08")
+    continuous(schedule.days, schedule.start)
+    expect(Object.keys(schedule.days).sort().at(-1)! >= "2027-12-31").toBe(true)
+  })
+
+  it("never repeats a match", () => {
+    const matches = entries.map((entry) => entry.match)
+    expect(new Set(matches).size).toBe(matches.length)
+  })
+
+  it("has eleven numbered, flagged players, known teams and a known coach", () => {
+    for (const entry of entries) {
+      const rows = entry.formation.split("-").map(Number)
+      expect(rows.reduce((sum, count) => sum + count, 1)).toBe(11)
+      expect(entry.players).toHaveLength(11)
+      for (const player of entry.players) {
+        expect(player.number).toBeGreaterThan(0)
+        expect(hocaFlag(player.country)).not.toBe("")
+      }
+      expect(teams.has(entry.team.id) && teams.has(entry.opponent.id)).toBe(true)
+      expect(entry.team.id).not.toBe(entry.opponent.id)
+      expect(coaches.has(entry.coach.id)).toBe(true)
+      expect(entry.season).toBe(matchSeason(entry.date))
+      expect(entry.season).toBeGreaterThanOrEqual(2000)
+    }
+  })
+
+  it("gives about half of the days to the big clubs", () => {
+    const big = entries.filter((entry) => [141, 36, 114, 449].includes(entry.team.id)).length / entries.length
+    expect(big).toBeGreaterThan(0.4)
+    expect(big).toBeLessThan(0.6)
   })
 })

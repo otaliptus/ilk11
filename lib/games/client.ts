@@ -75,13 +75,16 @@ export type PlayerOption = { id: number; name: string; hint: string; duplicate: 
 
 type IndexedPlayer = PlayerOption & { key: string; words: string[] }
 
-let playerIndexPromise: Promise<IndexedPlayer[]> | null = null
+export type SearchSource = "players" | "coaches" | "teams"
 
-function loadPlayerIndex(): Promise<IndexedPlayer[]> {
-  if (!playerIndexPromise) {
-    playerIndexPromise = fetch(`/data/games/players.json?v=${encodeURIComponent(BUILD_ID)}`)
+const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
+
+function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
+  let promise = indexPromises.get(source)
+  if (!promise) {
+    promise = fetch(`/data/games/${source}.json?v=${encodeURIComponent(BUILD_ID)}`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Oyuncu listesi yüklenemedi (${res.status})`)
+        if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
         return res.json() as Promise<PlayerIndexRow[]>
       })
       .then((rows) => {
@@ -97,30 +100,31 @@ function loadPlayerIndex(): Promise<IndexedPlayer[]> {
         }))
       })
       .catch((err) => {
-        playerIndexPromise = null
+        indexPromises.delete(source)
         throw err
       })
+    indexPromises.set(source, promise)
   }
-  return playerIndexPromise
+  return promise
 }
 
-export function usePlayerIndex() {
+export function usePlayerIndex(source: SearchSource = "players") {
   const [players, setPlayers] = useState<IndexedPlayer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    loadPlayerIndex()
+    loadIndex(source)
       .then((rows) => {
         if (!cancelled) setPlayers(rows)
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Oyuncu listesi yüklenemedi")
+        if (!cancelled) setError(err instanceof Error ? err.message : "Liste yüklenemedi")
       })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [source])
 
   return { players, error }
 }
@@ -140,7 +144,13 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
     if (rank >= 0) ranked.push([rank, player])
   }
   ranked.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, "tr"))
-  return ranked.slice(0, limit).map(([, { id, name, hint, duplicate }]) => ({ id, name, hint, duplicate }))
+  // Teams list old names as extra rows with the same id; keep the best one.
+  const options: PlayerOption[] = []
+  for (const [, { id, name, hint, duplicate }] of ranked) {
+    if (options.length === limit) break
+    if (!options.some((option) => option.id === id)) options.push({ id, name, hint, duplicate })
+  }
+  return options
 }
 
 export function useSearch(players: IndexedPlayer[] | null, query: string) {

@@ -1,10 +1,10 @@
 // Extends data/schedule/<game>.json up to --until. Existing dates are never changed.
-// Usage: npx tsx pipeline/games/schedule.ts --until 2027-12-31 [--start 2026-12-08]
+// Usage: npx tsx pipeline/games/schedule.ts --until 2027-12-31 [--start 2026-12-08] [--game hoca]
 
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import {
   type KesisimEntry,
@@ -14,6 +14,7 @@ import {
   hangisiPools,
   kariyerCandidates,
 } from "./generate"
+import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 
 function option(name: string): string | undefined {
@@ -24,8 +25,9 @@ function option(name: string): string | undefined {
 const today = getTurkeyDateKey(new Date())
 const until = option("--until")
 const start = option("--start") ?? today
+const only = option("--game")
 if (!until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) {
-  console.error("usage: schedule.ts --until YYYY-MM-DD [--start YYYY-MM-DD]")
+  console.error("usage: schedule.ts --until YYYY-MM-DD [--start YYYY-MM-DD] [--game <game>]")
   process.exit(1)
 }
 
@@ -33,6 +35,7 @@ const data = loadDataset()
 const current = currentSeason(today)
 
 function extend<T>(game: NewGameKey, make: (dateKey: string, schedule: Schedule<T>) => T) {
+  if (only && only !== game) return
   const schedule = readSchedule<T>(game) ?? { start, days: {} }
   let added = 0
   for (let dateKey = schedule.start; dateKey <= until!; dateKey = addDays(dateKey, 1)) {
@@ -62,3 +65,10 @@ extend<KariyerPuzzle>("kariyer", (dateKey, schedule) => {
 
 const pools = hangisiPools(data, current)
 extend<HangisiPuzzle>("hangisi", (dateKey) => ({ rounds: generateHangisi(data, dateKey, pools) }))
+
+const hoca = hocaCandidates(data, readCoaches(), readLineups(), today)
+console.log(`[schedule] hoca candidates: ${hoca.stats.valid} of ${hoca.stats.rows} lineups (${hoca.stats.mapped} fully mapped)`)
+extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
+  const used = new Set(Object.values(schedule.days).map((entry) => entry.match))
+  return generateHoca(dateKey, hoca.candidates, used)
+})

@@ -7,9 +7,11 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
-import type { DailyPuzzle, HangisiPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import { hocaFlag } from "@/lib/games/hoca"
+import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
+import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
 const MIN_DAYS_AHEAD = 30
@@ -70,6 +72,27 @@ emit("hangisi", load<HangisiPuzzle>("hangisi"), (entry, dateKey) => {
   })
   return entry
 })
+
+const coaches = coachIndex(data, readCoaches(), today)
+const coachIds = new Set(coaches.map(([id]) => id))
+const teams = teamIndex(data)
+const teamIds = new Set(teams.map(([id]) => id))
+
+emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
+  const rows = entry.formation.split("-").map(Number)
+  if (entry.players.length !== 11 || rows.reduce((sum, count) => sum + count, 1) !== 11) {
+    errors.push(`hoca ${dateKey}: lineup does not fit ${entry.formation}`)
+  }
+  for (const player of entry.players) {
+    if (!hocaFlag(player.country)) errors.push(`hoca ${dateKey}: no flag for ${player.country}`)
+  }
+  if (!coachIds.has(entry.coach.id)) errors.push(`hoca ${dateKey}: coach ${entry.coach.id} not in index`)
+  if (!teamIds.has(entry.team.id) || !teamIds.has(entry.opponent.id)) errors.push(`hoca ${dateKey}: unknown team`)
+  return entry
+})
+writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
+writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
+console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
 
 const index: PlayerIndexRow[] = [...data.byPlayer]
   .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])
