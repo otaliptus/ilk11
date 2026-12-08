@@ -5,7 +5,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { FazlalikPuzzle } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
+import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
   type KesisimEntry,
   generateHangisi,
@@ -77,3 +79,7 @@ extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
 const kopru = kopruContext(data, loadDataset(0))
 console.log(`[schedule] kopru pool: ${kopru.pool.length}`)
 extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey, schedule.days))
+
+const fazlalik = fazlalikContext(data, loadDataset(0))
+console.log(`[schedule] fazlalik trios: ${fazlalik.trios.length}, players: ${fazlalik.known.size}`)
+extend<FazlalikPuzzle>("fazlalik", (dateKey, schedule) => generateFazlalik(fazlalik, dateKey, schedule.days))
