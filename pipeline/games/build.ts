@@ -8,10 +8,11 @@ import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { hocaFlag } from "@/lib/games/hoca"
-import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
-import { clubName, loadDataset, playerHint } from "./dataset"
+import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import { clubName, currentSeason, loadDataset, playerHint } from "./dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
+import { kacPool, readTables, readTransfers } from "./kac"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
 const MIN_DAYS_AHEAD = 30
@@ -91,6 +92,21 @@ emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
   if (!teamIds.has(entry.team.id) || !teamIds.has(entry.opponent.id)) errors.push(`hoca ${dateKey}: unknown team`)
   return entry
 })
+
+// Upcoming answers must still match the data.
+const kacAnswers = new Map(kacPool(loadDataset(0), readTables(), readTransfers(), currentSeason(today)).map((q) => [q.id, q.answer]))
+const kacUsed = new Set<string>()
+emit("kac", load<KacPuzzle>("kac"), (entry, dateKey) => {
+  if (entry.questions.length !== 5) errors.push(`kac ${dateKey}: ${entry.questions.length} questions`)
+  for (const question of entry.questions) {
+    if (kacUsed.has(question.id)) errors.push(`kac ${dateKey}: ${question.id} repeats`)
+    kacUsed.add(question.id)
+    const answer = kacAnswers.get(question.id)
+    if (dateKey >= today && answer !== question.answer) errors.push(`kac ${dateKey}: ${question.id} is now ${answer ?? "gone"}`)
+  }
+  return entry
+})
+
 writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)

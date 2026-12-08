@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import {
   type KesisimEntry,
@@ -15,6 +15,7 @@ import {
   kariyerCandidates,
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
+import { generateKac, kacPool, readTables, readTransfers } from "./kac"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 
 function option(name: string): string | undefined {
@@ -71,4 +72,11 @@ console.log(`[schedule] hoca candidates: ${hoca.stats.valid} of ${hoca.stats.row
 extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).map((entry) => entry.match))
   return generateHoca(dateKey, hoca.candidates, used)
+})
+
+const kac = kacPool(loadDataset(0), readTables(), readTransfers(), current)
+console.log(`[schedule] kac pool: ${kac.length}`)
+extend<KacPuzzle>("kac", (dateKey, schedule) => {
+  const used = new Set(Object.values(schedule.days).flatMap((entry) => entry.questions.map((question) => question.id)))
+  return { questions: generateKac(dateKey, kac, used) }
 })

@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kac"
 
 export type ClubRef = { id: number; name: string }
 
@@ -42,11 +42,17 @@ export type HocaPuzzle = {
   coach: { id: number; name: string }
 }
 
+// id: "club:<club>:<season>:<stat>", "career:<player>:<stat>", "season:<player>:<season>" or "transfer:<season>:<player>:<from>:<to>"
+export type KacQuestion = { id: string; text: string; detail: string; answer: number; unit: string }
+
+export type KacPuzzle = { questions: KacQuestion[] }
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
   hangisi: HangisiPuzzle
   hoca: HocaPuzzle
+  kac: KacPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {
