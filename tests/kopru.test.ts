@@ -5,6 +5,7 @@ import {
   kopruChains,
   kopruFinished,
   kopruFromBench,
+  kopruMisses,
   kopruGuess,
   kopruInitialState,
   kopruLink,
@@ -46,11 +47,12 @@ describe("kopru", () => {
     expect(kopruLink(teams, 10, 13)).toBeNull()
   })
 
-  it("adds guesses to either end of the chain and benches the rest", () => {
+  it("adds guesses to the chain for free and benches the rest for a try", () => {
     let state = kopruInitialState()
     let outcome = kopruGuess(puzzle, state, teams, { player: 99, name: "Z" })
     expect(outcome.result).toBe("bench")
     state = outcome.state
+    expect(kopruMisses(puzzle, state, teams)).toBe(1)
     expect(kopruGuess(puzzle, state, teams, { player: 99, name: "Z" }).result).toBe("duplicate")
     expect(kopruGuess(puzzle, state, teams, { player: 13, name: "B" }).result).toBe("duplicate")
     outcome = kopruGuess(puzzle, state, teams, { player: 12, name: "Y" })
@@ -62,12 +64,25 @@ describe("kopru", () => {
     state = outcome.state
     expect(kopruChains(puzzle, state, teams)).toEqual({ top: [11], bottom: [12] })
     expect(kopruSolved(puzzle, state, teams)).toBe(true)
+    expect(kopruMisses(puzzle, state, teams)).toBe(1)
     expect(kopruGuess(puzzle, state, teams, { player: 1, name: "x" }).result).toBe("over")
-    expect(kopruScore(puzzle, state, teams)).toBe(4)
-    expect(kopruShareText(puzzle, state, teams, 5, "u")).toBe("Köprü #5\n3/6 · en kısa 2\n🟥🟩🟩\nu")
+    expect(kopruScore(puzzle, state, teams)).toBe(5)
+    expect(kopruShareText(puzzle, state, teams, 5, "u")).toBe("Köprü #5\n1 yanlış · en kısa 2\n🟥🟩🟩\nu")
   })
 
-  it("moves players between the bench and the chain ends for free", () => {
+  it("joins a guess to a middle player and benches the players after him", () => {
+    const wide = kopruTeams({ ...squads, squads: [...squads.squads, [3, 2014, 11, 60]] })
+    const far: KopruPuzzle = { ...puzzle, b: { id: 70, name: "F" } }
+    let state = kopruGuess(far, kopruInitialState(), wide, { player: 11, name: "X" }).state
+    state = kopruGuess(far, state, wide, { player: 12, name: "Y" }).state
+    expect(kopruChains(far, state, wide)).toEqual({ top: [11, 12], bottom: [] })
+    state = kopruGuess(far, state, wide, { player: 60, name: "M" }).state
+    expect(kopruChains(far, state, wide)).toEqual({ top: [11, 60], bottom: [] })
+    expect(kopruBench(far, state, wide).map((entry) => entry.player)).toEqual([12])
+    expect(kopruMisses(far, state, wide)).toBe(0)
+  })
+
+  it("moves players between the bench and the chain for free", () => {
     const wide = kopruTeams({ ...squads, squads: [...squads.squads, [2, 2013, 12, 50]] })
     let state = kopruGuess(puzzle, kopruInitialState(), wide, { player: 50, name: "W" }).state
     expect(kopruBench(puzzle, state, wide).map((entry) => entry.player)).toEqual([50])
@@ -76,27 +91,29 @@ describe("kopru", () => {
     state = kopruFromBench(puzzle, state, wide, 50)!
     expect(kopruChains(puzzle, state, wide)).toEqual({ top: [], bottom: [50, 12] })
     expect(kopruBench(puzzle, state, wide)).toEqual([])
+    expect(kopruMisses(puzzle, state, wide)).toBe(1)
     state = kopruToBench(puzzle, state, wide, 12)
     expect(kopruChains(puzzle, state, wide)).toEqual({ top: [], bottom: [50, 12] })
     state = kopruToBench(puzzle, state, wide, 50)
     expect(kopruChains(puzzle, state, wide)).toEqual({ top: [], bottom: [12] })
-    expect(state.guesses).toHaveLength(2)
   })
 
   it("rebuilds the chain for saves that only have guesses", () => {
     const state = { guesses: [{ player: 11, name: "X" }, { player: 12, name: "Y" }] }
     expect(kopruChains(puzzle, state, teams)).toEqual({ top: [11, 12], bottom: [] })
     expect(kopruSolved(puzzle, state, teams)).toBe(true)
+    expect(kopruScore(puzzle, state, teams)).toBe(6)
   })
 
-  it("fails after six guesses when nothing on the bench fits", () => {
+  it("fails after six misses when nothing on the bench fits", () => {
     let state = kopruInitialState()
     state = kopruGuess(puzzle, state, teams, { player: 11, name: "X" }).state
-    for (let id = 1; id <= 5; id += 1) state = kopruGuess(puzzle, state, teams, { player: id, name: "x" }).state
+    for (let id = 1; id <= 6; id += 1) state = kopruGuess(puzzle, state, teams, { player: id, name: "x" }).state
+    expect(kopruMisses(puzzle, state, teams)).toBe(6)
     expect(kopruFinished(puzzle, state, teams)).toBe(true)
     expect(kopruScore(puzzle, state, teams)).toBe(0)
-    expect(kopruShareText(puzzle, state, teams, 1, "u").split("\n")[1]).toBe("X/6 · en kısa 2")
-    expect(formatScore("kopru", 4)).toBe("3/6")
+    expect(kopruShareText(puzzle, state, teams, 1, "u").split("\n")[1]).toBe("X · en kısa 2")
+    expect(formatScore("kopru", 4)).toBe("4/6")
   })
 })
 

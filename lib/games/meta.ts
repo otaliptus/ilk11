@@ -48,7 +48,6 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     path: "/kopru",
     subtitle: "İki oyuncuyu takım arkadaşlarıyla bağla",
     maxScore: 6,
-    scoreAs: "tries",
     tile: "bg-indigo-700/50 hover:bg-indigo-600/60 border-indigo-400/30 hover:border-indigo-400/50",
   },
   fazlalik: {

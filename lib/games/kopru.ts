@@ -39,7 +39,8 @@ export function kopruLinkLabel(link: KopruLink): string {
   return `${link.club} ${link.season}/${String(link.season + 1).slice(-2)}`
 }
 
-export type KopruGuess = { player: number; name: string }
+// miss: he played with nobody in the chain when guessed, which costs a try.
+export type KopruGuess = { player: number; name: string; miss?: boolean }
 
 // top: the chain hanging from a, in order. bottom: the chain leading into b, top to bottom.
 // Guesses in neither are on the bench. Old saves have only guesses and are rebuilt from them.
@@ -60,15 +61,20 @@ export function kopruPuzzleId(puzzle: KopruPuzzle): string {
 const topEnd = (puzzle: KopruPuzzle, chains: KopruChains) => chains.top.at(-1) ?? puzzle.a.id
 const bottomEnd = (puzzle: KopruPuzzle, chains: KopruChains) => chains.bottom[0] ?? puzzle.b.id
 
-// Where a player would join: below the top end, above the bottom end, or nowhere.
-function placement(puzzle: KopruPuzzle, chains: KopruChains, teams: KopruTeams, player: number): "top" | "bottom" | null {
-  if (kopruLink(teams, topEnd(puzzle, chains), player)) return "top"
-  if (kopruLink(teams, bottomEnd(puzzle, chains), player)) return "bottom"
-  return null
-}
-
-function place(chains: KopruChains, player: number, side: "top" | "bottom"): KopruChains {
-  return side === "top" ? { ...chains, top: [...chains.top, player] } : { ...chains, bottom: [player, ...chains.bottom] }
+// Joins below the deepest teammate on a's side or above the nearest on b's side, whichever drops fewer
+// players back to the bench. Null if he played with nobody in the chain.
+function placed(puzzle: KopruPuzzle, chains: KopruChains, teams: KopruTeams, player: number): KopruChains | null {
+  const upper = [puzzle.a.id, ...chains.top]
+  const lower = [...chains.bottom, puzzle.b.id]
+  let i = upper.length - 1
+  while (i >= 0 && !kopruLink(teams, upper[i], player)) i -= 1
+  let j = 0
+  while (j < lower.length && !kopruLink(teams, lower[j], player)) j += 1
+  const topCut = i >= 0 ? upper.length - 1 - i : Infinity
+  const bottomCut = j < lower.length ? j : Infinity
+  if (topCut === Infinity && bottomCut === Infinity) return null
+  if (topCut <= bottomCut) return { top: [...chains.top.slice(0, i), player], bottom: chains.bottom }
+  return { top: chains.top, bottom: [player, ...chains.bottom.slice(j)] }
 }
 
 export function kopruChains(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): KopruChains {
@@ -76,8 +82,7 @@ export function kopruChains(puzzle: KopruPuzzle, state: KopruState, teams: Kopru
   let chains: KopruChains = { top: [], bottom: [] }
   for (const guess of state.guesses) {
     if (kopruLink(teams, topEnd(puzzle, chains), bottomEnd(puzzle, chains))) break
-    const side = placement(puzzle, chains, teams, guess.player)
-    if (side) chains = place(chains, guess.player, side)
+    chains = placed(puzzle, chains, teams, guess.player) ?? chains
   }
   return chains
 }
@@ -88,17 +93,28 @@ export function kopruBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruT
   return state.guesses.filter((guess) => !used.has(guess.player))
 }
 
+// Whether each guess cost a try. Old saves have no flags: a guess on the bench counts as a miss.
+function missFlags(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): boolean[] {
+  if (state.guesses.some((guess) => guess.miss !== undefined)) return state.guesses.map((guess) => guess.miss ?? false)
+  const bench = new Set(kopruBench(puzzle, state, teams).map((guess) => guess.player))
+  return state.guesses.map((guess) => bench.has(guess.player))
+}
+
+export function kopruMisses(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): number {
+  return missFlags(puzzle, state, teams).filter(Boolean).length
+}
+
 export function kopruSolved(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): boolean {
   const chains = kopruChains(puzzle, state, teams)
   return kopruLink(teams, topEnd(puzzle, chains), bottomEnd(puzzle, chains)) !== null
 }
 
-// Out of guesses ends the game once no bench player fits either end.
+// Out of tries ends the game once no bench player fits the chain.
 export function kopruFinished(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): boolean {
   if (kopruSolved(puzzle, state, teams) || state.done) return true
-  if (state.guesses.length < KOPRU_GUESSES) return false
+  if (kopruMisses(puzzle, state, teams) < KOPRU_GUESSES) return false
   const chains = kopruChains(puzzle, state, teams)
-  return !kopruBench(puzzle, state, teams).some((guess) => placement(puzzle, chains, teams, guess.player))
+  return !kopruBench(puzzle, state, teams).some((guess) => placed(puzzle, chains, teams, guess.player))
 }
 
 export function kopruGuess(
@@ -107,29 +123,32 @@ export function kopruGuess(
   teams: KopruTeams,
   guess: { player: number; name: string }
 ): { state: KopruState; result: KopruResult } {
-  if (kopruFinished(puzzle, state, teams) || state.guesses.length >= KOPRU_GUESSES) return { state, result: "over" }
+  if (kopruFinished(puzzle, state, teams) || kopruMisses(puzzle, state, teams) >= KOPRU_GUESSES) return { state, result: "over" }
   if ([puzzle.a.id, puzzle.b.id, ...state.guesses.map((entry) => entry.player)].includes(guess.player)) {
     return { state, result: "duplicate" }
   }
-  let chains = kopruChains(puzzle, state, teams)
-  const side = placement(puzzle, chains, teams, guess.player)
-  if (side) chains = place(chains, guess.player, side)
+  const chains = kopruChains(puzzle, state, teams)
+  const next = placed(puzzle, chains, teams, guess.player)
+  const flags = missFlags(puzzle, state, teams)
+  const guesses = [
+    ...state.guesses.map((entry, index) => ({ ...entry, miss: flags[index] })),
+    { player: guess.player, name: guess.name, miss: !next },
+  ]
   return {
-    state: { guesses: [...state.guesses, { player: guess.player, name: guess.name }], ...chains },
-    result: side ?? "bench",
+    state: { ...state, guesses, ...(next ?? chains) },
+    result: !next ? "bench" : next.top.at(-1) === guess.player ? "top" : "bottom",
   }
 }
 
-// A bench player joins the chain if he fits an end; this costs no guess.
+// A bench player joins the chain if he played with anyone in it; this costs no try.
 export function kopruFromBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams, player: number): KopruState | null {
   if (kopruFinished(puzzle, state, teams)) return null
   if (!kopruBench(puzzle, state, teams).some((guess) => guess.player === player)) return null
-  const chains = kopruChains(puzzle, state, teams)
-  const side = placement(puzzle, chains, teams, player)
-  return side ? { ...state, ...place(chains, player, side) } : null
+  const next = placed(puzzle, kopruChains(puzzle, state, teams), teams, player)
+  return next ? { ...state, ...next } : null
 }
 
-// An end player goes back to the bench; this costs no guess.
+// An end player goes back to the bench; this costs no try.
 export function kopruToBench(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams, player: number): KopruState {
   if (kopruFinished(puzzle, state, teams)) return state
   const chains = kopruChains(puzzle, state, teams)
@@ -142,8 +161,9 @@ export function kopruGiveUp(state: KopruState): KopruState {
   return { ...state, done: true }
 }
 
+// Tries left when solved: 6 with no misses.
 export function kopruScore(puzzle: KopruPuzzle, state: KopruState, teams: KopruTeams): number {
-  return kopruSolved(puzzle, state, teams) ? KOPRU_GUESSES + 1 - state.guesses.length : 0
+  return kopruSolved(puzzle, state, teams) ? Math.max(1, KOPRU_GUESSES - kopruMisses(puzzle, state, teams)) : 0
 }
 
 export function kopruShareText(
@@ -153,11 +173,10 @@ export function kopruShareText(
   number: number,
   url: string
 ): string {
-  const chains = kopruChains(puzzle, state, teams)
-  const used = new Set([...chains.top, ...chains.bottom])
-  const solved = kopruSolved(puzzle, state, teams)
-  const squares = state.guesses.map((guess) => (used.has(guess.player) ? "🟩" : "🟥")).join("")
-  return [`Köprü #${number}`, `${solved ? state.guesses.length : "X"}/${KOPRU_GUESSES} · en kısa ${puzzle.route.length}`, squares, url].join(
-    "\n"
-  )
+  const misses = kopruMisses(puzzle, state, teams)
+  const result = kopruSolved(puzzle, state, teams) ? `${misses} yanlış` : "X"
+  const squares = missFlags(puzzle, state, teams)
+    .map((miss) => (miss ? "🟥" : "🟩"))
+    .join("")
+  return [`Köprü #${number}`, `${result} · en kısa ${puzzle.route.length}`, squares, url].join("\n")
 }

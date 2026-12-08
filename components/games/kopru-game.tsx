@@ -21,6 +21,7 @@ import {
   kopruInitialState,
   kopruLink,
   kopruLinkLabel,
+  kopruMisses,
   kopruPuzzleId,
   kopruScore,
   kopruShareText,
@@ -36,9 +37,10 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 const RULES = [
   "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
   "Takım arkadaşı: aynı sezon aynı kulüpte, ikisi de en az 10 Süper Lig maçına çıkmış oyuncular. 2000/01–2025/26 sezonları sayılır.",
-  "Tahmin zincirin üst ya da alt ucundaki oyuncuyla oynamışsa zincire eklenir, oynamamışsa yedeğe gider.",
-  "Yedekteki oyuncuya dokunursan uca eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",
-  `${KOPRU_GUESSES} tahmin hakkın var.`,
+  "Tahmin zincirdeki herhangi bir oyuncuyla oynamışsa zincire eklenir ve hak harcamaz. Ortadaki bir oyuncuya bağlanırsa ondan sonrakiler yedeğe döner.",
+  "Kimseyle oynamamışsa yedeğe gider ve bir hak harcar.",
+  "Yedekteki oyuncuya dokunursan zincire eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",
+  `${KOPRU_GUESSES} yanlış hakkın var.`,
 ]
 
 function useTeams() {
@@ -186,7 +188,7 @@ export function KopruGame() {
       outcome.result === "duplicate"
         ? "Bu oyuncu zaten kullanıldı."
         : outcome.result === "bench"
-          ? `${player.name} iki uçla da oynamadı, yedeğe alındı.`
+          ? `${player.name} zincirdeki kimseyle oynamadı, yedeğe alındı.`
           : null
     )
   }
@@ -195,7 +197,7 @@ export function KopruGame() {
     if (!puzzle || !teams) return
     const next = kopruFromBench(puzzle, state, teams, player)
     if (next) setState(next)
-    setMessage(next ? null : `${name} iki uçla da oynamadı.`)
+    setMessage(next ? null : `${name} zincirdeki kimseyle oynamadı.`)
   }
 
   const toBench = (player: number) => {
@@ -238,12 +240,12 @@ export function KopruGame() {
             </span>
             {!finished && (
               <span>
-                Kalan hak: <span className="font-bold text-white">{KOPRU_GUESSES - state.guesses.length}</span>
+                Kalan hak: <span className="font-bold text-white">{KOPRU_GUESSES - kopruMisses(puzzle, state, teams)}</span>
               </span>
             )}
           </div>
 
-          {!finished && state.guesses.length < KOPRU_GUESSES && <PlayerSearch onSelect={guess} hints="years" />}
+          {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && <PlayerSearch onSelect={guess} hints="years" />}
           {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
           {kopruBench(puzzle, state, teams).length > 0 && (
@@ -265,7 +267,7 @@ export function KopruGame() {
             </div>
           )}
 
-          {!finished && state.guesses.length >= KOPRU_GUESSES && (
+          {!finished && kopruMisses(puzzle, state, teams) >= KOPRU_GUESSES && (
             <Button onClick={() => setState(kopruGiveUp(state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
               Bitir
             </Button>
