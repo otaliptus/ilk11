@@ -56,7 +56,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2004,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-09": {
    "player": 168163,
@@ -85,7 +92,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Bosna-Hersek, Belçika"
+   "nationality": "Bosna-Hersek, Belçika",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-10": {
    "player": 380415,
@@ -114,7 +128,19 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2021,
+     "to": 2022,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2023,
+     "to": 2025,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2026-12-11": {
    "player": 7287,
@@ -150,7 +176,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-12": {
    "player": 15821,
@@ -186,7 +219,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya, Türkiye"
+   "nationality": "Brezilya, Türkiye",
+   "gaps": []
   },
   "2026-12-13": {
    "player": 50413,
@@ -222,7 +256,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2020,
+     "to": 2021,
+     "reason": "Takımsız · Alt lig"
+    }
+   ]
   },
   "2026-12-14": {
    "player": 169873,
@@ -258,7 +299,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-15": {
    "player": 157993,
@@ -294,7 +336,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-16": {
    "player": 7005,
@@ -351,7 +394,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-17": {
    "player": 47604,
@@ -401,7 +445,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-18": {
    "player": 21108,
@@ -423,7 +468,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Çekya"
+   "nationality": "Çekya",
+   "gaps": []
   },
   "2026-12-19": {
    "player": 79110,
@@ -459,7 +505,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Gine, Fransa"
+   "nationality": "Gine, Fransa",
+   "gaps": []
   },
   "2026-12-20": {
    "player": 35265,
@@ -502,7 +549,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Fransa"
+   "nationality": "Türkiye, Fransa",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-21": {
    "player": 169511,
@@ -524,7 +578,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Sırbistan"
+   "nationality": "Sırbistan",
+   "gaps": []
   },
   "2026-12-22": {
    "player": 7237,
@@ -546,7 +601,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-23": {
    "player": 137616,
@@ -575,7 +631,19 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2018,
+     "to": 2024,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2026-12-24": {
    "player": 2899,
@@ -618,7 +686,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Kamerun"
+   "nationality": "Kamerun",
+   "gaps": []
   },
   "2026-12-25": {
    "player": 139316,
@@ -640,7 +709,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2026-12-26": {
    "player": 23674,
@@ -669,7 +739,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "İsveç, Türkiye"
+   "nationality": "İsveç, Türkiye",
+   "gaps": []
   },
   "2026-12-27": {
    "player": 10121,
@@ -719,7 +790,19 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2007,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2026-12-28": {
    "player": 38195,
@@ -783,7 +866,24 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Kıbrıs"
+   "nationality": "Türkiye, Kıbrıs",
+   "gaps": [
+    {
+     "from": 2006,
+     "to": 2010,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-29": {
    "player": 6989,
@@ -819,7 +919,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2026-12-30": {
    "player": 58385,
@@ -848,7 +955,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2026-12-31": {
    "player": 234189,
@@ -877,7 +985,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Mısır"
+   "nationality": "Mısır",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2021,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-01": {
    "player": 397090,
@@ -899,7 +1014,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-02": {
    "player": 254249,
@@ -921,7 +1043,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Gabon"
+   "nationality": "Gabon",
+   "gaps": [
+    {
+     "from": 2024,
+     "to": 2025,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-03": {
    "player": 85213,
@@ -950,7 +1079,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-04": {
    "player": 76386,
@@ -986,7 +1116,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Mali, Fransa"
+   "nationality": "Mali, Fransa",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-05": {
    "player": 44996,
@@ -1022,7 +1159,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-01-06": {
    "player": 162571,
@@ -1044,7 +1188,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": []
   },
   "2027-01-07": {
    "player": 7309,
@@ -1080,7 +1225,19 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Bulgaristan"
+   "nationality": "Türkiye, Bulgaristan",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2008,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-08": {
    "player": 189151,
@@ -1109,7 +1266,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": []
   },
   "2027-01-09": {
    "player": 262688,
@@ -1138,7 +1296,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2020,
+     "to": 2021,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-01-10": {
    "player": 99186,
@@ -1174,7 +1339,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-11": {
    "player": 257,
@@ -1203,7 +1369,19 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Almanya, Türkiye"
+   "nationality": "Almanya, Türkiye",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2003,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2006,
+     "to": 2007,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-12": {
    "player": 33953,
@@ -1225,7 +1403,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Senegal, Fransa"
+   "nationality": "Senegal, Fransa",
+   "gaps": []
   },
   "2027-01-13": {
    "player": 291760,
@@ -1275,7 +1454,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2018,
+     "to": 2019,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-14": {
    "player": 35029,
@@ -1325,7 +1511,24 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2006,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2010,
+     "to": 2011,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-15": {
    "player": 60594,
@@ -1361,7 +1564,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Fransa"
+   "nationality": "Fransa",
+   "gaps": []
   },
   "2027-01-16": {
    "player": 282513,
@@ -1383,7 +1587,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-01-17": {
    "player": 45671,
@@ -1433,7 +1638,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2018,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2021,
+     "to": 2022,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-18": {
    "player": 6934,
@@ -1455,7 +1672,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2012,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-19": {
    "player": 26936,
@@ -1477,7 +1701,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Çekya"
+   "nationality": "Çekya",
+   "gaps": []
   },
   "2027-01-20": {
    "player": 35530,
@@ -1520,7 +1745,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Hollanda"
+   "nationality": "Türkiye, Hollanda",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2017,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-21": {
    "player": 46056,
@@ -1563,7 +1795,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Hırvatistan"
+   "nationality": "Hırvatistan",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-01-22": {
    "player": 80696,
@@ -1592,7 +1836,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Fildişi Sahili"
+   "nationality": "Fildişi Sahili",
+   "gaps": []
   },
   "2027-01-23": {
    "player": 17448,
@@ -1628,7 +1873,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-24": {
    "player": 57162,
@@ -1650,7 +1896,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Cezayir, Fransa"
+   "nationality": "Cezayir, Fransa",
+   "gaps": []
   },
   "2027-01-25": {
    "player": 157178,
@@ -1672,7 +1919,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-26": {
    "player": 52262,
@@ -1729,7 +1983,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-01-27": {
    "player": 67570,
@@ -1772,7 +2033,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-28": {
    "player": 191391,
@@ -1822,7 +2084,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-29": {
    "player": 44608,
@@ -1872,7 +2135,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-30": {
    "player": 33802,
@@ -1901,7 +2165,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-01-31": {
    "player": 7195,
@@ -1944,7 +2209,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-01": {
    "player": 291548,
@@ -1966,7 +2232,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-02": {
    "player": 3458,
@@ -1995,7 +2262,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Demokratik Kongo, İngiltere"
+   "nationality": "Demokratik Kongo, İngiltere",
+   "gaps": []
   },
   "2027-02-03": {
    "player": 7084,
@@ -2017,7 +2285,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-02-04": {
    "player": 18547,
@@ -2067,7 +2336,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2006,
+     "reason": "Sakat"
+    },
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-02-05": {
    "player": 58855,
@@ -2110,7 +2391,19 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2020,
+     "to": 2023,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-02-06": {
    "player": 306166,
@@ -2132,7 +2425,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Yeşil Burun Adaları, Fransa"
+   "nationality": "Yeşil Burun Adaları, Fransa",
+   "gaps": []
   },
   "2027-02-07": {
    "player": 7280,
@@ -2161,7 +2455,8 @@
     }
    ],
    "position": "Sağ orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-08": {
    "player": 7175,
@@ -2197,7 +2492,8 @@
     }
    ],
    "position": "Sol orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-09": {
    "player": 70131,
@@ -2226,7 +2522,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Çekya"
+   "nationality": "Çekya",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2015,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2020,
+     "to": 2024,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-02-10": {
    "player": 17123,
@@ -2269,7 +2577,19 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2003,
+     "to": 2004,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2011,
+     "to": 2013,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-02-11": {
    "player": 138736,
@@ -2312,7 +2632,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Belçika"
+   "nationality": "Türkiye, Belçika",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-02-12": {
    "player": 39247,
@@ -2362,7 +2694,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-02-13": {
    "player": 54044,
@@ -2384,7 +2717,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-02-14": {
    "player": 17140,
@@ -2406,7 +2740,8 @@
     }
    ],
    "position": "Sağ orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-15": {
    "player": 182688,
@@ -2428,7 +2763,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": []
   },
   "2027-02-16": {
    "player": 44402,
@@ -2464,7 +2800,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2010,
+     "to": 2012,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-02-17": {
    "player": 73627,
@@ -2493,7 +2836,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-02-18": {
    "player": 15448,
@@ -2515,7 +2865,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Bosna-Hersek"
+   "nationality": "Bosna-Hersek",
+   "gaps": []
   },
   "2027-02-19": {
    "player": 7149,
@@ -2551,7 +2902,8 @@
     }
    ],
    "position": "Sağ orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-02-20": {
    "player": 73741,
@@ -2580,7 +2932,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-02-21": {
    "player": 15454,
@@ -2609,7 +2968,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-02-22": {
    "player": 1841,
@@ -2645,7 +3005,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-02-23": {
    "player": 24379,
@@ -2688,7 +3055,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "İsveç"
+   "nationality": "İsveç",
+   "gaps": []
   },
   "2027-02-24": {
    "player": 120630,
@@ -2717,7 +3085,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2013,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-02-25": {
    "player": 48620,
@@ -2753,7 +3133,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-02-26": {
    "player": 58267,
@@ -2775,7 +3156,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Portekiz"
+   "nationality": "Portekiz",
+   "gaps": []
   },
   "2027-02-27": {
    "player": 89708,
@@ -2797,7 +3179,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Şili, Brezilya"
+   "nationality": "Şili, Brezilya",
+   "gaps": []
   },
   "2027-02-28": {
    "player": 86612,
@@ -2826,7 +3209,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Gana"
+   "nationality": "Gana",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-03-01": {
    "player": 51894,
@@ -2869,7 +3259,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-03-02": {
    "player": 278654,
@@ -2926,7 +3323,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye, Fransa"
+   "nationality": "Türkiye, Fransa",
+   "gaps": []
   },
   "2027-03-03": {
    "player": 10152,
@@ -2976,7 +3374,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2011,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-03-04": {
    "player": 176961,
@@ -3019,7 +3424,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2020,
+     "to": 2021,
+     "reason": "Sakat · Takımsız"
+    }
+   ]
   },
   "2027-03-05": {
    "player": 263380,
@@ -3041,7 +3453,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Macaristan"
+   "nationality": "Macaristan",
+   "gaps": [
+    {
+     "from": 2023,
+     "to": 2025,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-03-06": {
    "player": 29262,
@@ -3063,7 +3482,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-03-07": {
    "player": 271495,
@@ -3092,7 +3512,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-03-08": {
    "player": 223025,
@@ -3142,7 +3563,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-09": {
    "player": 40059,
@@ -3178,7 +3606,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-03-10": {
    "player": 29678,
@@ -3214,7 +3643,14 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-11": {
    "player": 159079,
@@ -3271,7 +3707,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2014,
+     "reason": "Forma giymedi"
+    },
+    {
+     "from": 2015,
+     "to": 2017,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-12": {
    "player": 7339,
@@ -3314,7 +3762,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-13": {
    "player": 90970,
@@ -3343,7 +3798,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-14": {
    "player": 47543,
@@ -3379,7 +3841,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "İsviçre, Türkiye"
+   "nationality": "İsviçre, Türkiye",
+   "gaps": [
+    {
+     "from": 2020,
+     "to": 2022,
+     "reason": "Yurt dışı · Alt lig"
+    }
+   ]
   },
   "2027-03-15": {
    "player": 44977,
@@ -3443,7 +3912,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2012,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-16": {
    "player": 41011,
@@ -3479,7 +3955,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-03-17": {
    "player": 105653,
@@ -3522,7 +3999,24 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2016,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2017,
+     "to": 2019,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-18": {
    "player": 8691,
@@ -3572,7 +4066,19 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2014,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-19": {
    "player": 16064,
@@ -3594,7 +4100,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2007,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-20": {
    "player": 240497,
@@ -3623,7 +4136,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Fildişi Sahili"
+   "nationality": "Fildişi Sahili",
+   "gaps": [
+    {
+     "from": 2021,
+     "to": 2023,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-21": {
    "player": 32380,
@@ -3652,7 +4172,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Belçika"
+   "nationality": "Türkiye, Belçika",
+   "gaps": []
   },
   "2027-03-22": {
    "player": 283223,
@@ -3695,7 +4216,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Danimarka"
+   "nationality": "Türkiye, Danimarka",
+   "gaps": [
+    {
+     "from": 2020,
+     "to": 2021,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-03-23": {
    "player": 176354,
@@ -3731,7 +4259,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-03-24": {
    "player": 7041,
@@ -3788,7 +4317,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-03-25": {
    "player": 52261,
@@ -3824,7 +4354,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Forma giymedi"
+    },
+    {
+     "from": 2012,
+     "to": 2014,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-03-26": {
    "player": 126796,
@@ -3846,7 +4388,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Fas, Fransa"
+   "nationality": "Fas, Fransa",
+   "gaps": []
   },
   "2027-03-27": {
    "player": 22952,
@@ -3882,7 +4425,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-03-28": {
    "player": 10150,
@@ -3904,7 +4448,8 @@
     }
    ],
    "position": "İkinci forvet",
-   "nationality": "İngiltere, Türkiye"
+   "nationality": "İngiltere, Türkiye",
+   "gaps": []
   },
   "2027-03-29": {
    "player": 33557,
@@ -3933,7 +4478,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-03-30": {
    "player": 59248,
@@ -3955,7 +4501,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Portekiz"
+   "nationality": "Portekiz",
+   "gaps": []
   },
   "2027-03-31": {
    "player": 55346,
@@ -3977,7 +4524,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Brezilya, İtalya"
+   "nationality": "Brezilya, İtalya",
+   "gaps": []
   },
   "2027-04-01": {
    "player": 7401,
@@ -4013,7 +4561,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2003,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-04-02": {
    "player": 157175,
@@ -4035,7 +4590,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-03": {
    "player": 118022,
@@ -4057,7 +4613,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Fas, Fransa"
+   "nationality": "Fas, Fransa",
+   "gaps": []
   },
   "2027-04-04": {
    "player": 114143,
@@ -4086,7 +4643,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-04-05": {
    "player": 146844,
@@ -4115,7 +4679,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye, İsviçre"
+   "nationality": "Türkiye, İsviçre",
+   "gaps": []
   },
   "2027-04-06": {
    "player": 93104,
@@ -4151,7 +4716,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-07": {
    "player": 933,
@@ -4187,7 +4753,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-04-08": {
    "player": 83560,
@@ -4251,7 +4818,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-09": {
    "player": 251079,
@@ -4301,7 +4869,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-04-10": {
    "player": 88374,
@@ -4337,7 +4912,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-11": {
    "player": 147487,
@@ -4373,7 +4949,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Kamerun"
+   "nationality": "Kamerun",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2021,
+     "to": 2022,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-04-12": {
    "player": 6899,
@@ -4416,7 +5004,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-13": {
    "player": 1081,
@@ -4452,7 +5041,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Gine, Türkiye"
+   "nationality": "Gine, Türkiye",
+   "gaps": [
+    {
+     "from": 2006,
+     "to": 2008,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-04-14": {
    "player": 55501,
@@ -4495,7 +5091,24 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2019,
+     "to": 2021,
+     "reason": "Alt lig · Yurt dışı"
+    }
+   ]
   },
   "2027-04-15": {
    "player": 10139,
@@ -4545,7 +5158,19 @@
     }
    ],
    "position": "Sağ orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-04-16": {
    "player": 15676,
@@ -4567,7 +5192,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Litvanya"
+   "nationality": "Litvanya",
+   "gaps": []
   },
   "2027-04-17": {
    "player": 755,
@@ -4596,7 +5222,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-04-18": {
    "player": 44936,
@@ -4618,7 +5245,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-04-19": {
    "player": 10143,
@@ -4668,7 +5302,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2003,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-04-20": {
    "player": 7065,
@@ -4704,7 +5350,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Romanya"
+   "nationality": "Romanya",
+   "gaps": []
   },
   "2027-04-21": {
    "player": 2587,
@@ -4754,7 +5401,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2006,
+     "to": 2007,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-04-22": {
    "player": 29494,
@@ -4776,7 +5430,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-04-23": {
    "player": 76281,
@@ -4798,7 +5453,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Bolivya"
+   "nationality": "Bolivya",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Takımsız · Yurt dışı"
+    }
+   ]
   },
   "2027-04-24": {
    "player": 179184,
@@ -4827,7 +5489,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Belçika, Demokratik Kongo"
+   "nationality": "Belçika, Demokratik Kongo",
+   "gaps": []
   },
   "2027-04-25": {
    "player": 51601,
@@ -4856,7 +5519,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-26": {
    "player": 34986,
@@ -4892,7 +5556,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-04-27": {
    "player": 15669,
@@ -4914,7 +5585,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Sırbistan"
+   "nationality": "Sırbistan",
+   "gaps": []
   },
   "2027-04-28": {
    "player": 114491,
@@ -4957,7 +5629,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-04-29": {
    "player": 1419,
@@ -4979,7 +5652,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Kamerun, Fransa"
+   "nationality": "Kamerun, Fransa",
+   "gaps": []
   },
   "2027-04-30": {
    "player": 10135,
@@ -5015,7 +5689,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "İsrail, Türkiye"
+   "nationality": "İsrail, Türkiye",
+   "gaps": []
   },
   "2027-05-01": {
    "player": 157113,
@@ -5058,7 +5733,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-05-02": {
    "player": 7278,
@@ -5115,7 +5797,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-03": {
    "player": 480705,
@@ -5144,7 +5827,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Senegal"
+   "nationality": "Senegal",
+   "gaps": [
+    {
+     "from": 2024,
+     "to": 2025,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-05-04": {
    "player": 28775,
@@ -5166,7 +5856,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-05-05": {
    "player": 51350,
@@ -5195,7 +5886,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Bosna-Hersek"
+   "nationality": "Bosna-Hersek",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-05-06": {
    "player": 43518,
@@ -5217,7 +5915,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "İtalya"
+   "nationality": "İtalya",
+   "gaps": []
   },
   "2027-05-07": {
    "player": 6910,
@@ -5246,7 +5945,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2011,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-05-08": {
    "player": 95152,
@@ -5275,7 +5981,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-05-09": {
    "player": 32441,
@@ -5304,7 +6011,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye, İsviçre"
+   "nationality": "Türkiye, İsviçre",
+   "gaps": []
   },
   "2027-05-10": {
    "player": 324321,
@@ -5340,7 +6048,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Gana"
+   "nationality": "Gana",
+   "gaps": []
   },
   "2027-05-11": {
    "player": 68211,
@@ -5383,7 +6092,14 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-05-12": {
    "player": 54148,
@@ -5426,7 +6142,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-13": {
    "player": 29403,
@@ -5469,7 +6186,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-14": {
    "player": 293213,
@@ -5498,7 +6216,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Bosna-Hersek, Danimarka"
+   "nationality": "Bosna-Hersek, Danimarka",
+   "gaps": []
   },
   "2027-05-15": {
    "player": 58534,
@@ -5534,7 +6253,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2017,
+     "to": 2025,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-05-16": {
    "player": 37429,
@@ -5570,7 +6301,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-05-17": {
    "player": 28992,
@@ -5634,7 +6366,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-18": {
    "player": 114422,
@@ -5677,7 +6410,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2018,
+     "to": 2019,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-05-19": {
    "player": 167042,
@@ -5713,7 +6458,19 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2016,
+     "to": 2019,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-05-20": {
    "player": 38414,
@@ -5749,7 +6506,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Surinam, Hollanda"
+   "nationality": "Surinam, Hollanda",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-05-21": {
    "player": 91948,
@@ -5785,7 +6549,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-22": {
    "player": 110686,
@@ -5835,7 +6600,14 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye, İngiltere"
+   "nationality": "Türkiye, İngiltere",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-05-23": {
    "player": 60004,
@@ -5878,7 +6650,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Alt lig · Yurt dışı"
+    }
+   ]
   },
   "2027-05-24": {
    "player": 39564,
@@ -5900,7 +6679,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Kosta Rika"
+   "nationality": "Kosta Rika",
+   "gaps": []
   },
   "2027-05-25": {
    "player": 30476,
@@ -5929,7 +6709,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-05-26": {
    "player": 35278,
@@ -5951,7 +6732,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-27": {
    "player": 42941,
@@ -6001,7 +6783,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Burkina Faso, Fildişi Sahili"
+   "nationality": "Burkina Faso, Fildişi Sahili",
+   "gaps": []
   },
   "2027-05-28": {
    "player": 291750,
@@ -6030,7 +6813,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-05-29": {
    "player": 110941,
@@ -6052,7 +6836,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "İsveç"
+   "nationality": "İsveç",
+   "gaps": []
   },
   "2027-05-30": {
    "player": 171069,
@@ -6074,7 +6859,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Portekiz"
+   "nationality": "Portekiz",
+   "gaps": []
   },
   "2027-05-31": {
    "player": 85783,
@@ -6117,7 +6903,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-06-01": {
    "player": 33794,
@@ -6174,7 +6961,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-06-02": {
    "player": 82713,
@@ -6210,7 +6998,19 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2021,
+     "to": 2022,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-03": {
    "player": 13389,
@@ -6232,7 +7032,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Fildişi Sahili"
+   "nationality": "Fildişi Sahili",
+   "gaps": []
   },
   "2027-06-04": {
    "player": 58633,
@@ -6261,7 +7062,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-06-05": {
    "player": 28991,
@@ -6297,7 +7099,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-06": {
    "player": 15185,
@@ -6319,7 +7128,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Almanya, Polonya"
+   "nationality": "Almanya, Polonya",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2019,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-06-07": {
    "player": 6912,
@@ -6369,7 +7185,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Forma giymedi · Alt lig"
+    },
+    {
+     "from": 2011,
+     "to": 2013,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-08": {
    "player": 31867,
@@ -6419,7 +7247,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-06-09": {
    "player": 35026,
@@ -6448,7 +7277,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-06-10": {
    "player": 1896,
@@ -6477,7 +7307,14 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Almanya"
+   "nationality": "Almanya",
+   "gaps": [
+    {
+     "from": 2010,
+     "to": 2011,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-11": {
    "player": 55683,
@@ -6520,7 +7357,19 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2007,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-12": {
    "player": 33789,
@@ -6570,7 +7419,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Forma giymedi · Alt lig"
+    }
+   ]
   },
   "2027-06-13": {
    "player": 55270,
@@ -6592,7 +7448,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-06-14": {
    "player": 8491,
@@ -6642,7 +7499,19 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2005,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2007,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-15": {
    "player": 154414,
@@ -6671,7 +7540,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "İsveç, Palestine"
+   "nationality": "İsveç, Palestine",
+   "gaps": []
   },
   "2027-06-16": {
    "player": 16402,
@@ -6714,7 +7584,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": []
   },
   "2027-06-17": {
    "player": 37398,
@@ -6750,7 +7621,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Fas, Portekiz"
+   "nationality": "Fas, Portekiz",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-06-18": {
    "player": 22109,
@@ -6779,7 +7657,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Slovenya"
+   "nationality": "Slovenya",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-19": {
    "player": 20137,
@@ -6808,7 +7693,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Arjantin"
+   "nationality": "Arjantin",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-06-20": {
    "player": 56528,
@@ -6837,7 +7729,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-06-21": {
    "player": 29627,
@@ -6873,7 +7766,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-06-22": {
    "player": 58621,
@@ -6916,7 +7810,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-23": {
    "player": 330876,
@@ -6966,7 +7867,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-24": {
    "player": 44979,
@@ -6995,7 +7908,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-06-25": {
    "player": 16693,
@@ -7059,7 +7973,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2003,
+     "to": 2006,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-26": {
    "player": 56587,
@@ -7109,7 +8030,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-06-27": {
    "player": 208505,
@@ -7138,7 +8066,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Senegal"
+   "nationality": "Senegal",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-06-28": {
    "player": 233113,
@@ -7174,7 +8109,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2018,
+     "to": 2019,
+     "reason": "Alt lig · Forma giymedi"
+    }
+   ]
   },
   "2027-06-29": {
    "player": 53536,
@@ -7196,7 +8138,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Almanya, Türkiye"
+   "nationality": "Almanya, Türkiye",
+   "gaps": []
   },
   "2027-06-30": {
    "player": 213555,
@@ -7218,7 +8161,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Kosova, Norveç"
+   "nationality": "Kosova, Norveç",
+   "gaps": []
   },
   "2027-07-01": {
    "player": 131694,
@@ -7247,7 +8191,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": []
   },
   "2027-07-02": {
    "player": 90937,
@@ -7276,7 +8221,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-07-03": {
    "player": 166725,
@@ -7312,7 +8258,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-04": {
    "player": 7402,
@@ -7341,7 +8294,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2008,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-05": {
    "player": 16499,
@@ -7384,7 +8349,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye, Avusturya"
+   "nationality": "Türkiye, Avusturya",
+   "gaps": []
   },
   "2027-07-06": {
    "player": 274802,
@@ -7413,7 +8379,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-07-07": {
    "player": 57854,
@@ -7449,7 +8422,19 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Forma giymedi"
+    },
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-07-08": {
    "player": 37837,
@@ -7492,7 +8477,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-07-09": {
    "player": 21369,
@@ -7535,7 +8521,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-07-10": {
    "player": 7165,
@@ -7564,7 +8557,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-07-11": {
    "player": 7182,
@@ -7621,7 +8615,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-12": {
    "player": 34987,
@@ -7685,7 +8686,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-07-13": {
    "player": 196524,
@@ -7728,7 +8736,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2023,
+     "to": 2024,
+     "reason": "Forma giymedi · Alt lig"
+    }
+   ]
   },
   "2027-07-14": {
    "player": 7072,
@@ -7764,7 +8779,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-07-15": {
    "player": 48119,
@@ -7793,7 +8809,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Sırbistan"
+   "nationality": "Sırbistan",
+   "gaps": []
   },
   "2027-07-16": {
    "player": 74641,
@@ -7850,7 +8867,24 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Sakat"
+    },
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-17": {
    "player": 157588,
@@ -7886,7 +8920,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-07-18": {
    "player": 59333,
@@ -7922,7 +8957,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-07-19": {
    "player": 63293,
@@ -7944,7 +8980,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Portekiz"
+   "nationality": "Portekiz",
+   "gaps": []
   },
   "2027-07-20": {
    "player": 52281,
@@ -8001,7 +9038,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2010,
+     "to": 2012,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-21": {
    "player": 87299,
@@ -8030,7 +9074,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Bulgaristan"
+   "nationality": "Bulgaristan",
+   "gaps": []
   },
   "2027-07-22": {
    "player": 204049,
@@ -8059,7 +9104,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Arnavutluk"
+   "nationality": "Arnavutluk",
+   "gaps": []
   },
   "2027-07-23": {
    "player": 337800,
@@ -8088,7 +9134,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Portekiz, Sao Tome and Principe"
+   "nationality": "Portekiz, Sao Tome and Principe",
+   "gaps": []
   },
   "2027-07-24": {
    "player": 38497,
@@ -8117,7 +9164,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Hollanda, Surinam"
+   "nationality": "Hollanda, Surinam",
+   "gaps": []
   },
   "2027-07-25": {
    "player": 58602,
@@ -8181,7 +9229,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-26": {
    "player": 44992,
@@ -8203,7 +9258,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Arjantin"
+   "nationality": "Arjantin",
+   "gaps": []
   },
   "2027-07-27": {
    "player": 7445,
@@ -8239,7 +9295,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2003,
+     "to": 2005,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2013,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-07-28": {
    "player": 8399,
@@ -8282,7 +9350,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-07-29": {
    "player": 17184,
@@ -8311,7 +9380,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Sırbistan"
+   "nationality": "Sırbistan",
+   "gaps": [
+    {
+     "from": 2018,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-07-30": {
    "player": 170767,
@@ -8340,7 +9416,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Gabon"
+   "nationality": "Gabon",
+   "gaps": []
   },
   "2027-07-31": {
    "player": 60539,
@@ -8362,7 +9439,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Senegal, Fransa"
+   "nationality": "Senegal, Fransa",
+   "gaps": []
   },
   "2027-08-01": {
    "player": 209574,
@@ -8398,7 +9476,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-02": {
    "player": 239733,
@@ -8434,7 +9513,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Yurt dışı · Alt lig"
+    }
+   ]
   },
   "2027-08-03": {
    "player": 45340,
@@ -8456,7 +9542,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Moldova, Rusya"
+   "nationality": "Moldova, Rusya",
+   "gaps": []
   },
   "2027-08-04": {
    "player": 33797,
@@ -8499,7 +9586,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-05": {
    "player": 7063,
@@ -8521,7 +9609,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-06": {
    "player": 46658,
@@ -8564,7 +9653,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Romanya"
+   "nationality": "Romanya",
+   "gaps": []
   },
   "2027-08-07": {
    "player": 7110,
@@ -8593,7 +9683,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2009,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-08-08": {
    "player": 37095,
@@ -8622,7 +9724,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-09": {
    "player": 52006,
@@ -8658,7 +9761,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2022,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-08-10": {
    "player": 259943,
@@ -8694,7 +9804,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Gana"
+   "nationality": "Gana",
+   "gaps": []
   },
   "2027-08-11": {
    "player": 16589,
@@ -8723,7 +9834,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Kamerun, İspanya"
+   "nationality": "Kamerun, İspanya",
+   "gaps": []
   },
   "2027-08-12": {
    "player": 498529,
@@ -8745,7 +9857,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Portekiz, Fransa"
+   "nationality": "Portekiz, Fransa",
+   "gaps": []
   },
   "2027-08-13": {
    "player": 16058,
@@ -8795,7 +9908,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2005,
+     "reason": "Alt lig · Forma giymedi"
+    },
+    {
+     "from": 2010,
+     "to": 2013,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-08-14": {
    "player": 212229,
@@ -8824,7 +9949,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Yurt dışı · Alt lig"
+    }
+   ]
   },
   "2027-08-15": {
    "player": 76324,
@@ -8846,7 +9978,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-16": {
    "player": 6885,
@@ -8875,7 +10008,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-17": {
    "player": 22382,
@@ -8897,7 +10031,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Senegal, Fransa"
+   "nationality": "Senegal, Fransa",
+   "gaps": []
   },
   "2027-08-18": {
    "player": 674612,
@@ -8919,7 +10054,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Burundi"
+   "nationality": "Burundi",
+   "gaps": []
   },
   "2027-08-19": {
    "player": 251029,
@@ -8948,7 +10084,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Gürcistan"
+   "nationality": "Gürcistan",
+   "gaps": []
   },
   "2027-08-20": {
    "player": 3216,
@@ -8970,7 +10107,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Çekya"
+   "nationality": "Çekya",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Forma giymedi · Yurt dışı"
+    }
+   ]
   },
   "2027-08-21": {
    "player": 34753,
@@ -9006,7 +10150,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Azerbaycan, Türkiye"
+   "nationality": "Azerbaycan, Türkiye",
+   "gaps": []
   },
   "2027-08-22": {
    "player": 9339,
@@ -9049,7 +10194,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2011,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-08-23": {
    "player": 39333,
@@ -9113,7 +10265,19 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2009,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2023,
+     "to": 2024,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-08-24": {
    "player": 182395,
@@ -9142,7 +10306,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-25": {
    "player": 21245,
@@ -9185,7 +10350,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-08-26": {
    "player": 299,
@@ -9207,7 +10373,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Almanya"
+   "nationality": "Almanya",
+   "gaps": []
   },
   "2027-08-27": {
    "player": 62049,
@@ -9229,7 +10396,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Senegal"
+   "nationality": "Senegal",
+   "gaps": []
   },
   "2027-08-28": {
    "player": 83275,
@@ -9272,7 +10440,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-08-29": {
    "player": 7087,
@@ -9301,7 +10470,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-08-30": {
    "player": 107665,
@@ -9323,7 +10493,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Çekya"
+   "nationality": "Çekya",
+   "gaps": []
   },
   "2027-08-31": {
    "player": 6942,
@@ -9366,7 +10537,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-09-01": {
    "player": 33952,
@@ -9395,7 +10567,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Senegal, Fransa"
+   "nationality": "Senegal, Fransa",
+   "gaps": []
   },
   "2027-09-02": {
    "player": 181477,
@@ -9431,7 +10604,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Kongo, Fransa"
+   "nationality": "Kongo, Fransa",
+   "gaps": []
   },
   "2027-09-03": {
    "player": 110708,
@@ -9453,7 +10627,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Norveç"
+   "nationality": "Norveç",
+   "gaps": []
   },
   "2027-09-04": {
    "player": 66280,
@@ -9475,7 +10650,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Şili"
+   "nationality": "Şili",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-05": {
    "player": 6921,
@@ -9532,7 +10714,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-09-06": {
    "player": 55605,
@@ -9575,7 +10758,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-09-07": {
    "player": 33833,
@@ -9597,7 +10781,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya, Türkiye"
+   "nationality": "Brezilya, Türkiye",
+   "gaps": []
   },
   "2027-09-08": {
    "player": 21370,
@@ -9654,7 +10839,14 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Sakat"
+    }
+   ]
   },
   "2027-09-09": {
    "player": 13492,
@@ -9676,7 +10868,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Belçika"
+   "nationality": "Türkiye, Belçika",
+   "gaps": []
   },
   "2027-09-10": {
    "player": 172163,
@@ -9698,7 +10891,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-09-11": {
    "player": 19953,
@@ -9727,7 +10921,8 @@
     }
    ],
    "position": "İkinci forvet",
-   "nationality": "Arjantin"
+   "nationality": "Arjantin",
+   "gaps": []
   },
   "2027-09-12": {
    "player": 7421,
@@ -9756,7 +10951,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Brezilya"
+   "nationality": "Türkiye, Brezilya",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2010,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-13": {
    "player": 8044,
@@ -9778,7 +10980,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2003,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-09-14": {
    "player": 30431,
@@ -9814,7 +11023,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-09-15": {
    "player": 3132,
@@ -9836,7 +11052,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Romanya"
+   "nationality": "Romanya",
+   "gaps": []
   },
   "2027-09-16": {
    "player": 131708,
@@ -9872,7 +11089,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": [
+    {
+     "from": 2018,
+     "to": 2023,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-17": {
    "player": 28698,
@@ -9901,7 +11125,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Sırbistan"
+   "nationality": "Sırbistan",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2010,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-18": {
    "player": 33799,
@@ -9930,7 +11161,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-09-19": {
    "player": 57404,
@@ -9952,7 +11184,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Kamerun, Fransa"
+   "nationality": "Kamerun, Fransa",
+   "gaps": []
   },
   "2027-09-20": {
    "player": 569777,
@@ -9988,7 +11221,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Senegal"
+   "nationality": "Senegal",
+   "gaps": []
   },
   "2027-09-21": {
    "player": 80205,
@@ -10017,7 +11251,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "İsveç, Türkiye"
+   "nationality": "İsveç, Türkiye",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2019,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-22": {
    "player": 169927,
@@ -10046,7 +11287,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-09-23": {
    "player": 11530,
@@ -10068,7 +11310,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Fransa, Martinik"
+   "nationality": "Fransa, Martinik",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2021,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-24": {
    "player": 111063,
@@ -10104,7 +11353,19 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Fransa"
+   "nationality": "Türkiye, Fransa",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2015,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-25": {
    "player": 37216,
@@ -10168,7 +11429,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2016,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-26": {
    "player": 69246,
@@ -10197,7 +11465,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Burkina Faso"
+   "nationality": "Burkina Faso",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-09-27": {
    "player": 37839,
@@ -10247,7 +11522,19 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-09-28": {
    "player": 86930,
@@ -10269,7 +11556,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Demokratik Kongo, Fransa"
+   "nationality": "Demokratik Kongo, Fransa",
+   "gaps": []
   },
   "2027-09-29": {
    "player": 6968,
@@ -10312,7 +11600,24 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2007,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Forma giymedi"
+    },
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-09-30": {
    "player": 158118,
@@ -10334,7 +11639,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Avusturya"
+   "nationality": "Türkiye, Avusturya",
+   "gaps": [
+    {
+     "from": 2023,
+     "to": 2025,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-01": {
    "player": 17451,
@@ -10370,7 +11682,8 @@
     }
    ],
    "position": "Sol orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-02": {
    "player": 45596,
@@ -10392,7 +11705,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-10-03": {
    "player": 45559,
@@ -10421,7 +11735,14 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2015,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-10-04": {
    "player": 25942,
@@ -10450,7 +11771,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Romanya"
+   "nationality": "Romanya",
+   "gaps": []
   },
   "2027-10-05": {
    "player": 33958,
@@ -10493,7 +11815,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2006,
+     "to": 2007,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-06": {
    "player": 8680,
@@ -10522,7 +11851,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2005,
+     "to": 2007,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-07": {
    "player": 60709,
@@ -10572,7 +11908,24 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2010,
+     "to": 2011,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-10-08": {
    "player": 8043,
@@ -10615,7 +11968,19 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2002,
+     "to": 2003,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2007,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-09": {
    "player": 55524,
@@ -10679,7 +12044,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Belçika"
+   "nationality": "Türkiye, Belçika",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2018,
+     "to": 2019,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-10": {
    "player": 5967,
@@ -10701,7 +12078,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Hırvatistan, Avustralya"
+   "nationality": "Hırvatistan, Avustralya",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-10-11": {
    "player": 182923,
@@ -10723,7 +12107,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Surinam, Hollanda"
+   "nationality": "Surinam, Hollanda",
+   "gaps": []
   },
   "2027-10-12": {
    "player": 98113,
@@ -10766,7 +12151,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-13": {
    "player": 58660,
@@ -10795,7 +12181,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2021,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-14": {
    "player": 53556,
@@ -10838,7 +12231,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-15": {
    "player": 13387,
@@ -10881,7 +12275,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Belçika"
+   "nationality": "Türkiye, Belçika",
+   "gaps": []
   },
   "2027-10-16": {
    "player": 47011,
@@ -10910,7 +12305,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Arjantin"
+   "nationality": "Arjantin",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-10-17": {
    "player": 118287,
@@ -10932,7 +12334,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Cezayir, Fransa"
+   "nationality": "Cezayir, Fransa",
+   "gaps": []
   },
   "2027-10-18": {
    "player": 10504,
@@ -10961,7 +12364,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-10-19": {
    "player": 55839,
@@ -10997,7 +12401,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-20": {
    "player": 190941,
@@ -11019,7 +12424,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Şili"
+   "nationality": "Şili",
+   "gaps": []
   },
   "2027-10-21": {
    "player": 7015,
@@ -11041,7 +12447,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-22": {
    "player": 30710,
@@ -11070,7 +12477,19 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Fas, Hollanda"
+   "nationality": "Fas, Hollanda",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2016,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2017,
+     "to": 2019,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-23": {
    "player": 37943,
@@ -11099,7 +12518,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-24": {
    "player": 42942,
@@ -11121,7 +12541,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": [
+    {
+     "from": 2021,
+     "to": 2023,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-10-25": {
    "player": 21488,
@@ -11178,7 +12605,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Brezilya, Türkiye"
+   "nationality": "Brezilya, Türkiye",
+   "gaps": []
   },
   "2027-10-26": {
    "player": 158946,
@@ -11200,7 +12628,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-10-27": {
    "player": 7937,
@@ -11250,7 +12679,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-28": {
    "player": 6994,
@@ -11300,7 +12730,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-10-29": {
    "player": 345437,
@@ -11322,7 +12753,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Polonya"
+   "nationality": "Polonya",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2024,
+     "reason": "Yurt dışı · Alt lig"
+    }
+   ]
   },
   "2027-10-30": {
    "player": 138476,
@@ -11351,7 +12789,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2012,
+     "to": 2013,
+     "reason": "Forma giymedi · Alt lig"
+    },
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-10-31": {
    "player": 24180,
@@ -11373,7 +12823,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Slovakya"
+   "nationality": "Slovakya",
+   "gaps": []
   },
   "2027-11-01": {
    "player": 211325,
@@ -11430,7 +12881,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Senegal"
+   "nationality": "Senegal",
+   "gaps": [
+    {
+     "from": 2021,
+     "to": 2022,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-02": {
    "player": 35261,
@@ -11452,7 +12910,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-03": {
    "player": 177031,
@@ -11509,7 +12968,24 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Forma giymedi · Yurt dışı"
+    },
+    {
+     "from": 2019,
+     "to": 2020,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-11-04": {
    "player": 49733,
@@ -11538,7 +13014,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": [
+    {
+     "from": 2015,
+     "to": 2016,
+     "reason": "Forma giymedi"
+    }
+   ]
   },
   "2027-11-05": {
    "player": 113938,
@@ -11588,7 +13071,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Kamerun, Fransa"
+   "nationality": "Kamerun, Fransa",
+   "gaps": [
+    {
+     "from": 2014,
+     "to": 2015,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-06": {
    "player": 51596,
@@ -11631,7 +13121,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-07": {
    "player": 7025,
@@ -11667,7 +13158,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-08": {
    "player": 35275,
@@ -11703,7 +13195,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-09": {
    "player": 8723,
@@ -11739,7 +13232,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-10": {
    "player": 7264,
@@ -11768,7 +13262,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-11": {
    "player": 294767,
@@ -11790,7 +13285,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "İran"
+   "nationality": "İran",
+   "gaps": []
   },
   "2027-11-12": {
    "player": 520405,
@@ -11812,7 +13308,14 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Paraguay"
+   "nationality": "Paraguay",
+   "gaps": [
+    {
+     "from": 2021,
+     "to": 2024,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-13": {
    "player": 28140,
@@ -11834,7 +13337,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Fildişi Sahili, Fransa"
+   "nationality": "Fildişi Sahili, Fransa",
+   "gaps": []
   },
   "2027-11-14": {
    "player": 3059,
@@ -11863,7 +13367,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Avusturya, Türkiye"
+   "nationality": "Avusturya, Türkiye",
+   "gaps": []
   },
   "2027-11-15": {
    "player": 159668,
@@ -11885,7 +13390,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "İsveç"
+   "nationality": "İsveç",
+   "gaps": []
   },
   "2027-11-16": {
    "player": 8682,
@@ -11907,7 +13413,8 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-17": {
    "player": 21480,
@@ -11950,7 +13457,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Brezilya, Türkiye"
+   "nationality": "Brezilya, Türkiye",
+   "gaps": []
   },
   "2027-11-18": {
    "player": 58816,
@@ -11986,7 +13494,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-19": {
    "player": 136834,
@@ -12029,7 +13538,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Avustralya, Türkiye"
+   "nationality": "Avustralya, Türkiye",
+   "gaps": [
+    {
+     "from": 2013,
+     "to": 2014,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-20": {
    "player": 33550,
@@ -12058,7 +13574,14 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2006,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-11-21": {
    "player": 36200,
@@ -12094,7 +13617,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye, Almanya"
+   "nationality": "Türkiye, Almanya",
+   "gaps": []
   },
   "2027-11-22": {
    "player": 53555,
@@ -12123,7 +13647,14 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2013,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-11-23": {
    "player": 45214,
@@ -12173,7 +13704,14 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2019,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-24": {
    "player": 33790,
@@ -12202,7 +13740,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2005,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-25": {
    "player": 51191,
@@ -12238,7 +13783,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Angola, Portekiz"
+   "nationality": "Angola, Portekiz",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-11-26": {
    "player": 7023,
@@ -12260,7 +13812,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-27": {
    "player": 260330,
@@ -12289,7 +13842,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-11-28": {
    "player": 7132,
@@ -12318,7 +13872,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Kolombiya, Türkiye"
+   "nationality": "Kolombiya, Türkiye",
+   "gaps": []
   },
   "2027-11-29": {
    "player": 227676,
@@ -12340,7 +13895,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-11-30": {
    "player": 22220,
@@ -12369,7 +13925,14 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Brezilya, Türkiye"
+   "nationality": "Brezilya, Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2011,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-01": {
    "player": 315208,
@@ -12405,7 +13968,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2024,
+     "to": 2025,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-02": {
    "player": 213368,
@@ -12427,7 +13997,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": []
   },
   "2027-12-03": {
    "player": 165711,
@@ -12470,7 +14041,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye, Kosova"
+   "nationality": "Türkiye, Kosova",
+   "gaps": []
   },
   "2027-12-04": {
    "player": 13937,
@@ -12506,7 +14078,14 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Hırvatistan"
+   "nationality": "Hırvatistan",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2009,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-05": {
    "player": 7323,
@@ -12542,7 +14121,14 @@
     }
    ],
    "position": "İkinci forvet",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2003,
+     "to": 2006,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-06": {
    "player": 10141,
@@ -12585,7 +14171,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-12-07": {
    "player": 99227,
@@ -12614,7 +14201,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "İtalya"
+   "nationality": "İtalya",
+   "gaps": []
   },
   "2027-12-08": {
    "player": 50483,
@@ -12650,7 +14238,19 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Forma giymedi"
+    },
+    {
+     "from": 2016,
+     "to": 2018,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-09": {
    "player": 212832,
@@ -12672,7 +14272,14 @@
     }
    ],
    "position": "Ofansif orta saha",
-   "nationality": "Yunanistan"
+   "nationality": "Yunanistan",
+   "gaps": [
+    {
+     "from": 2022,
+     "to": 2023,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-10": {
    "player": 44982,
@@ -12701,7 +14308,19 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye, Avustralya"
+   "nationality": "Türkiye, Avustralya",
+   "gaps": [
+    {
+     "from": 2007,
+     "to": 2010,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2016,
+     "to": 2019,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-11": {
    "player": 333004,
@@ -12723,7 +14342,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Mısır"
+   "nationality": "Mısır",
+   "gaps": []
   },
   "2027-12-12": {
    "player": 37944,
@@ -12752,7 +14372,19 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Brezilya"
+   "nationality": "Brezilya",
+   "gaps": [
+    {
+     "from": 2011,
+     "to": 2012,
+     "reason": "Yurt dışı"
+    },
+    {
+     "from": 2014,
+     "to": 2018,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-13": {
    "player": 85291,
@@ -12816,7 +14448,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2009,
+     "to": 2010,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-14": {
    "player": 7289,
@@ -12845,7 +14484,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-12-15": {
    "player": 27539,
@@ -12867,7 +14507,8 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Hırvatistan"
+   "nationality": "Hırvatistan",
+   "gaps": []
   },
   "2027-12-16": {
    "player": 3413,
@@ -12896,7 +14537,8 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Şili"
+   "nationality": "Şili",
+   "gaps": []
   },
   "2027-12-17": {
    "player": 33796,
@@ -12946,7 +14588,19 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2005,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2006,
+     "to": 2008,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-18": {
    "player": 85127,
@@ -12982,7 +14636,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2016,
+     "to": 2017,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-19": {
    "player": 7240,
@@ -13011,7 +14672,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-12-20": {
    "player": 276337,
@@ -13054,7 +14716,8 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-12-21": {
    "player": 33793,
@@ -13090,7 +14753,8 @@
     }
    ],
    "position": "Sağ bek",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   },
   "2027-12-22": {
    "player": 7215,
@@ -13147,7 +14811,24 @@
     }
    ],
    "position": "Kaleci",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2004,
+     "to": 2005,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2008,
+     "to": 2011,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2013,
+     "to": 2015,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-23": {
    "player": 26721,
@@ -13169,7 +14850,8 @@
     }
    ],
    "position": "Ön libero",
-   "nationality": "Arjantin, İtalya"
+   "nationality": "Arjantin, İtalya",
+   "gaps": []
   },
   "2027-12-24": {
    "player": 45513,
@@ -13212,7 +14894,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Fas, Hollanda"
+   "nationality": "Fas, Hollanda",
+   "gaps": []
   },
   "2027-12-25": {
    "player": 63204,
@@ -13255,7 +14938,14 @@
     }
    ],
    "position": "Merkez orta saha",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2008,
+     "to": 2009,
+     "reason": "Alt lig"
+    }
+   ]
   },
   "2027-12-26": {
    "player": 370833,
@@ -13291,7 +14981,19 @@
     }
    ],
    "position": "Sol kanat",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": [
+    {
+     "from": 2017,
+     "to": 2018,
+     "reason": "Alt lig"
+    },
+    {
+     "from": 2024,
+     "to": 2025,
+     "reason": "Yurt dışı"
+    }
+   ]
   },
   "2027-12-27": {
    "player": 353775,
@@ -13320,7 +15022,8 @@
     }
    ],
    "position": "Sağ kanat",
-   "nationality": "Nijerya"
+   "nationality": "Nijerya",
+   "gaps": []
   },
   "2027-12-28": {
    "player": 81663,
@@ -13342,7 +15045,8 @@
     }
    ],
    "position": "Stoper",
-   "nationality": "Senegal, Fransa"
+   "nationality": "Senegal, Fransa",
+   "gaps": []
   },
   "2027-12-29": {
    "player": 6888,
@@ -13364,7 +15068,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Romanya"
+   "nationality": "Romanya",
+   "gaps": []
   },
   "2027-12-30": {
    "player": 206947,
@@ -13393,7 +15098,8 @@
     }
    ],
    "position": "Sol bek",
-   "nationality": "Portekiz, Fransa"
+   "nationality": "Portekiz, Fransa",
+   "gaps": []
   },
   "2027-12-31": {
    "player": 7126,
@@ -13429,7 +15135,8 @@
     }
    ],
    "position": "Santrfor",
-   "nationality": "Türkiye"
+   "nationality": "Türkiye",
+   "gaps": []
   }
  }
 }
