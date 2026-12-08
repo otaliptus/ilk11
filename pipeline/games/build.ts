@@ -9,6 +9,7 @@ import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { hocaFlag } from "@/lib/games/hoca"
 import type {
+  AlfabePuzzle,
   DailyPuzzle,
   FazlalikPuzzle,
   HangisiPuzzle,
@@ -20,6 +21,7 @@ import type {
   NewGameKey,
   PlayerIndexRow,
 } from "@/lib/games/types"
+import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
@@ -154,6 +156,12 @@ const hedef = hedefContext(data, loadDataset(0))
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
   return entry
+})
+
+const alfabe = alfabeContext(data)
+emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
+  for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
+  return alfabeFresh(alfabe, entry)
 })
 
 const index: PlayerIndexRow[] = [...data.byPlayer]

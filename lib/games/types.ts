@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef" | "alfabe"
 
 export type ClubRef = { id: number; name: string }
 
@@ -90,6 +90,17 @@ export type HedefPuzzle = {
   combo: HedefPlayer[]
 }
 
+export type AlfabeLetter = {
+  letter: string
+  // Every player with a Süper Lig app for the club whose surname starts with letter.
+  ids: number[]
+  // Up to 3 with 30+ apps or 10+ goals for the club, most apps first.
+  examples: KopruPlayer[]
+}
+
+// Letters in A–Z order.
+export type AlfabePuzzle = { club: ClubRef; letters: AlfabeLetter[] }
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
@@ -100,6 +111,7 @@ export type PuzzleByGame = {
   sirala: SiralaPuzzle
   kac: KacPuzzle
   hedef: HedefPuzzle
+  alfabe: AlfabePuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {
