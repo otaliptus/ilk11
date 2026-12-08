@@ -15,6 +15,7 @@ import type {
   HocaPuzzle,
   KacPuzzle,
   KariyerPuzzle,
+  KimPuzzle,
   KopruPuzzle,
   NewGameKey,
   PlayerIndexRow,
@@ -24,6 +25,7 @@ import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
+import { kimCheck, kimContext, kimPlayers } from "./kim"
 import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 import { type SiralaPuzzle, readTables, siralaFairness } from "./sirala"
@@ -147,6 +149,17 @@ emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
   for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
   return entry
 })
+
+// Upcoming answers must still match the data.
+const kim = kimContext(data, loadDataset(0))
+const kimSchedule = load<KimPuzzle>("kim")
+emit("kim", kimSchedule, (entry, dateKey) => {
+  for (const error of kimCheck(kim, dateKey, entry, kimSchedule.days, dateKey >= today)) errors.push(`kim ${dateKey}: ${error}`)
+  return entry
+})
+const kimFile = kimPlayers(kim)
+writeJson(path.join(PUBLIC, "games", "kim-players.json"), kimFile)
+console.log(`[games] kim players: ${Object.keys(kimFile.players).length}`)
 
 const index: PlayerIndexRow[] = [...data.byPlayer]
   .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])

@@ -2,7 +2,7 @@ interface Env {
   DB: D1Database
 }
 
-const GAMES: Record<string, number> = { kesisim: 9, kariyer: 6, hangisi: 10, hoca: 4, kopru: 6, fazlalik: 5, sirala: 4, kac: 10 }
+const GAMES: Record<string, number> = { kesisim: 9, kariyer: 6, hangisi: 10, hoca: 4, kopru: 6, fazlalik: 5, sirala: 4, kac: 10, kim: 8 }
 const LIMIT = 100
 const MAX_REQUEST_BYTES = 2_048
 const DAY_MS = 86_400_000

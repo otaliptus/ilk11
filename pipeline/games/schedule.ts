@@ -4,7 +4,16 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { FazlalikPuzzle, HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type {
+  FazlalikPuzzle,
+  HangisiPuzzle,
+  HocaPuzzle,
+  KacPuzzle,
+  KariyerPuzzle,
+  KimPuzzle,
+  KopruPuzzle,
+  NewGameKey,
+} from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
@@ -17,6 +26,7 @@ import {
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKac, kacPool, readKacSources } from "./kac"
+import { generateKim, kimContext } from "./kim"
 import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 import { type SiralaPuzzle, planSirala, readTables, siralaCandidates } from "./sirala"
@@ -99,3 +109,7 @@ extend<KacPuzzle>("kac", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).flatMap((entry) => entry.questions.map((question) => question.id)))
   return { questions: generateKac(dateKey, kac, used) }
 })
+
+const kim = kimContext(data, loadDataset(0))
+console.log(`[schedule] kim pool: ${kim.pool.length}`)
+extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedule.days))
