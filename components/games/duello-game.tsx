@@ -421,9 +421,14 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
       </div>
       {view.notice && (
-        <p className="text-sm text-amber-300 text-center">
-          {view.notice === "same" ? "İkiniz de aynı takımı seçtiniz. Yeniden seçin." : "Bu iki takımda oynamış oyuncu yok. Yeniden seçin."}
-        </p>
+        <div className="text-sm text-amber-300 text-center">
+          {view.rejected && (
+            <p className="font-bold">
+              {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
+            </p>
+          )}
+          <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Yeniden seçin."}</p>
+        </div>
       )}
       {view.you === null ? (
         <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>

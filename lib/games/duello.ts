@@ -30,6 +30,8 @@ export type DuelloRoom = {
   round: DuelloRound | null
   last: DuelloRound | null
   notice: DuelloNotice
+  // The two clubs behind the notice, by seat.
+  rejected?: [number, number] | null
   // Clubs each player has already played this match; a club can be picked once.
   used?: [number[], number[]]
 }
@@ -49,6 +51,7 @@ export type DuelloView = {
   } | null
   last: DuelloRound | null
   notice: DuelloNotice
+  rejected: [number, number] | null
   used: [number[], number[]]
   watchers: number
   now: number
@@ -170,6 +173,7 @@ export function duelloPick(
   const answers = a === b ? [] : shared(a, b)
   if (!answers.length) {
     room.notice = a === b ? "same" : "none"
+    room.rejected = [a, b]
     round.teams = [null, null]
     round.deadline = null
     return true
@@ -233,6 +237,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
       : null,
     last: room.last,
     notice: room.notice,
+    rejected: room.notice ? room.rejected ?? null : null,
     used: room.used ?? [[], []],
     watchers,
     now,

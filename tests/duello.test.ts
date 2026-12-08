@@ -100,12 +100,17 @@ describe("düello", () => {
     duelloPick(room, B, 1, 0, shared)
     expect(room.phase).toBe("pick")
     expect(room.notice).toBe("same")
+    expect(duelloView(room, C, online, 1, 0).rejected).toEqual([1, 1])
     expect(room.round?.teams).toEqual([null, null])
     expect(room.round?.deadline).toBeNull()
     duelloPick(room, A, 1, 0, shared)
     duelloPick(room, B, 3, 0, shared)
     expect(room.notice).toBe("none")
+    expect(duelloView(room, A, online, 0, 0).rejected).toEqual([1, 3])
     expect(room.phase).toBe("pick")
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 2, 0, shared)
+    expect(duelloView(room, A, online, 0, 0).rejected).toBeNull()
   })
 
   it("lets each player pick a club once per match; rejected picks do not count", () => {
