@@ -22,15 +22,15 @@ import {
 import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
-  "Her harfe, soyadı o harfle başlayan ve bu kulüpte Süper Lig maçına çıkmış bir oyuncu yaz.",
+  "Her harfe, adı ya da soyadı o harfle başlayan ve bu kulüpte Süper Lig maçına çıkmış bir oyuncu yaz.",
   "2000/01 sezonundan bu yana oynanan maçlar sayılır.",
-  "Soyadı ismin son kelimesidir: Arda Turan → T, Robin van Persie → P. Tek isimli oyuncularda o isim: Alex → A.",
+  "Ad ilk kelime, soyadı son kelimedir: Arda Turan → A ya da T. Tek isimli oyuncularda o isim: Alex → A.",
   "Ç, Ş, İ, Ö, Ü harfleri C, S, I, O, U sayılır.",
   `${ALFABE_LIVES} yanlışta oyun biter. İstediğin an bitirebilirsin.`,
 ]
 
 function message(result: AlfabeResult, letter: string, club: string): string | null {
-  if (result === "letter") return `Soyadı ${letter} ile başlamıyor.`
+  if (result === "letter") return `Adı da soyadı da ${letter} ile başlamıyor.`
   if (result === "club") return `Bu oyuncu ${club} formasıyla Süper Lig maçına çıkmadı.`
   if (result === "duplicate") return "Bu oyuncuyu zaten kullandın."
   return null

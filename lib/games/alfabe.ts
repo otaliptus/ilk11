@@ -8,13 +8,21 @@ export type AlfabeCell = { player: number; name: string } | null
 
 export type AlfabeState = { cells: AlfabeCell[]; wrong: number; stopped: boolean }
 
-// "letter": the surname starts with another letter. "club": he never played for the club.
+// "letter": neither his first name nor his surname starts with the letter. "club": he never played for the club.
 export type AlfabeResult = "correct" | "letter" | "club" | "duplicate" | "filled" | "over"
+
+const words = (name: string) => name.trim().split(/\s+/).filter((word) => !/^jr\.?$/i.test(word))
+const initial = (word: string) => foldName(word).replace(/[^A-Z]/g, "").charAt(0)
 
 // First letter of the last word, folded to A–Z: Alex → A, Arda Turan → T, Robin van Persie → P, Selçuk İnan → I.
 export function surnameLetter(name: string): string {
-  const words = name.trim().split(/\s+/).filter((word) => !/^jr\.?$/i.test(word))
-  return foldName(words.at(-1) ?? "").replace(/[^A-Z]/g, "").charAt(0)
+  return initial(words(name).at(-1) ?? "")
+}
+
+// Letters a player counts for: his first name's and his surname's. Arda Turan → A, T.
+export function nameLetters(name: string): string[] {
+  const list = words(name)
+  return [...new Set([initial(list[0] ?? ""), initial(list.at(-1) ?? "")].filter(Boolean))]
 }
 
 export function alfabeInitialState(): AlfabeState {
@@ -49,7 +57,7 @@ export function alfabeGuess(
     cells[index] = { player: player.id, name: player.name }
     return { state: { ...state, cells }, result: "correct" }
   }
-  const result = surnameLetter(player.name) === entry.letter ? "club" : "letter"
+  const result = nameLetters(player.name).includes(entry.letter) ? "club" : "letter"
   return { state: { ...state, wrong: state.wrong + 1 }, result }
 }
 

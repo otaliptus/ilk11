@@ -15,7 +15,7 @@ Daily Süper Lig games:
 - Hedef: reach a club total with up to three players.
 - Eşle: match players to the club they played most for.
 - Kim: find the mystery player from comparisons.
-- Alfabe: name a club's player for each letter.
+- Alfabe: name a club's player for each letter (first name or surname).
 - Hafta: pick 1X2 for a past round.
 
 I've built this as a fun game to play with friends as there was no version of this game for Turkish Super League. For the original version, you can visit https://missing11.com.

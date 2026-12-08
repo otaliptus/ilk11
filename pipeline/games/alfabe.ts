@@ -1,4 +1,4 @@
-import { ALFABE_LETTERS, surnameLetter } from "@/lib/games/alfabe"
+import { ALFABE_LETTERS, nameLetters, surnameLetter } from "@/lib/games/alfabe"
 import { seededRandom } from "@/lib/games/rng"
 import type { AlfabeLetter, AlfabePuzzle } from "@/lib/games/types"
 import { type Dataset, clubName } from "./dataset"
@@ -54,10 +54,10 @@ export function alfabeTable(data: Dataset, club: number): AlfabeTable {
     done.set(stint.player, { apps: total.apps + stint.apps, goals: total.goals + stint.goals })
   }
   const letterOf = (id: number) => surnameLetter(data.players.get(id)?.name ?? "")
+  // Accepted answers match on first name or surname; letters and examples go by surname.
   const ids = new Map<string, number[]>()
   for (const id of [...all].sort((a, b) => a - b)) {
-    const letter = letterOf(id)
-    if (letter) ids.set(letter, [...(ids.get(letter) ?? []), id])
+    for (const letter of nameLetters(data.players.get(id)?.name ?? "")) ids.set(letter, [...(ids.get(letter) ?? []), id])
   }
   const known = new Map<string, number[]>()
   const ranked = [...done]
