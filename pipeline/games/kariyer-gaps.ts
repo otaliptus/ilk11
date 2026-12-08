@@ -95,24 +95,30 @@ const tables = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../data/su
 }>
 const leagueClubs = new Map(tables.map((table) => [table.season, new Set(table.rows.map((row) => Number(row.club)))]))
 
-const schedule = readSchedule<KariyerPuzzle>("kariyer")
-if (!schedule) throw new Error("missing kariyer schedule")
-
-let updated = 0
-for (const [dateKey, entry] of Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))) {
-  if (dateKey < today || (entry.gaps && !all)) continue
-  const rows = entry.rows
-  const career: Career = { moves: await moves(entry.player) }
-  let gaps = kariyerGaps(rows, career, leagueClubs)
-  if (gaps === "injuries") {
-    career.injuries = await injuries(entry.player)
-    gaps = kariyerGaps(rows, career, leagueClubs)
+async function main() {
+  const schedule = readSchedule<KariyerPuzzle>("kariyer")
+  if (!schedule) throw new Error("missing kariyer schedule")
+  let updated = 0
+  for (const [dateKey, entry] of Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))) {
+    if (dateKey < today || (entry.gaps && !all)) continue
+    const rows = entry.rows
+    const career: Career = { moves: await moves(entry.player) }
+    let gaps = kariyerGaps(rows, career, leagueClubs)
+    if (gaps === "injuries") {
+      career.injuries = await injuries(entry.player)
+      gaps = kariyerGaps(rows, career, leagueClubs)
+    }
+    if (gaps === "injuries") throw new Error(`kariyer ${dateKey}: injuries missing`)
+    schedule.days[dateKey] = { ...entry, rows, gaps }
+    updated += 1
+    if (updated % 25 === 0) console.log(`[kariyer-gaps] ${updated} ${dateKey}`)
   }
-  if (gaps === "injuries") throw new Error(`kariyer ${dateKey}: injuries missing`)
-  schedule.days[dateKey] = { ...entry, rows, gaps }
-  updated += 1
-  if (updated % 25 === 0) console.log(`[kariyer-gaps] ${updated} ${dateKey}`)
+
+  fs.writeFileSync(scheduleFile("kariyer"), `${JSON.stringify(schedule, null, 1)}\n`)
+  console.log(`[kariyer-gaps] updated=${updated}`)
 }
 
-fs.writeFileSync(scheduleFile("kariyer"), `${JSON.stringify(schedule, null, 1)}\n`)
-console.log(`[kariyer-gaps] updated=${updated}`)
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
