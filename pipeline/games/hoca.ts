@@ -199,18 +199,25 @@ export function generateHoca(dateKey: string, candidates: HocaPuzzle[], used: Se
   return pool[Math.floor(random() * pool.length)]
 }
 
+// Clubs with a Süper Lig season in the dataset.
+function leagueClubs(data: Dataset): Set<number> {
+  return new Set(data.stints.map((stint) => stint.club))
+}
+
 export function teamIndex(data: Dataset): PlayerIndexRow[] {
-  const rows: PlayerIndexRow[] = [...data.clubs.keys()].map((id) => [id, clubName(data, id), ""])
+  const clubs = leagueClubs(data)
+  const rows: PlayerIndexRow[] = [...clubs].map((id) => [id, clubName(data, id), ""])
   for (const [id, name] of Object.values(CSV_CLUBS)) {
-    if (name && data.clubs.has(id) && !rows.some((row) => row[1] === name)) rows.push([id, name, clubName(data, id)])
+    if (name && clubs.has(id) && !rows.some((row) => row[1] === name)) rows.push([id, name, clubName(data, id)])
   }
   return rows.sort((a, b) => a[1].localeCompare(b[1], "tr"))
 }
 
 export function coachIndex(data: Dataset, coaches: CoachRow[], today: string): PlayerIndexRow[] {
+  const clubs = leagueClubs(data)
   const spells = new Map<number, CoachRow[]>()
   for (const row of coaches) {
-    if (!data.clubs.has(row.club) || !row.from || (row.to ?? today) < FIRST_DATE) continue
+    if (!clubs.has(row.club) || !row.from || (row.to ?? today) < FIRST_DATE) continue
     spells.set(row.coach, [...(spells.get(row.coach) ?? []), row])
   }
   return [...spells]
