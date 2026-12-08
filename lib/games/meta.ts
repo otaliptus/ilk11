@@ -1,20 +1,56 @@
 import type { NewGameKey } from "@/lib/games/types"
 
-export const NEW_GAMES: Record<NewGameKey, { title: string; path: string; maxScore: number; subtitle: string }> = {
-  kesisim: { title: "Kesişim", path: "/kesisim", maxScore: 9, subtitle: "İki takımda da oynayan oyuncu" },
-  kariyer: { title: "Kariyer", path: "/kariyer", maxScore: 6, subtitle: "Kulüplerinden oyuncuyu bul" },
-  hangisi: { title: "Hangisi", path: "/hangisi", maxScore: 10, subtitle: "Hangisinin sayısı daha fazla" },
-  hoca: { title: "Hoca", path: "/hoca", maxScore: 4, subtitle: "Kadrodan teknik direktörü bul" },
+type GameMeta = {
+  title: string
+  path: string
+  subtitle: string
+  maxScore: number
+  // "tries": the stored score is maxScore + 1 - tries used, shown as tries used out of maxScore.
+  scoreAs?: "tries"
+  // Home page tile colours.
+  tile: string
+}
+
+export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
+  kesisim: {
+    title: "Kesişim",
+    path: "/kesisim",
+    subtitle: "İki takımda da oynayan oyuncu",
+    maxScore: 9,
+    tile: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
+  },
+  kariyer: {
+    title: "Kariyer",
+    path: "/kariyer",
+    subtitle: "Kulüplerinden oyuncuyu bul",
+    maxScore: 6,
+    scoreAs: "tries",
+    tile: "bg-amber-700/50 hover:bg-amber-600/60 border-amber-400/30 hover:border-amber-400/50",
+  },
+  hangisi: {
+    title: "Hangisi",
+    path: "/hangisi",
+    subtitle: "Hangisinin sayısı daha fazla",
+    maxScore: 10,
+    tile: "bg-rose-700/50 hover:bg-rose-600/60 border-rose-400/30 hover:border-rose-400/50",
+  },
+  hoca: {
+    title: "Hoca",
+    path: "/hoca",
+    subtitle: "Kadrodan teknik direktörü bul",
+    maxScore: 4,
+    tile: "bg-teal-700/50 hover:bg-teal-600/60 border-teal-400/30 hover:border-teal-400/50",
+  },
 }
 
 export const NEW_GAME_KEYS = Object.keys(NEW_GAMES) as NewGameKey[]
 
 export const SHARE_ORIGIN = "https://play.otaliptus.com"
 
-// Kariyer stores 7 - guesses so higher is better; show it as guesses used.
 export function formatScore(game: NewGameKey, score: number): string {
-  if (game === "kariyer") return score === 0 ? "X/6" : `${7 - score}/6`
-  return `${score}/${NEW_GAMES[game].maxScore}`
+  const { maxScore, scoreAs } = NEW_GAMES[game]
+  if (scoreAs === "tries") return score === 0 ? `X/${maxScore}` : `${maxScore + 1 - score}/${maxScore}`
+  return `${score}/${maxScore}`
 }
 
 export function isNewGameKey(value: unknown): value is NewGameKey {

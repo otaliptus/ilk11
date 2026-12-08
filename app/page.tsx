@@ -25,13 +25,6 @@ function dailyUrl(dateKey: string) {
   return `/data/daily/${dateKey}.json?v=${encodeURIComponent(BUILD_ID)}`
 }
 
-const TILE_COLORS = {
-  kesisim: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
-  kariyer: "bg-amber-700/50 hover:bg-amber-600/60 border-amber-400/30 hover:border-amber-400/50",
-  hangisi: "bg-rose-700/50 hover:bg-rose-600/60 border-rose-400/30 hover:border-rose-400/50",
-  hoca: "bg-teal-700/50 hover:bg-teal-600/60 border-teal-400/30 hover:border-teal-400/50",
-}
-
 export default function LandingPage() {
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [ilk10Teaser, setIlk10Teaser] = useState<string | null>(null)
@@ -150,7 +143,7 @@ export default function LandingPage() {
               <Link
                 key={key}
                 href={NEW_GAMES[key].path}
-                className={`relative py-4 px-2 rounded-xl border text-white transition-all duration-200 flex flex-col items-center gap-1 text-center active:scale-[0.97] ${TILE_COLORS[key]}`}
+                className={`relative py-4 px-2 rounded-xl border text-white transition-all duration-200 flex flex-col items-center gap-1 text-center active:scale-[0.97] ${NEW_GAMES[key].tile}`}
               >
                 <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">{NEW_GAMES[key].title}</span>
                 <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>
