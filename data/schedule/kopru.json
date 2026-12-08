@@ -3,204 +3,28 @@
  "days": {
   "2026-12-08": {
    "a": {
-    "id": 7442,
-    "name": "Fahri Tatan"
+    "id": 45004,
+    "name": "Özer Hurmacı"
    },
    "b": {
-    "id": 21245,
-    "name": "Filip Holosko"
+    "id": 110695,
+    "name": "Ömer Ali Şahiner"
    },
    "route": [
     {
-     "id": 7264,
-     "name": "İbrahim Toraman"
+     "id": 98512,
+     "name": "Serdar Gürler"
     }
    ]
   },
   "2026-12-09": {
    "a": {
-    "id": 7345,
-    "name": "Serkan Balcı"
+    "id": 37216,
+    "name": "Ceyhun Gülselam"
    },
    "b": {
-    "id": 7069,
-    "name": "Evren Turhan"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2026-12-10": {
-   "a": {
-    "id": 569777,
-    "name": "Alassane Ndao"
-   },
-   "b": {
-    "id": 44982,
-    "name": "Ersan Gülüm"
-   },
-   "route": [
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    }
-   ]
-  },
-  "2026-12-11": {
-   "a": {
-    "id": 31867,
-    "name": "Yasin Öztekin"
-   },
-   "b": {
-    "id": 6863,
-    "name": "Ahmet Dursun"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    },
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2026-12-12": {
-   "a": {
-    "id": 46083,
-    "name": "Domagoj Vida"
-   },
-   "b": {
-    "id": 7281,
-    "name": "Bülent Bölükbaşı"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    },
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2026-12-13": {
-   "a": {
-    "id": 278654,
-    "name": "Emre Akbaba"
-   },
-   "b": {
-    "id": 7280,
-    "name": "Cem Baki"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    },
-    {
-     "id": 7041,
-     "name": "Servet Çetin"
-    }
-   ]
-  },
-  "2026-12-14": {
-   "a": {
-    "id": 8487,
-    "name": "Serdar Özkan"
-   },
-   "b": {
-    "id": 422951,
-    "name": "Victor Nelsson"
-   },
-   "route": [
-    {
-     "id": 172163,
-     "name": "Uğur Çiftçi"
-    },
-    {
-     "id": 208848,
-     "name": "Emre Kılınç"
-    }
-   ]
-  },
-  "2026-12-15": {
-   "a": {
-    "id": 40500,
-    "name": "Gustavo Colman"
-   },
-   "b": {
-    "id": 117586,
-    "name": "Ömer Bayram"
-   },
-   "route": [
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2026-12-16": {
-   "a": {
-    "id": 33570,
-    "name": "Mehmet Yıldız"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2026-12-17": {
-   "a": {
-    "id": 29622,
-    "name": "Veli Kavlak"
-   },
-   "b": {
-    "id": 34987,
-    "name": "Burak Yılmaz"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2026-12-18": {
-   "a": {
-    "id": 13217,
-    "name": "João Pereira"
-   },
-   "b": {
-    "id": 85291,
-    "name": "Soner Aydoğdu"
-   },
-   "route": [
-    {
-     "id": 191391,
-     "name": "Yusuf Erdoğan"
-    }
-   ]
-  },
-  "2026-12-19": {
-   "a": {
-    "id": 159908,
-    "name": "Aytaç Kara"
-   },
-   "b": {
-    "id": 45671,
-    "name": "Cenk Tosun"
+    "id": 17386,
+    "name": "Hürriyet Gücer"
    },
    "route": [
     {
@@ -209,14 +33,242 @@
     }
    ]
   },
-  "2026-12-20": {
+  "2026-12-10": {
    "a": {
-    "id": 45001,
-    "name": "Murat Duruer"
+    "id": 33793,
+    "name": "Gökhan Gönül"
    },
    "b": {
-    "id": 7264,
-    "name": "İbrahim Toraman"
+    "id": 35275,
+    "name": "Serdar Kurtuluş"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2026-12-11": {
+   "a": {
+    "id": 306462,
+    "name": "Mert Hakan Yandaş"
+   },
+   "b": {
+    "id": 4077,
+    "name": "Rüştü Reçber"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2026-12-12": {
+   "a": {
+    "id": 13829,
+    "name": "Diego Lugano"
+   },
+   "b": {
+    "id": 291739,
+    "name": "Milot Rashica"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2026-12-13": {
+   "a": {
+    "id": 7079,
+    "name": "Volkan Demirel"
+   },
+   "b": {
+    "id": 541537,
+    "name": "Barış Alper Yılmaz"
+   },
+   "route": [
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2026-12-14": {
+   "a": {
+    "id": 73480,
+    "name": "Aatif Chahechouhe"
+   },
+   "b": {
+    "id": 320748,
+    "name": "Sebastian Szymański"
+   },
+   "route": [
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2026-12-15": {
+   "a": {
+    "id": 45671,
+    "name": "Cenk Tosun"
+   },
+   "b": {
+    "id": 159908,
+    "name": "Aytaç Kara"
+   },
+   "route": [
+    {
+     "id": 7152,
+     "name": "Yalçın Ayhan"
+    }
+   ]
+  },
+  "2026-12-16": {
+   "a": {
+    "id": 369316,
+    "name": "Ferdi Kadıoğlu"
+   },
+   "b": {
+    "id": 170838,
+    "name": "Salih Uçan"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2026-12-17": {
+   "a": {
+    "id": 291758,
+    "name": "Ahmet Oğuz"
+   },
+   "b": {
+    "id": 208848,
+    "name": "Emre Kılınç"
+   },
+   "route": [
+    {
+     "id": 172163,
+     "name": "Uğur Çiftçi"
+    }
+   ]
+  },
+  "2026-12-18": {
+   "a": {
+    "id": 77966,
+    "name": "Oğuzhan Özyakup"
+   },
+   "b": {
+    "id": 216603,
+    "name": "İrfan Can Kahveci"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2026-12-19": {
+   "a": {
+    "id": 337800,
+    "name": "Gedson Fernandes"
+   },
+   "b": {
+    "id": 58602,
+    "name": "Mustafa Pektemek"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2026-12-20": {
+   "a": {
+    "id": 18537,
+    "name": "Alex"
+   },
+   "b": {
+    "id": 13937,
+    "name": "Stjepan Tomas"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2026-12-21": {
+   "a": {
+    "id": 7277,
+    "name": "Fabio Luciano"
+   },
+   "b": {
+    "id": 6800,
+    "name": "Deivid"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2026-12-22": {
+   "a": {
+    "id": 34161,
+    "name": "Hakan Aslantaş"
+   },
+   "b": {
+    "id": 56416,
+    "name": "Dries Mertens"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2026-12-23": {
+   "a": {
+    "id": 6866,
+    "name": "Cihan Haspolatlı"
+   },
+   "b": {
+    "id": 6897,
+    "name": "Hüseyin Çimşir"
    },
    "route": [
     {
@@ -225,206 +277,42 @@
     }
    ]
   },
-  "2026-12-21": {
-   "a": {
-    "id": 292199,
-    "name": "Uğurcan Çakır"
-   },
-   "b": {
-    "id": 58602,
-    "name": "Mustafa Pektemek"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2026-12-22": {
-   "a": {
-    "id": 336077,
-    "name": "Altay Bayındır"
-   },
-   "b": {
-    "id": 35537,
-    "name": "Felipe Melo"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    },
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2026-12-23": {
-   "a": {
-    "id": 55366,
-    "name": "Larrys Mabiala"
-   },
-   "b": {
-    "id": 76176,
-    "name": "Mustafa Yumlu"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
   "2026-12-24": {
    "a": {
-    "id": 109217,
-    "name": "Edin Visca"
+    "id": 29622,
+    "name": "Veli Kavlak"
    },
    "b": {
-    "id": 33793,
-    "name": "Gökhan Gönül"
-   },
-   "route": [
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    }
-   ]
-  },
-  "2026-12-25": {
-   "a": {
-    "id": 82130,
-    "name": "Gökhan Töre"
-   },
-   "b": {
-    "id": 54148,
-    "name": "Adem Büyük"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2026-12-26": {
-   "a": {
-    "id": 199953,
-    "name": "Caleb Ekuban"
-   },
-   "b": {
-    "id": 137616,
-    "name": "Okay Yokuşlu"
-   },
-   "route": [
-    {
-     "id": 292199,
-     "name": "Uğurcan Çakır"
-    }
-   ]
-  },
-  "2026-12-27": {
-   "a": {
-    "id": 7008,
-    "name": "Yılmaz Özlem"
-   },
-   "b": {
-    "id": 541537,
-    "name": "Barış Alper Yılmaz"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2026-12-28": {
-   "a": {
-    "id": 56046,
-    "name": "Daniel Candeias"
-   },
-   "b": {
-    "id": 6914,
-    "name": "İbrahim Üzülmez"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 933,
-     "name": "Uğur İnceman"
-    }
-   ]
-  },
-  "2026-12-29": {
-   "a": {
-    "id": 16135,
-    "name": "Ryan Babel"
-   },
-   "b": {
-    "id": 199316,
-    "name": "Abdülkerim Bardakcı"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2026-12-30": {
-   "a": {
-    "id": 95152,
-    "name": "Welinton"
-   },
-   "b": {
-    "id": 6936,
-    "name": "Samuel Johnson"
+    "id": 15821,
+    "name": "Mert Nobre"
    },
    "route": [
     {
      "id": 77710,
      "name": "Necip Uysal"
-    },
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
     }
    ]
   },
-  "2026-12-31": {
+  "2026-12-25": {
    "a": {
-    "id": 6912,
-    "name": "Erdinç Yavuz"
-   },
-   "b": {
     "id": 341019,
     "name": "Güven Yalçın"
    },
+   "b": {
+    "id": 74641,
+    "name": "İsmail Köybaşı"
+   },
    "route": [
     {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
+     "id": 77710,
+     "name": "Necip Uysal"
     }
    ]
   },
-  "2027-01-01": {
+  "2026-12-26": {
    "a": {
-    "id": 263380,
-    "name": "Attila Szalai"
+    "id": 139503,
+    "name": "Enner Valencia"
    },
    "b": {
     "id": 55605,
@@ -437,334 +325,14 @@
     }
    ]
   },
-  "2027-01-02": {
+  "2026-12-27": {
    "a": {
-    "id": 1081,
-    "name": "Souleymane Youla"
+    "id": 7237,
+    "name": "Sabri Sarıoğlu"
    },
    "b": {
-    "id": 263267,
-    "name": "Riad Bajic"
-   },
-   "route": [
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    },
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-01-03": {
-   "a": {
-    "id": 7065,
-    "name": "Giani Kiriță"
-   },
-   "b": {
-    "id": 118022,
-    "name": "Younès Belhanda"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 278654,
-     "name": "Emre Akbaba"
-    }
-   ]
-  },
-  "2027-01-04": {
-   "a": {
-    "id": 7048,
-    "name": "Veysel Cihan"
-   },
-   "b": {
-    "id": 6910,
-    "name": "Hasan Üçüncü"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-01-05": {
-   "a": {
-    "id": 439022,
-    "name": "Marcão"
-   },
-   "b": {
-    "id": 39333,
-    "name": "Caner Erkin"
-   },
-   "route": [
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2027-01-06": {
-   "a": {
-    "id": 6949,
-    "name": "Necati Ateş"
-   },
-   "b": {
-    "id": 37722,
-    "name": "Aykut Demir"
-   },
-   "route": [
-    {
-     "id": 159908,
-     "name": "Aytaç Kara"
-    }
-   ]
-  },
-  "2027-01-07": {
-   "a": {
-    "id": 33791,
-    "name": "Mehmet Çakır"
-   },
-   "b": {
-    "id": 7189,
-    "name": "Koray Avcı"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-01-08": {
-   "a": {
-    "id": 35026,
-    "name": "Selçuk İnan"
-   },
-   "b": {
-    "id": 147487,
-    "name": "Vincent Aboubakar"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-01-09": {
-   "a": {
-    "id": 7937,
-    "name": "Abdurrahman Dereli"
-   },
-   "b": {
-    "id": 118287,
-    "name": "Rachid Ghezzal"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 45671,
-     "name": "Cenk Tosun"
-    }
-   ]
-  },
-  "2027-01-10": {
-   "a": {
-    "id": 6800,
-    "name": "Deivid"
-   },
-   "b": {
-    "id": 15821,
-    "name": "Mert Nobre"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-01-11": {
-   "a": {
-    "id": 17448,
-    "name": "Ragıp Başdağ"
-   },
-   "b": {
-    "id": 57162,
-    "name": "Sofiane Feghouli"
-   },
-   "route": [
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-01-12": {
-   "a": {
-    "id": 90937,
-    "name": "Yiğit İncedemir"
-   },
-   "b": {
-    "id": 10143,
-    "name": "Umut Bulut"
-   },
-   "route": [
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-01-13": {
-   "a": {
-    "id": 2903,
-    "name": "Serhat Akın"
-   },
-   "b": {
-    "id": 7050,
-    "name": "Ümit Bozkurt"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-01-14": {
-   "a": {
-    "id": 3378,
-    "name": "Ümit Karan"
-   },
-   "b": {
-    "id": 181410,
-    "name": "Jure Balkovec"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    },
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-01-15": {
-   "a": {
-    "id": 7084,
-    "name": "Roman Kratochvíl"
-   },
-   "b": {
-    "id": 163053,
-    "name": "Mame Thiam"
-   },
-   "route": [
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    },
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    }
-   ]
-  },
-  "2027-01-16": {
-   "a": {
-    "id": 36478,
-    "name": "Alanzinho"
-   },
-   "b": {
-    "id": 7444,
-    "name": "Bilal Kısa"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-01-17": {
-   "a": {
-    "id": 7394,
-    "name": "Gökhan Ünal"
-   },
-   "b": {
-    "id": 16058,
-    "name": "Serkan Kırıntılı"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-01-18": {
-   "a": {
-    "id": 6869,
-    "name": "Tayfur Havutçu"
-   },
-   "b": {
-    "id": 343463,
-    "name": "Cyle Larin"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-01-19": {
-   "a": {
-    "id": 18537,
-    "name": "Alex"
-   },
-   "b": {
-    "id": 7034,
-    "name": "Yusuf Şimşek"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
-  "2027-01-20": {
-   "a": {
-    "id": 7025,
-    "name": "Selçuk Şahin"
-   },
-   "b": {
-    "id": 386726,
-    "name": "Yusuf Yazıcı"
+    "id": 395862,
+    "name": "Hüseyin Türkmen"
    },
    "route": [
     {
@@ -777,30 +345,462 @@
     }
    ]
   },
-  "2027-01-21": {
+  "2026-12-28": {
    "a": {
-    "id": 46658,
-    "name": "Bogdan Stancu"
+    "id": 469787,
+    "name": "Berkan Kutlu"
    },
    "b": {
-    "id": 21488,
-    "name": "Tita"
+    "id": 6915,
+    "name": "Mehmet Yılmaz"
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2026-12-29": {
+   "a": {
+    "id": 170644,
+    "name": "Ziya Erdal"
+   },
+   "b": {
+    "id": 59333,
+    "name": "Diego Ângelo"
+   },
+   "route": [
+    {
+     "id": 177031,
+     "name": "Emrah Başsan"
+    }
+   ]
+  },
+  "2026-12-30": {
+   "a": {
+    "id": 6869,
+    "name": "Tayfur Havutçu"
+   },
+   "b": {
+    "id": 8491,
+    "name": "Olcan Adın"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    }
+   ]
+  },
+  "2026-12-31": {
+   "a": {
+    "id": 7025,
+    "name": "Selçuk Şahin"
+   },
+   "b": {
+    "id": 13217,
+    "name": "João Pereira"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    }
+   ]
+  },
+  "2027-01-01": {
+   "a": {
+    "id": 6912,
+    "name": "Erdinç Yavuz"
+   },
+   "b": {
+    "id": 7249,
+    "name": "Ömer Çatkıç"
+   },
+   "route": [
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-01-02": {
+   "a": {
+    "id": 1081,
+    "name": "Souleymane Youla"
+   },
+   "b": {
+    "id": 616894,
+    "name": "Eren Elmalı"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-01-03": {
+   "a": {
+    "id": 16791,
+    "name": "Manuel Fernandes"
+   },
+   "b": {
+    "id": 382528,
+    "name": "Kerem Aktürkoğlu"
+   },
+   "route": [
+    {
+     "id": 15821,
+     "name": "Mert Nobre"
+    },
+    {
+     "id": 117586,
+     "name": "Ömer Bayram"
+    }
+   ]
+  },
+  "2027-01-04": {
+   "a": {
+    "id": 8886,
+    "name": "Matías Delgado"
+   },
+   "b": {
+    "id": 7048,
+    "name": "Veysel Cihan"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-01-05": {
+   "a": {
+    "id": 7345,
+    "name": "Serkan Balcı"
+   },
+   "b": {
+    "id": 6888,
+    "name": "Daniel Pancu"
+   },
+   "route": [
+    {
+     "id": 7048,
+     "name": "Veysel Cihan"
+    }
+   ]
+  },
+  "2027-01-06": {
+   "a": {
+    "id": 7088,
+    "name": "Hakan Bayraktar"
+   },
+   "b": {
+    "id": 3378,
+    "name": "Ümit Karan"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    }
+   ]
+  },
+  "2027-01-07": {
+   "a": {
+    "id": 29411,
+    "name": "Ergün Teber"
+   },
+   "b": {
+    "id": 6963,
+    "name": "Ayman Abdelaziz"
+   },
+   "route": [
+    {
+     "id": 7153,
+     "name": "Mehmet Nas"
+    }
+   ]
+  },
+  "2027-01-08": {
+   "a": {
+    "id": 8691,
+    "name": "Sedat Ağçay"
+   },
+   "b": {
+    "id": 57162,
+    "name": "Sofiane Feghouli"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-01-09": {
+   "a": {
+    "id": 77710,
+    "name": "Necip Uysal"
+   },
+   "b": {
+    "id": 3380,
+    "name": "Bülent Korkmaz"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-01-10": {
+   "a": {
+    "id": 58088,
+    "name": "Fernando Muslera"
+   },
+   "b": {
+    "id": 76176,
+    "name": "Mustafa Yumlu"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-01-11": {
+   "a": {
+    "id": 343463,
+    "name": "Cyle Larin"
+   },
+   "b": {
+    "id": 157993,
+    "name": "Caner Osmanpaşa"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 7444,
+     "name": "Bilal Kısa"
+    }
+   ]
+  },
+  "2027-01-12": {
+   "a": {
+    "id": 172163,
+    "name": "Uğur Çiftçi"
+   },
+   "b": {
+    "id": 39333,
+    "name": "Caner Erkin"
+   },
+   "route": [
+    {
+     "id": 7025,
+     "name": "Selçuk Şahin"
+    }
+   ]
+  },
+  "2027-01-13": {
+   "a": {
+    "id": 3216,
+    "name": "Milan Baros"
+   },
+   "b": {
+    "id": 3413,
+    "name": "Rodrigo Tello"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2027-01-14": {
+   "a": {
+    "id": 4673,
+    "name": "Wesley Sneijder"
+   },
+   "b": {
+    "id": 4010,
+    "name": "Dirk Kuyt"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-01-15": {
+   "a": {
+    "id": 21480,
+    "name": "Wederson"
+   },
+   "b": {
+    "id": 181380,
+    "name": "Arthur Masuaku"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-01-16": {
+   "a": {
+    "id": 44402,
+    "name": "Mehmet Topal"
+   },
+   "b": {
+    "id": 34987,
+    "name": "Burak Yılmaz"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-01-17": {
+   "a": {
+    "id": 77707,
+    "name": "Emre Çolak"
+   },
+   "b": {
+    "id": 44996,
+    "name": "Serdar Aziz"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-01-18": {
+   "a": {
+    "id": 6917,
+    "name": "İbrahim Yattara"
+   },
+   "b": {
+    "id": 109217,
+    "name": "Edin Visca"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    }
+   ]
+  },
+  "2027-01-19": {
+   "a": {
+    "id": 6934,
+    "name": "Tuncay Şanlı"
+   },
+   "b": {
+    "id": 5782,
+    "name": "Emre Belözoğlu"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-01-20": {
+   "a": {
+    "id": 7319,
+    "name": "Egemen Korkmaz"
+   },
+   "b": {
+    "id": 191614,
+    "name": "Fred"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-01-21": {
+   "a": {
+    "id": 8052,
+    "name": "Ergün Penbe"
+   },
+   "b": {
+    "id": 29494,
+    "name": "Hakan Balta"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
     }
    ]
   },
   "2027-01-22": {
    "a": {
-    "id": 36200,
-    "name": "Olcay Şahan"
+    "id": 98131,
+    "name": "Zeki Yavru"
    },
    "b": {
-    "id": 3377,
-    "name": "Arif Erdem"
+    "id": 6876,
+    "name": "Ayhan Akman"
    },
    "route": [
     {
@@ -815,88 +815,136 @@
   },
   "2027-01-23": {
    "a": {
-    "id": 45004,
-    "name": "Özer Hurmacı"
+    "id": 6878,
+    "name": "Ahmed Hassan"
    },
    "b": {
-    "id": 291739,
-    "name": "Milot Rashica"
+    "id": 191391,
+    "name": "Yusuf Erdoğan"
    },
    "route": [
     {
-     "id": 6949,
-     "name": "Necati Ateş"
+     "id": 7345,
+     "name": "Serkan Balcı"
     },
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 85291,
+     "name": "Soner Aydoğdu"
     }
    ]
   },
   "2027-01-24": {
    "a": {
-    "id": 7072,
-    "name": "Mustafa Keçeli"
+    "id": 22382,
+    "name": "Moussa Sow"
    },
    "b": {
-    "id": 500091,
-    "name": "Ersin Destanoğlu"
+    "id": 6863,
+    "name": "Ahmet Dursun"
    },
    "route": [
     {
-     "id": 15821,
-     "name": "Mert Nobre"
+     "id": 7319,
+     "name": "Egemen Korkmaz"
     },
     {
-     "id": 77710,
-     "name": "Necip Uysal"
+     "id": 7264,
+     "name": "İbrahim Toraman"
     }
    ]
   },
   "2027-01-25": {
    "a": {
-    "id": 7277,
-    "name": "Fabio Luciano"
+    "id": 54148,
+    "name": "Adem Büyük"
    },
    "b": {
-    "id": 7391,
-    "name": "Tayfun Türkmen"
+    "id": 32844,
+    "name": "Barış Özbek"
    },
    "route": [
     {
-     "id": 7041,
-     "name": "Servet Çetin"
+     "id": 10143,
+     "name": "Umut Bulut"
     },
     {
-     "id": 6949,
-     "name": "Necati Ateş"
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
     }
    ]
   },
   "2027-01-26": {
    "a": {
-    "id": 33794,
-    "name": "Erhan Güven"
+    "id": 236471,
+    "name": "Ozan Tufan"
    },
    "b": {
-    "id": 35275,
-    "name": "Serdar Kurtuluş"
+    "id": 16101,
+    "name": "Atiba Hutchinson"
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 33793,
+     "name": "Gökhan Gönül"
     }
    ]
   },
   "2027-01-27": {
    "a": {
-    "id": 6871,
-    "name": "Gökdeniz Karadeniz"
+    "id": 6936,
+    "name": "Samuel Johnson"
    },
    "b": {
-    "id": 13451,
-    "name": "Tolga Doğantez"
+    "id": 7421,
+    "name": "Mehmet Aurélio"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-01-28": {
+   "a": {
+    "id": 292199,
+    "name": "Uğurcan Çakır"
+   },
+   "b": {
+    "id": 278654,
+    "name": "Emre Akbaba"
+   },
+   "route": [
+    {
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-01-29": {
+   "a": {
+    "id": 182923,
+    "name": "Stefano Denswil"
+   },
+   "b": {
+    "id": 199953,
+    "name": "Caleb Ekuban"
+   },
+   "route": [
+    {
+     "id": 292199,
+     "name": "Uğurcan Çakır"
+    }
+   ]
+  },
+  "2027-01-30": {
+   "a": {
+    "id": 6994,
+    "name": "Adem Koçak"
+   },
+   "b": {
+    "id": 55839,
+    "name": "Giray Kaçar"
    },
    "route": [
     {
@@ -905,71 +953,23 @@
     }
    ]
   },
-  "2027-01-28": {
-   "a": {
-    "id": 216662,
-    "name": "Deniz Türüç"
-   },
-   "b": {
-    "id": 77710,
-    "name": "Necip Uysal"
-   },
-   "route": [
-    {
-     "id": 51894,
-     "name": "Mert Günok"
-    }
-   ]
-  },
-  "2027-01-29": {
-   "a": {
-    "id": 204176,
-    "name": "Taylan Antalyalı"
-   },
-   "b": {
-    "id": 73480,
-    "name": "Aatif Chahechouhe"
-   },
-   "route": [
-    {
-     "id": 177031,
-     "name": "Emrah Başsan"
-    }
-   ]
-  },
-  "2027-01-30": {
-   "a": {
-    "id": 6876,
-    "name": "Ayhan Akman"
-   },
-   "b": {
-    "id": 7005,
-    "name": "Burak Özsaraç"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
   "2027-01-31": {
    "a": {
-    "id": 37216,
-    "name": "Ceyhun Gülselam"
-   },
-   "b": {
     "id": 6887,
     "name": "Ronaldo Guiaro"
    },
+   "b": {
+    "id": 20137,
+    "name": "José Sosa"
+   },
    "route": [
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    },
     {
      "id": 7264,
      "name": "İbrahim Toraman"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
     }
    ]
   },
@@ -979,436 +979,28 @@
     "name": "Cenk İşler"
    },
    "b": {
-    "id": 241902,
-    "name": "Berkan Emir"
+    "id": 147487,
+    "name": "Vincent Aboubakar"
    },
    "route": [
     {
-     "id": 7194,
-     "name": "Murat Erdoğan"
+     "id": 7025,
+     "name": "Selçuk Şahin"
     },
     {
-     "id": 44608,
-     "name": "Cem Can"
+     "id": 33793,
+     "name": "Gökhan Gönül"
     }
    ]
   },
   "2027-02-02": {
    "a": {
-    "id": 6873,
-    "name": "Sinan Kaloğlu"
+    "id": 10143,
+    "name": "Umut Bulut"
    },
    "b": {
-    "id": 404,
-    "name": "Ali Günes"
-   },
-   "route": [
-    {
-     "id": 6914,
-     "name": "İbrahim Üzülmez"
-    }
-   ]
-  },
-  "2027-02-03": {
-   "a": {
-    "id": 16101,
-    "name": "Atiba Hutchinson"
-   },
-   "b": {
-    "id": 3363,
-    "name": "Hakan Şükür"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    },
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-02-04": {
-   "a": {
-    "id": 17140,
-    "name": "Mehmet Topuz"
-   },
-   "b": {
-    "id": 7041,
-    "name": "Servet Çetin"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-02-05": {
-   "a": {
-    "id": 10141,
-    "name": "Göksel Akıncı"
-   },
-   "b": {
-    "id": 55839,
-    "name": "Giray Kaçar"
-   },
-   "route": [
-    {
-     "id": 7041,
-     "name": "Servet Çetin"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-02-06": {
-   "a": {
-    "id": 223025,
-    "name": "Gökhan Akkan"
-   },
-   "b": {
-    "id": 320748,
-    "name": "Sebastian Szymański"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-02-07": {
-   "a": {
-    "id": 58088,
-    "name": "Fernando Muslera"
-   },
-   "b": {
-    "id": 184440,
-    "name": "Tayfur Bingöl"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-02-08": {
-   "a": {
-    "id": 4010,
-    "name": "Dirk Kuyt"
-   },
-   "b": {
-    "id": 14151,
-    "name": "Kürşat Duymuş"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    },
-    {
-     "id": 21480,
-     "name": "Wederson"
-    }
-   ]
-  },
-  "2027-02-09": {
-   "a": {
-    "id": 16816,
-    "name": "Tolga Zengin"
-   },
-   "b": {
-    "id": 37944,
-    "name": "Bobô"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-02-10": {
-   "a": {
-    "id": 182923,
-    "name": "Stefano Denswil"
-   },
-   "b": {
-    "id": 6917,
-    "name": "İbrahim Yattara"
-   },
-   "route": [
-    {
-     "id": 191391,
-     "name": "Yusuf Erdoğan"
-    },
-    {
-     "id": 76176,
-     "name": "Mustafa Yumlu"
-    }
-   ]
-  },
-  "2027-02-11": {
-   "a": {
-    "id": 91948,
-    "name": "Barış Yardımcı"
-   },
-   "b": {
-    "id": 13492,
-    "name": "Önder Turacı"
-   },
-   "route": [
-    {
-     "id": 98512,
-     "name": "Serdar Gürler"
-    },
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    }
-   ]
-  },
-  "2027-02-12": {
-   "a": {
-    "id": 46083,
-    "name": "Domagoj Vida"
-   },
-   "b": {
-    "id": 7033,
-    "name": "Kemal Aslan"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    },
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
-  "2027-02-13": {
-   "a": {
-    "id": 29411,
-    "name": "Ergün Teber"
-   },
-   "b": {
-    "id": 6866,
-    "name": "Cihan Haspolatlı"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-02-14": {
-   "a": {
-    "id": 6963,
-    "name": "Ayman Abdelaziz"
-   },
-   "b": {
-    "id": 40500,
-    "name": "Gustavo Colman"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-02-15": {
-   "a": {
-    "id": 278654,
-    "name": "Emre Akbaba"
-   },
-   "b": {
-    "id": 238809,
-    "name": "Florent Hadergjonaj"
-   },
-   "route": [
-    {
-     "id": 191391,
-     "name": "Yusuf Erdoğan"
-    }
-   ]
-  },
-  "2027-02-16": {
-   "a": {
-    "id": 157175,
-    "name": "Selim Ay"
-   },
-   "b": {
-    "id": 216603,
-    "name": "İrfan Can Kahveci"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-02-17": {
-   "a": {
-    "id": 7196,
-    "name": "Souleymanou Hamidou"
-   },
-   "b": {
-    "id": 191391,
-    "name": "Yusuf Erdoğan"
-   },
-   "route": [
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    },
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    }
-   ]
-  },
-  "2027-02-18": {
-   "a": {
-    "id": 21245,
-    "name": "Filip Holosko"
-   },
-   "b": {
-    "id": 45671,
-    "name": "Cenk Tosun"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-02-19": {
-   "a": {
-    "id": 6885,
-    "name": "Tayfun Cora"
-   },
-   "b": {
-    "id": 7107,
-    "name": "Levent Kartop"
-   },
-   "route": [
-    {
-     "id": 6915,
-     "name": "Mehmet Yılmaz"
-    }
-   ]
-  },
-  "2027-02-20": {
-   "a": {
-    "id": 26014,
-    "name": "Emre Güngör"
-   },
-   "b": {
-    "id": 341429,
-    "name": "Davinson Sánchez"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-02-21": {
-   "a": {
-    "id": 56416,
-    "name": "Dries Mertens"
-   },
-   "b": {
-    "id": 271966,
-    "name": "Mbaye Diagne"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-02-22": {
-   "a": {
-    "id": 3413,
-    "name": "Rodrigo Tello"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-02-23": {
-   "a": {
-    "id": 7044,
-    "name": "İlyas Kahraman"
-   },
-   "b": {
-    "id": 29622,
-    "name": "Veli Kavlak"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    },
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-02-24": {
-   "a": {
-    "id": 50413,
-    "name": "Deniz Kadah"
-   },
-   "b": {
-    "id": 58602,
-    "name": "Mustafa Pektemek"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-02-25": {
-   "a": {
-    "id": 7153,
-    "name": "Mehmet Nas"
-   },
-   "b": {
-    "id": 10134,
-    "name": "Celaleddin Koçak"
+    "id": 17123,
+    "name": "İbrahim Akın"
    },
    "route": [
     {
@@ -1417,222 +1009,10 @@
     }
    ]
   },
-  "2027-02-26": {
+  "2027-02-03": {
    "a": {
-    "id": 6102,
-    "name": "Hasan Şaş"
-   },
-   "b": {
-    "id": 6911,
-    "name": "Gökhan Zan"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-02-27": {
-   "a": {
-    "id": 85291,
-    "name": "Soner Aydoğdu"
-   },
-   "b": {
-    "id": 33789,
-    "name": "Isaac Promise"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-02-28": {
-   "a": {
-    "id": 29387,
-    "name": "Hasan Kabze"
-   },
-   "b": {
-    "id": 3216,
-    "name": "Milan Baros"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-03-01": {
-   "a": {
-    "id": 22382,
-    "name": "Moussa Sow"
-   },
-   "b": {
-    "id": 7278,
-    "name": "Mustafa Özkan"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-03-02": {
-   "a": {
-    "id": 24379,
-    "name": "Samuel Holmén"
-   },
-   "b": {
-    "id": 7035,
-    "name": "Ersen Martin"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-03-03": {
-   "a": {
-    "id": 23674,
-    "name": "Erkan Zengin"
-   },
-   "b": {
-    "id": 755,
-    "name": "Deniz Barış"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    }
-   ]
-  },
-  "2027-03-04": {
-   "a": {
-    "id": 31867,
-    "name": "Yasin Öztekin"
-   },
-   "b": {
-    "id": 6904,
-    "name": "Sergen Yalçın"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    },
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-03-05": {
-   "a": {
-    "id": 275935,
-    "name": "Dorukhan Toköz"
-   },
-   "b": {
-    "id": 51894,
-    "name": "Mert Günok"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-03-06": {
-   "a": {
-    "id": 56518,
-    "name": "Sefa Yılmaz"
-   },
-   "b": {
-    "id": 68863,
-    "name": "Mauro Icardi"
-   },
-   "route": [
-    {
-     "id": 37216,
-     "name": "Ceyhun Gülselam"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-03-07": {
-   "a": {
-    "id": 358948,
-    "name": "Bright Osayi-Samuel"
-   },
-   "b": {
-    "id": 5782,
-    "name": "Emre Belözoğlu"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-03-08": {
-   "a": {
-    "id": 137616,
-    "name": "Okay Yokuşlu"
-   },
-   "b": {
-    "id": 7397,
-    "name": "Özden Öngün"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 8691,
-     "name": "Sedat Ağçay"
-    }
-   ]
-  },
-  "2027-03-09": {
-   "a": {
-    "id": 16791,
-    "name": "Manuel Fernandes"
-   },
-   "b": {
-    "id": 33793,
-    "name": "Gökhan Gönül"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-03-10": {
-   "a": {
-    "id": 110686,
-    "name": "Kamil Ahmet Çörekçi"
+    "id": 3363,
+    "name": "Hakan Şükür"
    },
    "b": {
     "id": 6910,
@@ -1640,91 +1020,251 @@
    },
    "route": [
     {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-02-04": {
+   "a": {
+    "id": 3377,
+    "name": "Arif Erdem"
+   },
+   "b": {
+    "id": 37736,
+    "name": "Aydın Yılmaz"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-02-05": {
+   "a": {
+    "id": 386726,
+    "name": "Yusuf Yazıcı"
+   },
+   "b": {
+    "id": 6100,
+    "name": "Faryd Mondragón"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    },
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
+    }
+   ]
+  },
+  "2027-02-06": {
+   "a": {
+    "id": 6914,
+    "name": "İbrahim Üzülmez"
+   },
+   "b": {
+    "id": 204176,
+    "name": "Taylan Antalyalı"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-02-07": {
+   "a": {
+    "id": 45624,
+    "name": "Aurélien Chedjou"
+   },
+   "b": {
+    "id": 117586,
+    "name": "Ömer Bayram"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-02-08": {
+   "a": {
+    "id": 6862,
+    "name": "Óscar Córdoba"
+   },
+   "b": {
+    "id": 216662,
+    "name": "Deniz Türüç"
+   },
+   "route": [
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    },
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    }
+   ]
+  },
+  "2027-02-09": {
+   "a": {
+    "id": 7375,
+    "name": "Erman Özgür"
+   },
+   "b": {
+    "id": 7043,
+    "name": "Semih Şentürk"
+   },
+   "route": [
+    {
+     "id": 21480,
+     "name": "Wederson"
+    }
+   ]
+  },
+  "2027-02-10": {
+   "a": {
+    "id": 7444,
+    "name": "Bilal Kısa"
+   },
+   "b": {
+    "id": 162571,
+    "name": "Anastasios Bakasetas"
+   },
+   "route": [
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    },
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-02-11": {
+   "a": {
+    "id": 33958,
+    "name": "Burhan Eşer"
+   },
+   "b": {
+    "id": 149829,
+    "name": "Miha Zajc"
+   },
+   "route": [
+    {
      "id": 6949,
      "name": "Necati Ateş"
     },
     {
-     "id": 6994,
-     "name": "Adem Koçak"
+     "id": 44402,
+     "name": "Mehmet Topal"
     }
    ]
   },
-  "2027-03-11": {
+  "2027-02-12": {
    "a": {
-    "id": 157993,
-    "name": "Caner Osmanpaşa"
+    "id": 6924,
+    "name": "Fatih Tekke"
    },
    "b": {
-    "id": 147487,
-    "name": "Vincent Aboubakar"
+    "id": 439022,
+    "name": "Marcão"
    },
    "route": [
     {
-     "id": 45004,
-     "name": "Özer Hurmacı"
+     "id": 6897,
+     "name": "Hüseyin Çimşir"
     },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-02-13": {
+   "a": {
+    "id": 755,
+    "name": "Deniz Barış"
+   },
+   "b": {
+    "id": 37944,
+    "name": "Bobô"
+   },
+   "route": [
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    }
+   ]
+  },
+  "2027-02-14": {
+   "a": {
+    "id": 7394,
+    "name": "Gökhan Ünal"
+   },
+   "b": {
+    "id": 21488,
+    "name": "Tita"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-02-15": {
+   "a": {
+    "id": 7079,
+    "name": "Volkan Demirel"
+   },
+   "b": {
+    "id": 369316,
+    "name": "Ferdi Kadıoğlu"
+   },
+   "route": [
     {
      "id": 33793,
      "name": "Gökhan Gönül"
     }
    ]
   },
-  "2027-03-12": {
+  "2027-02-16": {
    "a": {
-    "id": 7048,
-    "name": "Veysel Cihan"
+    "id": 37934,
+    "name": "Hugo Rodallega"
    },
    "b": {
-    "id": 6924,
-    "name": "Fatih Tekke"
+    "id": 177031,
+    "name": "Emrah Başsan"
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 157993,
+     "name": "Caner Osmanpaşa"
     }
    ]
   },
-  "2027-03-13": {
+  "2027-02-17": {
    "a": {
-    "id": 109217,
-    "name": "Edin Visca"
-   },
-   "b": {
-    "id": 44977,
-    "name": "Uğur Demirok"
-   },
-   "route": [
-    {
-     "id": 110695,
-     "name": "Ömer Ali Şahiner"
-    }
-   ]
-  },
-  "2027-03-14": {
-   "a": {
-    "id": 53536,
-    "name": "Tolgay Arslan"
-   },
-   "b": {
-    "id": 7063,
-    "name": "Serhat Gülpınar"
-   },
-   "route": [
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    },
-    {
-     "id": 54177,
-     "name": "Mahmut Tekdemir"
-    }
-   ]
-  },
-  "2027-03-15": {
-   "a": {
-    "id": 16135,
-    "name": "Ryan Babel"
+    "id": 45671,
+    "name": "Cenk Tosun"
    },
    "b": {
     "id": 6926,
@@ -1741,74 +1281,66 @@
     }
    ]
   },
-  "2027-03-16": {
+  "2027-02-18": {
    "a": {
-    "id": 76176,
-    "name": "Mustafa Yumlu"
+    "id": 7054,
+    "name": "Ali Tandoğan"
    },
    "b": {
-    "id": 139503,
-    "name": "Enner Valencia"
+    "id": 16058,
+    "name": "Serkan Kırıntılı"
    },
    "route": [
     {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    },
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
+     "id": 21488,
+     "name": "Tita"
     }
    ]
   },
-  "2027-03-17": {
+  "2027-02-19": {
    "a": {
-    "id": 4077,
-    "name": "Rüştü Reçber"
+    "id": 7152,
+    "name": "Yalçın Ayhan"
    },
    "b": {
-    "id": 48119,
-    "name": "Danijel Aleksic"
+    "id": 7005,
+    "name": "Burak Özsaraç"
    },
    "route": [
     {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    },
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
+     "id": 44608,
+     "name": "Cem Can"
     }
    ]
   },
-  "2027-03-18": {
+  "2027-02-20": {
    "a": {
-    "id": 348425,
-    "name": "Miguel Cardoso"
+    "id": 7388,
+    "name": "Zafer Biryol"
    },
    "b": {
-    "id": 6860,
-    "name": "Orhan Ak"
+    "id": 271495,
+    "name": "Abdülkadir Ömür"
    },
    "route": [
     {
-     "id": 37091,
-     "name": "İlhan Parlak"
+     "id": 7041,
+     "name": "Servet Çetin"
     },
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 88374,
+     "name": "Veysel Sarı"
     }
    ]
   },
-  "2027-03-19": {
+  "2027-02-21": {
    "a": {
-    "id": 7149,
-    "name": "Musa Kuş"
+    "id": 6933,
+    "name": "Ümit Özat"
    },
    "b": {
-    "id": 7394,
-    "name": "Gökhan Ünal"
+    "id": 7194,
+    "name": "Murat Erdoğan"
    },
    "route": [
     {
@@ -1817,330 +1349,50 @@
     }
    ]
   },
-  "2027-03-20": {
+  "2027-02-22": {
    "a": {
-    "id": 17448,
-    "name": "Ragıp Başdağ"
+    "id": 6800,
+    "name": "Deivid"
    },
    "b": {
-    "id": 82130,
-    "name": "Gökhan Töre"
+    "id": 3270,
+    "name": "Joseph Yobo"
    },
    "route": [
     {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    },
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 33793,
+     "name": "Gökhan Gönül"
     }
    ]
   },
-  "2027-03-21": {
+  "2027-02-23": {
    "a": {
-    "id": 14958,
-    "name": "Aleksandar Aleksandrov"
+    "id": 21369,
+    "name": "Arda Turan"
    },
    "b": {
-    "id": 271495,
-    "name": "Abdülkadir Ömür"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-03-22": {
-   "a": {
-    "id": 7421,
-    "name": "Mehmet Aurélio"
-   },
-   "b": {
-    "id": 6955,
-    "name": "Volkan Bekiroğlu"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-03-23": {
-   "a": {
-    "id": 17386,
-    "name": "Hürriyet Gücer"
-   },
-   "b": {
-    "id": 3059,
-    "name": "Ekrem Dag"
-   },
-   "route": [
-    {
-     "id": 45671,
-     "name": "Cenk Tosun"
-    }
-   ]
-  },
-  "2027-03-24": {
-   "a": {
-    "id": 439022,
-    "name": "Marcão"
-   },
-   "b": {
-    "id": 318077,
-    "name": "Lucas Torreira"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-03-25": {
-   "a": {
-    "id": 616894,
-    "name": "Eren Elmalı"
-   },
-   "b": {
-    "id": 74641,
-    "name": "İsmail Köybaşı"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-03-26": {
-   "a": {
-    "id": 44402,
-    "name": "Mehmet Topal"
-   },
-   "b": {
-    "id": 8886,
-    "name": "Matías Delgado"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-03-27": {
-   "a": {
-    "id": 52006,
-    "name": "Onur Ayık"
-   },
-   "b": {
-    "id": 37091,
-    "name": "İlhan Parlak"
-   },
-   "route": [
-    {
-     "id": 17465,
-     "name": "Hakan Özmert"
-    }
-   ]
-  },
-  "2027-03-28": {
-   "a": {
-    "id": 1393,
-    "name": "Erhan Albayrak"
-   },
-   "b": {
-    "id": 10126,
-    "name": "Zdravko Lazarov"
-   },
-   "route": [
-    {
-     "id": 7249,
-     "name": "Ömer Çatkıç"
-    }
-   ]
-  },
-  "2027-03-29": {
-   "a": {
-    "id": 8044,
-    "name": "Ömer Gündostu"
-   },
-   "b": {
-    "id": 6949,
-    "name": "Necati Ateş"
-   },
-   "route": [
-    {
-     "id": 6866,
-     "name": "Cihan Haspolatlı"
-    }
-   ]
-  },
-  "2027-03-30": {
-   "a": {
-    "id": 212229,
-    "name": "Halil Akbunar"
-   },
-   "b": {
-    "id": 6888,
-    "name": "Daniel Pancu"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    },
-    {
-     "id": 7423,
-     "name": "Ömer Erdoğan"
-    }
-   ]
-  },
-  "2027-03-31": {
-   "a": {
-    "id": 6100,
-    "name": "Faryd Mondragón"
-   },
-   "b": {
-    "id": 85127,
-    "name": "Hakan Arslan"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    }
-   ]
-  },
-  "2027-04-01": {
-   "a": {
-    "id": 7026,
-    "name": "Abdelzaher El Saka"
-   },
-   "b": {
-    "id": 191614,
-    "name": "Fred"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-04-02": {
-   "a": {
-    "id": 7264,
-    "name": "İbrahim Toraman"
-   },
-   "b": {
-    "id": 56386,
-    "name": "Volkan Şen"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-04-03": {
-   "a": {
-    "id": 15676,
-    "name": "Zydrunas Karcemarskas"
-   },
-   "b": {
-    "id": 7401,
-    "name": "Bekir İrtegün"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-04-04": {
-   "a": {
-    "id": 21522,
-    "name": "Mustafa Sarp"
-   },
-   "b": {
-    "id": 8052,
-    "name": "Ergün Penbe"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-04-05": {
-   "a": {
     "id": 6113,
     "name": "Okan Yılmaz"
    },
-   "b": {
-    "id": 16101,
-    "name": "Atiba Hutchinson"
-   },
    "route": [
     {
-     "id": 7444,
-     "name": "Bilal Kısa"
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
     },
     {
-     "id": 34987,
-     "name": "Burak Yılmaz"
+     "id": 7194,
+     "name": "Murat Erdoğan"
     }
    ]
   },
-  "2027-04-06": {
+  "2027-02-24": {
    "a": {
-    "id": 469787,
-    "name": "Berkan Kutlu"
+    "id": 56747,
+    "name": "Onur Kıvrak"
    },
    "b": {
-    "id": 51191,
-    "name": "Djalma"
-   },
-   "route": [
-    {
-     "id": 58602,
-     "name": "Mustafa Pektemek"
-    }
-   ]
-  },
-  "2027-04-07": {
-   "a": {
-    "id": 88374,
-    "name": "Veysel Sarı"
-   },
-   "b": {
-    "id": 204176,
-    "name": "Taylan Antalyalı"
+    "id": 58602,
+    "name": "Mustafa Pektemek"
    },
    "route": [
     {
@@ -2149,46 +1401,26 @@
     }
    ]
   },
-  "2027-04-08": {
+  "2027-02-25": {
    "a": {
-    "id": 7054,
-    "name": "Ali Tandoğan"
+    "id": 44608,
+    "name": "Cem Can"
    },
    "b": {
-    "id": 292199,
-    "name": "Uğurcan Çakır"
+    "id": 7072,
+    "name": "Mustafa Keçeli"
    },
    "route": [
     {
-     "id": 8691,
-     "name": "Sedat Ağçay"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
+     "id": 7194,
+     "name": "Murat Erdoğan"
     }
    ]
   },
-  "2027-04-09": {
+  "2027-02-26": {
    "a": {
-    "id": 251079,
-    "name": "Ertuğrul Ersoy"
-   },
-   "b": {
-    "id": 38414,
-    "name": "Ryan Donk"
-   },
-   "route": [
-    {
-     "id": 191391,
-     "name": "Yusuf Erdoğan"
-    }
-   ]
-  },
-  "2027-04-10": {
-   "a": {
-    "id": 159908,
-    "name": "Aytaç Kara"
+    "id": 7026,
+    "name": "Abdelzaher El Saka"
    },
    "b": {
     "id": 6897,
@@ -2196,372 +1428,64 @@
    },
    "route": [
     {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2027-04-11": {
-   "a": {
-    "id": 54148,
-    "name": "Adem Büyük"
-   },
-   "b": {
-    "id": 7233,
-    "name": "Hasan Yiğit"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    }
-   ]
-  },
-  "2027-04-12": {
-   "a": {
-    "id": 38195,
-    "name": "Kenan Özer"
-   },
-   "b": {
-    "id": 46658,
-    "name": "Bogdan Stancu"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-04-13": {
-   "a": {
-    "id": 77710,
-    "name": "Necip Uysal"
-   },
-   "b": {
-    "id": 7043,
-    "name": "Semih Şentürk"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-04-14": {
-   "a": {
-    "id": 215679,
-    "name": "Georges-Kevin N'Koudou"
-   },
-   "b": {
-    "id": 291739,
-    "name": "Milot Rashica"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-04-15": {
-   "a": {
-    "id": 21480,
-    "name": "Wederson"
-   },
-   "b": {
-    "id": 6912,
-    "name": "Erdinç Yavuz"
-   },
-   "route": [
-    {
      "id": 7345,
      "name": "Serkan Balcı"
     }
    ]
   },
-  "2027-04-16": {
+  "2027-02-27": {
    "a": {
-    "id": 7375,
-    "name": "Erman Özgür"
+    "id": 6866,
+    "name": "Cihan Haspolatlı"
    },
    "b": {
-    "id": 10143,
-    "name": "Umut Bulut"
+    "id": 7142,
+    "name": "Serkan Aykut"
    },
    "route": [
     {
-     "id": 6897,
-     "name": "Hüseyin Çimşir"
+     "id": 2587,
+     "name": "Elyasa Süme"
     }
    ]
   },
-  "2027-04-17": {
+  "2027-02-28": {
    "a": {
-    "id": 21488,
-    "name": "Tita"
+    "id": 7087,
+    "name": "Bülent Ertuğrul"
    },
    "b": {
-    "id": 2903,
-    "name": "Serhat Akın"
+    "id": 110686,
+    "name": "Kamil Ahmet Çörekçi"
    },
    "route": [
     {
-     "id": 7345,
-     "name": "Serkan Balcı"
+     "id": 88374,
+     "name": "Veysel Sarı"
     }
    ]
   },
-  "2027-04-18": {
+  "2027-03-01": {
    "a": {
-    "id": 37839,
-    "name": "Ferhat Öztorun"
+    "id": 73480,
+    "name": "Aatif Chahechouhe"
    },
    "b": {
-    "id": 422951,
-    "name": "Victor Nelsson"
+    "id": 341429,
+    "name": "Davinson Sánchez"
    },
    "route": [
     {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 236471,
+     "name": "Ozan Tufan"
     },
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 292199,
+     "name": "Uğurcan Çakır"
     }
    ]
   },
-  "2027-04-19": {
-   "a": {
-    "id": 3379,
-    "name": "Emre Aşık"
-   },
-   "b": {
-    "id": 34987,
-    "name": "Burak Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-04-20": {
-   "a": {
-    "id": 98536,
-    "name": "Adis Jahovic"
-   },
-   "b": {
-    "id": 6879,
-    "name": "Tümer Metin"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-04-21": {
-   "a": {
-    "id": 77707,
-    "name": "Emre Çolak"
-   },
-   "b": {
-    "id": 6965,
-    "name": "Murat Duman"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-04-22": {
-   "a": {
-    "id": 45001,
-    "name": "Murat Duruer"
-   },
-   "b": {
-    "id": 199953,
-    "name": "Caleb Ekuban"
-   },
-   "route": [
-    {
-     "id": 17386,
-     "name": "Hürriyet Gücer"
-    },
-    {
-     "id": 110686,
-     "name": "Kamil Ahmet Çörekçi"
-    }
-   ]
-  },
-  "2027-04-23": {
-   "a": {
-    "id": 6934,
-    "name": "Tuncay Şanlı"
-   },
-   "b": {
-    "id": 45004,
-    "name": "Özer Hurmacı"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
-  "2027-04-24": {
-   "a": {
-    "id": 2148,
-    "name": "Erdal Kilicaslan"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7249,
-     "name": "Ömer Çatkıç"
-    }
-   ]
-  },
-  "2027-04-25": {
-   "a": {
-    "id": 4010,
-    "name": "Dirk Kuyt"
-   },
-   "b": {
-    "id": 236471,
-    "name": "Ozan Tufan"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-04-26": {
-   "a": {
-    "id": 35026,
-    "name": "Selçuk İnan"
-   },
-   "b": {
-    "id": 114422,
-    "name": "Günay Güvenç"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    }
-   ]
-  },
-  "2027-04-27": {
-   "a": {
-    "id": 45624,
-    "name": "Aurélien Chedjou"
-   },
-   "b": {
-    "id": 54155,
-    "name": "Mariano"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-04-28": {
-   "a": {
-    "id": 117586,
-    "name": "Ömer Bayram"
-   },
-   "b": {
-    "id": 7281,
-    "name": "Bülent Bölükbaşı"
-   },
-   "route": [
-    {
-     "id": 44608,
-     "name": "Cem Can"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-04-29": {
-   "a": {
-    "id": 241902,
-    "name": "Berkan Emir"
-   },
-   "b": {
-    "id": 3380,
-    "name": "Bülent Korkmaz"
-   },
-   "route": [
-    {
-     "id": 44608,
-     "name": "Cem Can"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-04-30": {
-   "a": {
-    "id": 33570,
-    "name": "Mehmet Yıldız"
-   },
-   "b": {
-    "id": 382528,
-    "name": "Kerem Aktürkoğlu"
-   },
-   "route": [
-    {
-     "id": 7444,
-     "name": "Bilal Kısa"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-05-01": {
+  "2027-03-02": {
    "a": {
     "id": 7346,
     "name": "Uğur Boral"
@@ -2581,14 +1505,1090 @@
     }
    ]
   },
-  "2027-05-02": {
+  "2027-03-03": {
    "a": {
+    "id": 18537,
+    "name": "Alex"
+   },
+   "b": {
+    "id": 99186,
+    "name": "Alper Potuk"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-03-04": {
+   "a": {
+    "id": 33793,
+    "name": "Gökhan Gönül"
+   },
+   "b": {
+    "id": 6904,
+    "name": "Sergen Yalçın"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-03-05": {
+   "a": {
+    "id": 382528,
+    "name": "Kerem Aktürkoğlu"
+   },
+   "b": {
+    "id": 35026,
+    "name": "Selçuk İnan"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-03-06": {
+   "a": {
+    "id": 13217,
+    "name": "João Pereira"
+   },
+   "b": {
+    "id": 6869,
+    "name": "Tayfur Havutçu"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-03-07": {
+   "a": {
+    "id": 55605,
+    "name": "Hasan Ali Kaldırım"
+   },
+   "b": {
+    "id": 85291,
+    "name": "Soner Aydoğdu"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-03-08": {
+   "a": {
+    "id": 7345,
+    "name": "Serkan Balcı"
+   },
+   "b": {
+    "id": 320748,
+    "name": "Sebastian Szymański"
+   },
+   "route": [
+    {
+     "id": 7025,
+     "name": "Selçuk Şahin"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-03-09": {
+   "a": {
+    "id": 6102,
+    "name": "Hasan Şaş"
+   },
+   "b": {
+    "id": 17386,
+    "name": "Hürriyet Gücer"
+   },
+   "route": [
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-03-10": {
+   "a": {
+    "id": 110695,
+    "name": "Ömer Ali Şahiner"
+   },
+   "b": {
+    "id": 13829,
+    "name": "Diego Lugano"
+   },
+   "route": [
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
+    },
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-03-11": {
+   "a": {
+    "id": 18547,
+    "name": "Ali Turan"
+   },
+   "b": {
+    "id": 4188,
+    "name": "Ricardo Quaresma"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    }
+   ]
+  },
+  "2027-03-12": {
+   "a": {
+    "id": 21245,
+    "name": "Filip Holosko"
+   },
+   "b": {
+    "id": 16589,
+    "name": "Pierre Webó"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-03-13": {
+   "a": {
+    "id": 46083,
+    "name": "Domagoj Vida"
+   },
+   "b": {
+    "id": 163053,
+    "name": "Mame Thiam"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-03-14": {
+   "a": {
+    "id": 118287,
+    "name": "Rachid Ghezzal"
+   },
+   "b": {
+    "id": 170644,
+    "name": "Ziya Erdal"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-03-15": {
+   "a": {
+    "id": 541537,
+    "name": "Barış Alper Yılmaz"
+   },
+   "b": {
+    "id": 3378,
+    "name": "Ümit Karan"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-03-16": {
+   "a": {
+    "id": 73741,
+    "name": "Souza"
+   },
+   "b": {
+    "id": 10134,
+    "name": "Celaleddin Koçak"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-03-17": {
+   "a": {
+    "id": 4673,
+    "name": "Wesley Sneijder"
+   },
+   "b": {
+    "id": 175988,
+    "name": "Anthony Nwakaeme"
+   },
+   "route": [
+    {
+     "id": 8491,
+     "name": "Olcan Adın"
+    },
+    {
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-03-18": {
+   "a": {
+    "id": 58088,
+    "name": "Fernando Muslera"
+   },
+   "b": {
+    "id": 2903,
+    "name": "Serhat Akın"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-03-19": {
+   "a": {
+    "id": 37216,
+    "name": "Ceyhun Gülselam"
+   },
+   "b": {
+    "id": 159908,
+    "name": "Aytaç Kara"
+   },
+   "route": [
+    {
+     "id": 7152,
+     "name": "Yalçın Ayhan"
+    }
+   ]
+  },
+  "2027-03-20": {
+   "a": {
+    "id": 137582,
+    "name": "Martin Linnes"
+   },
+   "b": {
+    "id": 7196,
+    "name": "Souleymanou Hamidou"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 52281,
+     "name": "Güray Vural"
+    }
+   ]
+  },
+  "2027-03-21": {
+   "a": {
+    "id": 54155,
+    "name": "Mariano"
+   },
+   "b": {
+    "id": 404,
+    "name": "Ali Günes"
+   },
+   "route": [
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-03-22": {
+   "a": {
+    "id": 4010,
+    "name": "Dirk Kuyt"
+   },
+   "b": {
+    "id": 45004,
+    "name": "Özer Hurmacı"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-03-23": {
+   "a": {
+    "id": 68863,
+    "name": "Mauro Icardi"
+   },
+   "b": {
+    "id": 57162,
+    "name": "Sofiane Feghouli"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-03-24": {
+   "a": {
+    "id": 8491,
+    "name": "Olcan Adın"
+   },
+   "b": {
+    "id": 39333,
+    "name": "Caner Erkin"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-03-25": {
+   "a": {
+    "id": 88374,
+    "name": "Veysel Sarı"
+   },
+   "b": {
+    "id": 46658,
+    "name": "Bogdan Stancu"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    }
+   ]
+  },
+  "2027-03-26": {
+   "a": {
+    "id": 16816,
+    "name": "Tolga Zengin"
+   },
+   "b": {
+    "id": 422951,
+    "name": "Victor Nelsson"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-03-27": {
+   "a": {
+    "id": 336077,
+    "name": "Altay Bayındır"
+   },
+   "b": {
+    "id": 44402,
+    "name": "Mehmet Topal"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-03-28": {
+   "a": {
+    "id": 1419,
+    "name": "Rigobert Song"
+   },
+   "b": {
+    "id": 6963,
+    "name": "Ayman Abdelaziz"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-03-29": {
+   "a": {
+    "id": 199316,
+    "name": "Abdülkerim Bardakcı"
+   },
+   "b": {
+    "id": 91945,
+    "name": "Ertuğrul Taşkıran"
+   },
+   "route": [
+    {
+     "id": 110695,
+     "name": "Ömer Ali Şahiner"
+    }
+   ]
+  },
+  "2027-03-30": {
+   "a": {
+    "id": 26936,
+    "name": "Tomas Sivok"
+   },
+   "b": {
+    "id": 3380,
+    "name": "Bülent Korkmaz"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-03-31": {
+   "a": {
+    "id": 6885,
+    "name": "Tayfun Cora"
+   },
+   "b": {
+    "id": 616894,
+    "name": "Eren Elmalı"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-04-01": {
+   "a": {
+    "id": 13937,
+    "name": "Stjepan Tomas"
+   },
+   "b": {
+    "id": 181380,
+    "name": "Arthur Masuaku"
+   },
+   "route": [
+    {
+     "id": 15821,
+     "name": "Mert Nobre"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-04-02": {
+   "a": {
+    "id": 7423,
+    "name": "Ömer Erdoğan"
+   },
+   "b": {
+    "id": 10126,
+    "name": "Zdravko Lazarov"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-04-03": {
+   "a": {
+    "id": 77966,
+    "name": "Oğuzhan Özyakup"
+   },
+   "b": {
+    "id": 3059,
+    "name": "Ekrem Dag"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-04-04": {
+   "a": {
+    "id": 8886,
+    "name": "Matías Delgado"
+   },
+   "b": {
+    "id": 1081,
+    "name": "Souleymane Youla"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-04-05": {
+   "a": {
+    "id": 6912,
+    "name": "Erdinç Yavuz"
+   },
+   "b": {
+    "id": 469787,
+    "name": "Berkan Kutlu"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-04-06": {
+   "a": {
+    "id": 137616,
+    "name": "Okay Yokuşlu"
+   },
+   "b": {
+    "id": 74641,
+    "name": "İsmail Köybaşı"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-04-07": {
+   "a": {
+    "id": 216603,
+    "name": "İrfan Can Kahveci"
+   },
+   "b": {
+    "id": 22382,
+    "name": "Moussa Sow"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-04-08": {
+   "a": {
+    "id": 28283,
+    "name": "Emrah Eren"
+   },
+   "b": {
+    "id": 204176,
+    "name": "Taylan Antalyalı"
+   },
+   "route": [
+    {
+     "id": 52281,
+     "name": "Güray Vural"
+    },
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    }
+   ]
+  },
+  "2027-04-09": {
+   "a": {
+    "id": 20137,
+    "name": "José Sosa"
+   },
+   "b": {
+    "id": 7264,
+    "name": "İbrahim Toraman"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-04-10": {
+   "a": {
+    "id": 77710,
+    "name": "Necip Uysal"
+   },
+   "b": {
     "id": 1294,
     "name": "Cenk İşler"
    },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 7025,
+     "name": "Selçuk Şahin"
+    }
+   ]
+  },
+  "2027-04-11": {
+   "a": {
+    "id": 77707,
+    "name": "Emre Çolak"
+   },
    "b": {
-    "id": 16058,
-    "name": "Serkan Kırıntılı"
+    "id": 29622,
+    "name": "Veli Kavlak"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-04-12": {
+   "a": {
+    "id": 17123,
+    "name": "İbrahim Akın"
+   },
+   "b": {
+    "id": 6876,
+    "name": "Ayhan Akman"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2027-04-13": {
+   "a": {
+    "id": 7174,
+    "name": "Mehmet Yozgatlı"
+   },
+   "b": {
+    "id": 17140,
+    "name": "Mehmet Topuz"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-04-14": {
+   "a": {
+    "id": 32844,
+    "name": "Barış Özbek"
+   },
+   "b": {
+    "id": 6100,
+    "name": "Faryd Mondragón"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-04-15": {
+   "a": {
+    "id": 55382,
+    "name": "Cristian"
+   },
+   "b": {
+    "id": 7421,
+    "name": "Mehmet Aurélio"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-04-16": {
+   "a": {
+    "id": 157993,
+    "name": "Caner Osmanpaşa"
+   },
+   "b": {
+    "id": 10143,
+    "name": "Umut Bulut"
+   },
+   "route": [
+    {
+     "id": 52281,
+     "name": "Güray Vural"
+    }
+   ]
+  },
+  "2027-04-17": {
+   "a": {
+    "id": 7375,
+    "name": "Erman Özgür"
+   },
+   "b": {
+    "id": 7319,
+    "name": "Egemen Korkmaz"
+   },
+   "route": [
+    {
+     "id": 6897,
+     "name": "Hüseyin Çimşir"
+    }
+   ]
+  },
+  "2027-04-18": {
+   "a": {
+    "id": 162571,
+    "name": "Anastasios Bakasetas"
+   },
+   "b": {
+    "id": 6915,
+    "name": "Mehmet Yılmaz"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    },
+    {
+     "id": 8691,
+     "name": "Sedat Ağçay"
+    }
+   ]
+  },
+  "2027-04-19": {
+   "a": {
+    "id": 6863,
+    "name": "Ahmet Dursun"
+   },
+   "b": {
+    "id": 6949,
+    "name": "Necati Ateş"
+   },
+   "route": [
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    }
+   ]
+  },
+  "2027-04-20": {
+   "a": {
+    "id": 35537,
+    "name": "Felipe Melo"
+   },
+   "b": {
+    "id": 483063,
+    "name": "Berat Özdemir"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 216662,
+     "name": "Deniz Türüç"
+    }
+   ]
+  },
+  "2027-04-21": {
+   "a": {
+    "id": 98131,
+    "name": "Zeki Yavru"
+   },
+   "b": {
+    "id": 6879,
+    "name": "Tümer Metin"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-04-22": {
+   "a": {
+    "id": 7054,
+    "name": "Ali Tandoğan"
+   },
+   "b": {
+    "id": 441170,
+    "name": "Valentin Rosier"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-04-23": {
+   "a": {
+    "id": 7152,
+    "name": "Yalçın Ayhan"
+   },
+   "b": {
+    "id": 7035,
+    "name": "Ersen Martin"
+   },
+   "route": [
+    {
+     "id": 21488,
+     "name": "Tita"
+    }
+   ]
+  },
+  "2027-04-24": {
+   "a": {
+    "id": 3363,
+    "name": "Hakan Şükür"
+   },
+   "b": {
+    "id": 3216,
+    "name": "Milan Baros"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-04-25": {
+   "a": {
+    "id": 6871,
+    "name": "Gökdeniz Karadeniz"
+   },
+   "b": {
+    "id": 7194,
+    "name": "Murat Erdoğan"
+   },
+   "route": [
+    {
+     "id": 7375,
+     "name": "Erman Özgür"
+    }
+   ]
+  },
+  "2027-04-26": {
+   "a": {
+    "id": 337800,
+    "name": "Gedson Fernandes"
+   },
+   "b": {
+    "id": 6933,
+    "name": "Ümit Özat"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-04-27": {
+   "a": {
+    "id": 215679,
+    "name": "Georges-Kevin N'Koudou"
+   },
+   "b": {
+    "id": 58602,
+    "name": "Mustafa Pektemek"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-04-28": {
+   "a": {
+    "id": 37934,
+    "name": "Hugo Rodallega"
+   },
+   "b": {
+    "id": 291739,
+    "name": "Milot Rashica"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-04-29": {
+   "a": {
+    "id": 170838,
+    "name": "Salih Uçan"
+   },
+   "b": {
+    "id": 6878,
+    "name": "Ahmed Hassan"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-04-30": {
+   "a": {
+    "id": 5782,
+    "name": "Emre Belözoğlu"
+   },
+   "b": {
+    "id": 119031,
+    "name": "Kaan Ayhan"
+   },
+   "route": [
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-05-01": {
+   "a": {
+    "id": 21480,
+    "name": "Wederson"
+   },
+   "b": {
+    "id": 271495,
+    "name": "Abdülkadir Ömür"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    },
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    }
+   ]
+  },
+  "2027-05-02": {
+   "a": {
+    "id": 60709,
+    "name": "Semih Kaya"
+   },
+   "b": {
+    "id": 76176,
+    "name": "Mustafa Yumlu"
    },
    "route": [
     {
@@ -2599,49 +2599,49 @@
   },
   "2027-05-03": {
    "a": {
-    "id": 24379,
-    "name": "Samuel Holmén"
+    "id": 40500,
+    "name": "Gustavo Colman"
    },
    "b": {
-    "id": 73480,
-    "name": "Aatif Chahechouhe"
+    "id": 117586,
+    "name": "Ömer Bayram"
    },
    "route": [
     {
-     "id": 56386,
-     "name": "Volkan Şen"
+     "id": 35026,
+     "name": "Selçuk İnan"
     }
    ]
   },
   "2027-05-04": {
    "a": {
-    "id": 7189,
-    "name": "Koray Avcı"
+    "id": 45671,
+    "name": "Cenk Tosun"
    },
    "b": {
-    "id": 8691,
-    "name": "Sedat Ağçay"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-05-05": {
-   "a": {
-    "id": 33794,
-    "name": "Erhan Güven"
-   },
-   "b": {
-    "id": 175988,
-    "name": "Anthony Nwakaeme"
+    "id": 299,
+    "name": "Fabian Ernst"
    },
    "route": [
     {
      "id": 7152,
      "name": "Yalçın Ayhan"
+    }
+   ]
+  },
+  "2027-05-05": {
+   "a": {
+    "id": 7237,
+    "name": "Sabri Sarıoğlu"
+   },
+   "b": {
+    "id": 292199,
+    "name": "Uğurcan Çakır"
+   },
+   "route": [
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
     },
     {
      "id": 109217,
@@ -2651,576 +2651,32 @@
   },
   "2027-05-06": {
    "a": {
-    "id": 16589,
-    "name": "Pierre Webó"
+    "id": 18537,
+    "name": "Alex"
    },
    "b": {
-    "id": 204189,
-    "name": "Okan Kocuk"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-05-07": {
-   "a": {
-    "id": 50655,
-    "name": "Efecan Karaca"
-   },
-   "b": {
-    "id": 6102,
-    "name": "Hasan Şaş"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-05-08": {
-   "a": {
-    "id": 31336,
-    "name": "Ruud Boffin"
-   },
-   "b": {
-    "id": 613725,
-    "name": "İsmail Yüksek"
-   },
-   "route": [
-    {
-     "id": 98512,
-     "name": "Serdar Gürler"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-05-09": {
-   "a": {
-    "id": 216603,
-    "name": "İrfan Can Kahveci"
-   },
-   "b": {
-    "id": 124422,
-    "name": "Robin Yalcın"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-05-10": {
-   "a": {
-    "id": 215592,
-    "name": "Haris Hajradinovic"
-   },
-   "b": {
-    "id": 6866,
-    "name": "Cihan Haspolatlı"
-   },
-   "route": [
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    },
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    }
-   ]
-  },
-  "2027-05-11": {
-   "a": {
-    "id": 6800,
-    "name": "Deivid"
-   },
-   "b": {
-    "id": 55605,
-    "name": "Hasan Ali Kaldırım"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-05-12": {
-   "a": {
-    "id": 58267,
-    "name": "Castro"
-   },
-   "b": {
-    "id": 386726,
-    "name": "Yusuf Yazıcı"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-05-13": {
-   "a": {
-    "id": 6921,
-    "name": "Emre Toraman"
-   },
-   "b": {
-    "id": 278654,
-    "name": "Emre Akbaba"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    },
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    }
-   ]
-  },
-  "2027-05-14": {
-   "a": {
-    "id": 6863,
-    "name": "Ahmet Dursun"
-   },
-   "b": {
-    "id": 21245,
-    "name": "Filip Holosko"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-05-15": {
-   "a": {
-    "id": 13451,
-    "name": "Tolga Doğantez"
-   },
-   "b": {
-    "id": 57162,
-    "name": "Sofiane Feghouli"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-05-16": {
-   "a": {
-    "id": 56747,
-    "name": "Onur Kıvrak"
-   },
-   "b": {
-    "id": 223025,
-    "name": "Gökhan Akkan"
-   },
-   "route": [
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-05-17": {
-   "a": {
-    "id": 271966,
-    "name": "Mbaye Diagne"
-   },
-   "b": {
-    "id": 31867,
-    "name": "Yasin Öztekin"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-05-18": {
-   "a": {
-    "id": 541537,
-    "name": "Barış Alper Yılmaz"
-   },
-   "b": {
-    "id": 7079,
-    "name": "Volkan Demirel"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    },
-    {
-     "id": 44996,
-     "name": "Serdar Aziz"
-    }
-   ]
-  },
-  "2027-05-19": {
-   "a": {
-    "id": 56518,
-    "name": "Sefa Yılmaz"
-   },
-   "b": {
-    "id": 263380,
-    "name": "Attila Szalai"
-   },
-   "route": [
-    {
-     "id": 55605,
-     "name": "Hasan Ali Kaldırım"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-05-20": {
-   "a": {
-    "id": 7034,
-    "name": "Yusuf Şimşek"
-   },
-   "b": {
-    "id": 1081,
-    "name": "Souleymane Youla"
-   },
-   "route": [
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    }
-   ]
-  },
-  "2027-05-21": {
-   "a": {
-    "id": 306462,
-    "name": "Mert Hakan Yandaş"
-   },
-   "b": {
-    "id": 5782,
-    "name": "Emre Belözoğlu"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-05-22": {
-   "a": {
-    "id": 8487,
-    "name": "Serdar Özkan"
-   },
-   "b": {
-    "id": 1419,
-    "name": "Rigobert Song"
-   },
-   "route": [
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    },
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    }
-   ]
-  },
-  "2027-05-23": {
-   "a": {
-    "id": 7174,
-    "name": "Mehmet Yozgatlı"
-   },
-   "b": {
-    "id": 110695,
-    "name": "Ömer Ali Şahiner"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-05-24": {
-   "a": {
-    "id": 6924,
-    "name": "Fatih Tekke"
-   },
-   "b": {
-    "id": 6860,
-    "name": "Orhan Ak"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-05-25": {
-   "a": {
-    "id": 422203,
-    "name": "Umut Güneş"
-   },
-   "b": {
-    "id": 6914,
-    "name": "İbrahim Üzülmez"
-   },
-   "route": [
-    {
-     "id": 58602,
-     "name": "Mustafa Pektemek"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-05-26": {
-   "a": {
-    "id": 91948,
-    "name": "Barış Yardımcı"
-   },
-   "b": {
-    "id": 45671,
-    "name": "Cenk Tosun"
-   },
-   "route": [
-    {
-     "id": 2587,
-     "name": "Elyasa Süme"
-    }
-   ]
-  },
-  "2027-05-27": {
-   "a": {
-    "id": 7153,
-    "name": "Mehmet Nas"
-   },
-   "b": {
-    "id": 6910,
-    "name": "Hasan Üçüncü"
-   },
-   "route": [
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-05-28": {
-   "a": {
-    "id": 4077,
-    "name": "Rüştü Reçber"
-   },
-   "b": {
-    "id": 199316,
-    "name": "Abdülkerim Bardakcı"
-   },
-   "route": [
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    },
-    {
-     "id": 98512,
-     "name": "Serdar Gürler"
-    }
-   ]
-  },
-  "2027-05-29": {
-   "a": {
-    "id": 28283,
-    "name": "Emrah Eren"
-   },
-   "b": {
-    "id": 7025,
-    "name": "Selçuk Şahin"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-05-30": {
-   "a": {
-    "id": 7142,
-    "name": "Serkan Aykut"
-   },
-   "b": {
-    "id": 46083,
-    "name": "Domagoj Vida"
-   },
-   "route": [
-    {
-     "id": 5782,
-     "name": "Emre Belözoğlu"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-05-31": {
-   "a": {
-    "id": 262688,
-    "name": "Aminu Umar"
-   },
-   "b": {
-    "id": 6862,
-    "name": "Óscar Córdoba"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 7048,
-     "name": "Veysel Cihan"
-    }
-   ]
-  },
-  "2027-06-01": {
-   "a": {
-    "id": 47604,
-    "name": "Sercan Yıldırım"
-   },
-   "b": {
-    "id": 76176,
-    "name": "Mustafa Yumlu"
-   },
-   "route": [
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2027-06-02": {
-   "a": {
-    "id": 7313,
-    "name": "Erman Güraçar"
-   },
-   "b": {
-    "id": 6917,
-    "name": "İbrahim Yattara"
-   },
-   "route": [
-    {
-     "id": 6897,
-     "name": "Hüseyin Çimşir"
-    }
-   ]
-  },
-  "2027-06-03": {
-   "a": {
-    "id": 13829,
-    "name": "Diego Lugano"
-   },
-   "b": {
-    "id": 15821,
-    "name": "Mert Nobre"
+    "id": 82130,
+    "name": "Gökhan Töre"
    },
    "route": [
     {
      "id": 7345,
      "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-06-04": {
-   "a": {
-    "id": 169873,
-    "name": "Şener Özbayraklı"
-   },
-   "b": {
-    "id": 7048,
-    "name": "Veysel Cihan"
-   },
-   "route": [
-    {
-     "id": 54177,
-     "name": "Mahmut Tekdemir"
     },
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
-  "2027-06-05": {
+  "2027-05-07": {
    "a": {
-    "id": 22382,
-    "name": "Moussa Sow"
+    "id": 118022,
+    "name": "Younès Belhanda"
    },
    "b": {
-    "id": 98512,
-    "name": "Serdar Gürler"
-   },
-   "route": [
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    }
-   ]
-  },
-  "2027-06-06": {
-   "a": {
-    "id": 56416,
-    "name": "Dries Mertens"
-   },
-   "b": {
-    "id": 7041,
-    "name": "Servet Çetin"
+    "id": 3413,
+    "name": "Rodrigo Tello"
    },
    "route": [
     {
@@ -3228,79 +2684,19 @@
      "name": "Fernando Muslera"
     },
     {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
+     "id": 6949,
+     "name": "Necati Ateş"
     }
    ]
   },
-  "2027-06-07": {
+  "2027-05-08": {
    "a": {
-    "id": 3378,
-    "name": "Ümit Karan"
+    "id": 7043,
+    "name": "Semih Şentürk"
    },
    "b": {
-    "id": 139503,
-    "name": "Enner Valencia"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    },
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-06-08": {
-   "a": {
-    "id": 162571,
-    "name": "Anastasios Bakasetas"
-   },
-   "b": {
-    "id": 18537,
-    "name": "Alex"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 5782,
-     "name": "Emre Belözoğlu"
-    }
-   ]
-  },
-  "2027-06-09": {
-   "a": {
-    "id": 256000,
-    "name": "Marko Jevtović"
-   },
-   "b": {
-    "id": 404,
-    "name": "Ali Günes"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-06-10": {
-   "a": {
-    "id": 45596,
-    "name": "Márcio Mossoró"
-   },
-   "b": {
-    "id": 341429,
-    "name": "Davinson Sánchez"
+    "id": 318077,
+    "name": "Lucas Torreira"
    },
    "route": [
     {
@@ -3313,50 +2709,174 @@
     }
    ]
   },
-  "2027-06-11": {
+  "2027-05-09": {
    "a": {
-    "id": 248271,
-    "name": "Umut Nayir"
+    "id": 8052,
+    "name": "Ergün Penbe"
    },
    "b": {
+    "id": 7444,
+    "name": "Bilal Kısa"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-05-10": {
+   "a": {
+    "id": 7079,
+    "name": "Volkan Demirel"
+   },
+   "b": {
+    "id": 45624,
+    "name": "Aurélien Chedjou"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-05-11": {
+   "a": {
     "id": 6905,
     "name": "Ahmet Yıldırım"
    },
+   "b": {
+    "id": 7345,
+    "name": "Serkan Balcı"
+   },
    "route": [
     {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
+     "id": 21480,
+     "name": "Wederson"
     }
    ]
   },
-  "2027-06-12": {
+  "2027-05-12": {
    "a": {
-    "id": 517376,
-    "name": "Yusuf Sarı"
+    "id": 7139,
+    "name": "Musa Aydın"
    },
    "b": {
-    "id": 7388,
-    "name": "Zafer Biryol"
+    "id": 358948,
+    "name": "Bright Osayi-Samuel"
    },
    "route": [
     {
-     "id": 99186,
-     "name": "Alper Potuk"
+     "id": 2587,
+     "name": "Elyasa Süme"
     },
     {
-     "id": 7041,
-     "name": "Servet Çetin"
+     "id": 45671,
+     "name": "Cenk Tosun"
     }
    ]
   },
-  "2027-06-13": {
+  "2027-05-13": {
    "a": {
-    "id": 6993,
-    "name": "Adem Dursun"
+    "id": 7142,
+    "name": "Serkan Aykut"
+   },
+   "b": {
+    "id": 341019,
+    "name": "Güven Yalçın"
+   },
+   "route": [
+    {
+     "id": 5782,
+     "name": "Emre Belözoğlu"
+    },
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-05-14": {
+   "a": {
+    "id": 6914,
+    "name": "İbrahim Üzülmez"
+   },
+   "b": {
+    "id": 16101,
+    "name": "Atiba Hutchinson"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-05-15": {
+   "a": {
+    "id": 613725,
+    "name": "İsmail Yüksek"
+   },
+   "b": {
+    "id": 15821,
+    "name": "Mert Nobre"
+   },
+   "route": [
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    },
+    {
+     "id": 7025,
+     "name": "Selçuk Şahin"
+    }
+   ]
+  },
+  "2027-05-16": {
+   "a": {
+    "id": 306462,
+    "name": "Mert Hakan Yandaş"
+   },
+   "b": {
+    "id": 6860,
+    "name": "Orhan Ak"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-05-17": {
+   "a": {
+    "id": 177031,
+    "name": "Emrah Başsan"
+   },
+   "b": {
+    "id": 7346,
+    "name": "Uğur Boral"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-05-18": {
+   "a": {
+    "id": 170644,
+    "name": "Ziya Erdal"
    },
    "b": {
     "id": 147487,
@@ -3373,34 +2893,842 @@
     }
    ]
   },
-  "2027-06-14": {
+  "2027-05-19": {
    "a": {
-    "id": 68863,
-    "name": "Mauro Icardi"
+    "id": 278654,
+    "name": "Emre Akbaba"
    },
    "b": {
-    "id": 87299,
-    "name": "Strahil Popov"
+    "id": 7249,
+    "name": "Ömer Çatkıç"
    },
    "route": [
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 16058,
+     "name": "Serkan Kırıntılı"
     },
     {
-     "id": 54148,
-     "name": "Adem Büyük"
+     "id": 7194,
+     "name": "Murat Erdoğan"
     }
    ]
   },
-  "2027-06-15": {
+  "2027-05-20": {
+   "a": {
+    "id": 6897,
+    "name": "Hüseyin Çimşir"
+   },
+   "b": {
+    "id": 18547,
+    "name": "Ali Turan"
+   },
+   "route": [
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    }
+   ]
+  },
+  "2027-05-21": {
+   "a": {
+    "id": 7048,
+    "name": "Veysel Cihan"
+   },
+   "b": {
+    "id": 6910,
+    "name": "Hasan Üçüncü"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-05-22": {
+   "a": {
+    "id": 216662,
+    "name": "Deniz Türüç"
+   },
+   "b": {
+    "id": 7277,
+    "name": "Fabio Luciano"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-05-23": {
+   "a": {
+    "id": 50655,
+    "name": "Efecan Karaca"
+   },
+   "b": {
+    "id": 8691,
+    "name": "Sedat Ağçay"
+   },
+   "route": [
+    {
+     "id": 16058,
+     "name": "Serkan Kırıntılı"
+    },
+    {
+     "id": 21488,
+     "name": "Tita"
+    }
+   ]
+  },
+  "2027-05-24": {
+   "a": {
+    "id": 7088,
+    "name": "Hakan Bayraktar"
+   },
+   "b": {
+    "id": 45001,
+    "name": "Murat Duruer"
+   },
+   "route": [
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-05-25": {
+   "a": {
+    "id": 7005,
+    "name": "Burak Özsaraç"
+   },
+   "b": {
+    "id": 68863,
+    "name": "Mauro Icardi"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-05-26": {
+   "a": {
+    "id": 85291,
+    "name": "Soner Aydoğdu"
+   },
+   "b": {
+    "id": 163053,
+    "name": "Mame Thiam"
+   },
+   "route": [
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    }
+   ]
+  },
+  "2027-05-27": {
+   "a": {
+    "id": 44402,
+    "name": "Mehmet Topal"
+   },
+   "b": {
+    "id": 933,
+    "name": "Uğur İnceman"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-05-28": {
+   "a": {
+    "id": 6113,
+    "name": "Okan Yılmaz"
+   },
+   "b": {
+    "id": 396908,
+    "name": "Yunus Akgün"
+   },
+   "route": [
+    {
+     "id": 7444,
+     "name": "Bilal Kısa"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-05-29": {
+   "a": {
+    "id": 44982,
+    "name": "Ersan Gülüm"
+   },
+   "b": {
+    "id": 33793,
+    "name": "Gökhan Gönül"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-05-30": {
+   "a": {
+    "id": 37736,
+    "name": "Aydın Yılmaz"
+   },
+   "b": {
+    "id": 395862,
+    "name": "Hüseyin Türkmen"
+   },
+   "route": [
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
+    },
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-05-31": {
+   "a": {
+    "id": 52281,
+    "name": "Güray Vural"
+   },
+   "b": {
+    "id": 191614,
+    "name": "Fred"
+   },
+   "route": [
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-06-01": {
+   "a": {
+    "id": 39333,
+    "name": "Caner Erkin"
+   },
+   "b": {
+    "id": 73480,
+    "name": "Aatif Chahechouhe"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-06-02": {
    "a": {
     "id": 29494,
     "name": "Hakan Balta"
    },
    "b": {
-    "id": 118287,
-    "name": "Rachid Ghezzal"
+    "id": 29411,
+    "name": "Ergün Teber"
+   },
+   "route": [
+    {
+     "id": 31867,
+     "name": "Yasin Öztekin"
+    }
+   ]
+  },
+  "2027-06-03": {
+   "a": {
+    "id": 616894,
+    "name": "Eren Elmalı"
+   },
+   "b": {
+    "id": 88374,
+    "name": "Veysel Sarı"
+   },
+   "route": [
+    {
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-06-04": {
+   "a": {
+    "id": 191391,
+    "name": "Yusuf Erdoğan"
+   },
+   "b": {
+    "id": 10134,
+    "name": "Celaleddin Koçak"
+   },
+   "route": [
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-06-05": {
+   "a": {
+    "id": 37091,
+    "name": "İlhan Parlak"
+   },
+   "b": {
+    "id": 85127,
+    "name": "Hakan Arslan"
+   },
+   "route": [
+    {
+     "id": 177031,
+     "name": "Emrah Başsan"
+    }
+   ]
+  },
+  "2027-06-06": {
+   "a": {
+    "id": 58088,
+    "name": "Fernando Muslera"
+   },
+   "b": {
+    "id": 6926,
+    "name": "Michael Petkovic"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 6994,
+     "name": "Adem Koçak"
+    }
+   ]
+  },
+  "2027-06-07": {
+   "a": {
+    "id": 4010,
+    "name": "Dirk Kuyt"
+   },
+   "b": {
+    "id": 6887,
+    "name": "Ronaldo Guiaro"
+   },
+   "route": [
+    {
+     "id": 7319,
+     "name": "Egemen Korkmaz"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-06-08": {
+   "a": {
+    "id": 263380,
+    "name": "Attila Szalai"
+   },
+   "b": {
+    "id": 4077,
+    "name": "Rüştü Reçber"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-06-09": {
+   "a": {
+    "id": 34987,
+    "name": "Burak Yılmaz"
+   },
+   "b": {
+    "id": 320748,
+    "name": "Sebastian Szymański"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-06-10": {
+   "a": {
+    "id": 3380,
+    "name": "Bülent Korkmaz"
+   },
+   "b": {
+    "id": 20137,
+    "name": "José Sosa"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-06-11": {
+   "a": {
+    "id": 7394,
+    "name": "Gökhan Ünal"
+   },
+   "b": {
+    "id": 541537,
+    "name": "Barış Alper Yılmaz"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-06-12": {
+   "a": {
+    "id": 46658,
+    "name": "Bogdan Stancu"
+   },
+   "b": {
+    "id": 343463,
+    "name": "Cyle Larin"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-06-13": {
+   "a": {
+    "id": 7264,
+    "name": "İbrahim Toraman"
+   },
+   "b": {
+    "id": 10471,
+    "name": "Luiz Gustavo"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-06-14": {
+   "a": {
+    "id": 26936,
+    "name": "Tomas Sivok"
+   },
+   "b": {
+    "id": 6100,
+    "name": "Faryd Mondragón"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-06-15": {
+   "a": {
+    "id": 46083,
+    "name": "Domagoj Vida"
+   },
+   "b": {
+    "id": 33789,
+    "name": "Isaac Promise"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-06-16": {
+   "a": {
+    "id": 3378,
+    "name": "Ümit Karan"
+   },
+   "b": {
+    "id": 469787,
+    "name": "Berkan Kutlu"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-06-17": {
+   "a": {
+    "id": 6917,
+    "name": "İbrahim Yattara"
+   },
+   "b": {
+    "id": 7375,
+    "name": "Erman Özgür"
+   },
+   "route": [
+    {
+     "id": 6897,
+     "name": "Hüseyin Çimşir"
+    }
+   ]
+  },
+  "2027-06-18": {
+   "a": {
+    "id": 386726,
+    "name": "Yusuf Yazıcı"
+   },
+   "b": {
+    "id": 74641,
+    "name": "İsmail Köybaşı"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-06-19": {
+   "a": {
+    "id": 4188,
+    "name": "Ricardo Quaresma"
+   },
+   "b": {
+    "id": 38414,
+    "name": "Ryan Donk"
+   },
+   "route": [
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    }
+   ]
+  },
+  "2027-06-20": {
+   "a": {
+    "id": 3379,
+    "name": "Emre Aşık"
+   },
+   "b": {
+    "id": 35026,
+    "name": "Selçuk İnan"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-06-21": {
+   "a": {
+    "id": 216603,
+    "name": "İrfan Can Kahveci"
+   },
+   "b": {
+    "id": 57162,
+    "name": "Sofiane Feghouli"
+   },
+   "route": [
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    }
+   ]
+  },
+  "2027-06-22": {
+   "a": {
+    "id": 7041,
+    "name": "Servet Çetin"
+   },
+   "b": {
+    "id": 7153,
+    "name": "Mehmet Nas"
+   },
+   "route": [
+    {
+     "id": 44608,
+     "name": "Cem Can"
+    }
+   ]
+  },
+  "2027-06-23": {
+   "a": {
+    "id": 56747,
+    "name": "Onur Kıvrak"
+   },
+   "b": {
+    "id": 162571,
+    "name": "Anastasios Bakasetas"
+   },
+   "route": [
+    {
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-06-24": {
+   "a": {
+    "id": 53536,
+    "name": "Tolgay Arslan"
+   },
+   "b": {
+    "id": 6863,
+    "name": "Ahmet Dursun"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-06-25": {
+   "a": {
+    "id": 6904,
+    "name": "Sergen Yalçın"
+   },
+   "b": {
+    "id": 110686,
+    "name": "Kamil Ahmet Çörekçi"
+   },
+   "route": [
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    },
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2027-06-26": {
+   "a": {
+    "id": 36478,
+    "name": "Alanzinho"
+   },
+   "b": {
+    "id": 6963,
+    "name": "Ayman Abdelaziz"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-06-27": {
+   "a": {
+    "id": 6933,
+    "name": "Ümit Özat"
+   },
+   "b": {
+    "id": 17140,
+    "name": "Mehmet Topuz"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-06-28": {
+   "a": {
+    "id": 21488,
+    "name": "Tita"
+   },
+   "b": {
+    "id": 10143,
+    "name": "Umut Bulut"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-06-29": {
+   "a": {
+    "id": 44996,
+    "name": "Serdar Aziz"
+   },
+   "b": {
+    "id": 208848,
+    "name": "Emre Kılınç"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-06-30": {
+   "a": {
+    "id": 51894,
+    "name": "Mert Günok"
+   },
+   "b": {
+    "id": 341429,
+    "name": "Davinson Sánchez"
+   },
+   "route": [
+    {
+     "id": 44996,
+     "name": "Serdar Aziz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-07-01": {
+   "a": {
+    "id": 37944,
+    "name": "Bobô"
+   },
+   "b": {
+    "id": 58602,
+    "name": "Mustafa Pektemek"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-07-02": {
+   "a": {
+    "id": 16589,
+    "name": "Pierre Webó"
+   },
+   "b": {
+    "id": 119031,
+    "name": "Kaan Ayhan"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    },
+    {
+     "id": 292199,
+     "name": "Uğurcan Çakır"
+    }
+   ]
+  },
+  "2027-07-03": {
+   "a": {
+    "id": 44608,
+    "name": "Cem Can"
+   },
+   "b": {
+    "id": 6866,
+    "name": "Cihan Haspolatlı"
+   },
+   "route": [
+    {
+     "id": 16058,
+     "name": "Serkan Kırıntılı"
+    }
+   ]
+  },
+  "2027-07-04": {
+   "a": {
+    "id": 3216,
+    "name": "Milan Baros"
+   },
+   "b": {
+    "id": 9824,
+    "name": "Hugo Almeida"
    },
    "route": [
     {
@@ -3413,14 +3741,902 @@
     }
    ]
   },
-  "2027-06-16": {
+  "2027-07-05": {
    "a": {
-    "id": 3377,
-    "name": "Arif Erdem"
+    "id": 3059,
+    "name": "Ekrem Dag"
    },
    "b": {
-    "id": 7311,
-    "name": "Serdar Kulbilge"
+    "id": 7194,
+    "name": "Murat Erdoğan"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-07-06": {
+   "a": {
+    "id": 175988,
+    "name": "Anthony Nwakaeme"
+   },
+   "b": {
+    "id": 159908,
+    "name": "Aytaç Kara"
+   },
+   "route": [
+    {
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-07-07": {
+   "a": {
+    "id": 109217,
+    "name": "Edin Visca"
+   },
+   "b": {
+    "id": 91945,
+    "name": "Ertuğrul Taşkıran"
+   },
+   "route": [
+    {
+     "id": 110695,
+     "name": "Ömer Ali Şahiner"
+    }
+   ]
+  },
+  "2027-07-08": {
+   "a": {
+    "id": 77710,
+    "name": "Necip Uysal"
+   },
+   "b": {
+    "id": 5782,
+    "name": "Emre Belözoğlu"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-07-09": {
+   "a": {
+    "id": 59333,
+    "name": "Diego Ângelo"
+   },
+   "b": {
+    "id": 6994,
+    "name": "Adem Koçak"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-07-10": {
+   "a": {
+    "id": 55839,
+    "name": "Giray Kaçar"
+   },
+   "b": {
+    "id": 17465,
+    "name": "Hakan Özmert"
+   },
+   "route": [
+    {
+     "id": 21488,
+     "name": "Tita"
+    }
+   ]
+  },
+  "2027-07-11": {
+   "a": {
+    "id": 6871,
+    "name": "Gökdeniz Karadeniz"
+   },
+   "b": {
+    "id": 170838,
+    "name": "Salih Uçan"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-07-12": {
+   "a": {
+    "id": 55605,
+    "name": "Hasan Ali Kaldırım"
+   },
+   "b": {
+    "id": 45671,
+    "name": "Cenk Tosun"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-07-13": {
+   "a": {
+    "id": 2903,
+    "name": "Serhat Akın"
+   },
+   "b": {
+    "id": 6878,
+    "name": "Ahmed Hassan"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-07-14": {
+   "a": {
+    "id": 1419,
+    "name": "Rigobert Song"
+   },
+   "b": {
+    "id": 336077,
+    "name": "Altay Bayındır"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-07-15": {
+   "a": {
+    "id": 7237,
+    "name": "Sabri Sarıoğlu"
+   },
+   "b": {
+    "id": 6915,
+    "name": "Mehmet Yılmaz"
+   },
+   "route": [
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-07-16": {
+   "a": {
+    "id": 7139,
+    "name": "Musa Aydın"
+   },
+   "b": {
+    "id": 33958,
+    "name": "Burhan Eşer"
+   },
+   "route": [
+    {
+     "id": 7153,
+     "name": "Mehmet Nas"
+    }
+   ]
+  },
+  "2027-07-17": {
+   "a": {
+    "id": 40500,
+    "name": "Gustavo Colman"
+   },
+   "b": {
+    "id": 137616,
+    "name": "Okay Yokuşlu"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    }
+   ]
+  },
+  "2027-07-18": {
+   "a": {
+    "id": 99186,
+    "name": "Alper Potuk"
+   },
+   "b": {
+    "id": 21480,
+    "name": "Wederson"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-07-19": {
+   "a": {
+    "id": 382528,
+    "name": "Kerem Aktürkoğlu"
+   },
+   "b": {
+    "id": 54155,
+    "name": "Mariano"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-07-20": {
+   "a": {
+    "id": 18537,
+    "name": "Alex"
+   },
+   "b": {
+    "id": 199953,
+    "name": "Caleb Ekuban"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    },
+    {
+     "id": 110686,
+     "name": "Kamil Ahmet Çörekçi"
+    }
+   ]
+  },
+  "2027-07-21": {
+   "a": {
+    "id": 483063,
+    "name": "Berat Özdemir"
+   },
+   "b": {
+    "id": 54177,
+    "name": "Mahmut Tekdemir"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-07-22": {
+   "a": {
+    "id": 6879,
+    "name": "Tümer Metin"
+   },
+   "b": {
+    "id": 16101,
+    "name": "Atiba Hutchinson"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    },
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-07-23": {
+   "a": {
+    "id": 271966,
+    "name": "Mbaye Diagne"
+   },
+   "b": {
+    "id": 7249,
+    "name": "Ömer Çatkıç"
+   },
+   "route": [
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    },
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2027-07-24": {
+   "a": {
+    "id": 17123,
+    "name": "İbrahim Akın"
+   },
+   "b": {
+    "id": 422951,
+    "name": "Victor Nelsson"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-07-25": {
+   "a": {
+    "id": 83560,
+    "name": "Muhammet Demir"
+   },
+   "b": {
+    "id": 157993,
+    "name": "Caner Osmanpaşa"
+   },
+   "route": [
+    {
+     "id": 52281,
+     "name": "Güray Vural"
+    }
+   ]
+  },
+  "2027-07-26": {
+   "a": {
+    "id": 6102,
+    "name": "Hasan Şaş"
+   },
+   "b": {
+    "id": 7444,
+    "name": "Bilal Kısa"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-07-27": {
+   "a": {
+    "id": 204176,
+    "name": "Taylan Antalyalı"
+   },
+   "b": {
+    "id": 13492,
+    "name": "Önder Turacı"
+   },
+   "route": [
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-07-28": {
+   "a": {
+    "id": 7043,
+    "name": "Semih Şentürk"
+   },
+   "b": {
+    "id": 13217,
+    "name": "João Pereira"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    }
+   ]
+  },
+  "2027-07-29": {
+   "a": {
+    "id": 3413,
+    "name": "Rodrigo Tello"
+   },
+   "b": {
+    "id": 306462,
+    "name": "Mert Hakan Yandaş"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-07-30": {
+   "a": {
+    "id": 6949,
+    "name": "Necati Ateş"
+   },
+   "b": {
+    "id": 1081,
+    "name": "Souleymane Youla"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-07-31": {
+   "a": {
+    "id": 6113,
+    "name": "Okan Yılmaz"
+   },
+   "b": {
+    "id": 82130,
+    "name": "Gökhan Töre"
+   },
+   "route": [
+    {
+     "id": 7444,
+     "name": "Bilal Kısa"
+    },
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-08-01": {
+   "a": {
+    "id": 137582,
+    "name": "Martin Linnes"
+   },
+   "b": {
+    "id": 39333,
+    "name": "Caner Erkin"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-08-02": {
+   "a": {
+    "id": 7088,
+    "name": "Hakan Bayraktar"
+   },
+   "b": {
+    "id": 933,
+    "name": "Uğur İnceman"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-08-03": {
+   "a": {
+    "id": 21245,
+    "name": "Filip Holosko"
+   },
+   "b": {
+    "id": 613725,
+    "name": "İsmail Yüksek"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-08-04": {
+   "a": {
+    "id": 8052,
+    "name": "Ergün Penbe"
+   },
+   "b": {
+    "id": 7048,
+    "name": "Veysel Cihan"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    }
+   ]
+  },
+  "2027-08-05": {
+   "a": {
+    "id": 52281,
+    "name": "Güray Vural"
+   },
+   "b": {
+    "id": 90959,
+    "name": "Musa Çağıran"
+   },
+   "route": [
+    {
+     "id": 17465,
+     "name": "Hakan Özmert"
+    }
+   ]
+  },
+  "2027-08-06": {
+   "a": {
+    "id": 3270,
+    "name": "Joseph Yobo"
+   },
+   "b": {
+    "id": 755,
+    "name": "Deniz Barış"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-08-07": {
+   "a": {
+    "id": 33797,
+    "name": "Kerem Şeras"
+   },
+   "b": {
+    "id": 7319,
+    "name": "Egemen Korkmaz"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-08-08": {
+   "a": {
+    "id": 36200,
+    "name": "Olcay Şahan"
+   },
+   "b": {
+    "id": 8491,
+    "name": "Olcan Adın"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-08-09": {
+   "a": {
+    "id": 7072,
+    "name": "Mustafa Keçeli"
+   },
+   "b": {
+    "id": 271495,
+    "name": "Abdülkadir Ömür"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
+    },
+    {
+     "id": 88374,
+     "name": "Veysel Sarı"
+    }
+   ]
+  },
+  "2027-08-10": {
+   "a": {
+    "id": 6897,
+    "name": "Hüseyin Çimşir"
+   },
+   "b": {
+    "id": 7388,
+    "name": "Zafer Biryol"
+   },
+   "route": [
+    {
+     "id": 7423,
+     "name": "Ömer Erdoğan"
+    }
+   ]
+  },
+  "2027-08-11": {
+   "a": {
+    "id": 56386,
+    "name": "Volkan Şen"
+   },
+   "b": {
+    "id": 15821,
+    "name": "Mert Nobre"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-08-12": {
+   "a": {
+    "id": 56416,
+    "name": "Dries Mertens"
+   },
+   "b": {
+    "id": 76176,
+    "name": "Mustafa Yumlu"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-08-13": {
+   "a": {
+    "id": 396908,
+    "name": "Yunus Akgün"
+   },
+   "b": {
+    "id": 3380,
+    "name": "Bülent Korkmaz"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-08-14": {
+   "a": {
+    "id": 45004,
+    "name": "Özer Hurmacı"
+   },
+   "b": {
+    "id": 500091,
+    "name": "Ersin Destanoğlu"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-08-15": {
+   "a": {
+    "id": 6934,
+    "name": "Tuncay Şanlı"
+   },
+   "b": {
+    "id": 7394,
+    "name": "Gökhan Ünal"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-08-16": {
+   "a": {
+    "id": 7005,
+    "name": "Burak Özsaraç"
+   },
+   "b": {
+    "id": 191614,
+    "name": "Fred"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-08-17": {
+   "a": {
+    "id": 33789,
+    "name": "Isaac Promise"
+   },
+   "b": {
+    "id": 85291,
+    "name": "Soner Aydoğdu"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-08-18": {
+   "a": {
+    "id": 7421,
+    "name": "Mehmet Aurélio"
+   },
+   "b": {
+    "id": 386726,
+    "name": "Yusuf Yazıcı"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    }
+   ]
+  },
+  "2027-08-19": {
+   "a": {
+    "id": 7035,
+    "name": "Ersen Martin"
+   },
+   "b": {
+    "id": 10126,
+    "name": "Zdravko Lazarov"
+   },
+   "route": [
+    {
+     "id": 29411,
+     "name": "Ergün Teber"
+    }
+   ]
+  },
+  "2027-08-20": {
+   "a": {
+    "id": 82713,
+    "name": "Abdullah Durak"
+   },
+   "b": {
+    "id": 33793,
+    "name": "Gökhan Gönül"
+   },
+   "route": [
+    {
+     "id": 55605,
+     "name": "Hasan Ali Kaldırım"
+    }
+   ]
+  },
+  "2027-08-21": {
+   "a": {
+    "id": 8691,
+    "name": "Sedat Ağçay"
+   },
+   "b": {
+    "id": 439022,
+    "name": "Marcão"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-08-22": {
+   "a": {
+    "id": 20137,
+    "name": "José Sosa"
+   },
+   "b": {
+    "id": 73741,
+    "name": "Souza"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-08-23": {
+   "a": {
+    "id": 6924,
+    "name": "Fatih Tekke"
+   },
+   "b": {
+    "id": 7423,
+    "name": "Ömer Erdoğan"
+   },
+   "route": [
+    {
+     "id": 6994,
+     "name": "Adem Koçak"
+    }
+   ]
+  },
+  "2027-08-24": {
+   "a": {
+    "id": 7152,
+    "name": "Yalçın Ayhan"
+   },
+   "b": {
+    "id": 191391,
+    "name": "Yusuf Erdoğan"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-08-25": {
+   "a": {
+    "id": 13937,
+    "name": "Stjepan Tomas"
+   },
+   "b": {
+    "id": 98131,
+    "name": "Zeki Yavru"
    },
    "route": [
     {
@@ -3428,92 +4644,508 @@
      "name": "Sabri Sarıoğlu"
     },
     {
-     "id": 7025,
-     "name": "Selçuk Şahin"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
-  "2027-06-17": {
+  "2027-08-26": {
    "a": {
-    "id": 17184,
-    "name": "Dusko Tosic"
+    "id": 118022,
+    "name": "Younès Belhanda"
    },
    "b": {
-    "id": 215679,
-    "name": "Georges-Kevin N'Koudou"
+    "id": 7401,
+    "name": "Bekir İrtegün"
    },
    "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-08-27": {
+   "a": {
+    "id": 6926,
+    "name": "Michael Petkovic"
+   },
+   "b": {
+    "id": 6860,
+    "name": "Orhan Ak"
+   },
+   "route": [
+    {
+     "id": 6994,
+     "name": "Adem Koçak"
+    }
+   ]
+  },
+  "2027-08-28": {
+   "a": {
+    "id": 395862,
+    "name": "Hüseyin Türkmen"
+   },
+   "b": {
+    "id": 32844,
+    "name": "Barış Özbek"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    },
+    {
+     "id": 44402,
+     "name": "Mehmet Topal"
+    }
+   ]
+  },
+  "2027-08-29": {
+   "a": {
+    "id": 199316,
+    "name": "Abdülkerim Bardakcı"
+   },
+   "b": {
+    "id": 7345,
+    "name": "Serkan Balcı"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-08-30": {
+   "a": {
+    "id": 28283,
+    "name": "Emrah Eren"
+   },
+   "b": {
+    "id": 57162,
+    "name": "Sofiane Feghouli"
+   },
+   "route": [
+    {
+     "id": 6897,
+     "name": "Hüseyin Çimşir"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-08-31": {
+   "a": {
+    "id": 16058,
+    "name": "Serkan Kırıntılı"
+   },
+   "b": {
+    "id": 31867,
+    "name": "Yasin Öztekin"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-09-01": {
+   "a": {
+    "id": 110686,
+    "name": "Kamil Ahmet Çörekçi"
+   },
+   "b": {
+    "id": 320748,
+    "name": "Sebastian Szymański"
+   },
+   "route": [
+    {
+     "id": 17386,
+     "name": "Hürriyet Gücer"
+    },
+    {
+     "id": 45671,
+     "name": "Cenk Tosun"
+    }
+   ]
+  },
+  "2027-09-02": {
+   "a": {
+    "id": 35275,
+    "name": "Serdar Kurtuluş"
+   },
+   "b": {
+    "id": 119031,
+    "name": "Kaan Ayhan"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-09-03": {
+   "a": {
+    "id": 162571,
+    "name": "Anastasios Bakasetas"
+   },
+   "b": {
+    "id": 98512,
+    "name": "Serdar Gürler"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-09-04": {
+   "a": {
+    "id": 44608,
+    "name": "Cem Can"
+   },
+   "b": {
+    "id": 292199,
+    "name": "Uğurcan Çakır"
+   },
+   "route": [
+    {
+     "id": 7152,
+     "name": "Yalçın Ayhan"
+    },
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-09-05": {
+   "a": {
+    "id": 44982,
+    "name": "Ersan Gülüm"
+   },
+   "b": {
+    "id": 4010,
+    "name": "Dirk Kuyt"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
     {
      "id": 33793,
      "name": "Gökhan Gönül"
     }
    ]
   },
-  "2027-06-18": {
+  "2027-09-06": {
    "a": {
-    "id": 10471,
-    "name": "Luiz Gustavo"
+    "id": 17140,
+    "name": "Mehmet Topuz"
    },
    "b": {
-    "id": 44402,
-    "name": "Mehmet Topal"
+    "id": 6914,
+    "name": "İbrahim Üzülmez"
    },
    "route": [
     {
      "id": 33793,
      "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-06-19": {
-   "a": {
-    "id": 181380,
-    "name": "Arthur Masuaku"
-   },
-   "b": {
-    "id": 275935,
-    "name": "Dorukhan Toköz"
-   },
-   "route": [
+    },
     {
      "id": 77710,
      "name": "Necip Uysal"
     }
    ]
   },
-  "2027-06-20": {
+  "2027-09-07": {
    "a": {
-    "id": 58855,
-    "name": "Erdem Özgenç"
+    "id": 7025,
+    "name": "Selçuk Şahin"
    },
    "b": {
-    "id": 7237,
-    "name": "Sabri Sarıoğlu"
+    "id": 616894,
+    "name": "Eren Elmalı"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-09-08": {
+   "a": {
+    "id": 341429,
+    "name": "Davinson Sánchez"
+   },
+   "b": {
+    "id": 6876,
+    "name": "Ayhan Akman"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-09-09": {
+   "a": {
+    "id": 147487,
+    "name": "Vincent Aboubakar"
+   },
+   "b": {
+    "id": 34987,
+    "name": "Burak Yılmaz"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-09-10": {
+   "a": {
+    "id": 77710,
+    "name": "Necip Uysal"
+   },
+   "b": {
+    "id": 109217,
+    "name": "Edin Visca"
+   },
+   "route": [
+    {
+     "id": 58602,
+     "name": "Mustafa Pektemek"
+    }
+   ]
+  },
+  "2027-09-11": {
+   "a": {
+    "id": 6904,
+    "name": "Sergen Yalçın"
+   },
+   "b": {
+    "id": 22382,
+    "name": "Moussa Sow"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 7319,
+     "name": "Egemen Korkmaz"
+    }
+   ]
+  },
+  "2027-09-12": {
+   "a": {
+    "id": 88374,
+    "name": "Veysel Sarı"
+   },
+   "b": {
+    "id": 7189,
+    "name": "Koray Avcı"
+   },
+   "route": [
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    }
+   ]
+  },
+  "2027-09-13": {
+   "a": {
+    "id": 278654,
+    "name": "Emre Akbaba"
+   },
+   "b": {
+    "id": 216603,
+    "name": "İrfan Can Kahveci"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-09-14": {
+   "a": {
+    "id": 1419,
+    "name": "Rigobert Song"
+   },
+   "b": {
+    "id": 369316,
+    "name": "Ferdi Kadıoğlu"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-09-15": {
+   "a": {
+    "id": 7026,
+    "name": "Abdelzaher El Saka"
+   },
+   "b": {
+    "id": 10134,
+    "name": "Celaleddin Koçak"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-09-16": {
+   "a": {
+    "id": 117586,
+    "name": "Ömer Bayram"
+   },
+   "b": {
+    "id": 6888,
+    "name": "Daniel Pancu"
    },
    "route": [
     {
      "id": 7444,
      "name": "Bilal Kısa"
+    },
+    {
+     "id": 7423,
+     "name": "Ömer Erdoğan"
     }
    ]
   },
-  "2027-06-21": {
+  "2027-09-17": {
    "a": {
-    "id": 7421,
-    "name": "Mehmet Aurélio"
+    "id": 21488,
+    "name": "Tita"
    },
    "b": {
-    "id": 21522,
-    "name": "Mustafa Sarp"
+    "id": 2587,
+    "name": "Elyasa Süme"
    },
    "route": [
     {
-     "id": 7041,
-     "name": "Servet Çetin"
+     "id": 7152,
+     "name": "Yalçın Ayhan"
     }
    ]
   },
-  "2027-06-22": {
+  "2027-09-18": {
+   "a": {
+    "id": 6871,
+    "name": "Gökdeniz Karadeniz"
+   },
+   "b": {
+    "id": 55605,
+    "name": "Hasan Ali Kaldırım"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    }
+   ]
+  },
+  "2027-09-19": {
+   "a": {
+    "id": 6910,
+    "name": "Hasan Üçüncü"
+   },
+   "b": {
+    "id": 29411,
+    "name": "Ergün Teber"
+   },
+   "route": [
+    {
+     "id": 28283,
+     "name": "Emrah Eren"
+    }
+   ]
+  },
+  "2027-09-20": {
+   "a": {
+    "id": 60709,
+    "name": "Semih Kaya"
+   },
+   "b": {
+    "id": 46658,
+    "name": "Bogdan Stancu"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-09-21": {
+   "a": {
+    "id": 6866,
+    "name": "Cihan Haspolatlı"
+   },
+   "b": {
+    "id": 10471,
+    "name": "Luiz Gustavo"
+   },
+   "route": [
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
+  "2027-09-22": {
    "a": {
     "id": 149829,
     "name": "Miha Zajc"
@@ -3529,394 +5161,66 @@
     }
    ]
   },
-  "2027-06-23": {
+  "2027-09-23": {
    "a": {
-    "id": 13937,
-    "name": "Stjepan Tomas"
+    "id": 5782,
+    "name": "Emre Belözoğlu"
    },
    "b": {
-    "id": 3216,
-    "name": "Milan Baros"
+    "id": 541537,
+    "name": "Barış Alper Yılmaz"
    },
    "route": [
     {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-06-24": {
-   "a": {
-    "id": 7196,
-    "name": "Souleymanou Hamidou"
-   },
-   "b": {
-    "id": 441170,
-    "name": "Valentin Rosier"
-   },
-   "route": [
-    {
-     "id": 7034,
-     "name": "Yusuf Şimşek"
+     "id": 44996,
+     "name": "Serdar Aziz"
     },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-06-25": {
-   "a": {
-    "id": 6876,
-    "name": "Ayhan Akman"
-   },
-   "b": {
-    "id": 76386,
-    "name": "Mustapha Yatabaré"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    },
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    }
-   ]
-  },
-  "2027-06-26": {
-   "a": {
-    "id": 7175,
-    "name": "Faruk Bayar"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-06-27": {
-   "a": {
-    "id": 23674,
-    "name": "Erkan Zengin"
-   },
-   "b": {
-    "id": 37934,
-    "name": "Hugo Rodallega"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-06-28": {
-   "a": {
-    "id": 10143,
-    "name": "Umut Bulut"
-   },
-   "b": {
-    "id": 26936,
-    "name": "Tomas Sivok"
-   },
-   "route": [
-    {
-     "id": 7444,
-     "name": "Bilal Kısa"
-    }
-   ]
-  },
-  "2027-06-29": {
-   "a": {
-    "id": 7184,
-    "name": "Okan Öztürk"
-   },
-   "b": {
-    "id": 58602,
-    "name": "Mustafa Pektemek"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-06-30": {
-   "a": {
-    "id": 240497,
-    "name": "Moryké Fofana"
-   },
-   "b": {
-    "id": 6926,
-    "name": "Michael Petkovic"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-07-01": {
-   "a": {
-    "id": 112062,
-    "name": "Júnior Caiçara"
-   },
-   "b": {
-    "id": 33793,
-    "name": "Gökhan Gönül"
-   },
-   "route": [
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    }
-   ]
-  },
-  "2027-07-02": {
-   "a": {
-    "id": 7044,
-    "name": "İlyas Kahraman"
-   },
-   "b": {
-    "id": 55839,
-    "name": "Giray Kaçar"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    },
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    }
-   ]
-  },
-  "2027-07-03": {
-   "a": {
-    "id": 318077,
-    "name": "Lucas Torreira"
-   },
-   "b": {
-    "id": 117586,
-    "name": "Ömer Bayram"
-   },
-   "route": [
     {
      "id": 58088,
      "name": "Fernando Muslera"
     }
    ]
   },
-  "2027-07-04": {
+  "2027-09-24": {
    "a": {
-    "id": 137616,
-    "name": "Okay Yokuşlu"
+    "id": 110695,
+    "name": "Ömer Ali Şahiner"
    },
    "b": {
-    "id": 6963,
-    "name": "Ayman Abdelaziz"
+    "id": 337800,
+    "name": "Gedson Fernandes"
    },
    "route": [
     {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 6866,
-     "name": "Cihan Haspolatlı"
+     "id": 51894,
+     "name": "Mert Günok"
     }
    ]
   },
-  "2027-07-05": {
+  "2027-09-25": {
    "a": {
-    "id": 32844,
-    "name": "Barış Özbek"
+    "id": 2903,
+    "name": "Serhat Akın"
    },
    "b": {
-    "id": 35026,
-    "name": "Selçuk İnan"
+    "id": 6885,
+    "name": "Tayfun Cora"
    },
    "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-07-06": {
-   "a": {
-    "id": 58088,
-    "name": "Fernando Muslera"
-   },
-   "b": {
-    "id": 45004,
-    "name": "Özer Hurmacı"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    }
-   ]
-  },
-  "2027-07-07": {
-   "a": {
-    "id": 35275,
-    "name": "Serdar Kurtuluş"
-   },
-   "b": {
-    "id": 16135,
-    "name": "Ryan Babel"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-07-08": {
-   "a": {
-    "id": 45624,
-    "name": "Aurélien Chedjou"
-   },
-   "b": {
-    "id": 6949,
-    "name": "Necati Ateş"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-07-09": {
-   "a": {
-    "id": 7397,
-    "name": "Özden Öngün"
-   },
-   "b": {
-    "id": 7345,
-    "name": "Serkan Balcı"
-   },
-   "route": [
-    {
-     "id": 7026,
-     "name": "Abdelzaher El Saka"
-    }
-   ]
-  },
-  "2027-07-10": {
-   "a": {
-    "id": 7264,
-    "name": "İbrahim Toraman"
-   },
-   "b": {
-    "id": 17386,
-    "name": "Hürriyet Gücer"
-   },
-   "route": [
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-07-11": {
-   "a": {
-    "id": 7391,
-    "name": "Tayfun Türkmen"
-   },
-   "b": {
-    "id": 4010,
-    "name": "Dirk Kuyt"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    }
-   ]
-  },
-  "2027-07-12": {
-   "a": {
-    "id": 7265,
-    "name": "İlhan Özbay"
-   },
-   "b": {
-    "id": 6866,
-    "name": "Cihan Haspolatlı"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-07-13": {
-   "a": {
-    "id": 55382,
-    "name": "Cristian"
-   },
-   "b": {
-    "id": 73741,
-    "name": "Souza"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-07-14": {
-   "a": {
-    "id": 2148,
-    "name": "Erdal Kilicaslan"
-   },
-   "b": {
-    "id": 6800,
-    "name": "Deivid"
-   },
-   "route": [
-    {
-     "id": 7048,
-     "name": "Veysel Cihan"
-    },
     {
      "id": 7345,
      "name": "Serkan Balcı"
     }
    ]
   },
-  "2027-07-15": {
+  "2027-09-26": {
    "a": {
-    "id": 157588,
-    "name": "Ahmet İlhan Özek"
+    "id": 208848,
+    "name": "Emre Kılınç"
    },
    "b": {
-    "id": 216603,
-    "name": "İrfan Can Kahveci"
+    "id": 177031,
+    "name": "Emrah Başsan"
    },
    "route": [
     {
@@ -3925,330 +5229,42 @@
     }
    ]
   },
-  "2027-07-16": {
+  "2027-09-27": {
    "a": {
-    "id": 28992,
-    "name": "Eren Aydın"
+    "id": 35026,
+    "name": "Selçuk İnan"
    },
    "b": {
-    "id": 10134,
-    "name": "Celaleddin Koçak"
+    "id": 17386,
+    "name": "Hürriyet Gücer"
    },
    "route": [
     {
-     "id": 7423,
-     "name": "Ömer Erdoğan"
+     "id": 6949,
+     "name": "Necati Ateş"
     }
    ]
   },
-  "2027-07-17": {
+  "2027-09-28": {
    "a": {
-    "id": 37839,
-    "name": "Ferhat Öztorun"
+    "id": 59333,
+    "name": "Diego Ângelo"
    },
    "b": {
-    "id": 6897,
-    "name": "Hüseyin Çimşir"
+    "id": 85127,
+    "name": "Hakan Arslan"
    },
    "route": [
     {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 88374,
+     "name": "Veysel Sarı"
     }
    ]
   },
-  "2027-07-18": {
+  "2027-09-29": {
    "a": {
-    "id": 7375,
-    "name": "Erman Özgür"
-   },
-   "b": {
-    "id": 2903,
-    "name": "Serhat Akın"
-   },
-   "route": [
-    {
-     "id": 7048,
-     "name": "Veysel Cihan"
-    }
-   ]
-  },
-  "2027-07-19": {
-   "a": {
-    "id": 6994,
-    "name": "Adem Koçak"
-   },
-   "b": {
-    "id": 10126,
-    "name": "Zdravko Lazarov"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-07-20": {
-   "a": {
-    "id": 175988,
-    "name": "Anthony Nwakaeme"
-   },
-   "b": {
-    "id": 6873,
-    "name": "Sinan Kaloğlu"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 6866,
-     "name": "Cihan Haspolatlı"
-    }
-   ]
-  },
-  "2027-07-21": {
-   "a": {
-    "id": 7050,
-    "name": "Ümit Bozkurt"
-   },
-   "b": {
-    "id": 7035,
-    "name": "Ersen Martin"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-07-22": {
-   "a": {
-    "id": 7088,
-    "name": "Hakan Bayraktar"
-   },
-   "b": {
-    "id": 291739,
-    "name": "Milot Rashica"
-   },
-   "route": [
-    {
-     "id": 15821,
-     "name": "Mert Nobre"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-07-23": {
-   "a": {
-    "id": 249952,
-    "name": "Berkay Özcan"
-   },
-   "b": {
-    "id": 7189,
-    "name": "Koray Avcı"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-07-24": {
-   "a": {
-    "id": 215592,
-    "name": "Haris Hajradinovic"
-   },
-   "b": {
-    "id": 6871,
-    "name": "Gökdeniz Karadeniz"
-   },
-   "route": [
-    {
-     "id": 91945,
-     "name": "Ertuğrul Taşkıran"
-    },
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-07-25": {
-   "a": {
-    "id": 236471,
-    "name": "Ozan Tufan"
-   },
-   "b": {
-    "id": 241902,
-    "name": "Berkan Emir"
-   },
-   "route": [
-    {
-     "id": 216662,
-     "name": "Deniz Türüç"
-    }
-   ]
-  },
-  "2027-07-26": {
-   "a": {
-    "id": 320748,
-    "name": "Sebastian Szymański"
-   },
-   "b": {
-    "id": 263380,
-    "name": "Attila Szalai"
-   },
-   "route": [
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-07-27": {
-   "a": {
-    "id": 26014,
-    "name": "Emre Güngör"
-   },
-   "b": {
-    "id": 119031,
-    "name": "Kaan Ayhan"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-07-28": {
-   "a": {
-    "id": 6904,
-    "name": "Sergen Yalçın"
-   },
-   "b": {
-    "id": 56747,
-    "name": "Onur Kıvrak"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-07-29": {
-   "a": {
-    "id": 20137,
-    "name": "José Sosa"
-   },
-   "b": {
-    "id": 7277,
-    "name": "Fabio Luciano"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    },
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
-  "2027-07-30": {
-   "a": {
-    "id": 70131,
-    "name": "Ondrej Celustka"
-   },
-   "b": {
-    "id": 7319,
-    "name": "Egemen Korkmaz"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-07-31": {
-   "a": {
-    "id": 137582,
-    "name": "Martin Linnes"
-   },
-   "b": {
-    "id": 7043,
-    "name": "Semih Şentürk"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-08-01": {
-   "a": {
-    "id": 35530,
-    "name": "Murat Yıldırım"
-   },
-   "b": {
-    "id": 73480,
-    "name": "Aatif Chahechouhe"
-   },
-   "route": [
-    {
-     "id": 85127,
-     "name": "Hakan Arslan"
-    }
-   ]
-  },
-  "2027-08-02": {
-   "a": {
-    "id": 88374,
-    "name": "Veysel Sarı"
-   },
-   "b": {
-    "id": 7025,
-    "name": "Selçuk Şahin"
-   },
-   "route": [
-    {
-     "id": 7041,
-     "name": "Servet Çetin"
-    }
-   ]
-  },
-  "2027-08-03": {
-   "a": {
-    "id": 7423,
-    "name": "Ömer Erdoğan"
+    "id": 44402,
+    "name": "Mehmet Topal"
    },
    "b": {
     "id": 199953,
@@ -4256,35 +5272,19 @@
    },
    "route": [
     {
-     "id": 6949,
-     "name": "Necati Ateş"
+     "id": 109217,
+     "name": "Edin Visca"
     },
     {
-     "id": 110686,
-     "name": "Kamil Ahmet Çörekçi"
+     "id": 292199,
+     "name": "Uğurcan Çakır"
     }
    ]
   },
-  "2027-08-04": {
+  "2027-09-30": {
    "a": {
-    "id": 6966,
-    "name": "Tolga Seyhan"
-   },
-   "b": {
-    "id": 7394,
-    "name": "Gökhan Ünal"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-08-05": {
-   "a": {
-    "id": 7188,
-    "name": "Şener Aşkaroğlu"
+    "id": 6936,
+    "name": "Samuel Johnson"
    },
    "b": {
     "id": 1294,
@@ -4292,1131 +5292,131 @@
    },
    "route": [
     {
-     "id": 7052,
-     "name": "Adnan Güngör"
-    }
-   ]
-  },
-  "2027-08-06": {
-   "a": {
-    "id": 1419,
-    "name": "Rigobert Song"
-   },
-   "b": {
-    "id": 56386,
-    "name": "Volkan Şen"
-   },
-   "route": [
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-08-07": {
-   "a": {
-    "id": 7079,
-    "name": "Volkan Demirel"
-   },
-   "b": {
-    "id": 77710,
-    "name": "Necip Uysal"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-08-08": {
-   "a": {
-    "id": 91948,
-    "name": "Barış Yardımcı"
-   },
-   "b": {
-    "id": 38414,
-    "name": "Ryan Donk"
-   },
-   "route": [
-    {
-     "id": 191391,
-     "name": "Yusuf Erdoğan"
-    }
-   ]
-  },
-  "2027-08-09": {
-   "a": {
-    "id": 291758,
-    "name": "Ahmet Oğuz"
-   },
-   "b": {
-    "id": 6885,
-    "name": "Tayfun Cora"
-   },
-   "route": [
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-08-10": {
-   "a": {
-    "id": 38195,
-    "name": "Kenan Özer"
-   },
-   "b": {
-    "id": 6860,
-    "name": "Orhan Ak"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-08-11": {
-   "a": {
-    "id": 7195,
-    "name": "Can Cumhur Bozacı"
-   },
-   "b": {
-    "id": 6113,
-    "name": "Okan Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7423,
-     "name": "Ömer Erdoğan"
-    }
-   ]
-  },
-  "2027-08-12": {
-   "a": {
-    "id": 7209,
-    "name": "Burhan Saatçioğlu"
-   },
-   "b": {
-    "id": 54148,
-    "name": "Adem Büyük"
-   },
-   "route": [
-    {
-     "id": 6897,
-     "name": "Hüseyin Çimşir"
-    },
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-08-13": {
-   "a": {
-    "id": 159908,
-    "name": "Aytaç Kara"
-   },
-   "b": {
-    "id": 8886,
-    "name": "Matías Delgado"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-08-14": {
-   "a": {
-    "id": 98536,
-    "name": "Adis Jahovic"
-   },
-   "b": {
-    "id": 6862,
-    "name": "Óscar Córdoba"
-   },
-   "route": [
-    {
      "id": 18547,
      "name": "Ali Turan"
-    },
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-08-15": {
-   "a": {
-    "id": 37944,
-    "name": "Bobô"
-   },
-   "b": {
-    "id": 36200,
-    "name": "Olcay Şahan"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-08-16": {
-   "a": {
-    "id": 6878,
-    "name": "Ahmed Hassan"
-   },
-   "b": {
-    "id": 46083,
-    "name": "Domagoj Vida"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-08-17": {
-   "a": {
-    "id": 7086,
-    "name": "İsmet Taşdemir"
-   },
-   "b": {
-    "id": 6912,
-    "name": "Erdinç Yavuz"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-08-18": {
-   "a": {
-    "id": 33794,
-    "name": "Erhan Güven"
-   },
-   "b": {
-    "id": 10471,
-    "name": "Luiz Gustavo"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-08-19": {
-   "a": {
-    "id": 48119,
-    "name": "Danijel Aleksic"
-   },
-   "b": {
-    "id": 74641,
-    "name": "İsmail Köybaşı"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-08-20": {
-   "a": {
-    "id": 7346,
-    "name": "Uğur Boral"
-   },
-   "b": {
-    "id": 3059,
-    "name": "Ekrem Dag"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-08-21": {
-   "a": {
-    "id": 18547,
-    "name": "Ali Turan"
-   },
-   "b": {
-    "id": 182923,
-    "name": "Stefano Denswil"
-   },
-   "route": [
-    {
-     "id": 110695,
-     "name": "Ömer Ali Şahiner"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-08-22": {
-   "a": {
-    "id": 7054,
-    "name": "Ali Tandoğan"
-   },
-   "b": {
-    "id": 6936,
-    "name": "Samuel Johnson"
-   },
-   "route": [
-    {
-     "id": 7249,
-     "name": "Ömer Çatkıç"
-    }
-   ]
-  },
-  "2027-08-23": {
-   "a": {
-    "id": 6879,
-    "name": "Tümer Metin"
-   },
-   "b": {
-    "id": 7065,
-    "name": "Giani Kiriță"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-08-24": {
-   "a": {
-    "id": 6933,
-    "name": "Ümit Özat"
-   },
-   "b": {
-    "id": 5782,
-    "name": "Emre Belözoğlu"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
-  "2027-08-25": {
-   "a": {
-    "id": 7034,
-    "name": "Yusuf Şimşek"
-   },
-   "b": {
-    "id": 13217,
-    "name": "João Pereira"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    },
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    }
-   ]
-  },
-  "2027-08-26": {
-   "a": {
-    "id": 85291,
-    "name": "Soner Aydoğdu"
-   },
-   "b": {
-    "id": 341429,
-    "name": "Davinson Sánchez"
-   },
-   "route": [
-    {
-     "id": 7444,
-     "name": "Bilal Kısa"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-08-27": {
-   "a": {
-    "id": 149829,
-    "name": "Miha Zajc"
-   },
-   "b": {
-    "id": 109217,
-    "name": "Edin Visca"
-   },
-   "route": [
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    }
-   ]
-  },
-  "2027-08-28": {
-   "a": {
-    "id": 16058,
-    "name": "Serkan Kırıntılı"
-   },
-   "b": {
-    "id": 3270,
-    "name": "Joseph Yobo"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    },
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    }
-   ]
-  },
-  "2027-08-29": {
-   "a": {
-    "id": 10135,
-    "name": "Pini Balili"
-   },
-   "b": {
-    "id": 292199,
-    "name": "Uğurcan Çakır"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-08-30": {
-   "a": {
-    "id": 152733,
-    "name": "Onur Bulut"
-   },
-   "b": {
-    "id": 6924,
-    "name": "Fatih Tekke"
-   },
-   "route": [
-    {
-     "id": 37091,
-     "name": "İlhan Parlak"
-    },
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-08-31": {
-   "a": {
-    "id": 31867,
-    "name": "Yasin Öztekin"
-   },
-   "b": {
-    "id": 2587,
-    "name": "Elyasa Süme"
-   },
-   "route": [
-    {
-     "id": 44608,
-     "name": "Cem Can"
-    }
-   ]
-  },
-  "2027-09-01": {
-   "a": {
-    "id": 13492,
-    "name": "Önder Turacı"
-   },
-   "b": {
-    "id": 354173,
-    "name": "Adil Demirbağ"
-   },
-   "route": [
-    {
-     "id": 55605,
-     "name": "Hasan Ali Kaldırım"
-    },
-    {
-     "id": 110695,
-     "name": "Ömer Ali Şahiner"
-    }
-   ]
-  },
-  "2027-09-02": {
-   "a": {
-    "id": 10143,
-    "name": "Umut Bulut"
-   },
-   "b": {
-    "id": 613725,
-    "name": "İsmail Yüksek"
-   },
-   "route": [
-    {
-     "id": 216662,
-     "name": "Deniz Türüç"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-09-03": {
-   "a": {
-    "id": 8548,
-    "name": "Kerim Zengin"
-   },
-   "b": {
-    "id": 16589,
-    "name": "Pierre Webó"
-   },
-   "route": [
-    {
-     "id": 54177,
-     "name": "Mahmut Tekdemir"
-    }
-   ]
-  },
-  "2027-09-04": {
-   "a": {
-    "id": 7237,
-    "name": "Sabri Sarıoğlu"
-   },
-   "b": {
-    "id": 517376,
-    "name": "Yusuf Sarı"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-09-05": {
-   "a": {
-    "id": 7249,
-    "name": "Ömer Çatkıç"
-   },
-   "b": {
-    "id": 469787,
-    "name": "Berkan Kutlu"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-09-06": {
-   "a": {
-    "id": 110686,
-    "name": "Kamil Ahmet Çörekçi"
-   },
-   "b": {
-    "id": 191614,
-    "name": "Fred"
-   },
-   "route": [
-    {
-     "id": 17386,
-     "name": "Hürriyet Gücer"
-    },
-    {
-     "id": 45671,
-     "name": "Cenk Tosun"
-    }
-   ]
-  },
-  "2027-09-07": {
-   "a": {
-    "id": 6917,
-    "name": "İbrahim Yattara"
-   },
-   "b": {
-    "id": 45340,
-    "name": "Alexandru Epureanu"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    },
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    }
-   ]
-  },
-  "2027-09-08": {
-   "a": {
-    "id": 16135,
-    "name": "Ryan Babel"
-   },
-   "b": {
-    "id": 6888,
-    "name": "Daniel Pancu"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 7249,
-     "name": "Ömer Çatkıç"
-    }
-   ]
-  },
-  "2027-09-09": {
-   "a": {
-    "id": 37722,
-    "name": "Aykut Demir"
-   },
-   "b": {
-    "id": 7345,
-    "name": "Serkan Balcı"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-09-10": {
-   "a": {
-    "id": 117586,
-    "name": "Ömer Bayram"
-   },
-   "b": {
-    "id": 44977,
-    "name": "Uğur Demirok"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-09-11": {
-   "a": {
-    "id": 306462,
-    "name": "Mert Hakan Yandaş"
-   },
-   "b": {
-    "id": 28283,
-    "name": "Emrah Eren"
-   },
-   "route": [
-    {
-     "id": 85127,
-     "name": "Hakan Arslan"
-    },
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-09-12": {
-   "a": {
-    "id": 7444,
-    "name": "Bilal Kısa"
-   },
-   "b": {
-    "id": 6910,
-    "name": "Hasan Üçüncü"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-09-13": {
-   "a": {
-    "id": 204176,
-    "name": "Taylan Antalyalı"
-   },
-   "b": {
-    "id": 98512,
-    "name": "Serdar Gürler"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-09-14": {
-   "a": {
-    "id": 569777,
-    "name": "Alassane Ndao"
-   },
-   "b": {
-    "id": 6863,
-    "name": "Ahmet Dursun"
-   },
-   "route": [
-    {
-     "id": 17465,
-     "name": "Hakan Özmert"
-    },
-    {
-     "id": 7048,
-     "name": "Veysel Cihan"
-    }
-   ]
-  },
-  "2027-09-15": {
-   "a": {
-    "id": 37216,
-    "name": "Ceyhun Gülselam"
-   },
-   "b": {
-    "id": 46658,
-    "name": "Bogdan Stancu"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-09-16": {
-   "a": {
-    "id": 8049,
-    "name": "Zafer Demir"
-   },
-   "b": {
-    "id": 16101,
-    "name": "Atiba Hutchinson"
-   },
-   "route": [
-    {
-     "id": 7026,
-     "name": "Abdelzaher El Saka"
-    },
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    }
-   ]
-  },
-  "2027-09-17": {
-   "a": {
-    "id": 7063,
-    "name": "Serhat Gülpınar"
-   },
-   "b": {
-    "id": 7388,
-    "name": "Zafer Biryol"
-   },
-   "route": [
-    {
-     "id": 7041,
-     "name": "Servet Çetin"
-    }
-   ]
-  },
-  "2027-09-18": {
-   "a": {
-    "id": 2903,
-    "name": "Serhat Akın"
-   },
-   "b": {
-    "id": 77966,
-    "name": "Oğuzhan Özyakup"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-09-19": {
-   "a": {
-    "id": 6866,
-    "name": "Cihan Haspolatlı"
-   },
-   "b": {
-    "id": 933,
-    "name": "Uğur İnceman"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
-    }
-   ]
-  },
-  "2027-09-20": {
-   "a": {
-    "id": 21369,
-    "name": "Arda Turan"
-   },
-   "b": {
-    "id": 8491,
-    "name": "Olcan Adın"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-09-21": {
-   "a": {
-    "id": 441170,
-    "name": "Valentin Rosier"
-   },
-   "b": {
-    "id": 45004,
-    "name": "Özer Hurmacı"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    },
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-09-22": {
-   "a": {
-    "id": 29494,
-    "name": "Hakan Balta"
-   },
-   "b": {
-    "id": 3413,
-    "name": "Rodrigo Tello"
-   },
-   "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    }
-   ]
-  },
-  "2027-09-23": {
-   "a": {
-    "id": 136834,
-    "name": "Aziz Behich"
-   },
-   "b": {
-    "id": 6102,
-    "name": "Hasan Şaş"
-   },
-   "route": [
-    {
-     "id": 7444,
-     "name": "Bilal Kısa"
-    },
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-09-24": {
-   "a": {
-    "id": 53556,
-    "name": "Erman Kılıç"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-09-25": {
-   "a": {
-    "id": 1081,
-    "name": "Souleymane Youla"
-   },
-   "b": {
-    "id": 44608,
-    "name": "Cem Can"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-09-26": {
-   "a": {
-    "id": 52006,
-    "name": "Onur Ayık"
-   },
-   "b": {
-    "id": 191391,
-    "name": "Yusuf Erdoğan"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-09-27": {
-   "a": {
-    "id": 21370,
-    "name": "Uğur Uçar"
-   },
-   "b": {
-    "id": 73741,
-    "name": "Souza"
-   },
-   "route": [
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-09-28": {
-   "a": {
-    "id": 248271,
-    "name": "Umut Nayir"
-   },
-   "b": {
-    "id": 58602,
-    "name": "Mustafa Pektemek"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-09-29": {
-   "a": {
-    "id": 7139,
-    "name": "Musa Aydın"
-   },
-   "b": {
-    "id": 82130,
-    "name": "Gökhan Töre"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    },
-    {
-     "id": 58602,
-     "name": "Mustafa Pektemek"
-    }
-   ]
-  },
-  "2027-09-30": {
-   "a": {
-    "id": 6911,
-    "name": "Gökhan Zan"
-   },
-   "b": {
-    "id": 3378,
-    "name": "Ümit Karan"
-   },
-   "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
     }
    ]
   },
   "2027-10-01": {
    "a": {
-    "id": 6963,
-    "name": "Ayman Abdelaziz"
+    "id": 7079,
+    "name": "Volkan Demirel"
    },
    "b": {
-    "id": 439022,
-    "name": "Marcão"
+    "id": 4673,
+    "name": "Wesley Sneijder"
    },
    "route": [
     {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 7345,
+     "name": "Serkan Balcı"
     },
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
   "2027-10-02": {
    "a": {
-    "id": 56518,
-    "name": "Sefa Yılmaz"
+    "id": 6915,
+    "name": "Mehmet Yılmaz"
    },
    "b": {
-    "id": 320748,
-    "name": "Sebastian Szymański"
+    "id": 139503,
+    "name": "Enner Valencia"
    },
    "route": [
     {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
+     "id": 21480,
+     "name": "Wederson"
     },
     {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
+     "id": 33793,
+     "name": "Gökhan Gönül"
     }
    ]
   },
   "2027-10-03": {
    "a": {
-    "id": 7375,
-    "name": "Erman Özgür"
+    "id": 68863,
+    "name": "Mauro Icardi"
    },
    "b": {
-    "id": 51894,
-    "name": "Mert Günok"
+    "id": 40500,
+    "name": "Gustavo Colman"
    },
    "route": [
     {
-     "id": 8691,
-     "name": "Sedat Ağçay"
+     "id": 58088,
+     "name": "Fernando Muslera"
     },
     {
-     "id": 109217,
-     "name": "Edin Visca"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
   "2027-10-04": {
    "a": {
-    "id": 184440,
-    "name": "Tayfur Bingöl"
+    "id": 56747,
+    "name": "Onur Kıvrak"
    },
    "b": {
-    "id": 483063,
-    "name": "Berat Özdemir"
+    "id": 7444,
+    "name": "Bilal Kısa"
    },
    "route": [
     {
-     "id": 98512,
-     "name": "Serdar Gürler"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
   "2027-10-05": {
    "a": {
-    "id": 58816,
-    "name": "Koray Arslan"
+    "id": 45671,
+    "name": "Cenk Tosun"
    },
    "b": {
-    "id": 422951,
-    "name": "Victor Nelsson"
+    "id": 6100,
+    "name": "Faryd Mondragón"
    },
    "route": [
     {
-     "id": 34987,
-     "name": "Burak Yılmaz"
+     "id": 39333,
+     "name": "Caner Erkin"
     },
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
     }
    ]
   },
   "2027-10-06": {
    "a": {
-    "id": 396908,
-    "name": "Yunus Akgün"
+    "id": 52281,
+    "name": "Güray Vural"
    },
    "b": {
-    "id": 159079,
-    "name": "Ertaç Özbir"
+    "id": 37216,
+    "name": "Ceyhun Gülselam"
    },
    "route": [
     {
-     "id": 278654,
-     "name": "Emre Akbaba"
+     "id": 10143,
+     "name": "Umut Bulut"
     }
    ]
   },
   "2027-10-07": {
    "a": {
-    "id": 45671,
-    "name": "Cenk Tosun"
+    "id": 215679,
+    "name": "Georges-Kevin N'Koudou"
    },
    "b": {
-    "id": 16791,
-    "name": "Manuel Fernandes"
+    "id": 291739,
+    "name": "Milot Rashica"
    },
    "route": [
     {
@@ -5427,89 +5427,89 @@
   },
   "2027-10-08": {
    "a": {
-    "id": 136610,
-    "name": "Papy Djilobodji"
+    "id": 6113,
+    "name": "Okan Yılmaz"
    },
    "b": {
-    "id": 6897,
-    "name": "Hüseyin Çimşir"
+    "id": 3413,
+    "name": "Rodrigo Tello"
    },
    "route": [
     {
-     "id": 52281,
-     "name": "Güray Vural"
+     "id": 7194,
+     "name": "Murat Erdoğan"
     },
     {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 6949,
+     "name": "Necati Ateş"
     }
    ]
   },
   "2027-10-09": {
    "a": {
-    "id": 13937,
-    "name": "Stjepan Tomas"
+    "id": 422951,
+    "name": "Victor Nelsson"
    },
    "b": {
-    "id": 32844,
-    "name": "Barış Özbek"
+    "id": 38414,
+    "name": "Ryan Donk"
    },
    "route": [
-    {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
-    }
-   ]
-  },
-  "2027-10-10": {
-   "a": {
-    "id": 39247,
-    "name": "Tunay Torun"
-   },
-   "b": {
-    "id": 318077,
-    "name": "Lucas Torreira"
-   },
-   "route": [
-    {
-     "id": 54148,
-     "name": "Adem Büyük"
-    },
     {
      "id": 58088,
      "name": "Fernando Muslera"
     }
    ]
   },
-  "2027-10-11": {
+  "2027-10-10": {
    "a": {
-    "id": 7079,
-    "name": "Volkan Demirel"
+    "id": 21245,
+    "name": "Filip Holosko"
    },
    "b": {
-    "id": 7264,
-    "name": "İbrahim Toraman"
+    "id": 157993,
+    "name": "Caner Osmanpaşa"
    },
    "route": [
     {
-     "id": 15821,
-     "name": "Mert Nobre"
+     "id": 54177,
+     "name": "Mahmut Tekdemir"
+    },
+    {
+     "id": 85291,
+     "name": "Soner Aydoğdu"
+    }
+   ]
+  },
+  "2027-10-11": {
+   "a": {
+    "id": 21369,
+    "name": "Arda Turan"
+   },
+   "b": {
+    "id": 10143,
+    "name": "Umut Bulut"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
     }
    ]
   },
   "2027-10-12": {
    "a": {
-    "id": 7009,
-    "name": "Sertan Eser"
+    "id": 7319,
+    "name": "Egemen Korkmaz"
    },
    "b": {
-    "id": 382528,
-    "name": "Kerem Aktürkoğlu"
+    "id": 56416,
+    "name": "Dries Mertens"
    },
    "route": [
     {
-     "id": 6949,
-     "name": "Necati Ateş"
+     "id": 10143,
+     "name": "Umut Bulut"
     },
     {
      "id": 58088,
@@ -5535,84 +5535,64 @@
   },
   "2027-10-14": {
    "a": {
-    "id": 259943,
-    "name": "Isaac Sackey"
+    "id": 6102,
+    "name": "Hasan Şaş"
    },
    "b": {
-    "id": 162571,
-    "name": "Anastasios Bakasetas"
+    "id": 39333,
+    "name": "Caner Erkin"
    },
    "route": [
-    {
-     "id": 50655,
-     "name": "Efecan Karaca"
-    }
-   ]
-  },
-  "2027-10-15": {
-   "a": {
-    "id": 85127,
-    "name": "Hakan Arslan"
-   },
-   "b": {
-    "id": 147487,
-    "name": "Vincent Aboubakar"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-10-16": {
-   "a": {
-    "id": 7442,
-    "name": "Fahri Tatan"
-   },
-   "b": {
-    "id": 6949,
-    "name": "Necati Ateş"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-10-17": {
-   "a": {
-    "id": 172163,
-    "name": "Uğur Çiftçi"
-   },
-   "b": {
-    "id": 8052,
-    "name": "Ergün Penbe"
-   },
-   "route": [
-    {
-     "id": 7025,
-     "name": "Selçuk Şahin"
-    },
     {
      "id": 7237,
      "name": "Sabri Sarıoğlu"
     }
    ]
   },
-  "2027-10-18": {
+  "2027-10-15": {
    "a": {
-    "id": 60709,
-    "name": "Semih Kaya"
+    "id": 7174,
+    "name": "Mehmet Yozgatlı"
    },
    "b": {
-    "id": 7049,
-    "name": "İsmail Güldüren"
+    "id": 271966,
+    "name": "Mbaye Diagne"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-10-16": {
+   "a": {
+    "id": 170644,
+    "name": "Ziya Erdal"
+   },
+   "b": {
+    "id": 34161,
+    "name": "Hakan Aslantaş"
+   },
+   "route": [
+    {
+     "id": 7153,
+     "name": "Mehmet Nas"
+    }
+   ]
+  },
+  "2027-10-17": {
+   "a": {
+    "id": 7394,
+    "name": "Gökhan Ünal"
+   },
+   "b": {
+    "id": 318077,
+    "name": "Lucas Torreira"
    },
    "route": [
     {
@@ -5620,19 +5600,91 @@
      "name": "Umut Bulut"
     },
     {
-     "id": 7345,
-     "name": "Serkan Balcı"
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-10-18": {
+   "a": {
+    "id": 37091,
+    "name": "İlhan Parlak"
+   },
+   "b": {
+    "id": 6863,
+    "name": "Ahmet Dursun"
+   },
+   "route": [
+    {
+     "id": 8691,
+     "name": "Sedat Ağçay"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
     }
    ]
   },
   "2027-10-19": {
    "a": {
-    "id": 7287,
-    "name": "Erdal Güneş"
+    "id": 58602,
+    "name": "Mustafa Pektemek"
    },
    "b": {
-    "id": 7189,
-    "name": "Koray Avcı"
+    "id": 15821,
+    "name": "Mert Nobre"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-10-20": {
+   "a": {
+    "id": 7237,
+    "name": "Sabri Sarıoğlu"
+   },
+   "b": {
+    "id": 191614,
+    "name": "Fred"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-10-21": {
+   "a": {
+    "id": 271495,
+    "name": "Abdülkadir Ömür"
+   },
+   "b": {
+    "id": 236471,
+    "name": "Ozan Tufan"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-10-22": {
+   "a": {
+    "id": 6949,
+    "name": "Necati Ateş"
+   },
+   "b": {
+    "id": 6905,
+    "name": "Ahmet Yıldırım"
    },
    "route": [
     {
@@ -5641,46 +5693,82 @@
     }
    ]
   },
-  "2027-10-20": {
+  "2027-10-23": {
    "a": {
-    "id": 262688,
-    "name": "Aminu Umar"
+    "id": 37934,
+    "name": "Hugo Rodallega"
    },
    "b": {
-    "id": 6887,
-    "name": "Ronaldo Guiaro"
+    "id": 483063,
+    "name": "Berat Özdemir"
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 191391,
+     "name": "Yusuf Erdoğan"
+    }
+   ]
+  },
+  "2027-10-24": {
+   "a": {
+    "id": 7346,
+    "name": "Uğur Boral"
+   },
+   "b": {
+    "id": 382528,
+    "name": "Kerem Aktürkoğlu"
+   },
+   "route": [
+    {
+     "id": 85127,
+     "name": "Hakan Arslan"
     },
     {
-     "id": 7048,
-     "name": "Veysel Cihan"
+     "id": 208848,
+     "name": "Emre Kılınç"
     }
    ]
   },
-  "2027-10-21": {
+  "2027-10-25": {
    "a": {
-    "id": 182923,
-    "name": "Stefano Denswil"
+    "id": 6934,
+    "name": "Tuncay Şanlı"
    },
    "b": {
-    "id": 199953,
-    "name": "Caleb Ekuban"
+    "id": 7072,
+    "name": "Mustafa Keçeli"
    },
    "route": [
     {
-     "id": 292199,
-     "name": "Uğurcan Çakır"
+     "id": 7345,
+     "name": "Serkan Balcı"
     }
    ]
   },
-  "2027-10-22": {
+  "2027-10-26": {
    "a": {
-    "id": 54148,
-    "name": "Adem Büyük"
+    "id": 33958,
+    "name": "Burhan Eşer"
+   },
+   "b": {
+    "id": 118022,
+    "name": "Younès Belhanda"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-10-27": {
+   "a": {
+    "id": 6862,
+    "name": "Óscar Córdoba"
    },
    "b": {
     "id": 90959,
@@ -5688,132 +5776,44 @@
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-10-23": {
-   "a": {
-    "id": 21245,
-    "name": "Filip Holosko"
-   },
-   "b": {
-    "id": 7087,
-    "name": "Bülent Ertuğrul"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    }
-   ]
-  },
-  "2027-10-24": {
-   "a": {
-    "id": 216662,
-    "name": "Deniz Türüç"
-   },
-   "b": {
-    "id": 4077,
-    "name": "Rüştü Reçber"
-   },
-   "route": [
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
+     "id": 7264,
+     "name": "İbrahim Toraman"
     },
     {
-     "id": 7345,
-     "name": "Serkan Balcı"
-    }
-   ]
-  },
-  "2027-10-25": {
-   "a": {
-    "id": 6871,
-    "name": "Gökdeniz Karadeniz"
-   },
-   "b": {
-    "id": 7281,
-    "name": "Bülent Bölükbaşı"
-   },
-   "route": [
-    {
-     "id": 10134,
-     "name": "Celaleddin Koçak"
-    }
-   ]
-  },
-  "2027-10-26": {
-   "a": {
-    "id": 56416,
-    "name": "Dries Mertens"
-   },
-   "b": {
-    "id": 76176,
-    "name": "Mustafa Yumlu"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    },
-    {
-     "id": 10143,
-     "name": "Umut Bulut"
-    }
-   ]
-  },
-  "2027-10-27": {
-   "a": {
-    "id": 4873,
-    "name": "Armand Deumi"
-   },
-   "b": {
-    "id": 341019,
-    "name": "Güven Yalçın"
-   },
-   "route": [
-    {
-     "id": 37091,
-     "name": "İlhan Parlak"
-    },
-    {
-     "id": 58602,
-     "name": "Mustafa Pektemek"
+     "id": 6994,
+     "name": "Adem Koçak"
     }
    ]
   },
   "2027-10-28": {
    "a": {
-    "id": 35026,
-    "name": "Selçuk İnan"
+    "id": 46083,
+    "name": "Domagoj Vida"
    },
    "b": {
-    "id": 21480,
-    "name": "Wederson"
+    "id": 74641,
+    "name": "İsmail Köybaşı"
    },
    "route": [
     {
-     "id": 7345,
-     "name": "Serkan Balcı"
+     "id": 77710,
+     "name": "Necip Uysal"
     }
    ]
   },
   "2027-10-29": {
    "a": {
-    "id": 204189,
-    "name": "Okan Kocuk"
+    "id": 33789,
+    "name": "Isaac Promise"
    },
    "b": {
-    "id": 6914,
-    "name": "İbrahim Üzülmez"
+    "id": 13217,
+    "name": "João Pereira"
    },
    "route": [
     {
-     "id": 58088,
-     "name": "Fernando Muslera"
+     "id": 10143,
+     "name": "Umut Bulut"
     },
     {
      "id": 34987,
@@ -5823,8 +5823,76 @@
   },
   "2027-10-30": {
    "a": {
-    "id": 7323,
-    "name": "Metin Akan"
+    "id": 82713,
+    "name": "Abdullah Durak"
+   },
+   "b": {
+    "id": 44996,
+    "name": "Serdar Aziz"
+   },
+   "route": [
+    {
+     "id": 55605,
+     "name": "Hasan Ali Kaldırım"
+    }
+   ]
+  },
+  "2027-10-31": {
+   "a": {
+    "id": 36200,
+    "name": "Olcay Şahan"
+   },
+   "b": {
+    "id": 3377,
+    "name": "Arif Erdem"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-11-01": {
+   "a": {
+    "id": 6994,
+    "name": "Adem Koçak"
+   },
+   "b": {
+    "id": 7035,
+    "name": "Ersen Martin"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-11-02": {
+   "a": {
+    "id": 45624,
+    "name": "Aurélien Chedjou"
+   },
+   "b": {
+    "id": 3216,
+    "name": "Milan Baros"
+   },
+   "route": [
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-11-03": {
+   "a": {
+    "id": 32380,
+    "name": "Kadir Bekmezci"
    },
    "b": {
     "id": 7041,
@@ -5832,24 +5900,308 @@
    },
    "route": [
     {
-     "id": 39333,
-     "name": "Caner Erkin"
+     "id": 59333,
+     "name": "Diego Ângelo"
     }
    ]
   },
-  "2027-10-31": {
+  "2027-11-04": {
    "a": {
-    "id": 7160,
-    "name": "Alioum Saidou"
+    "id": 16101,
+    "name": "Atiba Hutchinson"
    },
    "b": {
-    "id": 343463,
-    "name": "Cyle Larin"
+    "id": 7048,
+    "name": "Veysel Cihan"
    },
    "route": [
     {
+     "id": 77710,
+     "name": "Necip Uysal"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-11-05": {
+   "a": {
+    "id": 469787,
+    "name": "Berkan Kutlu"
+   },
+   "b": {
+    "id": 191391,
+    "name": "Yusuf Erdoğan"
+   },
+   "route": [
+    {
+     "id": 58602,
+     "name": "Mustafa Pektemek"
+    }
+   ]
+  },
+  "2027-11-06": {
+   "a": {
+    "id": 7153,
+    "name": "Mehmet Nas"
+   },
+   "b": {
+    "id": 29494,
+    "name": "Hakan Balta"
+   },
+   "route": [
+    {
+     "id": 7005,
+     "name": "Burak Özsaraç"
+    }
+   ]
+  },
+  "2027-11-07": {
+   "a": {
+    "id": 182923,
+    "name": "Stefano Denswil"
+   },
+   "b": {
+    "id": 110686,
+    "name": "Kamil Ahmet Çörekçi"
+   },
+   "route": [
+    {
+     "id": 292199,
+     "name": "Uğurcan Çakır"
+    }
+   ]
+  },
+  "2027-11-08": {
+   "a": {
+    "id": 7423,
+    "name": "Ömer Erdoğan"
+   },
+   "b": {
+    "id": 1081,
+    "name": "Souleymane Youla"
+   },
+   "route": [
+    {
+     "id": 7249,
+     "name": "Ömer Çatkıç"
+    }
+   ]
+  },
+  "2027-11-09": {
+   "a": {
+    "id": 98131,
+    "name": "Zeki Yavru"
+   },
+   "b": {
+    "id": 6924,
+    "name": "Fatih Tekke"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 6994,
+     "name": "Adem Koçak"
+    }
+   ]
+  },
+  "2027-11-10": {
+   "a": {
+    "id": 386726,
+    "name": "Yusuf Yazıcı"
+   },
+   "b": {
+    "id": 8052,
+    "name": "Ergün Penbe"
+   },
+   "route": [
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    },
+    {
+     "id": 6866,
+     "name": "Cihan Haspolatlı"
+    }
+   ]
+  },
+  "2027-11-11": {
+   "a": {
+    "id": 7088,
+    "name": "Hakan Bayraktar"
+   },
+   "b": {
+    "id": 6879,
+    "name": "Tümer Metin"
+   },
+   "route": [
+    {
+     "id": 7043,
+     "name": "Semih Şentürk"
+    }
+   ]
+  },
+  "2027-11-12": {
+   "a": {
+    "id": 6914,
+    "name": "İbrahim Üzülmez"
+   },
+   "b": {
+    "id": 77966,
+    "name": "Oğuzhan Özyakup"
+   },
+   "route": [
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-11-13": {
+   "a": {
+    "id": 933,
+    "name": "Uğur İnceman"
+   },
+   "b": {
+    "id": 341429,
+    "name": "Davinson Sánchez"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-11-14": {
+   "a": {
+    "id": 82130,
+    "name": "Gökhan Töre"
+   },
+   "b": {
+    "id": 54155,
+    "name": "Mariano"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-11-15": {
+   "a": {
+    "id": 7401,
+    "name": "Bekir İrtegün"
+   },
+   "b": {
+    "id": 439022,
+    "name": "Marcão"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-11-16": {
+   "a": {
+    "id": 76176,
+    "name": "Mustafa Yumlu"
+   },
+   "b": {
+    "id": 3363,
+    "name": "Hakan Şükür"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    },
+    {
      "id": 7237,
      "name": "Sabri Sarıoğlu"
+    }
+   ]
+  },
+  "2027-11-17": {
+   "a": {
+    "id": 358948,
+    "name": "Bright Osayi-Samuel"
+   },
+   "b": {
+    "id": 53536,
+    "name": "Tolgay Arslan"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-11-18": {
+   "a": {
+    "id": 3059,
+    "name": "Ekrem Dag"
+   },
+   "b": {
+    "id": 7043,
+    "name": "Semih Şentürk"
+   },
+   "route": [
+    {
+     "id": 8691,
+     "name": "Sedat Ağçay"
+    }
+   ]
+  },
+  "2027-11-19": {
+   "a": {
+    "id": 7264,
+    "name": "İbrahim Toraman"
+   },
+   "b": {
+    "id": 7375,
+    "name": "Erman Özgür"
+   },
+   "route": [
+    {
+     "id": 7194,
+     "name": "Murat Erdoğan"
+    }
+   ]
+  },
+  "2027-11-20": {
+   "a": {
+    "id": 7388,
+    "name": "Zafer Biryol"
+   },
+   "b": {
+    "id": 369316,
+    "name": "Ferdi Kadıoğlu"
+   },
+   "route": [
+    {
+     "id": 7041,
+     "name": "Servet Çetin"
     },
     {
      "id": 39333,
@@ -5857,46 +6209,30 @@
     }
    ]
   },
-  "2027-11-01": {
+  "2027-11-21": {
    "a": {
-    "id": 6873,
-    "name": "Sinan Kaloğlu"
+    "id": 7152,
+    "name": "Yalçın Ayhan"
    },
    "b": {
-    "id": 7394,
-    "name": "Gökhan Ünal"
+    "id": 6963,
+    "name": "Ayman Abdelaziz"
    },
    "route": [
     {
-     "id": 7345,
-     "name": "Serkan Balcı"
+     "id": 7249,
+     "name": "Ömer Çatkıç"
     }
    ]
   },
-  "2027-11-02": {
+  "2027-11-22": {
    "a": {
-    "id": 7188,
-    "name": "Şener Aşkaroğlu"
+    "id": 616894,
+    "name": "Eren Elmalı"
    },
    "b": {
-    "id": 10143,
-    "name": "Umut Bulut"
-   },
-   "route": [
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    }
-   ]
-  },
-  "2027-11-03": {
-   "a": {
-    "id": 292199,
-    "name": "Uğurcan Çakır"
-   },
-   "b": {
-    "id": 278654,
-    "name": "Emre Akbaba"
+    "id": 163053,
+    "name": "Mame Thiam"
    },
    "route": [
     {
@@ -5905,91 +6241,43 @@
     }
    ]
   },
-  "2027-11-04": {
+  "2027-11-23": {
    "a": {
-    "id": 7034,
-    "name": "Yusuf Şimşek"
+    "id": 109217,
+    "name": "Edin Visca"
    },
    "b": {
-    "id": 541537,
-    "name": "Barış Alper Yılmaz"
+    "id": 99186,
+    "name": "Alper Potuk"
    },
    "route": [
     {
-     "id": 15821,
-     "name": "Mert Nobre"
+     "id": 44402,
+     "name": "Mehmet Topal"
+    }
+   ]
+  },
+  "2027-11-24": {
+   "a": {
+    "id": 6876,
+    "name": "Ayhan Akman"
+   },
+   "b": {
+    "id": 500091,
+    "name": "Ersin Destanoğlu"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
     },
     {
-     "id": 117586,
-     "name": "Ömer Bayram"
+     "id": 77710,
+     "name": "Necip Uysal"
     }
    ]
   },
-  "2027-11-05": {
-   "a": {
-    "id": 58088,
-    "name": "Fernando Muslera"
-   },
-   "b": {
-    "id": 85291,
-    "name": "Soner Aydoğdu"
-   },
-   "route": [
-    {
-     "id": 7444,
-     "name": "Bilal Kısa"
-    }
-   ]
-  },
-  "2027-11-06": {
-   "a": {
-    "id": 6924,
-    "name": "Fatih Tekke"
-   },
-   "b": {
-    "id": 10152,
-    "name": "Çağdaş Atan"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-11-07": {
-   "a": {
-    "id": 8680,
-    "name": "Ekrem Ekşioğlu"
-   },
-   "b": {
-    "id": 6926,
-    "name": "Michael Petkovic"
-   },
-   "route": [
-    {
-     "id": 44608,
-     "name": "Cem Can"
-    }
-   ]
-  },
-  "2027-11-08": {
-   "a": {
-    "id": 55839,
-    "name": "Giray Kaçar"
-   },
-   "b": {
-    "id": 39333,
-    "name": "Caner Erkin"
-   },
-   "route": [
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    }
-   ]
-  },
-  "2027-11-09": {
+  "2027-11-25": {
    "a": {
     "id": 7345,
     "name": "Serkan Balcı"
@@ -6009,258 +6297,30 @@
     }
    ]
   },
-  "2027-11-10": {
+  "2027-11-26": {
    "a": {
-    "id": 7054,
-    "name": "Ali Tandoğan"
-   },
-   "b": {
     "id": 199316,
     "name": "Abdülkerim Bardakcı"
    },
+   "b": {
+    "id": 37944,
+    "name": "Bobô"
+   },
    "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
     {
      "id": 58088,
      "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-11-11": {
-   "a": {
-    "id": 6904,
-    "name": "Sergen Yalçın"
-   },
-   "b": {
-    "id": 7233,
-    "name": "Hasan Yiğit"
-   },
-   "route": [
-    {
-     "id": 7375,
-     "name": "Erman Özgür"
-    }
-   ]
-  },
-  "2027-11-12": {
-   "a": {
-    "id": 7184,
-    "name": "Okan Öztürk"
-   },
-   "b": {
-    "id": 7346,
-    "name": "Uğur Boral"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-11-13": {
-   "a": {
-    "id": 176961,
-    "name": "Salih Dursun"
-   },
-   "b": {
-    "id": 10126,
-    "name": "Zdravko Lazarov"
-   },
-   "route": [
-    {
-     "id": 17465,
-     "name": "Hakan Özmert"
     },
-    {
-     "id": 7249,
-     "name": "Ömer Çatkıç"
-    }
-   ]
-  },
-  "2027-11-14": {
-   "a": {
-    "id": 137616,
-    "name": "Okay Yokuşlu"
-   },
-   "b": {
-    "id": 35265,
-    "name": "İbrahim Dağaşan"
-   },
-   "route": [
     {
      "id": 34987,
      "name": "Burak Yılmaz"
-    },
-    {
-     "id": 7345,
-     "name": "Serkan Balcı"
     }
    ]
   },
-  "2027-11-15": {
+  "2027-11-27": {
    "a": {
-    "id": 7237,
-    "name": "Sabri Sarıoğlu"
-   },
-   "b": {
     "id": 175988,
     "name": "Anthony Nwakaeme"
-   },
-   "route": [
-    {
-     "id": 44402,
-     "name": "Mehmet Topal"
-    },
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    }
-   ]
-  },
-  "2027-11-16": {
-   "a": {
-    "id": 63293,
-    "name": "Tiago Pinto"
-   },
-   "b": {
-    "id": 341429,
-    "name": "Davinson Sánchez"
-   },
-   "route": [
-    {
-     "id": 37216,
-     "name": "Ceyhun Gülselam"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-11-17": {
-   "a": {
-    "id": 13217,
-    "name": "João Pereira"
-   },
-   "b": {
-    "id": 23674,
-    "name": "Erkan Zengin"
-   },
-   "route": [
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    }
-   ]
-  },
-  "2027-11-18": {
-   "a": {
-    "id": 137582,
-    "name": "Martin Linnes"
-   },
-   "b": {
-    "id": 469787,
-    "name": "Berkan Kutlu"
-   },
-   "route": [
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-11-19": {
-   "a": {
-    "id": 271495,
-    "name": "Abdülkadir Ömür"
-   },
-   "b": {
-    "id": 152733,
-    "name": "Onur Bulut"
-   },
-   "route": [
-    {
-     "id": 44977,
-     "name": "Uğur Demirok"
-    }
-   ]
-  },
-  "2027-11-20": {
-   "a": {
-    "id": 241902,
-    "name": "Berkan Emir"
-   },
-   "b": {
-    "id": 3377,
-    "name": "Arif Erdem"
-   },
-   "route": [
-    {
-     "id": 44608,
-     "name": "Cem Can"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-11-21": {
-   "a": {
-    "id": 6905,
-    "name": "Ahmet Yıldırım"
-   },
-   "b": {
-    "id": 7249,
-    "name": "Ömer Çatkıç"
-   },
-   "route": [
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
-    }
-   ]
-  },
-  "2027-11-22": {
-   "a": {
-    "id": 500091,
-    "name": "Ersin Destanoğlu"
-   },
-   "b": {
-    "id": 16135,
-    "name": "Ryan Babel"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-11-23": {
-   "a": {
-    "id": 4188,
-    "name": "Ricardo Quaresma"
-   },
-   "b": {
-    "id": 441170,
-    "name": "Valentin Rosier"
-   },
-   "route": [
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-11-24": {
-   "a": {
-    "id": 293213,
-    "name": "Amir Hadziahmetovic"
    },
    "b": {
     "id": 6933,
@@ -6268,179 +6328,51 @@
    },
    "route": [
     {
-     "id": 98512,
-     "name": "Serdar Gürler"
+     "id": 110686,
+     "name": "Kamil Ahmet Çörekçi"
     },
     {
-     "id": 7025,
-     "name": "Selçuk Şahin"
+     "id": 7041,
+     "name": "Servet Çetin"
     }
    ]
   },
-  "2027-11-25": {
+  "2027-11-28": {
    "a": {
-    "id": 37944,
-    "name": "Bobô"
+    "id": 85291,
+    "name": "Soner Aydoğdu"
    },
    "b": {
-    "id": 7014,
-    "name": "Mithat Yavaş"
+    "id": 54148,
+    "name": "Adem Büyük"
    },
    "route": [
     {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    },
-    {
-     "id": 7194,
-     "name": "Murat Erdoğan"
+     "id": 88374,
+     "name": "Veysel Sarı"
     }
    ]
   },
-  "2027-11-26": {
+  "2027-11-29": {
    "a": {
-    "id": 8691,
-    "name": "Sedat Ağçay"
+    "id": 35026,
+    "name": "Selçuk İnan"
    },
    "b": {
-    "id": 57162,
-    "name": "Sofiane Feghouli"
+    "id": 7054,
+    "name": "Ali Tandoğan"
    },
    "route": [
-    {
-     "id": 6949,
-     "name": "Necati Ateş"
-    },
-    {
-     "id": 58088,
-     "name": "Fernando Muslera"
-    }
-   ]
-  },
-  "2027-11-27": {
-   "a": {
-    "id": 21369,
-    "name": "Arda Turan"
-   },
-   "b": {
-    "id": 7315,
-    "name": "Erkan Özbey"
-   },
-   "route": [
-    {
-     "id": 35026,
-     "name": "Selçuk İnan"
-    },
     {
      "id": 7345,
      "name": "Serkan Balcı"
     }
    ]
   },
-  "2027-11-28": {
-   "a": {
-    "id": 31867,
-    "name": "Yasin Öztekin"
-   },
-   "b": {
-    "id": 17465,
-    "name": "Hakan Özmert"
-   },
-   "route": [
-    {
-     "id": 98512,
-     "name": "Serdar Gürler"
-    }
-   ]
-  },
-  "2027-11-29": {
-   "a": {
-    "id": 16693,
-    "name": "Hakan Arıkan"
-   },
-   "b": {
-    "id": 7035,
-    "name": "Ersen Martin"
-   },
-   "route": [
-    {
-     "id": 21480,
-     "name": "Wederson"
-    }
-   ]
-  },
   "2027-11-30": {
    "a": {
-    "id": 369316,
-    "name": "Ferdi Kadıoğlu"
-   },
-   "b": {
-    "id": 291750,
-    "name": "Soner Dikmen"
-   },
-   "route": [
-    {
-     "id": 216662,
-     "name": "Deniz Türüç"
-    },
-    {
-     "id": 52281,
-     "name": "Güray Vural"
-    }
-   ]
-  },
-  "2027-12-01": {
-   "a": {
-    "id": 216603,
-    "name": "İrfan Can Kahveci"
-   },
-   "b": {
-    "id": 88374,
-    "name": "Veysel Sarı"
-   },
-   "route": [
-    {
-     "id": 85291,
-     "name": "Soner Aydoğdu"
-    }
-   ]
-  },
-  "2027-12-02": {
-   "a": {
-    "id": 169873,
-    "name": "Şener Özbayraklı"
-   },
-   "b": {
-    "id": 26936,
-    "name": "Tomas Sivok"
-   },
-   "route": [
-    {
-     "id": 44996,
-     "name": "Serdar Aziz"
-    }
-   ]
-  },
-  "2027-12-03": {
-   "a": {
-    "id": 7149,
-    "name": "Musa Kuş"
-   },
-   "b": {
-    "id": 10134,
-    "name": "Celaleddin Koçak"
-   },
-   "route": [
-    {
-     "id": 7233,
-     "name": "Hasan Yiğit"
-    }
-   ]
-  },
-  "2027-12-04": {
-   "a": {
-    "id": 208848,
-    "name": "Emre Kılınç"
+    "id": 278654,
+    "name": "Emre Akbaba"
    },
    "b": {
     "id": 6888,
@@ -6448,39 +6380,19 @@
    },
    "route": [
     {
-     "id": 85127,
-     "name": "Hakan Arslan"
+     "id": 16058,
+     "name": "Serkan Kırıntılı"
     },
     {
-     "id": 7264,
-     "name": "İbrahim Toraman"
+     "id": 6866,
+     "name": "Cihan Haspolatlı"
     }
    ]
   },
-  "2027-12-05": {
+  "2027-12-01": {
    "a": {
-    "id": 7139,
-    "name": "Musa Aydın"
-   },
-   "b": {
-    "id": 16101,
-    "name": "Atiba Hutchinson"
-   },
-   "route": [
-    {
-     "id": 7054,
-     "name": "Ali Tandoğan"
-    },
-    {
-     "id": 34987,
-     "name": "Burak Yılmaz"
-    }
-   ]
-  },
-  "2027-12-06": {
-   "a": {
-    "id": 91945,
-    "name": "Ertuğrul Taşkıran"
+    "id": 46658,
+    "name": "Bogdan Stancu"
    },
    "b": {
     "id": 34987,
@@ -6488,19 +6400,35 @@
    },
    "route": [
     {
-     "id": 7264,
-     "name": "İbrahim Toraman"
+     "id": 7237,
+     "name": "Sabri Sarıoğlu"
     }
    ]
   },
-  "2027-12-07": {
+  "2027-12-02": {
    "a": {
-    "id": 7421,
-    "name": "Mehmet Aurélio"
+    "id": 55839,
+    "name": "Giray Kaçar"
    },
    "b": {
-    "id": 35275,
-    "name": "Serdar Kurtuluş"
+    "id": 6912,
+    "name": "Erdinç Yavuz"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-12-03": {
+   "a": {
+    "id": 44982,
+    "name": "Ersan Gülüm"
+   },
+   "b": {
+    "id": 147487,
+    "name": "Vincent Aboubakar"
    },
    "route": [
     {
@@ -6509,34 +6437,86 @@
     }
    ]
   },
-  "2027-12-08": {
+  "2027-12-04": {
    "a": {
-    "id": 29387,
-    "name": "Hasan Kabze"
+    "id": 117586,
+    "name": "Ömer Bayram"
    },
    "b": {
-    "id": 616894,
-    "name": "Eren Elmalı"
+    "id": 8691,
+    "name": "Sedat Ağçay"
    },
    "route": [
     {
-     "id": 7237,
-     "name": "Sabri Sarıoğlu"
+     "id": 85291,
+     "name": "Soner Aydoğdu"
     },
+    {
+     "id": 109217,
+     "name": "Edin Visca"
+    }
+   ]
+  },
+  "2027-12-05": {
+   "a": {
+    "id": 36478,
+    "name": "Alanzinho"
+   },
+   "b": {
+    "id": 6887,
+    "name": "Ronaldo Guiaro"
+   },
+   "route": [
+    {
+     "id": 34987,
+     "name": "Burak Yılmaz"
+    },
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    }
+   ]
+  },
+  "2027-12-06": {
+   "a": {
+    "id": 73741,
+    "name": "Souza"
+   },
+   "b": {
+    "id": 4010,
+    "name": "Dirk Kuyt"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    }
+   ]
+  },
+  "2027-12-07": {
+   "a": {
+    "id": 137582,
+    "name": "Martin Linnes"
+   },
+   "b": {
+    "id": 541537,
+    "name": "Barış Alper Yılmaz"
+   },
+   "route": [
     {
      "id": 58088,
      "name": "Fernando Muslera"
     }
    ]
   },
-  "2027-12-09": {
+  "2027-12-08": {
    "a": {
-    "id": 21488,
-    "name": "Tita"
+    "id": 4077,
+    "name": "Rüştü Reçber"
    },
    "b": {
-    "id": 118022,
-    "name": "Younès Belhanda"
+    "id": 57162,
+    "name": "Sofiane Feghouli"
    },
    "route": [
     {
@@ -6549,59 +6529,39 @@
     }
    ]
   },
+  "2027-12-09": {
+   "a": {
+    "id": 7444,
+    "name": "Bilal Kısa"
+   },
+   "b": {
+    "id": 170838,
+    "name": "Salih Uçan"
+   },
+   "route": [
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    },
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    }
+   ]
+  },
   "2027-12-10": {
    "a": {
-    "id": 7064,
-    "name": "Ceyhun Eriş"
+    "id": 31336,
+    "name": "Ruud Boffin"
    },
    "b": {
-    "id": 118287,
-    "name": "Rachid Ghezzal"
+    "id": 6897,
+    "name": "Hüseyin Çimşir"
    },
    "route": [
     {
-     "id": 17386,
-     "name": "Hürriyet Gücer"
-    },
-    {
-     "id": 45671,
-     "name": "Cenk Tosun"
-    }
-   ]
-  },
-  "2027-12-11": {
-   "a": {
-    "id": 191391,
-    "name": "Yusuf Erdoğan"
-   },
-   "b": {
-    "id": 14958,
-    "name": "Aleksandar Aleksandrov"
-   },
-   "route": [
-    {
-     "id": 109217,
-     "name": "Edin Visca"
-    },
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    }
-   ]
-  },
-  "2027-12-12": {
-   "a": {
-    "id": 24379,
-    "name": "Samuel Holmén"
-   },
-   "b": {
-    "id": 35537,
-    "name": "Felipe Melo"
-   },
-   "route": [
-    {
-     "id": 16058,
-     "name": "Serkan Kırıntılı"
+     "id": 52281,
+     "name": "Güray Vural"
     },
     {
      "id": 10143,
@@ -6609,14 +6569,70 @@
     }
    ]
   },
-  "2027-12-13": {
+  "2027-12-11": {
    "a": {
-    "id": 7194,
-    "name": "Murat Erdoğan"
+    "id": 10143,
+    "name": "Umut Bulut"
    },
    "b": {
-    "id": 3216,
-    "name": "Milan Baros"
+    "id": 320748,
+    "name": "Sebastian Szymański"
+   },
+   "route": [
+    {
+     "id": 216662,
+     "name": "Deniz Türüç"
+    },
+    {
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
+    }
+   ]
+  },
+  "2027-12-12": {
+   "a": {
+    "id": 6915,
+    "name": "Mehmet Yılmaz"
+   },
+   "b": {
+    "id": 396908,
+    "name": "Yunus Akgün"
+   },
+   "route": [
+    {
+     "id": 6949,
+     "name": "Necati Ateş"
+    },
+    {
+     "id": 58088,
+     "name": "Fernando Muslera"
+    }
+   ]
+  },
+  "2027-12-13": {
+   "a": {
+    "id": 52281,
+    "name": "Güray Vural"
+   },
+   "b": {
+    "id": 31867,
+    "name": "Yasin Öztekin"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
+    }
+   ]
+  },
+  "2027-12-14": {
+   "a": {
+    "id": 6866,
+    "name": "Cihan Haspolatlı"
+   },
+   "b": {
+    "id": 39333,
+    "name": "Caner Erkin"
    },
    "route": [
     {
@@ -6625,246 +6641,62 @@
     }
    ]
   },
-  "2027-12-14": {
-   "a": {
-    "id": 13937,
-    "name": "Stjepan Tomas"
-   },
-   "b": {
-    "id": 5782,
-    "name": "Emre Belözoğlu"
-   },
-   "route": [
-    {
-     "id": 7079,
-     "name": "Volkan Demirel"
-    }
-   ]
-  },
   "2027-12-15": {
    "a": {
-    "id": 10139,
-    "name": "Güven Varol"
+    "id": 263380,
+    "name": "Attila Szalai"
    },
    "b": {
-    "id": 6866,
-    "name": "Cihan Haspolatlı"
+    "id": 55605,
+    "name": "Hasan Ali Kaldırım"
    },
    "route": [
     {
-     "id": 6994,
-     "name": "Adem Koçak"
+     "id": 33793,
+     "name": "Gökhan Gönül"
     }
    ]
   },
   "2027-12-16": {
    "a": {
-    "id": 110686,
-    "name": "Kamil Ahmet Çörekçi"
+    "id": 172163,
+    "name": "Uğur Çiftçi"
    },
    "b": {
-    "id": 6897,
-    "name": "Hüseyin Çimşir"
+    "id": 118287,
+    "name": "Rachid Ghezzal"
    },
    "route": [
     {
-     "id": 6949,
-     "name": "Necati Ateş"
+     "id": 216603,
+     "name": "İrfan Can Kahveci"
     },
+    {
+     "id": 45671,
+     "name": "Cenk Tosun"
+    }
+   ]
+  },
+  "2027-12-17": {
+   "a": {
+    "id": 7005,
+    "name": "Burak Özsaraç"
+   },
+   "b": {
+    "id": 21369,
+    "name": "Arda Turan"
+   },
+   "route": [
     {
      "id": 35026,
      "name": "Selçuk İnan"
     }
    ]
   },
-  "2027-12-17": {
-   "a": {
-    "id": 99186,
-    "name": "Alper Potuk"
-   },
-   "b": {
-    "id": 45671,
-    "name": "Cenk Tosun"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
   "2027-12-18": {
    "a": {
-    "id": 7048,
-    "name": "Veysel Cihan"
-   },
-   "b": {
-    "id": 215679,
-    "name": "Georges-Kevin N'Koudou"
-   },
-   "route": [
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    },
-    {
-     "id": 77710,
-     "name": "Necip Uysal"
-    }
-   ]
-  },
-  "2027-12-19": {
-   "a": {
-    "id": 147487,
-    "name": "Vincent Aboubakar"
-   },
-   "b": {
-    "id": 58602,
-    "name": "Mustafa Pektemek"
-   },
-   "route": [
-    {
-     "id": 33793,
-     "name": "Gökhan Gönül"
-    }
-   ]
-  },
-  "2027-12-20": {
-   "a": {
-    "id": 3413,
-    "name": "Rodrigo Tello"
-   },
-   "b": {
-    "id": 29411,
-    "name": "Ergün Teber"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    }
-   ]
-  },
-  "2027-12-21": {
-   "a": {
-    "id": 21370,
-    "name": "Uğur Uçar"
-   },
-   "b": {
-    "id": 6915,
-    "name": "Mehmet Yılmaz"
-   },
-   "route": [
-    {
-     "id": 6994,
-     "name": "Adem Koçak"
-    }
-   ]
-  },
-  "2027-12-22": {
-   "a": {
-    "id": 54148,
-    "name": "Adem Büyük"
-   },
-   "b": {
-    "id": 6862,
-    "name": "Óscar Córdoba"
-   },
-   "route": [
-    {
-     "id": 85127,
-     "name": "Hakan Arslan"
-    },
-    {
-     "id": 7264,
-     "name": "İbrahim Toraman"
-    }
-   ]
-  },
-  "2027-12-23": {
-   "a": {
-    "id": 7058,
-    "name": "Kenan Yelek"
-   },
-   "b": {
-    "id": 77966,
-    "name": "Oğuzhan Özyakup"
-   },
-   "route": [
-    {
-     "id": 7153,
-     "name": "Mehmet Nas"
-    },
-    {
-     "id": 58602,
-     "name": "Mustafa Pektemek"
-    }
-   ]
-  },
-  "2027-12-24": {
-   "a": {
-    "id": 7388,
-    "name": "Zafer Biryol"
-   },
-   "b": {
-    "id": 236471,
-    "name": "Ozan Tufan"
-   },
-   "route": [
-    {
-     "id": 7041,
-     "name": "Servet Çetin"
-    },
-    {
-     "id": 39333,
-     "name": "Caner Erkin"
-    }
-   ]
-  },
-  "2027-12-25": {
-   "a": {
-    "id": 37091,
-    "name": "İlhan Parlak"
-   },
-   "b": {
-    "id": 191614,
-    "name": "Fred"
-   },
-   "route": [
-    {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
-    },
-    {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
-    }
-   ]
-  },
-  "2027-12-26": {
-   "a": {
-    "id": 116611,
-    "name": "Loret Sadiku"
-   },
-   "b": {
-    "id": 6113,
-    "name": "Okan Yılmaz"
-   },
-   "route": [
-    {
-     "id": 88374,
-     "name": "Veysel Sarı"
-    },
-    {
-     "id": 17465,
-     "name": "Hakan Özmert"
-    }
-   ]
-  },
-  "2027-12-27": {
-   "a": {
-    "id": 55605,
-    "name": "Hasan Ali Kaldırım"
+    "id": 18547,
+    "name": "Ali Turan"
    },
    "b": {
     "id": 422951,
@@ -6872,8 +6704,8 @@
    },
    "route": [
     {
-     "id": 44996,
-     "name": "Serdar Aziz"
+     "id": 6949,
+     "name": "Necati Ateş"
     },
     {
      "id": 58088,
@@ -6881,75 +6713,243 @@
     }
    ]
   },
-  "2027-12-28": {
+  "2027-12-19": {
    "a": {
-    "id": 82713,
-    "name": "Abdullah Durak"
+    "id": 7421,
+    "name": "Mehmet Aurélio"
    },
    "b": {
-    "id": 3379,
-    "name": "Emre Aşık"
+    "id": 16816,
+    "name": "Tolga Zengin"
    },
    "route": [
     {
-     "id": 55605,
-     "name": "Hasan Ali Kaldırım"
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-12-20": {
+   "a": {
+    "id": 6800,
+    "name": "Deivid"
+   },
+   "b": {
+    "id": 15821,
+    "name": "Mert Nobre"
+   },
+   "route": [
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-12-21": {
+   "a": {
+    "id": 6936,
+    "name": "Samuel Johnson"
+   },
+   "b": {
+    "id": 13937,
+    "name": "Stjepan Tomas"
+   },
+   "route": [
+    {
+     "id": 7043,
+     "name": "Semih Şentürk"
+    }
+   ]
+  },
+  "2027-12-22": {
+   "a": {
+    "id": 38414,
+    "name": "Ryan Donk"
+   },
+   "b": {
+    "id": 2903,
+    "name": "Serhat Akın"
+   },
+   "route": [
+    {
+     "id": 10143,
+     "name": "Umut Bulut"
     },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-12-23": {
+   "a": {
+    "id": 26936,
+    "name": "Tomas Sivok"
+   },
+   "b": {
+    "id": 208848,
+    "name": "Emre Kılınç"
+   },
+   "route": [
+    {
+     "id": 7264,
+     "name": "İbrahim Toraman"
+    },
+    {
+     "id": 85127,
+     "name": "Hakan Arslan"
+    }
+   ]
+  },
+  "2027-12-24": {
+   "a": {
+    "id": 98512,
+    "name": "Serdar Gürler"
+   },
+   "b": {
+    "id": 6863,
+    "name": "Ahmet Dursun"
+   },
+   "route": [
+    {
+     "id": 7153,
+     "name": "Mehmet Nas"
+    },
+    {
+     "id": 7054,
+     "name": "Ali Tandoğan"
+    }
+   ]
+  },
+  "2027-12-25": {
+   "a": {
+    "id": 44402,
+    "name": "Mehmet Topal"
+   },
+   "b": {
+    "id": 6871,
+    "name": "Gökdeniz Karadeniz"
+   },
+   "route": [
+    {
+     "id": 7079,
+     "name": "Volkan Demirel"
+    },
+    {
+     "id": 7345,
+     "name": "Serkan Balcı"
+    }
+   ]
+  },
+  "2027-12-26": {
+   "a": {
+    "id": 21480,
+    "name": "Wederson"
+   },
+   "b": {
+    "id": 291739,
+    "name": "Milot Rashica"
+   },
+   "route": [
+    {
+     "id": 33793,
+     "name": "Gökhan Gönül"
+    },
+    {
+     "id": 77710,
+     "name": "Necip Uysal"
+    }
+   ]
+  },
+  "2027-12-27": {
+   "a": {
+    "id": 306462,
+    "name": "Mert Hakan Yandaş"
+   },
+   "b": {
+    "id": 6917,
+    "name": "İbrahim Yattara"
+   },
+   "route": [
+    {
+     "id": 39333,
+     "name": "Caner Erkin"
+    },
+    {
+     "id": 35026,
+     "name": "Selçuk İnan"
+    }
+   ]
+  },
+  "2027-12-28": {
+   "a": {
+    "id": 6100,
+    "name": "Faryd Mondragón"
+   },
+   "b": {
+    "id": 137616,
+    "name": "Okay Yokuşlu"
+   },
+   "route": [
     {
      "id": 44402,
      "name": "Mehmet Topal"
+    },
+    {
+     "id": 109217,
+     "name": "Edin Visca"
     }
    ]
   },
   "2027-12-29": {
    "a": {
-    "id": 15676,
-    "name": "Zydrunas Karcemarskas"
+    "id": 37934,
+    "name": "Hugo Rodallega"
    },
    "b": {
-    "id": 6949,
-    "name": "Necati Ateş"
+    "id": 37216,
+    "name": "Ceyhun Gülselam"
    },
    "route": [
     {
-     "id": 7152,
-     "name": "Yalçın Ayhan"
+     "id": 34987,
+     "name": "Burak Yılmaz"
     }
    ]
   },
   "2027-12-30": {
    "a": {
-    "id": 33791,
-    "name": "Mehmet Çakır"
+    "id": 7079,
+    "name": "Volkan Demirel"
    },
    "b": {
-    "id": 139503,
-    "name": "Enner Valencia"
+    "id": 199953,
+    "name": "Caleb Ekuban"
    },
    "route": [
     {
-     "id": 98512,
-     "name": "Serdar Gürler"
+     "id": 7041,
+     "name": "Servet Çetin"
     },
     {
-     "id": 216603,
-     "name": "İrfan Can Kahveci"
+     "id": 110686,
+     "name": "Kamil Ahmet Çörekçi"
     }
    ]
   },
   "2027-12-31": {
    "a": {
-    "id": 7341,
-    "name": "Gökhan Tokgöz"
+    "id": 88374,
+    "name": "Veysel Sarı"
    },
    "b": {
-    "id": 404,
-    "name": "Ali Günes"
+    "id": 177031,
+    "name": "Emrah Başsan"
    },
    "route": [
     {
-     "id": 7054,
-     "name": "Ali Tandoğan"
+     "id": 6949,
+     "name": "Necati Ateş"
     }
    ]
   }

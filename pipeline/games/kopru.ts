@@ -96,10 +96,11 @@ export type KopruContext = {
 export function kopruContext(data: Dataset, everyone: Dataset): KopruContext {
   const graph = kopruGraph(kopruSquads(data))
   const stats = playerStats(data)
+  // Endpoints: 80+ apps for one big club, 60+ goals or 250+ apps.
   const pool = [...graph.keys()]
     .filter((player) => {
       const { apps, goals, big } = stats.get(player)!
-      return apps >= 150 || goals >= 60 || big >= 80
+      return big >= 80 || goals >= 60 || apps >= 250
     })
     .sort((a, b) => a - b)
   const seasons = new Map<number, Set<string>>()
@@ -122,12 +123,6 @@ function playedTogether(context: KopruContext, a: number, b: number): boolean {
 function fame(context: KopruContext, player: number): number {
   const { apps, goals, big } = context.stats.get(player)!
   return apps + 2 * big + 2 * goals
-}
-
-// Known to most fans: 80+ apps for a big club or 60+ goals.
-function star(context: KopruContext, player: number): boolean {
-  const { goals, big } = context.stats.get(player)!
-  return big >= 80 || goals >= 60
 }
 
 function notable(context: KopruContext, player: number): boolean {
@@ -176,7 +171,6 @@ export function generateKopru(context: KopruContext, dateKey: string, previous: 
     const routesTo = kopruRoutesFrom(context.graph, a)
     const options: Array<{ b: number; routes: number[][] }> = []
     for (const b of open) {
-      if (!star(context, a) && !star(context, b)) continue
       if (pairs.has([a, b].sort().join("-"))) continue
       const routes = routesTo(b)
       if (!routes || routes[0].length !== length || !kopruRoutesOk(context, routes)) continue
