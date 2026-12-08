@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca"
 
 export type ClubRef = { id: number; name: string }
 
@@ -29,10 +29,24 @@ export type HangisiRound = { metric: string; a: HangisiSide; b: HangisiSide }
 
 export type HangisiPuzzle = { rounds: HangisiRound[] }
 
+export type HocaPuzzle = {
+  match: number
+  team: ClubRef
+  opponent: ClubRef
+  home: boolean
+  date: string
+  season: number
+  formation: string
+  // games.csv order: goalkeeper first, then each formation row
+  players: Array<{ number: number; country: string }>
+  coach: { id: number; name: string }
+}
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
   hangisi: HangisiPuzzle
+  hoca: HocaPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {

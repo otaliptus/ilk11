@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { type PlayerOption, usePlayerIndex, useSearch } from "@/lib/games/client"
+import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
 
 type Props = {
   onSelect: (player: PlayerOption) => void
+  source?: SearchSource
   // "years" shows only the season span, and only for duplicate names.
   hints?: "full" | "years"
   disabled?: boolean
@@ -12,8 +13,15 @@ type Props = {
   placeholder?: string
 }
 
-export function PlayerSearch({ onSelect, hints = "full", disabled, autoFocus, placeholder = "Oyuncu ara" }: Props) {
-  const { players, error } = usePlayerIndex()
+export function PlayerSearch({
+  onSelect,
+  source = "players",
+  hints = "full",
+  disabled,
+  autoFocus,
+  placeholder = "Oyuncu ara",
+}: Props) {
+  const { players, error } = usePlayerIndex(source)
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)

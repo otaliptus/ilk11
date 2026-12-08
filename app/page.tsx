@@ -29,6 +29,7 @@ const TILE_COLORS = {
   kesisim: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
   kariyer: "bg-amber-700/50 hover:bg-amber-600/60 border-amber-400/30 hover:border-amber-400/50",
   hangisi: "bg-rose-700/50 hover:bg-rose-600/60 border-rose-400/30 hover:border-rose-400/50",
+  hoca: "bg-teal-700/50 hover:bg-teal-600/60 border-teal-400/30 hover:border-teal-400/50",
 }
 
 export default function LandingPage() {
@@ -144,7 +145,7 @@ export default function LandingPage() {
             )}
           </Link>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {NEW_GAME_KEYS.map((key) => (
               <Link
                 key={key}

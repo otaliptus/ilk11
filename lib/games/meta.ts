@@ -4,6 +4,7 @@ export const NEW_GAMES: Record<NewGameKey, { title: string; path: string; maxSco
   kesisim: { title: "Kesişim", path: "/kesisim", maxScore: 9, subtitle: "İki takımda da oynayan oyuncu" },
   kariyer: { title: "Kariyer", path: "/kariyer", maxScore: 6, subtitle: "Kulüplerinden oyuncuyu bul" },
   hangisi: { title: "Hangisi", path: "/hangisi", maxScore: 10, subtitle: "Hangisinin sayısı daha fazla" },
+  hoca: { title: "Hoca", path: "/hoca", maxScore: 4, subtitle: "Kadrodan teknik direktörü bul" },
 }
 
 export const NEW_GAME_KEYS = Object.keys(NEW_GAMES) as NewGameKey[]
