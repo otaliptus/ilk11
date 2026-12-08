@@ -149,20 +149,22 @@ export function kariyerGaps(rows: KariyerRow[], career: Career, leagueClubs: Map
       for (let season = covered; season < row.from; season += 1) {
         for (const date of [`${season}-10-01`, `${season + 1}-03-01`]) {
           const move = clubAt(career, date)
-          let reason = "Takımsız"
-          if (move?.special) reason = /retired/i.test(move.name) ? "Emekli" : "Takımsız"
-          else if (move && !move.turkish) reason = "Yurt dışı"
-          else if (move && (leagueClubs.get(season)?.has(move.club) || YOUTH.test(move.name))) {
+          if (!move) continue
+          let reason = "Alt lig"
+          if (move.special) reason = /retired/i.test(move.name) ? "Emekli" : "Takımsız"
+          else if (!move.turkish) reason = "Yurt dışı"
+          else if (leagueClubs.get(season)?.has(move.club) || YOUTH.test(move.name)) {
             if (!career.injuries) return "injuries"
             reason = injuredDays(career, season) >= 120 ? "Sakat" : "Forma giymedi"
-          } else if (move) reason = "Alt lig"
+          }
           if (!reasons.includes(reason)) reasons.push(reason)
           counts.set(reason, (counts.get(reason) ?? 0) + 1)
         }
       }
       // The reason that covers most of the gap; several when they cover it equally.
-      const most = Math.max(...counts.values())
-      gaps.push({ from: covered, to: row.from, reason: reasons.filter((reason) => counts.get(reason) === most).join(" · ") })
+      const most = Math.max(0, ...counts.values())
+      const reason = reasons.filter((entry) => counts.get(entry) === most).join(" · ")
+      gaps.push({ from: covered, to: row.from, reason: reason || "Süper Lig dışında" })
     }
     covered = Math.max(covered, row.to)
   }
