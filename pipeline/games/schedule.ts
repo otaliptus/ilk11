@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import {
   type KesisimEntry,
@@ -16,7 +16,9 @@ import {
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKac, kacPool, readKacSources } from "./kac"
+import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
+import { type SiralaPuzzle, planSirala, readTables, siralaCandidates } from "./sirala"
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(name)
@@ -72,6 +74,18 @@ console.log(`[schedule] hoca candidates: ${hoca.stats.valid} of ${hoca.stats.row
 extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).map((entry) => entry.match))
   return generateHoca(dateKey, hoca.candidates, used)
+})
+
+const kopru = kopruContext(data, loadDataset(0))
+console.log(`[schedule] kopru pool: ${kopru.pool.length}`)
+extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey, schedule.days))
+
+const sirala = siralaCandidates(data, readTables())
+console.log(`[schedule] sirala candidates: ${sirala.length}`)
+let siralaPlan: Record<string, SiralaPuzzle> | null = null
+extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
+  siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
+  return siralaPlan[dateKey]
 })
 
 const kac = kacPool(readKacSources(today))

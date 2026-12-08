@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kac"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "sirala" | "kac"
 
 export type ClubRef = { id: number; name: string }
 
@@ -42,7 +42,21 @@ export type HocaPuzzle = {
   coach: { id: number; name: string }
 }
 
-// id: "club:<club>:<season>:<stat>", "career:<player>:<stat>", "season:<player>:<season>" or "transfer:<season>:<player>:<from>:<to>"
+export type KopruPlayer = { id: number; name: string }
+
+export type KopruPuzzle = {
+  a: KopruPlayer
+  b: KopruPlayer
+  // One shortest route from a to b, without a and b.
+  route: KopruPlayer[]
+}
+
+export type SiralaClub = { id: number; name: string; pos: number; pts: number }
+
+// Clubs in alphabetical order; pos and pts are from the season's final table.
+export type SiralaPuzzle = { season: number; clubs: SiralaClub[] }
+
+// id starts with the kind: club, player, career, season, transfer, derby, shared or coach
 export type KacQuestion = { id: string; text: string; detail: string; answer: number; unit: string }
 
 export type KacPuzzle = { questions: KacQuestion[] }
@@ -52,6 +66,8 @@ export type PuzzleByGame = {
   kariyer: KariyerPuzzle
   hangisi: HangisiPuzzle
   hoca: HocaPuzzle
+  kopru: KopruPuzzle
+  sirala: SiralaPuzzle
   kac: KacPuzzle
 }
 

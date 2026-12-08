@@ -8,12 +8,23 @@ import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { hocaFlag } from "@/lib/games/hoca"
-import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import type {
+  DailyPuzzle,
+  HangisiPuzzle,
+  HocaPuzzle,
+  KacPuzzle,
+  KariyerPuzzle,
+  KopruPuzzle,
+  NewGameKey,
+  PlayerIndexRow,
+} from "@/lib/games/types"
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
+import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
+import { type SiralaPuzzle, readTables, siralaFairness } from "./sirala"
 
 const MIN_DAYS_AHEAD = 30
 const HOME_DAYS = 400
@@ -112,6 +123,22 @@ emit("kac", load<KacPuzzle>("kac"), (entry, dateKey) => {
 writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
+
+const squads = kopruSquads(data)
+const teammates = kopruGraph(squads)
+emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
+  const error = kopruCheck(teammates, entry)
+  if (error) errors.push(`kopru ${dateKey}: ${error}`)
+  return entry
+})
+writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
+console.log(`[games] squads: ${squads.squads.length}`)
+
+const siralaProblems = siralaFairness(data, readTables())
+emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
+  for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
+  return entry
+})
 
 const index: PlayerIndexRow[] = [...data.byPlayer]
   .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])
