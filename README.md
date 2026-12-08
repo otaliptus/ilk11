@@ -16,6 +16,10 @@ Daily Süper Lig games:
 - Kim: find the mystery player from comparisons.
 - Alfabe: in 120 seconds, name a club's player for each letter (first name or surname).
 
+Two players, live:
+
+- Düello: each player picks a club; the first to name a player who played for both takes the round. First to 3. Invite link, watchers allowed.
+
 I've built this as a fun game to play with friends as there was no version of this game for Turkish Super League. For the original version, you can visit https://missing11.com.
 
 ---

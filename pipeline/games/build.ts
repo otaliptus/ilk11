@@ -7,6 +7,7 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
+import type { DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
@@ -135,6 +136,18 @@ emit("kac", load<KacPuzzle>("kac"), (entry, dateKey) => {
 writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
+
+// Düello: every club's players with their Süper Lig appearances for it.
+const duelloApps = new Map<number, Map<number, number>>()
+for (const stint of data.stints) {
+  const players = duelloApps.get(stint.club) ?? new Map<number, number>()
+  players.set(stint.player, (players.get(stint.player) ?? 0) + stint.apps)
+  duelloApps.set(stint.club, players)
+}
+const duello: DuelloData = { clubs: {} }
+for (const [club, players] of duelloApps) duello.clubs[club] = [...players]
+for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
+writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
 
 const squads = kopruSquads(data)
 const teammates = kopruGraph(squads)

@@ -149,6 +149,13 @@ export default function LandingPage() {
                 <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>
               </Link>
             ))}
+            <Link
+              href="/duello"
+              className="col-span-2 relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] bg-red-700/50 hover:bg-red-600/60 border-red-400/30 hover:border-red-400/50"
+            >
+              <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">Düello</span>
+              <span className="text-[10px] leading-tight font-normal text-white/75">İki kişilik · iki takımda oynayanı bul</span>
+            </Link>
           </div>
         </section>
 

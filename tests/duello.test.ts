@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest"
+import {
+  DUELLO_CODE,
+  DUELLO_GUESS_SECONDS,
+  DUELLO_PICK_SECONDS,
+  type DuelloData,
+  type DuelloRoom,
+  duelloCode,
+  duelloGuess,
+  duelloPick,
+  duelloQuit,
+  duelloReady,
+  duelloRoom,
+  duelloShared,
+  duelloSit,
+  duelloStand,
+  duelloTick,
+  duelloView,
+} from "@/lib/games/duello"
+
+const A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+const B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+const C = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+const DATA: DuelloData = {
+  clubs: {
+    1: [[10, 50], [11, 5], [12, 30]],
+    2: [[10, 20], [12, 100], [13, 40]],
+    3: [[14, 10]],
+  },
+}
+const shared = (a: number, b: number) => duelloShared(DATA, a, b)
+const online = new Set([A, B, C])
+
+function started(): DuelloRoom {
+  const room = duelloRoom()
+  duelloSit(room, A, "Ali", online)
+  duelloSit(room, B, "Berk", online)
+  duelloReady(room, A, true)
+  duelloReady(room, B, true)
+  return room
+}
+
+function guessing(now = 0): DuelloRoom {
+  const room = started()
+  duelloPick(room, A, 1, now, shared)
+  duelloPick(room, B, 2, now, shared)
+  return room
+}
+
+describe("düello", () => {
+  it("makes room codes in the link format", () => {
+    for (let i = 0; i < 50; i++) expect(DUELLO_CODE.test(duelloCode())).toBe(true)
+  })
+
+  it("seats two players, keeps a third as a watcher and frees seats of offline players", () => {
+    const room = duelloRoom()
+    expect(duelloSit(room, A, "  Ali  ", online)).toBe(true)
+    expect(duelloSit(room, B, "Berk", online)).toBe(true)
+    expect(duelloSit(room, C, "Cem", online)).toBe(false)
+    expect(room.seats.map((seat) => seat?.name)).toEqual(["Ali", "Berk"])
+    expect(duelloSit(room, C, "Cem", new Set([A, C]))).toBe(true)
+    expect(room.seats[1]?.name).toBe("Cem")
+    expect(duelloStand(room, A)).toBe(true)
+    expect(room.seats[0]).toBeNull()
+    expect(duelloSit(room, A, "   ", online)).toBe(false)
+  })
+
+  it("starts when both players are ready", () => {
+    const room = duelloRoom()
+    duelloSit(room, A, "Ali", online)
+    duelloSit(room, B, "Berk", online)
+    duelloReady(room, A, true)
+    expect(room.phase).toBe("lobby")
+    duelloReady(room, B, true)
+    expect(room.phase).toBe("pick")
+    expect(room.round?.number).toBe(1)
+    expect(duelloSit(room, C, "Cem", new Set([C]))).toBe(false)
+  })
+
+  it("hides a pick until both are in, then opens the round", () => {
+    const room = started()
+    duelloPick(room, A, 1, 1000, shared)
+    expect(room.round?.deadline).toBe(1000 + DUELLO_PICK_SECONDS * 1000)
+    expect(duelloView(room, B, online, 0, 0).round?.teams).toEqual([null, null])
+    expect(duelloView(room, B, online, 0, 0).round?.picked).toEqual([true, false])
+    expect(duelloView(room, A, online, 0, 0).round?.teams).toEqual([1, null])
+    expect(duelloView(room, C, online, 1, 0).round?.teams).toEqual([null, null])
+    expect(duelloPick(room, A, 2, 1000, shared)).toBe(false)
+    duelloPick(room, B, 2, 5000, shared)
+    expect(room.phase).toBe("guess")
+    expect(room.round?.deadline).toBe(5000 + DUELLO_GUESS_SECONDS * 1000)
+    expect(duelloView(room, C, online, 1, 0).round?.teams).toEqual([1, 2])
+  })
+
+  it("asks both to pick again on the same club or clubs with no shared player", () => {
+    const room = started()
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 1, 0, shared)
+    expect(room.phase).toBe("pick")
+    expect(room.notice).toBe("same")
+    expect(room.round?.teams).toEqual([null, null])
+    expect(room.round?.deadline).toBeNull()
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 3, 0, shared)
+    expect(room.notice).toBe("none")
+    expect(room.phase).toBe("pick")
+  })
+
+  it("gives the round to the only player who picked in time", () => {
+    const room = started()
+    duelloPick(room, B, 2, 0, shared)
+    expect(duelloTick(room, DUELLO_PICK_SECONDS * 1000 - 1)).toBe(false)
+    expect(duelloTick(room, DUELLO_PICK_SECONDS * 1000)).toBe(true)
+    expect(room.score).toEqual([0, 1])
+    expect(room.last?.reason).toBe("pick")
+    expect(room.round?.number).toBe(2)
+  })
+
+  it("lists shared players with the most appearances first", () => {
+    expect(shared(1, 2)).toEqual([12, 10])
+    expect(shared(1, 3)).toEqual([])
+  })
+
+  it("lets each player guess once and shows a wrong guess", () => {
+    const room = guessing()
+    expect(duelloGuess(room, A, 13, 1000)).toBe(true)
+    expect(duelloGuess(room, A, 12, 1000)).toBe(false)
+    expect(duelloView(room, B, online, 0, 1000).round?.guesses[0]).toEqual({ player: 13, ok: false })
+    expect(duelloGuess(room, C, 12, 1000)).toBe(false)
+    expect(duelloGuess(room, B, 10, 2000)).toBe(true)
+    expect(room.score).toEqual([0, 1])
+    expect(room.last).toMatchObject({ winner: 1, answers: [12, 10], teams: [1, 2] })
+    expect(room.phase).toBe("pick")
+    expect(room.round?.number).toBe(2)
+  })
+
+  it("skips the round when both miss or time runs out", () => {
+    const both = guessing()
+    duelloGuess(both, A, 13, 0)
+    duelloGuess(both, B, 11, 0)
+    expect(both.score).toEqual([0, 0])
+    expect(both.last?.winner).toBeNull()
+    expect(both.round?.number).toBe(2)
+
+    const late = guessing()
+    const end = DUELLO_GUESS_SECONDS * 1000
+    expect(duelloGuess(late, A, 12, end)).toBe(false)
+    expect(duelloTick(late, end)).toBe(true)
+    expect(late.score).toEqual([0, 0])
+    expect(late.phase).toBe("pick")
+  })
+
+  it("ends at three wins and restarts when both are ready again", () => {
+    const room = started()
+    for (let i = 0; i < 3; i++) {
+      duelloPick(room, A, 1, 0, shared)
+      duelloPick(room, B, 2, 0, shared)
+      duelloGuess(room, A, 12, 0)
+    }
+    expect(room.phase).toBe("done")
+    expect(room.score).toEqual([3, 0])
+    expect(room.round).toBeNull()
+    duelloReady(room, A, true)
+    expect(room.phase).toBe("done")
+    duelloReady(room, B, true)
+    expect(room.phase).toBe("pick")
+    expect(room.score).toEqual([0, 0])
+  })
+
+  it("goes back to the lobby when a player quits", () => {
+    const room = guessing()
+    expect(duelloQuit(room, B)).toBe(true)
+    expect(room.phase).toBe("lobby")
+    expect(room.seats[1]).toBeNull()
+    expect(room.seats[0]?.ready).toBe(false)
+    expect(duelloSit(room, C, "Cem", online)).toBe(true)
+  })
+})

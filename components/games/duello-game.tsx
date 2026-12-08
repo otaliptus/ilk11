@@ -1,0 +1,509 @@
+"use client"
+
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Info } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { PlayerSearch } from "@/components/games/player-search"
+import { copyText, usePlayerIndex } from "@/lib/games/client"
+import {
+  DUELLO_CODE,
+  DUELLO_GUESS_SECONDS,
+  DUELLO_NAME_MAX,
+  DUELLO_PICK_SECONDS,
+  DUELLO_WINS,
+  type DuelloClientMessage,
+  type DuelloRound,
+  type DuelloServerMessage,
+  type DuelloView,
+  type SeatIndex,
+  duelloCode,
+  duelloName,
+} from "@/lib/games/duello"
+import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
+
+const RULES = [
+  "İki kişilik. Odayı kur, linki rakibine gönder. Linke giren diğer herkes izler.",
+  "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
+  `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
+  "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
+  `${DUELLO_WINS} tur alan kazanır.`,
+  "Süper Lig, 2000/01 sonrası sezonlar sayılır. Aynı sezon olması gerekmez.",
+]
+
+const TOKEN_KEY = "duello_token"
+const sitKey = (code: string) => `duello_sit:${code}`
+
+function deviceToken(): string {
+  let token = localStorage.getItem(TOKEN_KEY)
+  if (!token || !/^[a-f0-9-]{36}$/.test(token)) {
+    token =
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => Math.floor(Math.random() * 16).toString(16))
+    localStorage.setItem(TOKEN_KEY, token)
+  }
+  return token
+}
+
+function useRoom(code: string | null) {
+  const [view, setView] = useState<DuelloView | null>(null)
+  const [connected, setConnected] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const socket = useRef<WebSocket | null>(null)
+  const offset = useRef(0)
+
+  useEffect(() => {
+    if (!code) return
+    let stopped = false
+    let retry = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const token = deviceToken()
+
+    const connect = () => {
+      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}`)
+      socket.current = ws
+      ws.onopen = () => {
+        retry = 0
+        setConnected(true)
+        ws.send(JSON.stringify({ t: "hello", token }))
+        const name = sessionStorage.getItem(sitKey(code))
+        if (name) {
+          sessionStorage.removeItem(sitKey(code))
+          ws.send(JSON.stringify({ t: "sit", name }))
+        }
+      }
+      ws.onmessage = (event) => {
+        let message: DuelloServerMessage
+        try {
+          message = JSON.parse(String(event.data)) as DuelloServerMessage
+        } catch {
+          return
+        }
+        if (message.t === "state") {
+          offset.current = message.view.now - Date.now()
+          setView(message.view)
+        } else {
+          setError(message.text)
+          setTimeout(() => setError(null), 3000)
+        }
+      }
+      ws.onclose = () => {
+        setConnected(false)
+        if (stopped) return
+        timer = setTimeout(connect, Math.min(5000, 500 * 2 ** retry++))
+      }
+    }
+
+    connect()
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      socket.current?.close()
+    }
+  }, [code])
+
+  const send = useCallback((message: DuelloClientMessage) => {
+    const ws = socket.current
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message))
+  }, [])
+
+  return { view, connected, error, send, offset }
+}
+
+function useSecondsLeft(deadline: number | null | undefined, offset: { current: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!deadline) return
+    const id = setInterval(() => setNow(Date.now()), 200)
+    return () => clearInterval(id)
+  }, [deadline])
+  if (!deadline) return null
+  return Math.max(0, (deadline - (now + offset.current)) / 1000)
+}
+
+function useNames() {
+  const { players } = usePlayerIndex("players")
+  const { players: teams } = usePlayerIndex("teams")
+  const playerNames = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
+  // Teams list old names too; the row without a hint is the current name.
+  const teamNames = useMemo(() => {
+    const names = new Map<number, string>()
+    for (const team of teams ?? []) if (!team.hint || !names.has(team.id)) names.set(team.id, team.name)
+    return names
+  }, [teams])
+  return {
+    player: (id: number) => playerNames.get(id) ?? "…",
+    team: (id: number | null) => (id === null ? "?" : teamNames.get(id) ?? "…"),
+  }
+}
+
+export function DuelloGame() {
+  const params = useSearchParams()
+  const raw = params.get("oda")?.toUpperCase() ?? null
+  const code = raw && DUELLO_CODE.test(raw) ? raw : null
+  const [showRules, setShowRules] = useState(false)
+
+  return (
+    <main className="min-h-screen gradient-dark text-white flex flex-col">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-xs text-slate-200 hover:text-white transition-colors"
+          aria-label="Ana sayfaya dön"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Ana Sayfa
+        </Link>
+        <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">Düello</h1>
+        <Button
+          variant="outline"
+          size="icon"
+          className="glass border-white/20 text-white hover:bg-white/10 hover:border-white/30 transition-all duration-200 shadow-lg h-9 w-9"
+          onClick={() => setShowRules(true)}
+          aria-label="Kurallar"
+        >
+          <Info className="h-4 w-4" />
+        </Button>
+      </header>
+
+      <div className="flex-1 w-full max-w-md mx-auto px-3 py-4 flex flex-col gap-4">
+        {code ? <Room code={code} /> : <Start invalid={raw !== null} />}
+      </div>
+
+      <Dialog open={showRules} onOpenChange={setShowRules}>
+        <DialogContent className="font-mono sm:max-w-md glass rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-white text-lg">Düello</DialogTitle>
+          </DialogHeader>
+          <ul className="flex flex-col gap-2 text-sm text-slate-200 list-disc pl-5">
+            {RULES.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+    </main>
+  )
+}
+
+const input =
+  "w-full bg-slate-800/70 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
+const primary = "w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold disabled:opacity-50"
+const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
+
+function Start({ invalid }: { invalid: boolean }) {
+  const router = useRouter()
+  const [name, setName] = useState("")
+  const [join, setJoin] = useState("")
+
+  useEffect(() => setName(getStoredNickname() ?? ""), [])
+
+  const create = () => {
+    const clean = duelloName(name)
+    if (!clean) return
+    setStoredNickname(clean)
+    const code = duelloCode()
+    sessionStorage.setItem(sitKey(code), clean)
+    router.push(`/duello?oda=${code}`)
+  }
+
+  const joinCode = join.trim().toUpperCase()
+
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
+      {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
+      <input
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => event.key === "Enter" && create()}
+        maxLength={DUELLO_NAME_MAX}
+        placeholder="Adın"
+        className={input}
+      />
+      <Button onClick={create} disabled={!duelloName(name)} className={primary}>
+        Oda kur
+      </Button>
+      <div className="h-px bg-white/10 my-1" />
+      <div className="flex gap-2">
+        <input
+          value={join}
+          onChange={(event) => setJoin(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && DUELLO_CODE.test(joinCode) && router.push(`/duello?oda=${joinCode}`)}
+          maxLength={6}
+          placeholder="Oda kodu"
+          className={`${input} uppercase tracking-widest font-mono`}
+        />
+        <Button
+          onClick={() => router.push(`/duello?oda=${joinCode}`)}
+          disabled={!DUELLO_CODE.test(joinCode)}
+          className={`${secondary} px-5`}
+        >
+          Katıl
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function Room({ code }: { code: string }) {
+  const { view, connected, error, send, offset } = useRoom(code)
+  const names = useNames()
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    if (await copyText(`${location.origin}/duello?oda=${code}`)) {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span className="font-mono text-slate-300">
+          Oda <span className="font-bold tracking-widest text-white">{code}</span>
+        </span>
+        <span className="flex items-center gap-2">
+          {view && <span className="text-xs text-slate-400">İzleyici: {view.watchers}</span>}
+          <Button onClick={copy} className={`${secondary} h-8 px-3 text-xs`}>
+            {copied ? "Kopyalandı" : "Linki kopyala"}
+          </Button>
+        </span>
+      </div>
+
+      {!connected && <p className="text-xs text-amber-300 text-center animate-pulse">Bağlanıyor...</p>}
+      {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+
+      {!view ? (
+        <div className="glass rounded-2xl p-6 text-center">
+          <p className="text-slate-300 animate-pulse">Yükleniyor...</p>
+        </div>
+      ) : (
+        <>
+          <Scoreboard view={view} names={names} />
+          {view.phase === "lobby" && <Lobby view={view} send={send} />}
+          {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
+          {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
+          {view.phase === "done" && <Done view={view} send={send} />}
+          {view.last && <LastRound view={view} round={view.last} names={names} />}
+          {view.you !== null && view.phase !== "lobby" && (
+            <button type="button" onClick={() => send({ t: "quit" })} className="text-xs text-slate-500 hover:text-slate-300 self-center">
+              Oyundan çık
+            </button>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+type Names = ReturnType<typeof useNames>
+type Send = (message: DuelloClientMessage) => void
+
+function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {view.seats.map((seat, index) => {
+        const guess = view.round?.guesses[index]
+        let status: ReactNode = null
+        if (!seat) status = <span className="text-slate-500">Boş</span>
+        else if (!seat.online) status = <span className="text-slate-500">Bağlı değil</span>
+        else if (view.phase === "lobby") status = seat.ready ? <span className="text-emerald-400">Hazır</span> : "Bekliyor"
+        else if (view.phase === "done") status = seat.ready ? <span className="text-emerald-400">Tekrar istiyor</span> : null
+        else if (view.phase === "pick") status = view.round?.picked[index] ? <span className="text-emerald-400">Seçti</span> : "Seçiyor"
+        else if (guess) status = <span className="text-red-400 line-through">{names.player(guess.player)}</span>
+        return (
+          <div
+            key={index}
+            className={`glass rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 shadow-md shadow-black/20 ${
+              view.you === index ? "ring-1 ring-emerald-500/50" : ""
+            }`}
+          >
+            <span className="text-sm font-bold truncate max-w-full">
+              {seat?.name ?? "—"}
+              {view.you === index && <span className="text-slate-400 font-normal"> (sen)</span>}
+            </span>
+            <span className="font-mono text-3xl font-extrabold">{view.score[index]}</span>
+            <span className="text-xs text-slate-300 truncate max-w-full min-h-4">{status}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Lobby({ view, send }: { view: DuelloView; send: Send }) {
+  const [name, setName] = useState("")
+  useEffect(() => setName(getStoredNickname() ?? ""), [])
+
+  if (view.you !== null) {
+    const ready = view.seats[view.you]?.ready
+    const other = view.seats[view.you === 0 ? 1 : 0]
+    return (
+      <div className="glass rounded-2xl p-4 flex flex-col gap-3 text-center">
+        {!other && <p className="text-sm text-slate-300">Rakip bekleniyor. Linki gönder.</p>}
+        <Button onClick={() => send({ t: "ready", on: !ready })} className={ready ? `${secondary} w-full` : primary}>
+          {ready ? "Hazır değilim" : "Hazırım"}
+        </Button>
+        <button type="button" onClick={() => send({ t: "stand" })} className="text-xs text-slate-500 hover:text-slate-300">
+          İzleyici ol
+        </button>
+      </div>
+    )
+  }
+
+  const open = view.seats.some((seat) => !seat || !seat.online)
+  if (!open) return <div className="glass rounded-2xl p-4 text-center text-sm text-slate-300">İzliyorsun.</div>
+
+  const sit = () => {
+    const clean = duelloName(name)
+    if (!clean) return
+    setStoredNickname(clean)
+    send({ t: "sit", name: clean })
+  }
+
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
+      <input
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => event.key === "Enter" && sit()}
+        maxLength={DUELLO_NAME_MAX}
+        placeholder="Adın"
+        className={input}
+      />
+      <Button onClick={sit} disabled={!duelloName(name)} className={primary}>
+        Oyuncu ol
+      </Button>
+    </div>
+  )
+}
+
+function Countdown({ left, total }: { left: number; total: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex-1 h-2 rounded-full bg-slate-700/60 overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-[width] duration-200 ${left <= 5 ? "bg-red-500" : "bg-emerald-500"}`}
+          style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
+        />
+      </div>
+      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{Math.ceil(left)}</span>
+    </div>
+  )
+}
+
+function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
+  const round = view.round!
+  const left = useSecondsLeft(round.deadline, offset)
+  const mine = view.you === null ? null : round.teams[view.you]
+
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
+      <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
+      {view.notice && (
+        <p className="text-sm text-amber-300 text-center">
+          {view.notice === "same" ? "İkiniz de aynı takımı seçtiniz. Yeniden seçin." : "Bu iki takımda oynamış oyuncu yok. Yeniden seçin."}
+        </p>
+      )}
+      {view.you === null ? (
+        <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
+      ) : mine === null ? (
+        <PlayerSearch source="teams" hints="years" placeholder="Takımını seç" onSelect={(team) => send({ t: "pick", team: team.id })} />
+      ) : (
+        <p className="text-center text-sm text-slate-300">
+          Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
+        </p>
+      )}
+      {left !== null && <Countdown left={left} total={DUELLO_PICK_SECONDS} />}
+    </div>
+  )
+}
+
+function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
+  const round = view.round!
+  const left = useSecondsLeft(round.deadline, offset) ?? 0
+  const mine = view.you === null ? null : round.guesses[view.you]
+
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
+      <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+        <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[0])}</span>
+        <span className="text-slate-500 font-bold">×</span>
+        <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
+      </div>
+      <Countdown left={left} total={DUELLO_GUESS_SECONDS} />
+      {view.you !== null &&
+        (mine ? (
+          <p className="text-center text-sm text-red-400">
+            Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
+          </p>
+        ) : (
+          <PlayerSearch
+            hints="years"
+            autoFocus
+            disabled={left <= 0}
+            placeholder="İki takımda da oynayan oyuncu"
+            onSelect={(player) => send({ t: "guess", player: player.id })}
+          />
+        ))}
+    </div>
+  )
+}
+
+function Done({ view, send }: { view: DuelloView; send: Send }) {
+  const winner = view.score[0] > view.score[1] ? 0 : 1
+  const ready = view.you !== null && view.seats[view.you]?.ready
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-3 text-center">
+      <p className="text-lg font-extrabold text-emerald-400">{view.seats[winner]?.name ?? "—"} kazandı</p>
+      <p className="font-mono text-2xl font-bold">
+        {view.score[0]} - {view.score[1]}
+      </p>
+      {view.you !== null && (
+        <Button onClick={() => send({ t: "ready", on: !ready })} className={ready ? `${secondary} w-full` : primary}>
+          {ready ? "Vazgeç" : "Tekrar oyna"}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRound; names: Names }) {
+  const seatName = (index: SeatIndex) => view.seats[index]?.name ?? "—"
+  let result: string
+  if (round.winner === null) result = "Kimse bulamadı"
+  else if (round.reason === "pick") result = `${seatName(round.winner === 0 ? 1 : 0)} takım seçmedi · ${seatName(round.winner)} aldı`
+  else result = `${seatName(round.winner)} aldı`
+
+  return (
+    <div className="glass rounded-2xl p-4 flex flex-col gap-2 text-sm">
+      <p className="text-xs text-slate-400 text-center">
+        Tur {round.number} · {names.team(round.teams[0])} × {names.team(round.teams[1])}
+      </p>
+      <p className="text-center font-bold">{result}</p>
+      {round.guesses.map((guess, index) =>
+        guess ? (
+          <p key={index} className="text-center text-xs">
+            <span className="text-slate-400">{seatName(index as SeatIndex)}: </span>
+            <span className={guess.ok ? "text-emerald-400 font-bold" : "text-red-400 line-through"}>{names.player(guess.player)}</span>
+          </p>
+        ) : null
+      )}
+      {round.answers.length > 0 && (
+        <div className="mt-1">
+          <p className="text-xs text-slate-400 mb-1">Ortak oyuncular ({round.answers.length})</p>
+          <p className="max-h-32 overflow-y-auto text-xs text-slate-200 leading-relaxed">
+            {round.answers.map((id) => names.player(id)).join(", ")}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

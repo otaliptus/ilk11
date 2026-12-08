@@ -1,0 +1,255 @@
+// Düello: two players each pick a club, then race to name a player who played for both.
+// Pure state machine: the room worker applies these and broadcasts duelloView to every socket.
+
+export const DUELLO_GUESS_SECONDS = 20
+export const DUELLO_PICK_SECONDS = 30
+export const DUELLO_WINS = 3
+export const DUELLO_NAME_MAX = 16
+export const DUELLO_CODE = /^[A-HJ-NP-Z2-9]{6}$/
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+export type SeatIndex = 0 | 1
+export type DuelloSeat = { token: string; name: string; ready: boolean }
+export type DuelloGuess = { player: number; ok: boolean }
+export type DuelloRound = {
+  number: number
+  teams: [number | null, number | null]
+  guesses: [DuelloGuess | null, DuelloGuess | null]
+  deadline: number | null
+  answers: number[]
+  winner: SeatIndex | null
+  // "pick": the loser did not pick a team in time.
+  reason?: "pick"
+}
+export type DuelloPhase = "lobby" | "pick" | "guess" | "done"
+export type DuelloNotice = "same" | "none" | null
+export type DuelloRoom = {
+  phase: DuelloPhase
+  seats: [DuelloSeat | null, DuelloSeat | null]
+  score: [number, number]
+  round: DuelloRound | null
+  last: DuelloRound | null
+  notice: DuelloNotice
+}
+
+export type DuelloSeatView = { name: string; ready: boolean; online: boolean }
+export type DuelloView = {
+  phase: DuelloPhase
+  you: SeatIndex | null
+  seats: [DuelloSeatView | null, DuelloSeatView | null]
+  score: [number, number]
+  round: {
+    number: number
+    teams: [number | null, number | null]
+    picked: [boolean, boolean]
+    guesses: [DuelloGuess | null, DuelloGuess | null]
+    deadline: number | null
+  } | null
+  last: DuelloRound | null
+  notice: DuelloNotice
+  watchers: number
+  now: number
+}
+
+export function duelloRoom(): DuelloRoom {
+  return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null }
+}
+
+export function duelloCode(random: () => number = Math.random): string {
+  let code = ""
+  for (let i = 0; i < 6; i++) code += CODE_LETTERS[Math.floor(random() * CODE_LETTERS.length)]
+  return code
+}
+
+export function duelloName(name: unknown): string {
+  return typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, DUELLO_NAME_MAX) : ""
+}
+
+export function seatOf(room: DuelloRoom, token: string): SeatIndex | null {
+  if (room.seats[0]?.token === token) return 0
+  if (room.seats[1]?.token === token) return 1
+  return null
+}
+
+function newRound(number: number): DuelloRound {
+  return { number, teams: [null, null], guesses: [null, null], deadline: null, answers: [], winner: null }
+}
+
+// Lobby only. A seat whose holder is offline can be taken.
+export function duelloSit(room: DuelloRoom, token: string, rawName: unknown, online: Set<string>): boolean {
+  const name = duelloName(rawName)
+  if (!name || room.phase !== "lobby") return false
+  const own = seatOf(room, token)
+  if (own !== null) {
+    room.seats[own] = { ...room.seats[own]!, name }
+    return true
+  }
+  const free = room.seats.findIndex((seat) => !seat || !online.has(seat.token))
+  if (free < 0) return false
+  room.seats[free] = { token, name, ready: false }
+  return true
+}
+
+export function duelloStand(room: DuelloRoom, token: string): boolean {
+  const own = seatOf(room, token)
+  if (own === null || room.phase !== "lobby") return false
+  room.seats[own] = null
+  return true
+}
+
+// Lobby: ready to start. Done: ready for a rematch. Starts once both are ready.
+export function duelloReady(room: DuelloRoom, token: string, ready: boolean): boolean {
+  const own = seatOf(room, token)
+  if (own === null || (room.phase !== "lobby" && room.phase !== "done")) return false
+  room.seats[own] = { ...room.seats[own]!, ready }
+  const [a, b] = room.seats
+  if (a?.ready && b?.ready) {
+    room.seats = [{ ...a, ready: false }, { ...b, ready: false }]
+    room.phase = "pick"
+    room.score = [0, 0]
+    room.round = newRound(1)
+    room.last = null
+    room.notice = null
+  }
+  return true
+}
+
+// A player leaves the match: back to the lobby, their seat is freed.
+export function duelloQuit(room: DuelloRoom, token: string): boolean {
+  const own = seatOf(room, token)
+  if (own === null) return false
+  room.seats[own] = null
+  const other = room.seats[own === 0 ? 1 : 0]
+  if (other) room.seats[own === 0 ? 1 : 0] = { ...other, ready: false }
+  room.phase = "lobby"
+  room.round = null
+  room.notice = null
+  return true
+}
+
+function finish(room: DuelloRoom, winner: SeatIndex | null, reason?: "pick") {
+  const round = room.round!
+  round.winner = winner
+  round.deadline = null
+  if (reason) round.reason = reason
+  room.last = round
+  room.notice = null
+  if (winner !== null) room.score[winner] += 1
+  if (winner !== null && room.score[winner] >= DUELLO_WINS) {
+    room.phase = "done"
+    room.round = null
+    room.seats = room.seats.map((seat) => (seat ? { ...seat, ready: false } : null)) as DuelloRoom["seats"]
+  } else {
+    room.phase = "pick"
+    room.round = newRound(round.number + 1)
+  }
+}
+
+// `shared` lists the players who played for both clubs.
+export function duelloPick(
+  room: DuelloRoom,
+  token: string,
+  team: number,
+  now: number,
+  shared: (a: number, b: number) => number[]
+): boolean {
+  const own = seatOf(room, token)
+  const round = room.round
+  if (own === null || room.phase !== "pick" || !round || round.teams[own] !== null) return false
+  round.teams[own] = team
+  const [a, b] = round.teams
+  if (a === null || b === null) {
+    round.deadline ??= now + DUELLO_PICK_SECONDS * 1000
+    return true
+  }
+  const answers = a === b ? [] : shared(a, b)
+  if (!answers.length) {
+    room.notice = a === b ? "same" : "none"
+    round.teams = [null, null]
+    round.deadline = null
+    return true
+  }
+  room.notice = null
+  round.answers = answers
+  round.deadline = now + DUELLO_GUESS_SECONDS * 1000
+  room.phase = "guess"
+  return true
+}
+
+export function duelloGuess(room: DuelloRoom, token: string, player: number, now: number): boolean {
+  const own = seatOf(room, token)
+  const round = room.round
+  if (own === null || room.phase !== "guess" || !round || round.guesses[own] || now >= (round.deadline ?? 0)) return false
+  const ok = round.answers.includes(player)
+  round.guesses[own] = { player, ok }
+  if (ok) finish(room, own)
+  else if (round.guesses[0] && round.guesses[1]) finish(room, null)
+  return true
+}
+
+// Called when the deadline passes: no correct guess skips the round,
+// and a player who did not pick in time loses it.
+export function duelloTick(room: DuelloRoom, now: number): boolean {
+  const round = room.round
+  if (!round?.deadline || now < round.deadline) return false
+  if (room.phase === "guess") {
+    finish(room, null)
+    return true
+  }
+  if (room.phase === "pick") {
+    const picker = round.teams[0] !== null ? 0 : round.teams[1] !== null ? 1 : null
+    if (picker === null) round.deadline = null
+    else finish(room, picker, "pick")
+    return true
+  }
+  return false
+}
+
+export function duelloView(room: DuelloRoom, token: string | null, online: Set<string>, watchers: number, now: number): DuelloView {
+  const you = token ? seatOf(room, token) : null
+  const round = room.round
+  const picking = room.phase === "pick"
+  return {
+    phase: room.phase,
+    you,
+    seats: room.seats.map((seat) => (seat ? { name: seat.name, ready: seat.ready, online: online.has(seat.token) } : null)) as DuelloView["seats"],
+    score: room.score,
+    round: round
+      ? {
+          number: round.number,
+          // Picks stay hidden until both are in.
+          teams: round.teams.map((team, index) => (picking && index !== you ? null : team)) as [number | null, number | null],
+          picked: round.teams.map((team) => team !== null) as [boolean, boolean],
+          guesses: round.guesses,
+          deadline: round.deadline,
+        }
+      : null,
+    last: room.last,
+    notice: room.notice,
+    watchers,
+    now,
+  }
+}
+
+export type DuelloClientMessage =
+  | { t: "hello"; token: string }
+  | { t: "sit"; name: string }
+  | { t: "stand" }
+  | { t: "ready"; on: boolean }
+  | { t: "pick"; team: number }
+  | { t: "guess"; player: number }
+  | { t: "quit" }
+
+export type DuelloServerMessage = { t: "state"; view: DuelloView } | { t: "error"; text: string }
+
+// Compact data file: club id → [player id, apps] for 2000/01 onwards.
+export type DuelloData = { clubs: Record<string, [number, number][]> }
+
+export function duelloShared(data: DuelloData, a: number, b: number): number[] {
+  const left = new Map(data.clubs[a] ?? [])
+  return (data.clubs[b] ?? [])
+    .filter(([player]) => left.has(player))
+    .map(([player, apps]) => [player, apps + left.get(player)!])
+    .sort((x, y) => y[1] - x[1] || x[0] - y[0])
+    .map(([player]) => player)
+}

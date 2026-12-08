@@ -112,3 +112,13 @@ Then deploy the three Pages outputs:
 - `out-ilk11` -> `missing-eleven-tr`
 - `out-ilk10` -> `ilk10`
 
+
+## Düello
+
+Live two-player rooms run in a separate Worker, `workers/duello` (Durable Object `DuelloRoom`, one per room code). The `play` Pages project binds it as `DUELLO` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets to it. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 2000/01 onwards) from the site, so data updates need no Worker deploy.
+
+GitHub Actions does not deploy the Worker. After changing `workers/duello` or `lib/games/duello.ts`:
+
+```bash
+cd workers/duello && npx wrangler deploy
+```
