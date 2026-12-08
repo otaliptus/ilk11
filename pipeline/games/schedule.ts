@@ -19,6 +19,7 @@ import {
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
+import { type SiralaPuzzle, planSirala, readTables, siralaCandidates } from "./sirala"
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(name)
@@ -83,3 +84,11 @@ extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey
 const fazlalik = fazlalikContext(data, loadDataset(0))
 console.log(`[schedule] fazlalik trios: ${fazlalik.trios.length}, players: ${fazlalik.known.size}`)
 extend<FazlalikPuzzle>("fazlalik", (dateKey, schedule) => generateFazlalik(fazlalik, dateKey, schedule.days))
+
+const sirala = siralaCandidates(data, readTables())
+console.log(`[schedule] sirala candidates: ${sirala.length}`)
+let siralaPlan: Record<string, SiralaPuzzle> | null = null
+extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
+  siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
+  return siralaPlan[dateKey]
+})

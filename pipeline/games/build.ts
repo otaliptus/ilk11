@@ -16,6 +16,7 @@ import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } f
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
+import { type SiralaPuzzle, readTables, siralaFairness } from "./sirala"
 
 const MIN_DAYS_AHEAD = 30
 const HOME_DAYS = 400
@@ -111,6 +112,12 @@ console.log(`[games] squads: ${squads.squads.length}`)
 const fazlalik = fazlalikContext(data, loadDataset(0))
 emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
   for (const error of fazlalikCheck(fazlalik, entry)) errors.push(`fazlalik ${dateKey}: ${error}`)
+  return entry
+})
+
+const siralaProblems = siralaFairness(data, readTables())
+emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
+  for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
   return entry
 })
 
