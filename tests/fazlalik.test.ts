@@ -124,4 +124,24 @@ describe("fazlalik schedule", () => {
       }
     }
   })
+
+  it("picks odd ones who are no big-club icon, mostly teammates of one of the three elsewhere, rarely at a rival big club", () => {
+    const rounds = days.flatMap(([, puzzle]) => puzzle.rounds)
+    for (const entry of rounds) {
+      const stints = everyone.byPlayer.get(entry.odd)!
+      const total = stints.reduce((sum, stint) => sum + stint.apps, 0)
+      for (const club of FAZLALIK_BIG) {
+        const apps = stints.filter((stint) => stint.club === club).reduce((sum, stint) => sum + stint.apps, 0)
+        expect(apps >= 120 && apps * 2 > total, `${entry.odd} at ${club}`).toBe(false)
+      }
+    }
+    const seasons = (player: number) => new Set(everyone.byPlayer.get(player)!.map((stint) => `${stint.club}:${stint.season}`))
+    const herrings = rounds.filter((entry) => {
+      const odd = seasons(entry.odd)
+      return entry.players.some((player) => player.id !== entry.odd && [...seasons(player.id)].some((key) => odd.has(key)))
+    })
+    expect(herrings.length / rounds.length).toBeGreaterThan(0.9)
+    const rivals = rounds.filter((entry) => FAZLALIK_BIG.includes(entry.oddClub.id))
+    expect(rivals.length / rounds.length).toBeLessThanOrEqual(0.25)
+  })
 })

@@ -1,3 +1,4 @@
+import { eraClubName } from "@/lib/games/club-names"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { ClubRef, FazlalikPuzzle, FazlalikRound } from "@/lib/games/types"
 import { type Dataset, type Stint, clubName } from "./dataset"
@@ -13,6 +14,7 @@ const MIN_CLUB_SEASONS = 6
 const ERAS = [2000, 2005, 2010, 2015, 2020]
 const ROUNDS = ERAS.length
 const REPEAT_DAYS = 7
+const HERRING_TRIES = 40
 
 type Stats = { apps: number; goals: number; big: number; bigTotal: number; top: number }
 
@@ -61,8 +63,11 @@ export type FazlalikContext = {
   data: Dataset
   stats: Map<number, Stats>
   known: Set<number>
-  // Every club each player played for, any season since 1985/86.
+  // Every club, and club:season, each player played for since 1985/86.
   clubs: Map<number, Set<number>>
+  clubSeasons: Map<number, Set<string>>
+  // 120+ apps for a big club that has most of their Süper Lig apps.
+  icons: Set<number>
   // Known players with 15+ apps, by season.
   regulars: Map<number, Stint[]>
   trios: Trio[]
@@ -72,12 +77,28 @@ function trioKey(players: number[]): string {
   return [...players].sort((a, b) => a - b).join("-")
 }
 
+function bigIcons(everyone: Dataset): Set<number> {
+  const icons = new Set<number>()
+  for (const [player, stints] of everyone.byPlayer) {
+    const total = stints.reduce((sum, stint) => sum + stint.apps, 0)
+    for (const club of FAZLALIK_BIG) {
+      const apps = stints.filter((stint) => stint.club === club).reduce((sum, stint) => sum + stint.apps, 0)
+      if (apps >= 120 && apps * 2 > total) icons.add(player)
+    }
+  }
+  return icons
+}
+
 // everyone: the dataset with all seasons, so the odd one never played for the club and no other three ever shared a club.
 export function fazlalikContext(data: Dataset, everyone: Dataset): FazlalikContext {
   const stats = playerStats(data)
   const known = new Set([...stats].filter(([, entry]) => isKnown(entry)).map(([player]) => player))
   const clubs = new Map<number, Set<number>>()
-  for (const stint of everyone.stints) clubs.set(stint.player, (clubs.get(stint.player) ?? new Set<number>()).add(stint.club))
+  const clubSeasonsOf = new Map<number, Set<string>>()
+  for (const stint of everyone.stints) {
+    clubs.set(stint.player, (clubs.get(stint.player) ?? new Set<number>()).add(stint.club))
+    clubSeasonsOf.set(stint.player, (clubSeasonsOf.get(stint.player) ?? new Set<string>()).add(`${stint.club}:${stint.season}`))
+  }
   const regulars = new Map<number, Stint[]>()
   const clubSeasons = new Map<number, Set<number>>()
   for (const stint of done(data)) {
@@ -111,7 +132,7 @@ export function fazlalikContext(data: Dataset, everyone: Dataset): FazlalikConte
   // Three who were teammates at two clubs are left out.
   const trios = [...found].filter(([key]) => !away.has(key)).map(([, trio]) => trio)
   for (const trio of trios) trio.seasons.sort((a, b) => a - b)
-  return { data, stats, known, clubs, regulars, trios }
+  return { data, stats, known, clubs, clubSeasons: clubSeasonsOf, icons: bigIcons(everyone), regulars, trios }
 }
 
 function fame(context: FazlalikContext, player: number): number {
@@ -145,8 +166,9 @@ function ref(context: FazlalikContext, id: number): { id: number; name: string }
   return { id, name: context.data.players.get(id)?.name ?? String(id) }
 }
 
-function clubRef(context: FazlalikContext, id: number): ClubRef {
-  return { id, name: clubName(context.data, id) }
+// The name the club had that season.
+function clubRef(context: FazlalikContext, id: number, season: number): ClubRef {
+  return { id, name: eraClubName(id, season) ?? clubName(context.data, id) }
 }
 
 // Weighted shuffle: heavier items tend to come first.
@@ -168,13 +190,13 @@ type Used = {
 }
 
 // The odd one: known, 15+ apps elsewhere that season, never at the club, no club shared with two of the three,
-// not a second goalkeeper. For a big club: a rival big club or a position one of the three plays.
-// Otherwise: a position one of the three plays, at a club that is not big.
+// not a second goalkeeper, not an icon of a big club. For a big club: a rival big club or a position one of
+// the three plays. Otherwise: a position one of the three plays, at a club that is not big.
 function oddOptions(context: FazlalikContext, trio: Trio, season: number, { used, taken }: Used): Stint[] {
   const groups = trio.players.map((player) => group(context.data.players.get(player)?.pos))
   const big = FAZLALIK_BIG.includes(trio.club)
   return (context.regulars.get(season) ?? []).filter((stint) => {
-    if (taken.has(stint.player) || context.clubs.get(stint.player)?.has(trio.club)) return false
+    if (taken.has(stint.player) || context.icons.has(stint.player) || context.clubs.get(stint.player)?.has(trio.club)) return false
     const own = group(context.data.players.get(stint.player)?.pos)
     if (own === "GK" && groups.includes("GK")) return false
     const rival = FAZLALIK_BIG.includes(stint.club)
@@ -187,8 +209,26 @@ function oddOptions(context: FazlalikContext, trio: Trio, season: number, { used
   })
 }
 
-// A trio from era, weighted to the famous, and an odd one about as famous, ideally a teammate
-// of one of them somewhere or, for a big club, at a rival big club.
+// A teammate of one of the three, same club and season, at another club.
+function herring(context: FazlalikContext, trio: Trio, player: number): boolean {
+  const own = context.clubSeasons.get(player) ?? new Set<string>()
+  return trio.players.some((other) => [...(context.clubSeasons.get(other) ?? [])].some((key) => own.has(key)))
+}
+
+// A season from era and its odd ones, red herrings only if herrings.
+function oddsFor(context: FazlalikContext, trio: Trio, era: number, state: Used, herrings: boolean, random: () => number) {
+  for (const season of shuffle(
+    trio.seasons.filter((entry) => eraOf(entry) === era),
+    random
+  )) {
+    const odds = oddOptions(context, trio, season, state).filter((stint) => !herrings || herring(context, trio, stint.player))
+    if (odds.length > 0) return { season, odds }
+  }
+  return null
+}
+
+// A trio from era, weighted to the famous, and an odd one about as famous. The first HERRING_TRIES trios
+// are tried for a red herring odd one before any odd one will do.
 function makeRound(context: FazlalikContext, era: number, big: boolean, state: Used, random: () => number): FazlalikRound | null {
   const options = context.trios.filter(
     (trio) =>
@@ -202,31 +242,34 @@ function makeRound(context: FazlalikContext, era: number, big: boolean, state: U
   const weight = (trio: Trio) =>
     Math.min(...trio.players.map((player) => fame(context, player))) ** 2 /
     (1 + trio.players.reduce((sum, player) => sum + (state.uses.get(player) ?? 0), 0) / 30)
-  for (const trio of weightedOrder(options, weight, random)) {
-    const season = shuffle(
-      trio.seasons.filter((entry) => eraOf(entry) === era),
-      random
-    ).find((entry) => oddOptions(context, trio, entry, state).length > 0)
-    if (season === undefined) continue
+  const ordered = weightedOrder(options, weight, random)
+  const tries = [
+    ...ordered.slice(0, HERRING_TRIES).map((trio) => ({ trio, herrings: true })),
+    ...ordered.map((trio) => ({ trio, herrings: false })),
+  ]
+  for (const { trio, herrings } of tries) {
+    const found = oddsFor(context, trio, era, state, herrings, random)
+    if (!found) continue
+    const { season, odds } = found
+    const groups = trio.players.map((player) => group(context.data.players.get(player)?.pos))
     const target = trio.players.reduce((sum, player) => sum + fame(context, player), 0) / 3
     const odd = weightedOrder(
-      oddOptions(context, trio, season, state),
+      odds,
       (stint) => {
         const own = fame(context, stint.player)
-        const linked = trio.players.some((player) => sharedClub(context, [stint.player, player]))
-        const rival = big && FAZLALIK_BIG.includes(stint.club)
         const close = (Math.min(own, target) / Math.max(own, target)) ** 2
-        return (close * (linked ? 3 : 1) * (rival ? 1.5 : 1)) / (1 + (state.oddUses.get(stint.player) ?? 0)) ** 2
+        const position = groups.includes(group(context.data.players.get(stint.player)?.pos)) ? 2 : 1
+        return (close * position) / (1 + (state.oddUses.get(stint.player) ?? 0)) ** 2
       },
       random
     )[0]
     return {
       players: shuffle([...trio.players, odd.player], random).map((id) => ref(context, id)),
       odd: odd.player,
-      club: clubRef(context, trio.club),
+      club: clubRef(context, trio.club, season),
       seasons: sharedSeasons(context.data, trio.club, trio.players),
       season,
-      oddClub: clubRef(context, odd.club),
+      oddClub: clubRef(context, odd.club, season),
     }
   }
   return null
@@ -297,8 +340,8 @@ export function fazlalikCheck(context: FazlalikContext, puzzle: FazlalikPuzzle):
     for (const player of trio) {
       if (sharedClub(context, ids.filter((id) => id !== player))) fail("another three shared a club")
     }
-    if (round.club.name !== clubName(context.data, round.club.id)) fail("club name")
-    if (round.oddClub.name !== clubName(context.data, round.oddClub.id)) fail("odd club name")
+    if (round.club.name !== clubRef(context, round.club.id, round.season).name) fail("club name")
+    if (round.oddClub.name !== clubRef(context, round.oddClub.id, round.season).name) fail("odd club name")
   })
   return errors
 }
