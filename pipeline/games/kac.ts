@@ -23,8 +23,9 @@ const ERA_NAMES: Record<number, [number, string, string]> = {
 // Last completed season. Totals of players still playing stop here and say so.
 const LAST = 2025
 const UNTIL = `${seasonLabel(LAST)} sezonu sonuna kadar`
-// In 2011/12 the top eight went on to play-offs; tables.json has their regular season only.
+// In 2011/12 the top eight went on to play-offs; tables, fixtures and stints have the regular season only.
 const PLAYOFF_SEASON = 2011
+const NO_PLAYOFF = `${seasonLabel(PLAYOFF_SEASON)} play-off hariç`
 // Clubs that withdrew mid-season; their rows count forfeits.
 const WITHDRAWN = ["2009:2944", "2022:7775", "2022:2832"]
 const DERBY_WINDOWS: Array<[number, number]> = [
@@ -316,7 +317,10 @@ function playerQuestions({ data }: KacSources): KacCandidate[] {
 }
 
 // 20+ goals; 15+ at a long-time club; 12+ for a top-club player or a 100-match regular.
-function seasonQuestions({ data }: KacSources): KacCandidate[] {
+function seasonQuestions({ data, tables }: KacSources): KacCandidate[] {
+  const playoff = new Set(
+    tables.find((table) => table.season === PLAYOFF_SEASON)?.rows.filter((row) => row.pos <= 8).map((row) => Number(row.club))
+  )
   const out: KacCandidate[] = []
   for (const [player, stints] of data.byPlayer) {
     const known = appsAt(stints, TOP) > 0 || totals(stints).apps >= 100
@@ -331,7 +335,10 @@ function seasonQuestions({ data }: KacSources): KacCandidate[] {
         id: `season:${player}:${season}`,
         kind: "season",
         text: `${playerName(data, player)}, ${seasonLabel(season)} Süper Lig sezonunda ${list.length > 1 ? "toplam " : ""}kaç gol attı?`,
-        detail: list.map((stint) => eraName(data, stint.club, season)).join(", "),
+        detail: [
+          list.map((stint) => eraName(data, stint.club, season)).join(", "),
+          ...(season === PLAYOFF_SEASON && list.some((stint) => playoff.has(stint.club)) ? [NO_PLAYOFF] : []),
+        ].join(" · "),
         answer: goals,
         unit: "gol",
         tags: [`p${player}`],
@@ -398,7 +405,6 @@ const goalsOf = (games: Fixture[], club: number) =>
 // Wins, draws and goals in Süper Lig games between two clubs, overall and by home side. A window needs 6+ games.
 function pairQuestions({ data, fixtures }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
-  const name = (club: number) => clubName(data, club)
   for (const { a, b, windows, venues, sides } of pairs()) {
     const tags = [`d${a}-${b}`]
     const between = ([from, to]: [number, number]) =>
@@ -409,11 +415,18 @@ function pairQuestions({ data, fixtures }: KacSources): KacCandidate[] {
           ((game.home === a && game.away === b) || (game.home === b && game.away === a))
       )
 
+    // The big four met again in the 2011/12 play-offs.
+    const detail = (games: Fixture[], [from, to]: [number, number]) =>
+      BIG.includes(a) && BIG.includes(b) && from <= PLAYOFF_SEASON && PLAYOFF_SEASON <= to
+        ? `${games.length} maç · ${NO_PLAYOFF}`
+        : `${games.length} maç`
+
     for (const window of windows) {
       const games = between(window)
       if (games.length < 6) continue
+      const name = (club: number) => eraName(data, club, window[1])
       const prefix = `${windowLabel(window)} Süper Lig'deki ${name(a)}–${name(b)} maçlarında`
-      const base = { kind: "history" as const, detail: `${games.length} maç`, tags }
+      const base = { kind: "history" as const, detail: detail(games, window), tags }
       const id = `derby:${a}:${b}:${window[0]}:${window[1]}`
       out.push(
         { ...base, id: `${id}:${a}`, text: `${prefix} ${name(a)} kaç kez kazandı?`, answer: wins(games, a), unit: "galibiyet" },
@@ -436,8 +449,9 @@ function pairQuestions({ data, fixtures }: KacSources): KacCandidate[] {
       ]) {
         const games = between(window).filter((game) => game.home === home)
         if (games.length < 6) continue
+        const name = (club: number) => eraName(data, club, window[1])
         const prefix = `${windowLabel(window)} Süper Lig'deki ${name(home)}–${name(away)} maçlarında (ev sahibi ${name(home)})`
-        const base = { kind: "history" as const, detail: `${games.length} maç`, tags }
+        const base = { kind: "history" as const, detail: detail(games, window), tags }
         const id = `venue:${home}:${away}:${window[0]}:${window[1]}`
         out.push(
           { ...base, id: `${id}:${home}`, text: `${prefix} ${name(home)} kaç kez kazandı?`, answer: wins(games, home), unit: "galibiyet" },

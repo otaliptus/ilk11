@@ -183,7 +183,7 @@
     {
      "id": "derby:36:114:2010:2019:goals:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 36,
      "unit": "gol"
     },
@@ -254,7 +254,7 @@
     {
      "id": "venue:36:114:2010:2019:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında (ev sahibi Fenerbahçe) Fenerbahçe kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
@@ -279,14 +279,14 @@
     {
      "id": "venue:141:114:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında (ev sahibi Galatasaray) Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
     {
      "id": "derby:36:114:2000:2025:goals",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 156,
      "unit": "gol"
     },
@@ -480,7 +480,7 @@
     },
     {
      "id": "derby:36:6890:2000:2009:goals:6890",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında Başakşehir kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında İstanbul BB kaç gol attı?",
      "detail": "6 maç",
      "answer": 8,
      "unit": "gol"
@@ -513,7 +513,7 @@
     {
      "id": "venue:449:141:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Trabzonspor–Galatasaray maçlarında (ev sahibi Trabzonspor) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "beraberlik"
     },
@@ -885,7 +885,7 @@
     {
      "id": "derby:114:449:2005:2014:draw",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında kaç maç berabere bitti?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "beraberlik"
     },
@@ -917,7 +917,7 @@
     {
      "id": "derby:36:114:2005:2014:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "galibiyet"
     },
@@ -1203,7 +1203,7 @@
     },
     {
      "id": "derby:449:6890:2005:2009:draw",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "beraberlik"
@@ -1236,7 +1236,7 @@
     {
      "id": "venue:36:449:2010:2019:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında (ev sahibi Fenerbahçe) Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 0,
      "unit": "galibiyet"
     },
@@ -1274,7 +1274,7 @@
     },
     {
      "id": "derby:114:6890:2000:2009:goals:6890",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında Başakşehir kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında İstanbul BB kaç gol attı?",
      "detail": "6 maç",
      "answer": 5,
      "unit": "gol"
@@ -1392,7 +1392,7 @@
     {
      "id": "derby:141:449:2010:2014:141",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     },
@@ -1477,7 +1477,7 @@
     {
      "id": "venue:141:114:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında (ev sahibi Galatasaray) Beşiktaş kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     }
@@ -1527,7 +1527,7 @@
     {
      "id": "derby:141:36:2010:2014:draw",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 2,
      "unit": "beraberlik"
     },
@@ -1580,7 +1580,7 @@
     {
      "id": "derby:36:114:2010:2014:goals",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 33,
      "unit": "gol"
     },
@@ -1612,7 +1612,7 @@
     {
      "id": "derby:141:36:2005:2014:goals:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 31,
      "unit": "gol"
     },
@@ -1651,7 +1651,7 @@
     {
      "id": "derby:114:449:2010:2014:goals",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 19,
      "unit": "gol"
     },
@@ -1703,7 +1703,7 @@
     },
     {
      "id": "derby:449:6890:2005:2009:449",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında Trabzonspor kaç kez kazandı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında Trabzonspor kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 4,
      "unit": "galibiyet"
@@ -1768,7 +1768,7 @@
     {
      "id": "venue:36:114:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında (ev sahibi Fenerbahçe) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "beraberlik"
     },
@@ -1800,7 +1800,7 @@
     {
      "id": "derby:36:114:2000:2025:goals:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 73,
      "unit": "gol"
     },
@@ -1983,7 +1983,7 @@
     },
     {
      "id": "derby:114:6890:2005:2009:6890",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında Başakşehir kaç kez kazandı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında İstanbul BB kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 1,
      "unit": "galibiyet"
@@ -2087,7 +2087,7 @@
     {
      "id": "derby:141:114:2010:2014:goals:141",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 17,
      "unit": "gol"
     },
@@ -2126,7 +2126,7 @@
     {
      "id": "venue:141:449:2000:2025:141",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında (ev sahibi Galatasaray) Galatasaray kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 16,
      "unit": "galibiyet"
     },
@@ -2321,14 +2321,14 @@
     {
      "id": "derby:36:114:2005:2014:goals",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 57,
      "unit": "gol"
     },
     {
      "id": "venue:36:141:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Galatasaray maçlarında (ev sahibi Fenerbahçe) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "beraberlik"
     },
@@ -2491,7 +2491,7 @@
     {
      "id": "derby:36:449:2005:2014:goals:449",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında Trabzonspor kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 17,
      "unit": "gol"
     }
@@ -2601,7 +2601,7 @@
     {
      "id": "derby:36:449:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 43,
      "unit": "gol"
     },
@@ -2788,7 +2788,7 @@
     },
     {
      "id": "derby:141:6890:2000:2009:6890",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Başakşehir kaç kez kazandı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında İstanbul BB kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 0,
      "unit": "galibiyet"
@@ -2913,7 +2913,7 @@
     {
      "id": "derby:36:449:2010:2014:draw",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "beraberlik"
     },
@@ -2991,7 +2991,7 @@
     {
      "id": "derby:141:114:2010:2014:141",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
@@ -3048,7 +3048,7 @@
     {
      "id": "derby:141:36:2000:2025:goals:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 60,
      "unit": "gol"
     },
@@ -3321,7 +3321,7 @@
     {
      "id": "derby:141:114:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
@@ -3420,7 +3420,7 @@
     {
      "id": "derby:36:449:2000:2025:goals",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 144,
      "unit": "gol"
     },
@@ -3484,7 +3484,7 @@
     {
      "id": "venue:36:141:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Galatasaray maçlarında (ev sahibi Fenerbahçe) Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 1,
      "unit": "galibiyet"
     },
@@ -3672,7 +3672,7 @@
     {
      "id": "derby:141:449:2000:2025:goals:141",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 85,
      "unit": "gol"
     },
@@ -4037,7 +4037,7 @@
     {
      "id": "derby:36:114:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     },
@@ -4200,7 +4200,7 @@
     {
      "id": "derby:141:36:2010:2019:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
@@ -4245,7 +4245,7 @@
     },
     {
      "id": "derby:141:6890:2005:2009:6890",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Başakşehir kaç kez kazandı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında İstanbul BB kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 0,
      "unit": "galibiyet"
@@ -4420,14 +4420,14 @@
     {
      "id": "derby:114:449:2005:2014:114",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
     {
      "id": "derby:36:114:2010:2019:goals:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 27,
      "unit": "gol"
     },
@@ -4441,7 +4441,7 @@
     {
      "id": "season:4383:2011",
      "text": "Johan Elmander, 2011/12 Süper Lig sezonunda kaç gol attı?",
-     "detail": "Galatasaray",
+     "detail": "Galatasaray · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "gol"
     }
@@ -4654,7 +4654,7 @@
     {
      "id": "venue:449:141:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Trabzonspor–Galatasaray maçlarında (ev sahibi Trabzonspor) Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     },
@@ -4700,14 +4700,14 @@
     {
      "id": "derby:36:114:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 15,
      "unit": "galibiyet"
     },
     {
      "id": "venue:141:36:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında (ev sahibi Galatasaray) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "beraberlik"
     },
@@ -4732,7 +4732,7 @@
     {
      "id": "derby:36:114:2000:2025:goals:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 83,
      "unit": "gol"
     },
@@ -4895,7 +4895,7 @@
     {
      "id": "derby:114:449:2010:2014:goals:114",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Beşiktaş kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "gol"
     },
@@ -4966,14 +4966,14 @@
     {
      "id": "derby:141:36:2005:2014:goals:141",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Galatasaray kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 17,
      "unit": "gol"
     },
     {
      "id": "derby:114:449:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
@@ -5090,7 +5090,7 @@
     {
      "id": "venue:141:36:2010:2019:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında (ev sahibi Galatasaray) Fenerbahçe kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 2,
      "unit": "galibiyet"
     },
@@ -5253,14 +5253,14 @@
     {
      "id": "derby:141:449:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında kaç maç berabere bitti?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 10,
      "unit": "beraberlik"
     },
     {
      "id": "venue:36:141:2000:2025:141",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Galatasaray maçlarında (ev sahibi Fenerbahçe) Galatasaray kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     }
@@ -5466,7 +5466,7 @@
     {
      "id": "derby:141:449:2005:2014:141",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 10,
      "unit": "galibiyet"
     },
@@ -5512,7 +5512,7 @@
     {
      "id": "venue:36:114:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında (ev sahibi Fenerbahçe) Beşiktaş kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
@@ -5589,7 +5589,7 @@
     },
     {
      "id": "derby:114:6890:2005:2009:goals:114",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında Beşiktaş kaç gol attı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında Beşiktaş kaç gol attı?",
      "detail": "6 maç",
      "answer": 7,
      "unit": "gol"
@@ -5675,7 +5675,7 @@
     {
      "id": "season:16589:2011",
      "text": "Pierre Webó, 2011/12 Süper Lig sezonunda kaç gol attı?",
-     "detail": "İstanbul BB",
+     "detail": "İstanbul BB · 2011/12 play-off hariç",
      "answer": 13,
      "unit": "gol"
     },
@@ -5778,7 +5778,7 @@
     {
      "id": "derby:36:114:2010:2014:draw",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "beraberlik"
     },
@@ -5845,7 +5845,7 @@
     {
      "id": "derby:114:449:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 19,
      "unit": "galibiyet"
     }
@@ -5862,7 +5862,7 @@
     },
     {
      "id": "derby:449:6890:2000:2009:449",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında Trabzonspor kaç kez kazandı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında Trabzonspor kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 4,
      "unit": "galibiyet"
@@ -6033,7 +6033,7 @@
     {
      "id": "venue:141:449:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında (ev sahibi Galatasaray) Galatasaray kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "galibiyet"
     },
@@ -6104,7 +6104,7 @@
     {
      "id": "derby:141:449:2000:2025:449",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 15,
      "unit": "galibiyet"
     },
@@ -6175,7 +6175,7 @@
     {
      "id": "venue:114:449:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında (ev sahibi Beşiktaş) Beşiktaş kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "galibiyet"
     },
@@ -6259,7 +6259,7 @@
     },
     {
      "id": "derby:114:6890:2005:2009:goals",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında toplam kaç gol atıldı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında toplam kaç gol atıldı?",
      "detail": "6 maç",
      "answer": 12,
      "unit": "gol"
@@ -6402,7 +6402,7 @@
     {
      "id": "venue:449:114:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Trabzonspor–Beşiktaş maçlarında (ev sahibi Trabzonspor) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "beraberlik"
     },
@@ -6565,7 +6565,7 @@
     {
      "id": "derby:141:114:2010:2019:goals:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 24,
      "unit": "gol"
     },
@@ -6597,7 +6597,7 @@
     {
      "id": "derby:141:449:2010:2014:goals:141",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 13,
      "unit": "gol"
     },
@@ -6696,7 +6696,7 @@
     {
      "id": "derby:36:114:2005:2014:goals:114",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 22,
      "unit": "gol"
     },
@@ -6845,7 +6845,7 @@
     {
      "id": "venue:114:141:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Galatasaray maçlarında (ev sahibi Beşiktaş) Beşiktaş kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 14,
      "unit": "galibiyet"
     },
@@ -6909,7 +6909,7 @@
     {
      "id": "venue:141:36:2000:2025:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında (ev sahibi Galatasaray) Fenerbahçe kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "galibiyet"
     },
@@ -6962,7 +6962,7 @@
     {
      "id": "derby:114:449:2000:2025:449",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 17,
      "unit": "galibiyet"
     },
@@ -6987,13 +6987,13 @@
     {
      "id": "derby:141:449:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
     {
      "id": "derby:141:6890:2000:2009:141",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Galatasaray kaç kez kazandı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında Galatasaray kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 4,
      "unit": "galibiyet"
@@ -7086,14 +7086,14 @@
     {
      "id": "derby:141:114:2010:2014:goals",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 27,
      "unit": "gol"
     },
     {
      "id": "venue:114:36:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Fenerbahçe maçlarında (ev sahibi Beşiktaş) Beşiktaş kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "galibiyet"
     }
@@ -7111,7 +7111,7 @@
     {
      "id": "derby:141:114:2000:2025:goals",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 124,
      "unit": "gol"
     },
@@ -7157,7 +7157,7 @@
     {
      "id": "derby:141:36:2010:2014:goals:36",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "gol"
     },
@@ -7203,7 +7203,7 @@
     {
      "id": "venue:36:141:2000:2025:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Galatasaray maçlarında (ev sahibi Fenerbahçe) Fenerbahçe kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 15,
      "unit": "galibiyet"
     },
@@ -7242,7 +7242,7 @@
     {
      "id": "venue:449:141:2000:2025:141",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Trabzonspor–Galatasaray maçlarında (ev sahibi Trabzonspor) Galatasaray kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 11,
      "unit": "galibiyet"
     },
@@ -7461,7 +7461,7 @@
     },
     {
      "id": "derby:114:6890:2000:2009:draw",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 3,
      "unit": "beraberlik"
@@ -7664,7 +7664,7 @@
     {
      "id": "derby:36:114:2005:2014:draw",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında kaç maç berabere bitti?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "beraberlik"
     },
@@ -7852,7 +7852,7 @@
     {
      "id": "derby:36:114:2000:2025:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 22,
      "unit": "galibiyet"
     },
@@ -7951,7 +7951,7 @@
     {
      "id": "derby:141:114:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 19,
      "unit": "galibiyet"
     }
@@ -8040,7 +8040,7 @@
     {
      "id": "derby:36:114:2005:2014:114",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 2,
      "unit": "galibiyet"
     },
@@ -8256,7 +8256,7 @@
     {
      "id": "season:18537:2011",
      "text": "Alex, 2011/12 Süper Lig sezonunda kaç gol attı?",
-     "detail": "Fenerbahçe",
+     "detail": "Fenerbahçe · 2011/12 play-off hariç",
      "answer": 14,
      "unit": "gol"
     },
@@ -8372,7 +8372,7 @@
     },
     {
      "id": "derby:36:6890:2005:2009:goals:6890",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında Başakşehir kaç gol attı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında İstanbul BB kaç gol attı?",
      "detail": "6 maç",
      "answer": 8,
      "unit": "gol"
@@ -8451,7 +8451,7 @@
     {
      "id": "derby:141:449:2010:2014:goals:449",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Trabzonspor kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 11,
      "unit": "gol"
     },
@@ -8515,7 +8515,7 @@
     {
      "id": "derby:36:114:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 63,
      "unit": "gol"
     },
@@ -8625,7 +8625,7 @@
     {
      "id": "venue:449:36:2000:2025:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Trabzonspor–Fenerbahçe maçlarında (ev sahibi Trabzonspor) Fenerbahçe kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 14,
      "unit": "galibiyet"
     },
@@ -8742,7 +8742,7 @@
     {
      "id": "venue:114:36:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Fenerbahçe maçlarında (ev sahibi Beşiktaş) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "beraberlik"
     },
@@ -8912,7 +8912,7 @@
     {
      "id": "venue:141:449:2000:2025:449",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında (ev sahibi Galatasaray) Trabzonspor kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "galibiyet"
     },
@@ -9263,7 +9263,7 @@
     {
      "id": "venue:114:141:2010:2019:draw",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Galatasaray maçlarında (ev sahibi Beşiktaş) kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "beraberlik"
     },
@@ -9309,7 +9309,7 @@
     {
      "id": "derby:141:114:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
@@ -9334,7 +9334,7 @@
     {
      "id": "derby:114:449:2010:2019:goals:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Trabzonspor kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 25,
      "unit": "gol"
     },
@@ -9489,7 +9489,7 @@
     },
     {
      "id": "derby:141:6890:2005:2009:goals",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında toplam kaç gol atıldı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında toplam kaç gol atıldı?",
      "detail": "6 maç",
      "answer": 13,
      "unit": "gol"
@@ -9614,7 +9614,7 @@
     {
      "id": "venue:141:114:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında (ev sahibi Galatasaray) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 2,
      "unit": "beraberlik"
     },
@@ -9652,14 +9652,14 @@
     },
     {
      "id": "derby:141:6890:2000:2009:goals:141",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Galatasaray kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında Galatasaray kaç gol attı?",
      "detail": "6 maç",
      "answer": 10,
      "unit": "gol"
     },
     {
      "id": "derby:36:6890:2000:2009:36",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında Fenerbahçe kaç kez kazandı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında Fenerbahçe kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "galibiyet"
@@ -9887,7 +9887,7 @@
     {
      "id": "derby:141:36:2010:2019:goals:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 20,
      "unit": "gol"
     },
@@ -9901,7 +9901,7 @@
     {
      "id": "season:34987:2011",
      "text": "Burak Yılmaz, 2011/12 Süper Lig sezonunda kaç gol attı?",
-     "detail": "Trabzonspor",
+     "detail": "Trabzonspor · 2011/12 play-off hariç",
      "answer": 32,
      "unit": "gol"
     }
@@ -9933,7 +9933,7 @@
     {
      "id": "venue:141:36:2000:2025:141",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında (ev sahibi Galatasaray) Galatasaray kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 10,
      "unit": "galibiyet"
     },
@@ -9978,7 +9978,7 @@
     },
     {
      "id": "derby:36:6890:2005:2009:goals",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında toplam kaç gol atıldı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında toplam kaç gol atıldı?",
      "detail": "6 maç",
      "answer": 14,
      "unit": "gol"
@@ -10127,7 +10127,7 @@
     },
     {
      "id": "derby:449:6890:2000:2009:goals",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında toplam kaç gol atıldı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında toplam kaç gol atıldı?",
      "detail": "6 maç",
      "answer": 17,
      "unit": "gol"
@@ -10192,7 +10192,7 @@
     {
      "id": "venue:449:36:2010:2019:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Trabzonspor–Fenerbahçe maçlarında (ev sahibi Trabzonspor) Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     },
@@ -10316,7 +10316,7 @@
     {
      "id": "venue:449:114:2000:2025:449",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Trabzonspor–Beşiktaş maçlarında (ev sahibi Trabzonspor) Trabzonspor kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
@@ -10440,7 +10440,7 @@
     {
      "id": "venue:449:141:2010:2019:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Trabzonspor–Galatasaray maçlarında (ev sahibi Trabzonspor) Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "galibiyet"
     },
@@ -10458,7 +10458,7 @@
     {
      "id": "venue:114:141:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Galatasaray maçlarında (ev sahibi Beşiktaş) Beşiktaş kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "galibiyet"
     },
@@ -10497,7 +10497,7 @@
     {
      "id": "derby:141:36:2000:2025:36",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 22,
      "unit": "galibiyet"
     },
@@ -10543,7 +10543,7 @@
     {
      "id": "derby:114:449:2005:2014:goals:449",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Trabzonspor kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 18,
      "unit": "gol"
     },
@@ -10634,7 +10634,7 @@
     },
     {
      "id": "derby:449:6890:2005:2009:goals",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında toplam kaç gol atıldı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında toplam kaç gol atıldı?",
      "detail": "6 maç",
      "answer": 17,
      "unit": "gol"
@@ -10642,7 +10642,7 @@
     {
      "id": "derby:141:114:2010:2019:goals:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Beşiktaş kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 21,
      "unit": "gol"
     }
@@ -10673,7 +10673,7 @@
     },
     {
      "id": "derby:141:6890:2005:2009:draw",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "beraberlik"
@@ -10681,7 +10681,7 @@
     {
      "id": "derby:141:114:2005:2014:goals:141",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 35,
      "unit": "gol"
     }
@@ -10738,7 +10738,7 @@
     {
      "id": "derby:36:449:2010:2014:449",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 1,
      "unit": "galibiyet"
     },
@@ -10822,7 +10822,7 @@
     },
     {
      "id": "derby:114:6890:2005:2009:114",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–Başakşehir maçlarında Beşiktaş kaç kez kazandı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Beşiktaş–İstanbul BB maçlarında Beşiktaş kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "galibiyet"
@@ -10926,7 +10926,7 @@
     {
      "id": "derby:141:449:2005:2014:goals",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 55,
      "unit": "gol"
     },
@@ -10992,7 +10992,7 @@
     },
     {
      "id": "derby:141:6890:2005:2009:goals:141",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Galatasaray kaç gol attı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında Galatasaray kaç gol attı?",
      "detail": "6 maç",
      "answer": 10,
      "unit": "gol"
@@ -11089,7 +11089,7 @@
     {
      "id": "derby:36:114:2005:2014:goals:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 35,
      "unit": "gol"
     },
@@ -11174,7 +11174,7 @@
     {
      "id": "derby:141:449:2010:2019:goals:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Galatasaray kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 24,
      "unit": "gol"
     },
@@ -11206,7 +11206,7 @@
     {
      "id": "venue:114:449:2000:2025:449",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında (ev sahibi Beşiktaş) Trabzonspor kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "galibiyet"
     },
@@ -11421,7 +11421,7 @@
     },
     {
      "id": "derby:141:6890:2005:2009:141",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında Galatasaray kaç kez kazandı?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında Galatasaray kaç kez kazandı?",
      "detail": "6 maç",
      "answer": 4,
      "unit": "galibiyet"
@@ -11440,14 +11440,14 @@
     {
      "id": "derby:141:449:2005:2014:449",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 6,
      "unit": "galibiyet"
     },
     {
      "id": "derby:141:114:2005:2014:141",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "galibiyet"
     },
@@ -11550,7 +11550,7 @@
     {
      "id": "derby:141:36:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 39,
      "unit": "gol"
     },
@@ -11596,7 +11596,7 @@
     {
      "id": "derby:141:449:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 51,
      "unit": "gol"
     },
@@ -11635,7 +11635,7 @@
     {
      "id": "venue:36:449:2010:2019:draw",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında (ev sahibi Fenerbahçe) kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 7,
      "unit": "beraberlik"
     },
@@ -11759,7 +11759,7 @@
     {
      "id": "derby:141:114:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 45,
      "unit": "gol"
     },
@@ -11993,7 +11993,7 @@
     {
      "id": "derby:36:449:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında kaç maç berabere bitti?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 16,
      "unit": "beraberlik"
     },
@@ -12103,7 +12103,7 @@
     {
      "id": "venue:141:449:2010:2019:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında (ev sahibi Galatasaray) Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     },
@@ -12213,7 +12213,7 @@
     {
      "id": "derby:114:449:2010:2019:goals",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 56,
      "unit": "gol"
     },
@@ -12273,7 +12273,7 @@
     {
      "id": "derby:36:449:2005:2014:goals:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 28,
      "unit": "gol"
     },
@@ -12422,7 +12422,7 @@
     {
      "id": "venue:114:449:2010:2019:114",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında (ev sahibi Beşiktaş) Beşiktaş kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     },
@@ -12500,7 +12500,7 @@
     {
      "id": "derby:141:449:2010:2019:goals:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Trabzonspor kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 27,
      "unit": "gol"
     },
@@ -12532,7 +12532,7 @@
     {
      "id": "derby:141:114:2000:2025:goals:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Beşiktaş kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 57,
      "unit": "gol"
     },
@@ -12688,7 +12688,7 @@
     {
      "id": "derby:141:36:2010:2019:141",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Galatasaray kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "galibiyet"
     },
@@ -12726,7 +12726,7 @@
     },
     {
      "id": "derby:449:6890:2000:2009:draw",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "beraberlik"
@@ -12773,7 +12773,7 @@
     {
      "id": "derby:36:449:2010:2014:goals",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında toplam kaç gol atıldı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 16,
      "unit": "gol"
     },
@@ -12818,7 +12818,7 @@
     },
     {
      "id": "derby:36:6890:2000:2009:goals:36",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında Fenerbahçe kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında Fenerbahçe kaç gol attı?",
      "detail": "6 maç",
      "answer": 6,
      "unit": "gol"
@@ -12929,7 +12929,7 @@
     {
      "id": "venue:141:449:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında (ev sahibi Galatasaray) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "beraberlik"
     },
@@ -12982,7 +12982,7 @@
     {
      "id": "derby:114:449:2010:2014:449",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     }
@@ -13053,7 +13053,7 @@
     {
      "id": "venue:141:114:2000:2025:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında (ev sahibi Galatasaray) Beşiktaş kaç kez kazandı?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 5,
      "unit": "galibiyet"
     },
@@ -13130,7 +13130,7 @@
     },
     {
      "id": "derby:36:6890:2000:2009:draw",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 1,
      "unit": "beraberlik"
@@ -13201,7 +13201,7 @@
     },
     {
      "id": "derby:141:6890:2000:2009:draw",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Galatasaray–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 2,
      "unit": "beraberlik"
@@ -13325,7 +13325,7 @@
     },
     {
      "id": "derby:449:6890:2000:2009:goals:449",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında Trabzonspor kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında Trabzonspor kaç gol attı?",
      "detail": "6 maç",
      "answer": 14,
      "unit": "gol"
@@ -13333,7 +13333,7 @@
     {
      "id": "venue:449:36:2010:2019:draw",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Trabzonspor–Fenerbahçe maçlarında (ev sahibi Trabzonspor) kaç maç berabere bitti?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "beraberlik"
     }
@@ -13365,7 +13365,7 @@
     {
      "id": "derby:141:114:2010:2014:114",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında Beşiktaş kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 2,
      "unit": "galibiyet"
     },
@@ -13528,7 +13528,7 @@
     {
      "id": "derby:141:36:2010:2014:36",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     }
@@ -13773,14 +13773,14 @@
     {
      "id": "derby:36:114:2010:2014:goals:36",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 21,
      "unit": "gol"
     },
     {
      "id": "venue:449:114:2010:2019:449",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Trabzonspor–Beşiktaş maçlarında (ev sahibi Trabzonspor) Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 3,
      "unit": "galibiyet"
     },
@@ -13826,7 +13826,7 @@
     {
      "id": "derby:141:449:2010:2014:449",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Trabzonspor maçlarında Trabzonspor kaç kez kazandı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 4,
      "unit": "galibiyet"
     },
@@ -13988,7 +13988,7 @@
     },
     {
      "id": "derby:449:6890:2000:2009:goals:6890",
-     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–Başakşehir maçlarında Başakşehir kaç gol attı?",
+     "text": "2000/01–2009/10 arasında Süper Lig'deki Trabzonspor–İstanbul BB maçlarında İstanbul BB kaç gol attı?",
      "detail": "6 maç",
      "answer": 3,
      "unit": "gol"
@@ -14007,7 +14007,7 @@
     {
      "id": "derby:36:449:2010:2019:goals:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında Fenerbahçe kaç gol attı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 29,
      "unit": "gol"
     },
@@ -14255,7 +14255,7 @@
     {
      "id": "derby:114:449:2000:2025:goals:114",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Beşiktaş–Trabzonspor maçlarında Beşiktaş kaç gol attı?",
-     "detail": "52 maç",
+     "detail": "52 maç · 2011/12 play-off hariç",
      "answer": 79,
      "unit": "gol"
     },
@@ -14372,7 +14372,7 @@
     {
      "id": "derby:141:36:2010:2014:goals:141",
      "text": "2010/11–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Galatasaray kaç gol attı?",
-     "detail": "10 maç",
+     "detail": "10 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "gol"
     },
@@ -14411,7 +14411,7 @@
     {
      "id": "derby:36:114:2010:2019:36",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "galibiyet"
     },
@@ -14482,7 +14482,7 @@
     {
      "id": "derby:141:36:2005:2014:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "galibiyet"
     },
@@ -14677,7 +14677,7 @@
     {
      "id": "derby:36:449:2005:2014:36",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında Fenerbahçe kaç kez kazandı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "galibiyet"
     },
@@ -14723,7 +14723,7 @@
     {
      "id": "venue:36:449:2000:2025:draw",
      "text": "2000/01–2025/26 arasında Süper Lig'deki Fenerbahçe–Trabzonspor maçlarında (ev sahibi Fenerbahçe) kaç maç berabere bitti?",
-     "detail": "26 maç",
+     "detail": "26 maç · 2011/12 play-off hariç",
      "answer": 12,
      "unit": "beraberlik"
     },
@@ -14754,7 +14754,7 @@
     },
     {
      "id": "derby:36:6890:2005:2009:draw",
-     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–Başakşehir maçlarında kaç maç berabere bitti?",
+     "text": "2005/06–2009/10 arasında Süper Lig'deki Fenerbahçe–İstanbul BB maçlarında kaç maç berabere bitti?",
      "detail": "6 maç",
      "answer": 1,
      "unit": "beraberlik"
@@ -14801,7 +14801,7 @@
     {
      "id": "derby:141:36:2010:2019:draw",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında kaç maç berabere bitti?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 9,
      "unit": "beraberlik"
     },
@@ -14893,7 +14893,7 @@
     {
      "id": "derby:36:114:2010:2019:draw",
      "text": "2010/11–2019/20 arasında Süper Lig'deki Fenerbahçe–Beşiktaş maçlarında kaç maç berabere bitti?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 8,
      "unit": "beraberlik"
     }
@@ -14911,7 +14911,7 @@
     {
      "id": "derby:141:114:2005:2014:goals",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Beşiktaş maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 57,
      "unit": "gol"
     },
@@ -14989,7 +14989,7 @@
     {
      "id": "derby:141:36:2005:2014:goals",
      "text": "2005/06–2014/15 arasında Süper Lig'deki Galatasaray–Fenerbahçe maçlarında toplam kaç gol atıldı?",
-     "detail": "20 maç",
+     "detail": "20 maç · 2011/12 play-off hariç",
      "answer": 48,
      "unit": "gol"
     },
