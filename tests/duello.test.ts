@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
+  DUELLO_LIST_TTL_MS,
   DUELLO_PICK_SECONDS,
   type DuelloData,
   type DuelloRoom,
   duelloCode,
   duelloGuess,
+  duelloList,
+  duelloListing,
   duelloPick,
   duelloQuit,
   duelloReady,
+  duelloResign,
   duelloRoom,
   duelloShared,
   duelloSit,
@@ -197,6 +201,20 @@ describe("düello", () => {
     expect(room.score).toEqual([0, 0])
   })
 
+  it("ends the match for the other player when one resigns", () => {
+    const room = guessing()
+    duelloGuess(room, A, 12, 0)
+    expect(duelloResign(room, C)).toBe(false)
+    expect(duelloResign(room, A)).toBe(true)
+    expect(room.phase).toBe("done")
+    expect(duelloView(room, C, online, 1, 0).result).toEqual({ winner: 1, resigned: true })
+    expect(duelloResign(room, B)).toBe(false)
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    expect(room.phase).toBe("pick")
+    expect(duelloView(room, A, online, 0, 0).result).toBeNull()
+  })
+
   it("goes back to the lobby when a player quits", () => {
     const room = guessing()
     expect(duelloQuit(room, B)).toBe(true)
@@ -204,5 +222,38 @@ describe("düello", () => {
     expect(room.seats[1]).toBeNull()
     expect(room.seats[0]?.ready).toBe(false)
     expect(duelloSit(room, C, "Cem", online)).toBe(true)
+  })
+})
+
+describe("düello room list", () => {
+  it("lists a room with one player waiting, and matches being played", () => {
+    const room = duelloRoom()
+    expect(duelloListing(room, "ABCDEF", online, 0, 0)).toBeNull()
+    expect(duelloListing(room, "ABCDEF", online, 1, 1)).toBeNull()
+    duelloSit(room, A, "Ali", online)
+    expect(duelloListing(room, "ABCDEF", online, 1, 0)).toEqual({ code: "ABCDEF", live: false, names: ["Ali", null], score: [0, 0], watchers: 0 })
+    duelloSit(room, B, "Berk", online)
+    expect(duelloListing(room, "ABCDEF", online, 2, 0)).toBeNull()
+    expect(duelloListing(room, "ABCDEF", new Set([A]), 1, 0)?.names).toEqual(["Ali", null])
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    expect(duelloListing(room, "ABCDEF", online, 3, 1)).toEqual({ code: "ABCDEF", live: true, names: ["Ali", "Berk"], score: [0, 0], watchers: 1 })
+    room.phase = "done"
+    expect(duelloListing(room, "ABCDEF", online, 2, 0)).toBeNull()
+  })
+
+  it("drops stale rooms and puts the newest first", () => {
+    const base = { names: ["Ali", null] as [string | null, string | null], score: [0, 0] as [number, number], watchers: 0 }
+    const list = duelloList(
+      [
+        { ...base, code: "AAAAAA", live: false, at: 1000 },
+        { ...base, code: "BBBBBB", live: false, at: 5000 },
+        { ...base, code: "CCCCCC", live: true, at: 3000 },
+        { ...base, code: "DDDDDD", live: false, at: 5000 - DUELLO_LIST_TTL_MS },
+      ],
+      5000
+    )
+    expect(list.open.map((room) => room.code)).toEqual(["BBBBBB", "AAAAAA"])
+    expect(list.live.map((room) => room.code)).toEqual(["CCCCCC"])
   })
 })

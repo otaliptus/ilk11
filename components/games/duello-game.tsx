@@ -15,6 +15,8 @@ import {
   DUELLO_PICK_SECONDS,
   DUELLO_WINS,
   type DuelloClientMessage,
+  type DuelloList,
+  type DuelloListing,
   type DuelloRound,
   type DuelloServerMessage,
   type DuelloView,
@@ -25,12 +27,13 @@ import {
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 
 const RULES = [
-  "İki kişilik. Odayı kur, linki rakibine gönder. Linke giren diğer herkes izler.",
+  "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
   "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
   "Her takımı maç boyunca bir kez seçebilirsin.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
+  "Maç sırasında pes eden kaybeder.",
   "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 ]
 
@@ -137,7 +140,7 @@ function useNames() {
   }, [teams])
   return {
     player: (id: number) => playerNames.get(id) ?? "…",
-    team: (id: number | null) => (id === null ? "?" : teamNames.get(id) ?? "…"),
+    team: (id: number | null) => (id === null ? "?" : (teamNames.get(id) ?? "…")),
   }
 }
 
@@ -156,7 +159,14 @@ export function DuelloGame() {
           aria-label="Ana sayfaya dön"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           Ana Sayfa
         </Link>
@@ -215,46 +225,130 @@ function Start({ invalid }: { invalid: boolean }) {
 
   const joinCode = join.trim().toUpperCase()
 
+  // Joining a waiting room with a name typed in takes the free seat straight away.
+  const enter = (code: string, sit: boolean) => {
+    const clean = duelloName(name)
+    if (sit && clean) {
+      setStoredNickname(clean)
+      sessionStorage.setItem(sitKey(code), clean)
+    }
+    router.push(`/duello?oda=${code}`)
+  }
+
   return (
-    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-      {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
-      <input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && create()}
-        maxLength={DUELLO_NAME_MAX}
-        placeholder="Adın"
-        className={input}
-      />
-      <Button onClick={create} disabled={!duelloName(name)} className={primary}>
-        Oda kur
-      </Button>
-      <div className="h-px bg-white/10 my-1" />
-      <div className="flex gap-2">
+    <>
+      <div className="glass rounded-2xl p-4 flex flex-col gap-3">
+        {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
         <input
-          value={join}
-          onChange={(event) => setJoin(event.target.value)}
-          onKeyDown={(event) => event.key === "Enter" && DUELLO_CODE.test(joinCode) && router.push(`/duello?oda=${joinCode}`)}
-          maxLength={6}
-          placeholder="Oda kodu"
-          className={`${input} uppercase tracking-widest font-mono`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && create()}
+          maxLength={DUELLO_NAME_MAX}
+          placeholder="Adın"
+          className={input}
         />
-        <Button
-          onClick={() => router.push(`/duello?oda=${joinCode}`)}
-          disabled={!DUELLO_CODE.test(joinCode)}
-          className={`${secondary} px-5`}
-        >
-          Katıl
+        <Button onClick={create} disabled={!duelloName(name)} className={primary}>
+          Oda kur
         </Button>
+        <div className="h-px bg-white/10 my-1" />
+        <div className="flex gap-2">
+          <input
+            value={join}
+            onChange={(event) => setJoin(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && DUELLO_CODE.test(joinCode) && router.push(`/duello?oda=${joinCode}`)}
+            maxLength={6}
+            placeholder="Oda kodu"
+            className={`${input} uppercase tracking-widest font-mono`}
+          />
+          <Button
+            onClick={() => router.push(`/duello?oda=${joinCode}`)}
+            disabled={!DUELLO_CODE.test(joinCode)}
+            className={`${secondary} px-5`}
+          >
+            Katıl
+          </Button>
+        </div>
       </div>
-    </div>
+      <RoomList onEnter={enter} />
+    </>
+  )
+}
+
+function useRoomList() {
+  const [list, setList] = useState<DuelloList | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    const load = () =>
+      fetch(`/api/duello?liste=1&t=${Date.now()}`)
+        .then((res) => (res.ok ? (res.json() as Promise<DuelloList>) : null))
+        .then((next) => {
+          if (!cancelled && next) setList(next)
+        })
+        .catch(() => {})
+    load()
+    const id = setInterval(load, 5000)
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [])
+  return list
+}
+
+function RoomList({ onEnter }: { onEnter: (code: string, sit: boolean) => void }) {
+  const list = useRoomList()
+  if (!list) return null
+  const row = (room: DuelloListing, action: string, sit: boolean) => (
+    <li key={room.code} className="flex items-center gap-2 px-3 py-2 border-t border-white/5 first:border-t-0">
+      <span className="flex-1 min-w-0 text-sm truncate">
+        {room.live ? (
+          <>
+            {room.names[0] ?? "—"}{" "}
+            <span className="font-mono font-bold text-emerald-400">
+              {room.score[0]} - {room.score[1]}
+            </span>{" "}
+            {room.names[1] ?? "—"}
+          </>
+        ) : (
+          <>{room.names[0] ?? room.names[1]} bekliyor</>
+        )}
+        {room.watchers > 0 && <span className="text-xs text-slate-400"> · {room.watchers} izleyici</span>}
+      </span>
+      <Button onClick={() => onEnter(room.code, sit)} className={`${secondary} h-8 px-3 text-xs`}>
+        {action}
+      </Button>
+    </li>
+  )
+  if (!list.open.length && !list.live.length)
+    return <p className="text-center text-xs text-slate-400">Açık ya da devam eden oda yok.</p>
+  return (
+    <>
+      {list.open.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <h2 className="text-xs font-bold text-slate-400 px-1">Açık odalar</h2>
+          <ul className="glass rounded-2xl overflow-hidden">{list.open.map((room) => row(room, "Katıl", true))}</ul>
+        </section>
+      )}
+      {list.live.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <h2 className="text-xs font-bold text-slate-400 px-1">Devam eden maçlar</h2>
+          <ul className="glass rounded-2xl overflow-hidden">{list.live.map((room) => row(room, "İzle", false))}</ul>
+        </section>
+      )}
+    </>
   )
 }
 
 function Room({ code }: { code: string }) {
+  const router = useRouter()
   const { view, connected, error, send, offset } = useRoom(code)
   const names = useNames()
   const [copied, setCopied] = useState(false)
+
+  const leave = () => {
+    if (view?.you !== null && view?.you !== undefined) send({ t: view.phase === "lobby" ? "stand" : "quit" })
+    router.push("/duello")
+  }
 
   const copy = async () => {
     if (await copyText(`${location.origin}/duello?oda=${code}`)) {
@@ -292,10 +386,12 @@ function Room({ code }: { code: string }) {
           {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
           {view.phase === "done" && <Done view={view} send={send} />}
           {view.last && <LastRound view={view} round={view.last} names={names} />}
-          {view.you !== null && view.phase !== "lobby" && (
-            <button type="button" onClick={() => send({ t: "quit" })} className="text-xs text-slate-500 hover:text-slate-300 self-center">
-              Oyundan çık
-            </button>
+          {view.you !== null && (view.phase === "pick" || view.phase === "guess") ? (
+            <Resign send={send} />
+          ) : (
+            <Button onClick={leave} className={`${secondary} w-full`}>
+              Odadan çık
+            </Button>
           )}
         </>
       )}
@@ -316,7 +412,8 @@ function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
         else if (!seat.online) status = <span className="text-slate-500">Bağlı değil</span>
         else if (view.phase === "lobby") status = seat.ready ? <span className="text-emerald-400">Hazır</span> : "Bekliyor"
         else if (view.phase === "done") status = seat.ready ? <span className="text-emerald-400">Tekrar istiyor</span> : null
-        else if (view.phase === "pick") status = view.round?.picked[index] ? <span className="text-emerald-400">Seçti</span> : "Seçiyor"
+        else if (view.phase === "pick")
+          status = view.round?.picked[index] ? <span className="text-emerald-400">Seçti</span> : "Seçiyor"
         else if (guess) status = <span className="text-red-400 line-through">{names.player(guess.player)}</span>
         return (
           <div
@@ -482,12 +579,37 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   )
 }
 
+// Two taps: the first asks again for 3 seconds.
+function Resign({ send }: { send: Send }) {
+  const [asking, setAsking] = useState(false)
+  useEffect(() => {
+    if (!asking) return
+    const id = setTimeout(() => setAsking(false), 3000)
+    return () => clearTimeout(id)
+  }, [asking])
+  return (
+    <Button
+      onClick={() => (asking ? send({ t: "resign" }) : setAsking(true))}
+      className={`w-full h-11 rounded-xl font-bold border ${
+        asking
+          ? "bg-red-600 hover:bg-red-500 border-red-400 text-white"
+          : "bg-red-950/40 hover:bg-red-900/50 border-red-500/50 text-red-300"
+      }`}
+    >
+      {asking ? "Emin misin? Tekrar bas" : "Pes et"}
+    </Button>
+  )
+}
+
 function Done({ view, send }: { view: DuelloView; send: Send }) {
-  const winner = view.score[0] > view.score[1] ? 0 : 1
+  const winner = view.result?.winner ?? (view.score[0] > view.score[1] ? 0 : 1)
   const ready = view.you !== null && view.seats[view.you]?.ready
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3 text-center">
       <p className="text-lg font-extrabold text-emerald-400">{view.seats[winner]?.name ?? "—"} kazandı</p>
+      {view.result?.resigned && (
+        <p className="text-sm text-slate-300">{view.seats[winner === 0 ? 1 : 0]?.name ?? "—"} pes etti</p>
+      )}
       <p className="font-mono text-2xl font-bold">
         {view.score[0]} - {view.score[1]}
       </p>
@@ -504,7 +626,8 @@ function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRoun
   const seatName = (index: SeatIndex) => view.seats[index]?.name ?? "—"
   let result: string
   if (round.winner === null) result = "Kimse bulamadı"
-  else if (round.reason === "pick") result = `${seatName(round.winner === 0 ? 1 : 0)} takım seçmedi · ${seatName(round.winner)} aldı`
+  else if (round.reason === "pick")
+    result = `${seatName(round.winner === 0 ? 1 : 0)} takım seçmedi · ${seatName(round.winner)} aldı`
   else result = `${seatName(round.winner)} aldı`
 
   return (
@@ -517,9 +640,11 @@ function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRoun
         guess ? (
           <p key={index} className="text-center text-xs">
             <span className="text-slate-400">{seatName(index as SeatIndex)}: </span>
-            <span className={guess.ok ? "text-emerald-400 font-bold" : "text-red-400 line-through"}>{names.player(guess.player)}</span>
+            <span className={guess.ok ? "text-emerald-400 font-bold" : "text-red-400 line-through"}>
+              {names.player(guess.player)}
+            </span>
           </p>
-        ) : null
+        ) : null,
       )}
       {round.answers.length > 0 && (
         <div className="mt-1">

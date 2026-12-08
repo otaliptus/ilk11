@@ -34,7 +34,11 @@ export type DuelloRoom = {
   rejected?: [number, number] | null
   // Clubs each player has already played this match; a club can be picked once.
   used?: [number[], number[]]
+  // Set when a match ends.
+  result?: DuelloResult | null
 }
+
+export type DuelloResult = { winner: SeatIndex; resigned: boolean }
 
 export type DuelloSeatView = { name: string; ready: boolean; online: boolean }
 export type DuelloView = {
@@ -53,6 +57,7 @@ export type DuelloView = {
   notice: DuelloNotice
   rejected: [number, number] | null
   used: [number[], number[]]
+  result: DuelloResult | null
   watchers: number
   now: number
 }
@@ -117,7 +122,20 @@ export function duelloReady(room: DuelloRoom, token: string, ready: boolean): bo
     room.last = null
     room.notice = null
     room.used = [[], []]
+    room.result = null
   }
+  return true
+}
+
+// During a match: the other player wins.
+export function duelloResign(room: DuelloRoom, token: string): boolean {
+  const own = seatOf(room, token)
+  if (own === null || (room.phase !== "pick" && room.phase !== "guess")) return false
+  room.phase = "done"
+  room.round = null
+  room.notice = null
+  room.result = { winner: own === 0 ? 1 : 0, resigned: true }
+  room.seats = room.seats.map((seat) => (seat ? { ...seat, ready: false } : null)) as DuelloRoom["seats"]
   return true
 }
 
@@ -144,6 +162,7 @@ function finish(room: DuelloRoom, winner: SeatIndex | null, reason?: "pick") {
   if (winner !== null) room.score[winner] += 1
   if (winner !== null && room.score[winner] >= DUELLO_WINS) {
     room.phase = "done"
+    room.result = { winner, resigned: false }
     room.round = null
     room.seats = room.seats.map((seat) => (seat ? { ...seat, ready: false } : null)) as DuelloRoom["seats"]
   } else {
@@ -239,6 +258,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
     notice: room.notice,
     rejected: room.notice ? room.rejected ?? null : null,
     used: room.used ?? [[], []],
+    result: room.phase === "done" ? room.result ?? { winner: room.score[0] > room.score[1] ? 0 : 1, resigned: false } : null,
     watchers,
     now,
   }
@@ -252,6 +272,7 @@ export type DuelloClientMessage =
   | { t: "pick"; team: number }
   | { t: "guess"; player: number }
   | { t: "quit" }
+  | { t: "resign" }
 
 export type DuelloServerMessage = { t: "state"; view: DuelloView } | { t: "error"; text: string }
 
@@ -265,4 +286,43 @@ export function duelloShared(data: DuelloData, a: number, b: number): number[] {
     .map(([player, apps]) => [player, apps + left.get(player)!])
     .sort((x, y) => y[1] - x[1] || x[0] - y[0])
     .map(([player]) => player)
+}
+
+// The public room list on the start screen: rooms with one player waiting, and matches being played.
+export const DUELLO_LIST_MAX = 20
+export const DUELLO_LIST_TTL_MS = 60 * 60 * 1000
+export type DuelloListing = {
+  code: string
+  live: boolean
+  names: [string | null, string | null]
+  score: [number, number]
+  watchers: number
+  // When the room last reported, set by the list.
+  at: number
+}
+export type DuelloList = { open: DuelloListing[]; live: DuelloListing[] }
+
+export function duelloListing(
+  room: DuelloRoom,
+  code: string,
+  online: Set<string>,
+  sockets: number,
+  watchers: number
+): Omit<DuelloListing, "at"> | null {
+  if (sockets === 0) return null
+  if (room.phase === "pick" || room.phase === "guess") {
+    return { code, live: true, names: room.seats.map((seat) => seat?.name ?? null) as DuelloListing["names"], score: room.score, watchers }
+  }
+  if (room.phase !== "lobby") return null
+  const names = room.seats.map((seat) => (seat && online.has(seat.token) ? seat.name : null)) as DuelloListing["names"]
+  if (names.filter(Boolean).length !== 1) return null
+  return { code, live: false, names, score: [0, 0], watchers }
+}
+
+export function duelloList(rooms: DuelloListing[], now: number): DuelloList {
+  const fresh = rooms.filter((room) => now - room.at < DUELLO_LIST_TTL_MS).sort((a, b) => b.at - a.at)
+  return {
+    open: fresh.filter((room) => !room.live).slice(0, DUELLO_LIST_MAX),
+    live: fresh.filter((room) => room.live).slice(0, DUELLO_LIST_MAX),
+  }
 }

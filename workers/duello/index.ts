@@ -1,16 +1,21 @@
-// One Durable Object per room. Pages forwards /api/duello?oda=CODE here (see functions/api/duello.ts).
+// One Durable Object per room, plus one DuelloLobby that keeps the public room list.
+// Pages forwards /api/duello?oda=CODE and /api/duello?liste=1 here (see functions/api/duello.ts).
 // Deploy: cd workers/duello && npx wrangler deploy
 
 import {
   DUELLO_CODE,
   type DuelloClientMessage,
   type DuelloData,
+  type DuelloListing,
   type DuelloRoom as Room,
   type DuelloServerMessage,
   duelloGuess,
+  duelloList,
+  duelloListing,
   duelloPick,
   duelloQuit,
   duelloReady,
+  duelloResign,
   duelloRoom,
   duelloShared,
   duelloSit,
@@ -40,28 +45,34 @@ function loadData(origin: string): Promise<DuelloData> {
 }
 
 type Attachment = { token: string | null }
+type Env = { LOBBY: DurableObjectNamespace }
 
 export class DuelloRoom {
   private room: Room = duelloRoom()
   private origin = ""
+  private code = ""
+  private reported = ""
 
   constructor(
     private ctx: DurableObjectState,
-    _env: unknown
+    private env: Env
   ) {
     ctx.blockConcurrencyWhile(async () => {
       this.room = (await ctx.storage.get<Room>("room")) ?? duelloRoom()
       this.origin = (await ctx.storage.get<string>("origin")) ?? ""
+      this.code = (await ctx.storage.get<string>("code")) ?? ""
     })
   }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
-    if (!DUELLO_CODE.test(url.searchParams.get("oda") ?? "")) return new Response("Not found", { status: 404 })
+    const code = url.searchParams.get("oda") ?? ""
+    if (!DUELLO_CODE.test(code)) return new Response("Not found", { status: 404 })
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket gerekli", { status: 426 })
-    if (this.origin !== url.origin) {
+    if (this.origin !== url.origin || this.code !== code) {
       this.origin = url.origin
-      await this.ctx.storage.put("origin", this.origin)
+      this.code = code
+      await this.ctx.storage.put({ origin: this.origin, code })
     }
     const pair = new WebSocketPair()
     const [client, server] = [pair[0], pair[1]]
@@ -106,6 +117,9 @@ export class DuelloRoom {
         case "quit":
           changed = duelloQuit(this.room, token)
           break
+        case "resign":
+          changed = duelloResign(this.room, token)
+          break
         case "pick": {
           if (!Number.isInteger(message.team)) break
           const data = await loadData(this.origin)
@@ -147,6 +161,7 @@ export class DuelloRoom {
       await this.ctx.storage.deleteAll()
       this.room = duelloRoom()
       this.origin = ""
+      this.code = ""
     }
   }
 
@@ -199,6 +214,18 @@ export class DuelloRoom {
       const token = (ws.deserializeAttachment() as Attachment | null)?.token ?? null
       this.send(ws, { t: "state", view: duelloView(this.room, token, online, watchers, now) })
     }
+    if (this.code) this.report(duelloListing(this.room, this.code, online, sockets.length, watchers))
+  }
+
+  // Tells the room list about changes; null takes the room off it.
+  private report(listing: Omit<DuelloListing, "at"> | null) {
+    const body = JSON.stringify({ code: this.code, listing })
+    if (body === this.reported) return
+    this.reported = body
+    const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName("lobby"))
+    lobby.fetch("https://lobby/update", { method: "POST", body }).catch(() => {
+      this.reported = ""
+    })
   }
 
   private send(ws: WebSocket, message: DuelloServerMessage) {
@@ -207,6 +234,36 @@ export class DuelloRoom {
     } catch {
       // socket went away
     }
+  }
+}
+
+export class DuelloLobby {
+  private rooms = new Map<string, DuelloListing>()
+
+  constructor(
+    private ctx: DurableObjectState,
+    _env: unknown
+  ) {
+    ctx.blockConcurrencyWhile(async () => {
+      for (const room of (await ctx.storage.get<DuelloListing[]>("rooms")) ?? []) this.rooms.set(room.code, room)
+    })
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+    const now = Date.now()
+    if (request.method === "GET" && url.pathname === "/list") {
+      return Response.json(duelloList([...this.rooms.values()], now), { headers: { "Cache-Control": "no-store" } })
+    }
+    if (request.method !== "POST" || url.pathname !== "/update") return new Response("Not found", { status: 404 })
+    const { code, listing } = (await request.json()) as { code: string; listing: Omit<DuelloListing, "at"> | null }
+    if (!DUELLO_CODE.test(code)) return new Response("Bad code", { status: 400 })
+    if (listing) this.rooms.set(code, { ...listing, code, at: now })
+    else this.rooms.delete(code)
+    const fresh = duelloList([...this.rooms.values()], now)
+    this.rooms = new Map([...fresh.open, ...fresh.live].map((room) => [room.code, room]))
+    await this.ctx.storage.put("rooms", [...this.rooms.values()])
+    return new Response("ok")
   }
 }
 
