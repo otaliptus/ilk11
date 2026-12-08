@@ -11517,5 +11517,4257 @@
       }
     ],
     "status": "live"
+  },
+  {
+    "id": "tm-club-20-most-apps",
+    "status": "draft",
+    "shortLabel": "Bursaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Bursaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Pablo Batalla",
+        "entityId": "player:tm-historical-26432-pablo-batalla",
+        "scoreLabel": "210 maç",
+        "aliases": [
+          "Batalla"
+        ]
+      },
+      {
+        "value": "Ömer Erdoğan",
+        "entityId": "player:tm-historical-7423-omer-erdogan",
+        "scoreLabel": "170 maç",
+        "aliases": [
+          "Erdoğan"
+        ]
+      },
+      {
+        "value": "Volkan Şen",
+        "entityId": "player:tm-historical-56386-volkan-sen",
+        "scoreLabel": "147 maç",
+        "aliases": [
+          "Şen"
+        ]
+      },
+      {
+        "value": "İbrahim Öztürk",
+        "entityId": "player:tm-historical-58660-ibrahim-ozturk",
+        "scoreLabel": "147 maç",
+        "aliases": [
+          "Öztürk"
+        ]
+      },
+      {
+        "value": "Sercan Yıldırım",
+        "entityId": "player:tm-historical-47604-sercan-yildirim",
+        "scoreLabel": "136 maç",
+        "aliases": [
+          "Yıldırım"
+        ]
+      },
+      {
+        "value": "Serdar Aziz",
+        "entityId": "player:tm-historical-44996-serdar-aziz",
+        "scoreLabel": "134 maç",
+        "aliases": [
+          "Aziz"
+        ]
+      },
+      {
+        "value": "Okan Yılmaz",
+        "entityId": "player:tm-historical-6113-okan-yilmaz",
+        "scoreLabel": "131 maç",
+        "aliases": [
+          "Yılmaz"
+        ]
+      },
+      {
+        "value": "Harun Tekin",
+        "entityId": "player:tm-historical-85213-harun-tekin",
+        "scoreLabel": "129 maç",
+        "aliases": [
+          "Tekin"
+        ]
+      },
+      {
+        "value": "Aziz Behich",
+        "entityId": "player:tm-historical-136834-aziz-behich",
+        "scoreLabel": "122 maç",
+        "aliases": [
+          "Behich"
+        ]
+      },
+      {
+        "value": "Ozan İpek",
+        "entityId": "player:tm-historical-77362-ozan-ipek",
+        "scoreLabel": "114 maç",
+        "aliases": [
+          "İpek"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-820-top-scorers",
+    "status": "draft",
+    "shortLabel": "Gençlerbirliği: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Gençlerbirliği: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Bogdan Stancu",
+        "entityId": "player:tm-historical-46658-bogdan-stancu",
+        "scoreLabel": "55 gol",
+        "aliases": [
+          "Stancu"
+        ]
+      },
+      {
+        "value": "Souleymane Youla",
+        "entityId": "player:tm-historical-1081-souleymane-youla",
+        "scoreLabel": "49 gol",
+        "aliases": [
+          "Youla"
+        ]
+      },
+      {
+        "value": "Isaac Promise",
+        "entityId": "player:tm-historical-33789-isaac-promise",
+        "scoreLabel": "29 gol",
+        "aliases": [
+          "Promise"
+        ]
+      },
+      {
+        "value": "Mehmet Çakır",
+        "entityId": "player:tm-historical-33791-mehmet-cakir",
+        "scoreLabel": "27 gol",
+        "aliases": [
+          "Çakır"
+        ]
+      },
+      {
+        "value": "Mustafa Pektemek",
+        "entityId": "player:tm-historical-58602-mustafa-pektemek",
+        "scoreLabel": "24 gol",
+        "aliases": [
+          "Pektemek"
+        ]
+      },
+      {
+        "value": "Ahmed Hassan",
+        "entityId": "player:tm-historical-6878-ahmed-hassan",
+        "scoreLabel": "23 gol",
+        "aliases": [
+          "Hassan"
+        ]
+      },
+      {
+        "value": "Veysel Cihan",
+        "entityId": "player:tm-historical-7048-veysel-cihan",
+        "scoreLabel": "20 gol",
+        "aliases": [
+          "Cihan"
+        ]
+      },
+      {
+        "value": "Okan Öztürk",
+        "entityId": "player:tm-historical-7184-okan-ozturk",
+        "scoreLabel": "19 gol",
+        "aliases": [
+          "Öztürk"
+        ]
+      },
+      {
+        "value": "Ermin Zec",
+        "entityId": "player:tm-historical-51350-ermin-zec",
+        "scoreLabel": "19 gol",
+        "aliases": [
+          "Zec"
+        ]
+      },
+      {
+        "value": "Kahê",
+        "entityId": "player:tm-historical-33833-kahe",
+        "scoreLabel": "18 gol"
+      }
+    ]
+  },
+  {
+    "id": "tm-club-820-most-apps",
+    "status": "draft",
+    "shortLabel": "Gençlerbirliği: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Gençlerbirliği: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Mehmet Nas",
+        "entityId": "player:tm-historical-7153-mehmet-nas",
+        "scoreLabel": "147 maç",
+        "aliases": [
+          "Nas"
+        ]
+      },
+      {
+        "value": "Bogdan Stancu",
+        "entityId": "player:tm-historical-46658-bogdan-stancu",
+        "scoreLabel": "139 maç",
+        "aliases": [
+          "Stancu"
+        ]
+      },
+      {
+        "value": "Cem Can",
+        "entityId": "player:tm-historical-44608-cem-can",
+        "scoreLabel": "135 maç",
+        "aliases": [
+          "Can"
+        ]
+      },
+      {
+        "value": "Kerem Şeras",
+        "entityId": "player:tm-historical-33797-kerem-seras",
+        "scoreLabel": "127 maç",
+        "aliases": [
+          "Şeras"
+        ]
+      },
+      {
+        "value": "Hakan Aslantaş",
+        "entityId": "player:tm-historical-34161-hakan-aslantas",
+        "scoreLabel": "126 maç",
+        "aliases": [
+          "Aslantaş"
+        ]
+      },
+      {
+        "value": "Abdelzaher El Saka",
+        "entityId": "player:tm-historical-7026-abdelzaher-el-saka",
+        "scoreLabel": "125 maç",
+        "aliases": [
+          "Saka"
+        ]
+      },
+      {
+        "value": "Uğur Çiftçi",
+        "entityId": "player:tm-historical-172163-ugur-ciftci",
+        "scoreLabel": "124 maç",
+        "aliases": [
+          "Çiftçi"
+        ]
+      },
+      {
+        "value": "Hursut Meriç",
+        "entityId": "player:tm-historical-56372-hursut-meric",
+        "scoreLabel": "122 maç",
+        "aliases": [
+          "Meriç"
+        ]
+      },
+      {
+        "value": "Ante Kulusic",
+        "entityId": "player:tm-historical-46056-ante-kulusic",
+        "scoreLabel": "119 maç",
+        "aliases": [
+          "Kulusic"
+        ]
+      },
+      {
+        "value": "Aykut Demir",
+        "entityId": "player:tm-historical-37722-aykut-demir",
+        "scoreLabel": "115 maç",
+        "aliases": [
+          "Demir"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-36-top-scorers",
+    "status": "draft",
+    "shortLabel": "Fenerbahçe: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Fenerbahçe: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Alex",
+        "entityId": "player:tm-historical-18537-alex",
+        "scoreLabel": "136 gol"
+      },
+      {
+        "value": "Moussa Sow",
+        "entityId": "player:tm-historical-22382-moussa-sow",
+        "scoreLabel": "63 gol",
+        "aliases": [
+          "Sow"
+        ]
+      },
+      {
+        "value": "Tuncay Şanlı",
+        "entityId": "player:tm-historical-6934-tuncay-sanli",
+        "scoreLabel": "59 gol",
+        "aliases": [
+          "Şanlı"
+        ]
+      },
+      {
+        "value": "Semih Şentürk",
+        "entityId": "player:tm-historical-7043-semih-senturk",
+        "scoreLabel": "56 gol",
+        "aliases": [
+          "Şentürk"
+        ]
+      },
+      {
+        "value": "Enner Valencia",
+        "entityId": "player:tm-historical-139503-enner-valencia",
+        "scoreLabel": "48 gol",
+        "aliases": [
+          "Valencia"
+        ]
+      },
+      {
+        "value": "Mert Nobre",
+        "entityId": "player:tm-historical-15821-mert-nobre",
+        "scoreLabel": "46 gol",
+        "aliases": [
+          "Nobre"
+        ]
+      },
+      {
+        "value": "Serhat Akın",
+        "entityId": "player:tm-historical-2903-serhat-akin",
+        "scoreLabel": "41 gol",
+        "aliases": [
+          "Akın"
+        ]
+      },
+      {
+        "value": "Edin Džeko",
+        "entityId": "player:tm-28396-edin-dzeko",
+        "scoreLabel": "35 gol",
+        "aliases": [
+          "Džeko"
+        ]
+      },
+      {
+        "value": "Pierre van Hooijdonk",
+        "entityId": "player:tm-historical-3520-pierre-van-hooijdonk",
+        "scoreLabel": "32 gol",
+        "aliases": [
+          "Hooijdonk"
+        ]
+      },
+      {
+        "value": "Haim Revivo",
+        "entityId": "player:tm-historical-2917-haim-revivo",
+        "scoreLabel": "29 gol",
+        "aliases": [
+          "Revivo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-36-most-apps",
+    "status": "draft",
+    "shortLabel": "Fenerbahçe: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Fenerbahçe: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Volkan Demirel",
+        "entityId": "player:tm-historical-7079-volkan-demirel",
+        "scoreLabel": "390 maç",
+        "aliases": [
+          "Demirel"
+        ]
+      },
+      {
+        "value": "Gökhan Gönül",
+        "entityId": "player:tm-historical-33793-gokhan-gonul",
+        "scoreLabel": "270 maç",
+        "aliases": [
+          "Gönül"
+        ]
+      },
+      {
+        "value": "Alex",
+        "entityId": "player:tm-historical-18537-alex",
+        "scoreLabel": "241 maç"
+      },
+      {
+        "value": "Selçuk Şahin",
+        "entityId": "player:tm-historical-7025-selcuk-sahin",
+        "scoreLabel": "224 maç",
+        "aliases": [
+          "Şahin"
+        ]
+      },
+      {
+        "value": "Mehmet Topal",
+        "entityId": "player:tm-historical-44402-mehmet-topal",
+        "scoreLabel": "206 maç",
+        "aliases": [
+          "Topal"
+        ]
+      },
+      {
+        "value": "Semih Şentürk",
+        "entityId": "player:tm-historical-7043-semih-senturk",
+        "scoreLabel": "201 maç",
+        "aliases": [
+          "Şentürk"
+        ]
+      },
+      {
+        "value": "Caner Erkin",
+        "entityId": "player:tm-39333-caner-erkin",
+        "scoreLabel": "189 maç",
+        "aliases": [
+          "Erkin"
+        ]
+      },
+      {
+        "value": "Ümit Özat",
+        "entityId": "player:tm-historical-6933-umit-ozat",
+        "scoreLabel": "182 maç",
+        "aliases": [
+          "Özat"
+        ]
+      },
+      {
+        "value": "Emre Belözoğlu",
+        "entityId": "player:tm-historical-5782-emre-belozoglu",
+        "scoreLabel": "181 maç",
+        "aliases": [
+          "Belözoğlu"
+        ]
+      },
+      {
+        "value": "Hasan Ali Kaldırım",
+        "entityId": "player:tm-historical-55605-hasan-ali-kaldirim",
+        "scoreLabel": "170 maç",
+        "aliases": [
+          "Kaldırım"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-141-top-scorers",
+    "status": "draft",
+    "shortLabel": "Galatasaray: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Galatasaray: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Ümit Karan",
+        "entityId": "player:tm-historical-3378-umit-karan",
+        "scoreLabel": "72 gol",
+        "aliases": [
+          "Karan"
+        ]
+      },
+      {
+        "value": "Burak Yılmaz",
+        "entityId": "player:tm-historical-34987-burak-yilmaz",
+        "scoreLabel": "65 gol",
+        "aliases": [
+          "Yılmaz"
+        ]
+      },
+      {
+        "value": "Mauro Icardi",
+        "entityId": "player:tm-68863-mauro-icardi",
+        "scoreLabel": "65 gol",
+        "aliases": [
+          "Icardi"
+        ]
+      },
+      {
+        "value": "Hakan Şükür",
+        "entityId": "player:tm-historical-3363-hakan-sukur",
+        "scoreLabel": "55 gol",
+        "aliases": [
+          "Şükür"
+        ]
+      },
+      {
+        "value": "Necati Ateş",
+        "entityId": "player:tm-historical-6949-necati-ates",
+        "scoreLabel": "54 gol",
+        "aliases": [
+          "Ateş"
+        ]
+      },
+      {
+        "value": "Milan Baros",
+        "entityId": "player:tm-historical-3216-milan-baros",
+        "scoreLabel": "48 gol",
+        "aliases": [
+          "Baros"
+        ]
+      },
+      {
+        "value": "Bafétimbi Gomis",
+        "entityId": "player:tm-historical-22388-bafetimbi-gomis",
+        "scoreLabel": "46 gol",
+        "aliases": [
+          "Gomis"
+        ]
+      },
+      {
+        "value": "Selçuk İnan",
+        "entityId": "player:tm-historical-35026-selcuk-inan",
+        "scoreLabel": "43 gol",
+        "aliases": [
+          "İnan"
+        ]
+      },
+      {
+        "value": "Victor Osimhen",
+        "entityId": "player:tm-401923-victor-osimhen",
+        "scoreLabel": "41 gol",
+        "aliases": [
+          "Osimhen"
+        ]
+      },
+      {
+        "value": "Arif Erdem",
+        "entityId": "player:tm-historical-3377-arif-erdem",
+        "scoreLabel": "40 gol",
+        "aliases": [
+          "Erdem"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-141-most-apps",
+    "status": "draft",
+    "shortLabel": "Galatasaray: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Galatasaray: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "437 maç",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Sabri Sarıoğlu",
+        "entityId": "player:tm-historical-7237-sabri-sarioglu",
+        "scoreLabel": "354 maç",
+        "aliases": [
+          "Sarıoğlu"
+        ]
+      },
+      {
+        "value": "Selçuk İnan",
+        "entityId": "player:tm-historical-35026-selcuk-inan",
+        "scoreLabel": "240 maç",
+        "aliases": [
+          "İnan"
+        ]
+      },
+      {
+        "value": "Ayhan Akman",
+        "entityId": "player:tm-historical-6876-ayhan-akman",
+        "scoreLabel": "238 maç",
+        "aliases": [
+          "Akman"
+        ]
+      },
+      {
+        "value": "Hakan Balta",
+        "entityId": "player:tm-historical-29494-hakan-balta",
+        "scoreLabel": "238 maç",
+        "aliases": [
+          "Balta"
+        ]
+      },
+      {
+        "value": "Faryd Mondragón",
+        "entityId": "player:tm-historical-6100-faryd-mondragon",
+        "scoreLabel": "185 maç",
+        "aliases": [
+          "Mondragón"
+        ]
+      },
+      {
+        "value": "Hasan Şaş",
+        "entityId": "player:tm-historical-6102-hasan-sas",
+        "scoreLabel": "185 maç",
+        "aliases": [
+          "Şaş"
+        ]
+      },
+      {
+        "value": "Ümit Karan",
+        "entityId": "player:tm-historical-3378-umit-karan",
+        "scoreLabel": "169 maç",
+        "aliases": [
+          "Karan"
+        ]
+      },
+      {
+        "value": "Arda Turan",
+        "entityId": "player:tm-historical-21369-arda-turan",
+        "scoreLabel": "166 maç",
+        "aliases": [
+          "Turan"
+        ]
+      },
+      {
+        "value": "Ergün Penbe",
+        "entityId": "player:tm-historical-8052-ergun-penbe",
+        "scoreLabel": "164 maç",
+        "aliases": [
+          "Penbe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-114-top-scorers",
+    "status": "draft",
+    "shortLabel": "Beşiktaş: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Beşiktaş: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Cenk Tosun",
+        "entityId": "player:tm-historical-45671-cenk-tosun",
+        "scoreLabel": "65 gol",
+        "aliases": [
+          "Tosun"
+        ]
+      },
+      {
+        "value": "Bobô",
+        "entityId": "player:tm-historical-37944-bobo",
+        "scoreLabel": "57 gol"
+      },
+      {
+        "value": "Vincent Aboubakar",
+        "entityId": "player:tm-historical-147487-vincent-aboubakar",
+        "scoreLabel": "45 gol",
+        "aliases": [
+          "Aboubakar"
+        ]
+      },
+      {
+        "value": "Filip Holosko",
+        "entityId": "player:tm-historical-21245-filip-holosko",
+        "scoreLabel": "40 gol",
+        "aliases": [
+          "Holosko"
+        ]
+      },
+      {
+        "value": "İlhan Mansız",
+        "entityId": "player:tm-historical-6875-ilhan-mansiz",
+        "scoreLabel": "36 gol",
+        "aliases": [
+          "Mansız"
+        ]
+      },
+      {
+        "value": "Hugo Almeida",
+        "entityId": "player:tm-historical-9824-hugo-almeida",
+        "scoreLabel": "36 gol",
+        "aliases": [
+          "Almeida"
+        ]
+      },
+      {
+        "value": "Ahmet Dursun",
+        "entityId": "player:tm-historical-6863-ahmet-dursun",
+        "scoreLabel": "35 gol",
+        "aliases": [
+          "Dursun"
+        ]
+      },
+      {
+        "value": "Mert Nobre",
+        "entityId": "player:tm-historical-15821-mert-nobre",
+        "scoreLabel": "35 gol",
+        "aliases": [
+          "Nobre"
+        ]
+      },
+      {
+        "value": "Olcay Şahan",
+        "entityId": "player:tm-historical-36200-olcay-sahan",
+        "scoreLabel": "34 gol",
+        "aliases": [
+          "Şahan"
+        ]
+      },
+      {
+        "value": "Tümer Metin",
+        "entityId": "player:tm-historical-6879-tumer-metin",
+        "scoreLabel": "32 gol",
+        "aliases": [
+          "Metin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-114-most-apps",
+    "status": "draft",
+    "shortLabel": "Beşiktaş: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Beşiktaş: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Necip Uysal",
+        "entityId": "player:tm-77710-necip-uysal",
+        "scoreLabel": "336 maç",
+        "aliases": [
+          "Uysal"
+        ]
+      },
+      {
+        "value": "İbrahim Üzülmez",
+        "entityId": "player:tm-historical-6914-ibrahim-uzulmez",
+        "scoreLabel": "295 maç",
+        "aliases": [
+          "Üzülmez"
+        ]
+      },
+      {
+        "value": "Atiba Hutchinson",
+        "entityId": "player:tm-historical-16101-atiba-hutchinson",
+        "scoreLabel": "270 maç",
+        "aliases": [
+          "Hutchinson"
+        ]
+      },
+      {
+        "value": "İbrahim Toraman",
+        "entityId": "player:tm-historical-7264-ibrahim-toraman",
+        "scoreLabel": "236 maç",
+        "aliases": [
+          "Toraman"
+        ]
+      },
+      {
+        "value": "Oğuzhan Özyakup",
+        "entityId": "player:tm-historical-77966-oguzhan-ozyakup",
+        "scoreLabel": "226 maç",
+        "aliases": [
+          "Özyakup"
+        ]
+      },
+      {
+        "value": "Cenk Tosun",
+        "entityId": "player:tm-historical-45671-cenk-tosun",
+        "scoreLabel": "165 maç",
+        "aliases": [
+          "Tosun"
+        ]
+      },
+      {
+        "value": "Tomas Sivok",
+        "entityId": "player:tm-historical-26936-tomas-sivok",
+        "scoreLabel": "154 maç",
+        "aliases": [
+          "Sivok"
+        ]
+      },
+      {
+        "value": "Ricardo Quaresma",
+        "entityId": "player:tm-historical-4188-ricardo-quaresma",
+        "scoreLabel": "148 maç",
+        "aliases": [
+          "Quaresma"
+        ]
+      },
+      {
+        "value": "Tayfur Havutçu",
+        "entityId": "player:tm-historical-6869-tayfur-havutcu",
+        "scoreLabel": "145 maç",
+        "aliases": [
+          "Havutçu"
+        ]
+      },
+      {
+        "value": "Bobô",
+        "entityId": "player:tm-historical-37944-bobo",
+        "scoreLabel": "144 maç"
+      }
+    ]
+  },
+  {
+    "id": "tm-club-868-top-scorers",
+    "status": "draft",
+    "shortLabel": "Ankaragücü: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Ankaragücü: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Augustine Ahinful",
+        "entityId": "player:tm-historical-6987-augustine-ahinful",
+        "scoreLabel": "44 gol",
+        "aliases": [
+          "Ahinful"
+        ]
+      },
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "36 gol",
+        "aliases": [
+          "Bulut"
+        ]
+      },
+      {
+        "value": "Hakan Keleş",
+        "entityId": "player:tm-historical-7018-hakan-keles",
+        "scoreLabel": "24 gol",
+        "aliases": [
+          "Keleş"
+        ]
+      },
+      {
+        "value": "Faruk Namdar",
+        "entityId": "player:tm-historical-6998-faruk-namdar",
+        "scoreLabel": "23 gol",
+        "aliases": [
+          "Namdar"
+        ]
+      },
+      {
+        "value": "Yılmaz Özlem",
+        "entityId": "player:tm-historical-7008-yilmaz-ozlem",
+        "scoreLabel": "23 gol",
+        "aliases": [
+          "Özlem"
+        ]
+      },
+      {
+        "value": "Ohene Kennedy",
+        "entityId": "player:tm-historical-170691-ohene-kennedy",
+        "scoreLabel": "20 gol",
+        "aliases": [
+          "Kennedy"
+        ]
+      },
+      {
+        "value": "Ali Sowe",
+        "entityId": "player:tm-historical-229817-ali-sowe",
+        "scoreLabel": "18 gol",
+        "aliases": [
+          "Sowe"
+        ]
+      },
+      {
+        "value": "Jabá",
+        "entityId": "player:tm-historical-22220-jaba",
+        "scoreLabel": "17 gol"
+      },
+      {
+        "value": "Gustave Bebbe",
+        "entityId": "player:tm-historical-37085-gustave-bebbe",
+        "scoreLabel": "15 gol",
+        "aliases": [
+          "Bebbe"
+        ]
+      },
+      {
+        "value": "İlhan Parlak",
+        "entityId": "player:tm-historical-37091-ilhan-parlak",
+        "scoreLabel": "13 gol",
+        "aliases": [
+          "Parlak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-868-most-apps",
+    "status": "draft",
+    "shortLabel": "Ankaragücü: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Ankaragücü: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Hakan Kutlu",
+        "entityId": "player:tm-historical-6996-hakan-kutlu",
+        "scoreLabel": "164 maç",
+        "aliases": [
+          "Kutlu"
+        ]
+      },
+      {
+        "value": "Adem Dursun",
+        "entityId": "player:tm-historical-6993-adem-dursun",
+        "scoreLabel": "150 maç",
+        "aliases": [
+          "Dursun"
+        ]
+      },
+      {
+        "value": "Hakan Keleş",
+        "entityId": "player:tm-historical-7018-hakan-keles",
+        "scoreLabel": "139 maç",
+        "aliases": [
+          "Keleş"
+        ]
+      },
+      {
+        "value": "Yılmaz Özlem",
+        "entityId": "player:tm-historical-7008-yilmaz-ozlem",
+        "scoreLabel": "138 maç",
+        "aliases": [
+          "Özlem"
+        ]
+      },
+      {
+        "value": "Murat Duruer",
+        "entityId": "player:tm-historical-45001-murat-duruer",
+        "scoreLabel": "134 maç",
+        "aliases": [
+          "Duruer"
+        ]
+      },
+      {
+        "value": "Serkan Kırıntılı",
+        "entityId": "player:tm-historical-16058-serkan-kirintili",
+        "scoreLabel": "127 maç",
+        "aliases": [
+          "Kırıntılı"
+        ]
+      },
+      {
+        "value": "Stelios Kitsiou",
+        "entityId": "player:tm-historical-189151-stelios-kitsiou",
+        "scoreLabel": "115 maç",
+        "aliases": [
+          "Kitsiou"
+        ]
+      },
+      {
+        "value": "İsmet Taşdemir",
+        "entityId": "player:tm-historical-7086-ismet-tasdemir",
+        "scoreLabel": "110 maç",
+        "aliases": [
+          "Taşdemir"
+        ]
+      },
+      {
+        "value": "Özgür Yıldırım",
+        "entityId": "player:tm-historical-7013-ozgur-yildirim",
+        "scoreLabel": "106 maç",
+        "aliases": [
+          "Yıldırım"
+        ]
+      },
+      {
+        "value": "Zafer Özgültekin",
+        "entityId": "player:tm-historical-7010-zafer-ozgultekin",
+        "scoreLabel": "105 maç",
+        "aliases": [
+          "Özgültekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-126-most-apps",
+    "status": "draft",
+    "shortLabel": "Çaykur Rizespor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Çaykur Rizespor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Gökhan Akkan",
+        "entityId": "player:tm-historical-223025-gokhan-akkan",
+        "scoreLabel": "169 maç",
+        "aliases": [
+          "Akkan"
+        ]
+      },
+      {
+        "value": "Serkan Özdemir",
+        "entityId": "player:tm-historical-7226-serkan-ozdemir",
+        "scoreLabel": "130 maç",
+        "aliases": [
+          "Özdemir"
+        ]
+      },
+      {
+        "value": "Okan Öztürk",
+        "entityId": "player:tm-historical-7184-okan-ozturk",
+        "scoreLabel": "128 maç",
+        "aliases": [
+          "Öztürk"
+        ]
+      },
+      {
+        "value": "Kürşat Duymuş",
+        "entityId": "player:tm-historical-14151-kursat-duymus",
+        "scoreLabel": "120 maç",
+        "aliases": [
+          "Duymuş"
+        ]
+      },
+      {
+        "value": "Orhan Ovacıklı",
+        "entityId": "player:tm-170239-orhan-ovacikli",
+        "scoreLabel": "116 maç",
+        "aliases": [
+          "Ovacıklı"
+        ]
+      },
+      {
+        "value": "Ünal Alpugan",
+        "entityId": "player:tm-historical-257-unal-alpugan",
+        "scoreLabel": "110 maç",
+        "aliases": [
+          "Alpugan"
+        ]
+      },
+      {
+        "value": "Gustavo Victoria",
+        "entityId": "player:tm-historical-7132-gustavo-victoria",
+        "scoreLabel": "110 maç",
+        "aliases": [
+          "Victoria"
+        ]
+      },
+      {
+        "value": "Fernando Boldrin",
+        "entityId": "player:tm-historical-144752-fernando-boldrin",
+        "scoreLabel": "110 maç",
+        "aliases": [
+          "Boldrin"
+        ]
+      },
+      {
+        "value": "Fahri Tatan",
+        "entityId": "player:tm-historical-7442-fahri-tatan",
+        "scoreLabel": "106 maç",
+        "aliases": [
+          "Tatan"
+        ]
+      },
+      {
+        "value": "Cem Baki",
+        "entityId": "player:tm-historical-7280-cem-baki",
+        "scoreLabel": "100 maç",
+        "aliases": [
+          "Baki"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-6890-top-scorers",
+    "status": "draft",
+    "shortLabel": "Başakşehir: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Başakşehir: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "85 gol",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Krzysztof Piatek",
+        "entityId": "player:tm-historical-327757-krzysztof-piatek",
+        "scoreLabel": "38 gol",
+        "aliases": [
+          "Piatek"
+        ]
+      },
+      {
+        "value": "Danijel Aleksic",
+        "entityId": "player:tm-historical-48119-danijel-aleksic",
+        "scoreLabel": "27 gol",
+        "aliases": [
+          "Aleksic"
+        ]
+      },
+      {
+        "value": "Doka Madureira",
+        "entityId": "player:tm-historical-52212-doka-madureira",
+        "scoreLabel": "25 gol",
+        "aliases": [
+          "Madureira"
+        ]
+      },
+      {
+        "value": "Emmanuel Adebayor",
+        "entityId": "player:tm-historical-8883-emmanuel-adebayor",
+        "scoreLabel": "24 gol",
+        "aliases": [
+          "Adebayor"
+        ]
+      },
+      {
+        "value": "İbrahim Akın",
+        "entityId": "player:tm-historical-17123-ibrahim-akin",
+        "scoreLabel": "24 gol",
+        "aliases": [
+          "Akın"
+        ]
+      },
+      {
+        "value": "Pierre Webó",
+        "entityId": "player:tm-historical-16589-pierre-webo",
+        "scoreLabel": "22 gol",
+        "aliases": [
+          "Webó"
+        ]
+      },
+      {
+        "value": "Samuel Holmén",
+        "entityId": "player:tm-historical-24379-samuel-holmen",
+        "scoreLabel": "22 gol",
+        "aliases": [
+          "Holmén"
+        ]
+      },
+      {
+        "value": "Deniz Türüç",
+        "entityId": "player:tm-historical-216662-deniz-turuc",
+        "scoreLabel": "22 gol",
+        "aliases": [
+          "Türüç"
+        ]
+      },
+      {
+        "value": "Eldor Shomurodov",
+        "entityId": "player:tm-historical-358166-eldor-shomurodov",
+        "scoreLabel": "22 gol",
+        "aliases": [
+          "Shomurodov"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-6890-most-apps",
+    "status": "draft",
+    "shortLabel": "Başakşehir: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Başakşehir: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Mahmut Tekdemir",
+        "entityId": "player:tm-historical-54177-mahmut-tekdemir",
+        "scoreLabel": "392 maç",
+        "aliases": [
+          "Tekdemir"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "307 maç",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Volkan Babacan",
+        "entityId": "player:tm-historical-52261-volkan-babacan",
+        "scoreLabel": "231 maç",
+        "aliases": [
+          "Babacan"
+        ]
+      },
+      {
+        "value": "Alexandru Epureanu",
+        "entityId": "player:tm-historical-45340-alexandru-epureanu",
+        "scoreLabel": "214 maç",
+        "aliases": [
+          "Epureanu"
+        ]
+      },
+      {
+        "value": "Deniz Türüç",
+        "entityId": "player:tm-historical-216662-deniz-turuc",
+        "scoreLabel": "174 maç",
+        "aliases": [
+          "Türüç"
+        ]
+      },
+      {
+        "value": "Berkay Özcan",
+        "entityId": "player:tm-historical-249952-berkay-ozcan",
+        "scoreLabel": "166 maç",
+        "aliases": [
+          "Özcan"
+        ]
+      },
+      {
+        "value": "Léo Duarte",
+        "entityId": "player:tm-historical-312678-leo-duarte",
+        "scoreLabel": "165 maç",
+        "aliases": [
+          "Duarte"
+        ]
+      },
+      {
+        "value": "Ekrem Ekşioğlu",
+        "entityId": "player:tm-historical-8680-ekrem-eksioglu",
+        "scoreLabel": "159 maç",
+        "aliases": [
+          "Ekşioğlu"
+        ]
+      },
+      {
+        "value": "Júnior Caiçara",
+        "entityId": "player:tm-historical-112062-junior-caicara",
+        "scoreLabel": "158 maç",
+        "aliases": [
+          "Caiçara"
+        ]
+      },
+      {
+        "value": "Márcio Mossoró",
+        "entityId": "player:tm-historical-45596-marcio-mossoro",
+        "scoreLabel": "150 maç",
+        "aliases": [
+          "Mossoró"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-10484-most-apps",
+    "status": "draft",
+    "shortLabel": "Kasımpaşa: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Kasımpaşa: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Haris Hajradinovic",
+        "entityId": "player:tm-215592-haris-hajradinovic",
+        "scoreLabel": "230 maç",
+        "aliases": [
+          "Hajradinovic"
+        ]
+      },
+      {
+        "value": "Loret Sadiku",
+        "entityId": "player:tm-historical-116611-loret-sadiku",
+        "scoreLabel": "158 maç",
+        "aliases": [
+          "Sadiku"
+        ]
+      },
+      {
+        "value": "Aytaç Kara",
+        "entityId": "player:tm-historical-159908-aytac-kara",
+        "scoreLabel": "156 maç",
+        "aliases": [
+          "Kara"
+        ]
+      },
+      {
+        "value": "Mortadha Ben Ouanes",
+        "entityId": "player:tm-historical-230921-mortadha-ben-ouanes",
+        "scoreLabel": "148 maç",
+        "aliases": [
+          "Ouanes"
+        ]
+      },
+      {
+        "value": "Mamadou Fall",
+        "entityId": "player:tm-historical-289713-mamadou-fall",
+        "scoreLabel": "141 maç",
+        "aliases": [
+          "Fall"
+        ]
+      },
+      {
+        "value": "Adem Büyük",
+        "entityId": "player:tm-historical-54148-adem-buyuk",
+        "scoreLabel": "140 maç",
+        "aliases": [
+          "Büyük"
+        ]
+      },
+      {
+        "value": "Ramazan Köse",
+        "entityId": "player:tm-historical-73627-ramazan-kose",
+        "scoreLabel": "137 maç",
+        "aliases": [
+          "Köse"
+        ]
+      },
+      {
+        "value": "Veysel Sarı",
+        "entityId": "player:tm-historical-88374-veysel-sari",
+        "scoreLabel": "133 maç",
+        "aliases": [
+          "Sarı"
+        ]
+      },
+      {
+        "value": "Castro",
+        "entityId": "player:tm-historical-58267-castro",
+        "scoreLabel": "131 maç"
+      },
+      {
+        "value": "Sancak Kaplan",
+        "entityId": "player:tm-historical-6968-sancak-kaplan",
+        "scoreLabel": "129 maç",
+        "aliases": [
+          "Kaplan"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-833-top-scorers",
+    "status": "draft",
+    "shortLabel": "Denizlispor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Denizlispor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Roman Kratochvíl",
+        "entityId": "player:tm-historical-7084-roman-kratochvil",
+        "scoreLabel": "33 gol",
+        "aliases": [
+          "Kratochvíl"
+        ]
+      },
+      {
+        "value": "Ersen Martin",
+        "entityId": "player:tm-historical-7035-ersen-martin",
+        "scoreLabel": "31 gol",
+        "aliases": [
+          "Martin"
+        ]
+      },
+      {
+        "value": "Serhat Gülpınar",
+        "entityId": "player:tm-historical-7063-serhat-gulpinar",
+        "scoreLabel": "25 gol",
+        "aliases": [
+          "Gülpınar"
+        ]
+      },
+      {
+        "value": "Veysel Cihan",
+        "entityId": "player:tm-historical-7048-veysel-cihan",
+        "scoreLabel": "24 gol",
+        "aliases": [
+          "Cihan"
+        ]
+      },
+      {
+        "value": "Coşkun Birdal",
+        "entityId": "player:tm-historical-10151-coskun-birdal",
+        "scoreLabel": "23 gol",
+        "aliases": [
+          "Birdal"
+        ]
+      },
+      {
+        "value": "Hugo Rodallega",
+        "entityId": "player:tm-historical-37934-hugo-rodallega",
+        "scoreLabel": "20 gol",
+        "aliases": [
+          "Rodallega"
+        ]
+      },
+      {
+        "value": "Yusuf Şimşek",
+        "entityId": "player:tm-historical-7034-yusuf-simsek",
+        "scoreLabel": "19 gol",
+        "aliases": [
+          "Şimşek"
+        ]
+      },
+      {
+        "value": "Ömer Riza",
+        "entityId": "player:tm-historical-10150-omer-riza",
+        "scoreLabel": "16 gol",
+        "aliases": [
+          "Riza"
+        ]
+      },
+      {
+        "value": "Timuçin Bayazit",
+        "entityId": "player:tm-historical-22962-timucin-bayazit",
+        "scoreLabel": "16 gol",
+        "aliases": [
+          "Bayazit"
+        ]
+      },
+      {
+        "value": "Fernand Coulibaly",
+        "entityId": "player:tm-historical-16990-fernand-coulibaly",
+        "scoreLabel": "15 gol",
+        "aliases": [
+          "Coulibaly"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-833-most-apps",
+    "status": "draft",
+    "shortLabel": "Denizlispor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Denizlispor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Roman Kratochvíl",
+        "entityId": "player:tm-historical-7084-roman-kratochvil",
+        "scoreLabel": "199 maç",
+        "aliases": [
+          "Kratochvíl"
+        ]
+      },
+      {
+        "value": "Serhat Gülpınar",
+        "entityId": "player:tm-historical-7063-serhat-gulpinar",
+        "scoreLabel": "171 maç",
+        "aliases": [
+          "Gülpınar"
+        ]
+      },
+      {
+        "value": "Tomas Abraham",
+        "entityId": "player:tm-historical-21001-tomas-abraham",
+        "scoreLabel": "145 maç",
+        "aliases": [
+          "Abraham"
+        ]
+      },
+      {
+        "value": "Bülent Ertuğrul",
+        "entityId": "player:tm-historical-7087-bulent-ertugrul",
+        "scoreLabel": "143 maç",
+        "aliases": [
+          "Ertuğrul"
+        ]
+      },
+      {
+        "value": "Souleymanou Hamidou",
+        "entityId": "player:tm-historical-7196-souleymanou-hamidou",
+        "scoreLabel": "127 maç",
+        "aliases": [
+          "Hamidou"
+        ]
+      },
+      {
+        "value": "Timuçin Bayazit",
+        "entityId": "player:tm-historical-22962-timucin-bayazit",
+        "scoreLabel": "127 maç",
+        "aliases": [
+          "Bayazit"
+        ]
+      },
+      {
+        "value": "Levent Kartop",
+        "entityId": "player:tm-historical-7107-levent-kartop",
+        "scoreLabel": "121 maç",
+        "aliases": [
+          "Kartop"
+        ]
+      },
+      {
+        "value": "Mustafa Keçeli",
+        "entityId": "player:tm-historical-7072-mustafa-keceli",
+        "scoreLabel": "102 maç",
+        "aliases": [
+          "Keçeli"
+        ]
+      },
+      {
+        "value": "Süleyman Küçük",
+        "entityId": "player:tm-historical-7038-suleyman-kucuk",
+        "scoreLabel": "94 maç",
+        "aliases": [
+          "Küçük"
+        ]
+      },
+      {
+        "value": "Fatih Egedik",
+        "entityId": "player:tm-historical-34849-fatih-egedik",
+        "scoreLabel": "94 maç",
+        "aliases": [
+          "Egedik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-2381-most-apps",
+    "status": "draft",
+    "shortLabel": "Sivasspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Sivasspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Ziya Erdal",
+        "entityId": "player:tm-historical-170644-ziya-erdal",
+        "scoreLabel": "293 maç",
+        "aliases": [
+          "Erdal"
+        ]
+      },
+      {
+        "value": "Hakan Arslan",
+        "entityId": "player:tm-historical-85127-hakan-arslan",
+        "scoreLabel": "266 maç",
+        "aliases": [
+          "Arslan"
+        ]
+      },
+      {
+        "value": "Uğur Çiftçi",
+        "entityId": "player:tm-historical-172163-ugur-ciftci",
+        "scoreLabel": "207 maç",
+        "aliases": [
+          "Çiftçi"
+        ]
+      },
+      {
+        "value": "Hayrettin Yerlikaya",
+        "entityId": "player:tm-historical-33569-hayrettin-yerlikaya",
+        "scoreLabel": "178 maç",
+        "aliases": [
+          "Yerlikaya"
+        ]
+      },
+      {
+        "value": "Kadir Bekmezci",
+        "entityId": "player:tm-historical-32380-kadir-bekmezci",
+        "scoreLabel": "174 maç",
+        "aliases": [
+          "Bekmezci"
+        ]
+      },
+      {
+        "value": "Ali Şaşal Vural",
+        "entityId": "player:tm-157178-ali-sasal-vural",
+        "scoreLabel": "149 maç",
+        "aliases": [
+          "Vural"
+        ]
+      },
+      {
+        "value": "Mehmet Yıldız",
+        "entityId": "player:tm-historical-33570-mehmet-yildiz",
+        "scoreLabel": "148 maç",
+        "aliases": [
+          "Yıldız"
+        ]
+      },
+      {
+        "value": "Caner Osmanpaşa",
+        "entityId": "player:tm-historical-157993-caner-osmanpasa",
+        "scoreLabel": "143 maç",
+        "aliases": [
+          "Osmanpaşa"
+        ]
+      },
+      {
+        "value": "Erdoğan Yeşilyurt",
+        "entityId": "player:tm-historical-158946-erdogan-yesilyurt",
+        "scoreLabel": "139 maç",
+        "aliases": [
+          "Yeşilyurt"
+        ]
+      },
+      {
+        "value": "Aatif Chahechouhe",
+        "entityId": "player:tm-historical-73480-aatif-chahechouhe",
+        "scoreLabel": "128 maç",
+        "aliases": [
+          "Chahechouhe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-449-top-scorers",
+    "status": "draft",
+    "shortLabel": "Trabzonspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Trabzonspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Burak Yılmaz",
+        "entityId": "player:tm-historical-34987-burak-yilmaz",
+        "scoreLabel": "82 gol",
+        "aliases": [
+          "Yılmaz"
+        ]
+      },
+      {
+        "value": "Fatih Tekke",
+        "entityId": "player:tm-historical-6924-fatih-tekke",
+        "scoreLabel": "76 gol",
+        "aliases": [
+          "Tekke"
+        ]
+      },
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "67 gol",
+        "aliases": [
+          "Bulut"
+        ]
+      },
+      {
+        "value": "Gökdeniz Karadeniz",
+        "entityId": "player:tm-historical-6871-gokdeniz-karadeniz",
+        "scoreLabel": "63 gol",
+        "aliases": [
+          "Karadeniz"
+        ]
+      },
+      {
+        "value": "Anthony Nwakaeme",
+        "entityId": "player:tm-historical-175988-anthony-nwakaeme",
+        "scoreLabel": "42 gol",
+        "aliases": [
+          "Nwakaeme"
+        ]
+      },
+      {
+        "value": "Paul Onuachu",
+        "entityId": "player:tm-historical-272855-paul-onuachu",
+        "scoreLabel": "37 gol",
+        "aliases": [
+          "Onuachu"
+        ]
+      },
+      {
+        "value": "İbrahim Yattara",
+        "entityId": "player:tm-historical-6917-ibrahim-yattara",
+        "scoreLabel": "30 gol",
+        "aliases": [
+          "Yattara"
+        ]
+      },
+      {
+        "value": "Hugo Rodallega",
+        "entityId": "player:tm-historical-37934-hugo-rodallega",
+        "scoreLabel": "26 gol",
+        "aliases": [
+          "Rodallega"
+        ]
+      },
+      {
+        "value": "Anastasios Bakasetas",
+        "entityId": "player:tm-historical-162571-anastasios-bakasetas",
+        "scoreLabel": "26 gol",
+        "aliases": [
+          "Bakasetas"
+        ]
+      },
+      {
+        "value": "Óscar Cardozo",
+        "entityId": "player:tm-historical-45865-oscar-cardozo",
+        "scoreLabel": "25 gol",
+        "aliases": [
+          "Cardozo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-449-most-apps",
+    "status": "draft",
+    "shortLabel": "Trabzonspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Trabzonspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Gökdeniz Karadeniz",
+        "entityId": "player:tm-historical-6871-gokdeniz-karadeniz",
+        "scoreLabel": "235 maç",
+        "aliases": [
+          "Karadeniz"
+        ]
+      },
+      {
+        "value": "Uğurcan Çakır",
+        "entityId": "player:tm-historical-292199-ugurcan-cakir",
+        "scoreLabel": "235 maç",
+        "aliases": [
+          "Çakır"
+        ]
+      },
+      {
+        "value": "Hüseyin Çimşir",
+        "entityId": "player:tm-historical-6897-huseyin-cimsir",
+        "scoreLabel": "218 maç",
+        "aliases": [
+          "Çimşir"
+        ]
+      },
+      {
+        "value": "Onur Kıvrak",
+        "entityId": "player:tm-historical-56747-onur-kivrak",
+        "scoreLabel": "203 maç",
+        "aliases": [
+          "Kıvrak"
+        ]
+      },
+      {
+        "value": "İbrahim Yattara",
+        "entityId": "player:tm-historical-6917-ibrahim-yattara",
+        "scoreLabel": "193 maç",
+        "aliases": [
+          "Yattara"
+        ]
+      },
+      {
+        "value": "Abdülkadir Ömür",
+        "entityId": "player:tm-historical-271495-abdulkadir-omur",
+        "scoreLabel": "175 maç",
+        "aliases": [
+          "Ömür"
+        ]
+      },
+      {
+        "value": "Serkan Balcı",
+        "entityId": "player:tm-historical-7345-serkan-balci",
+        "scoreLabel": "172 maç",
+        "aliases": [
+          "Balcı"
+        ]
+      },
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "161 maç",
+        "aliases": [
+          "Bulut"
+        ]
+      },
+      {
+        "value": "Anthony Nwakaeme",
+        "entityId": "player:tm-historical-175988-anthony-nwakaeme",
+        "scoreLabel": "155 maç",
+        "aliases": [
+          "Nwakaeme"
+        ]
+      },
+      {
+        "value": "Gustavo Colman",
+        "entityId": "player:tm-historical-40500-gustavo-colman",
+        "scoreLabel": "152 maç",
+        "aliases": [
+          "Colman"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-589-top-scorers",
+    "status": "draft",
+    "shortLabel": "Antalyaspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Antalyaspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Samuel Eto'o",
+        "entityId": "player:tm-historical-4257-samuel-eto-o",
+        "scoreLabel": "44 gol",
+        "aliases": [
+          "Eto'o"
+        ]
+      },
+      {
+        "value": "Tita",
+        "entityId": "player:tm-historical-21488-tita",
+        "scoreLabel": "37 gol"
+      },
+      {
+        "value": "Necati Ateş",
+        "entityId": "player:tm-historical-6949-necati-ates",
+        "scoreLabel": "30 gol",
+        "aliases": [
+          "Ateş"
+        ]
+      },
+      {
+        "value": "Haji Wright",
+        "entityId": "player:tm-315291-haji-wright",
+        "scoreLabel": "29 gol",
+        "aliases": [
+          "Wright"
+        ]
+      },
+      {
+        "value": "Atilla Birlik",
+        "entityId": "player:tm-historical-1617-atilla-birlik",
+        "scoreLabel": "26 gol",
+        "aliases": [
+          "Birlik"
+        ]
+      },
+      {
+        "value": "Lamine Diarra",
+        "entityId": "player:tm-historical-4902-lamine-diarra",
+        "scoreLabel": "23 gol",
+        "aliases": [
+          "Diarra"
+        ]
+      },
+      {
+        "value": "Fredy",
+        "entityId": "player:tm-historical-87854-fredy",
+        "scoreLabel": "20 gol"
+      },
+      {
+        "value": "Deniz Kadah",
+        "entityId": "player:tm-historical-50413-deniz-kadah",
+        "scoreLabel": "19 gol",
+        "aliases": [
+          "Kadah"
+        ]
+      },
+      {
+        "value": "Souleymane Doukara",
+        "entityId": "player:tm-historical-171336-souleymane-doukara",
+        "scoreLabel": "16 gol",
+        "aliases": [
+          "Doukara"
+        ]
+      },
+      {
+        "value": "Adam Buksa",
+        "entityId": "player:tm-267160-adam-buksa",
+        "scoreLabel": "16 gol",
+        "aliases": [
+          "Buksa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-589-most-apps",
+    "status": "draft",
+    "shortLabel": "Antalyaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Antalyaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Veysel Sarı",
+        "entityId": "player:tm-historical-88374-veysel-sari",
+        "scoreLabel": "200 maç",
+        "aliases": [
+          "Sarı"
+        ]
+      },
+      {
+        "value": "Bünyamin Balcı",
+        "entityId": "player:tm-historical-620072-bunyamin-balci",
+        "scoreLabel": "195 maç",
+        "aliases": [
+          "Balcı"
+        ]
+      },
+      {
+        "value": "Hakan Özmert",
+        "entityId": "player:tm-historical-17465-hakan-ozmert",
+        "scoreLabel": "162 maç",
+        "aliases": [
+          "Özmert"
+        ]
+      },
+      {
+        "value": "Tita",
+        "entityId": "player:tm-historical-21488-tita",
+        "scoreLabel": "158 maç"
+      },
+      {
+        "value": "Ruud Boffin",
+        "entityId": "player:tm-historical-31336-ruud-boffin",
+        "scoreLabel": "148 maç",
+        "aliases": [
+          "Boffin"
+        ]
+      },
+      {
+        "value": "Ondrej Celustka",
+        "entityId": "player:tm-historical-70131-ondrej-celustka",
+        "scoreLabel": "142 maç",
+        "aliases": [
+          "Celustka"
+        ]
+      },
+      {
+        "value": "Doğukan Sinik",
+        "entityId": "player:tm-historical-370833-dogukan-sinik",
+        "scoreLabel": "141 maç",
+        "aliases": [
+          "Sinik"
+        ]
+      },
+      {
+        "value": "Fredy",
+        "entityId": "player:tm-historical-87854-fredy",
+        "scoreLabel": "135 maç"
+      },
+      {
+        "value": "Diego Ângelo",
+        "entityId": "player:tm-historical-59333-diego-angelo",
+        "scoreLabel": "132 maç",
+        "aliases": [
+          "Ângelo"
+        ]
+      },
+      {
+        "value": "Güray Vural",
+        "entityId": "player:tm-historical-52281-guray-vural",
+        "scoreLabel": "128 maç",
+        "aliases": [
+          "Vural"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-3205-most-apps",
+    "status": "draft",
+    "shortLabel": "Kayserispor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Kayserispor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Ramazan Civelek",
+        "entityId": "player:tm-historical-282560-ramazan-civelek",
+        "scoreLabel": "164 maç",
+        "aliases": [
+          "Civelek"
+        ]
+      },
+      {
+        "value": "Abdullah Durak",
+        "entityId": "player:tm-historical-82713-abdullah-durak",
+        "scoreLabel": "159 maç",
+        "aliases": [
+          "Durak"
+        ]
+      },
+      {
+        "value": "Mehmet Topuz",
+        "entityId": "player:tm-historical-17140-mehmet-topuz",
+        "scoreLabel": "158 maç",
+        "aliases": [
+          "Topuz"
+        ]
+      },
+      {
+        "value": "Miguel Cardoso",
+        "entityId": "player:tm-348425-miguel-cardoso",
+        "scoreLabel": "154 maç",
+        "aliases": [
+          "Cardoso"
+        ]
+      },
+      {
+        "value": "İlhan Parlak",
+        "entityId": "player:tm-historical-37091-ilhan-parlak",
+        "scoreLabel": "139 maç",
+        "aliases": [
+          "Parlak"
+        ]
+      },
+      {
+        "value": "Lionel Carole",
+        "entityId": "player:tm-11530-lionel-carole",
+        "scoreLabel": "137 maç",
+        "aliases": [
+          "Carole"
+        ]
+      },
+      {
+        "value": "Gökhan Ünal",
+        "entityId": "player:tm-historical-7394-gokhan-unal",
+        "scoreLabel": "135 maç",
+        "aliases": [
+          "Ünal"
+        ]
+      },
+      {
+        "value": "Joseph Attamah",
+        "entityId": "player:tm-historical-263546-joseph-attamah",
+        "scoreLabel": "132 maç",
+        "aliases": [
+          "Attamah"
+        ]
+      },
+      {
+        "value": "Carlos Mané",
+        "entityId": "player:tm-historical-182711-carlos-mane",
+        "scoreLabel": "131 maç",
+        "aliases": [
+          "Mané"
+        ]
+      },
+      {
+        "value": "Dimitrios Kolovetsios",
+        "entityId": "player:tm-historical-112648-dimitrios-kolovetsios",
+        "scoreLabel": "128 maç",
+        "aliases": [
+          "Kolovetsios"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-152-top-scorers",
+    "status": "draft",
+    "shortLabel": "Samsunspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "prompt": "Samsunspor: Süper Lig'de en çok gol (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Serkan Aykut",
+        "entityId": "player:tm-historical-7142-serkan-aykut",
+        "scoreLabel": "49 gol",
+        "aliases": [
+          "Aykut"
+        ]
+      },
+      {
+        "value": "Marius Mouandilmadji",
+        "entityId": "player:tm-historical-598399-marius-mouandilmadji",
+        "scoreLabel": "29 gol",
+        "aliases": [
+          "Mouandilmadji"
+        ]
+      },
+      {
+        "value": "Ertuğrul Sağlam",
+        "entityId": "player:tm-historical-17125-ertugrul-saglam",
+        "scoreLabel": "21 gol",
+        "aliases": [
+          "Sağlam"
+        ]
+      },
+      {
+        "value": "Carlo Holse",
+        "entityId": "player:tm-historical-345577-carlo-holse",
+        "scoreLabel": "20 gol",
+        "aliases": [
+          "Holse"
+        ]
+      },
+      {
+        "value": "Kaies Ghodhbane",
+        "entityId": "player:tm-historical-16812-kaies-ghodhbane",
+        "scoreLabel": "19 gol",
+        "aliases": [
+          "Ghodhbane"
+        ]
+      },
+      {
+        "value": "Celil Sağır",
+        "entityId": "player:tm-historical-7057-celil-sagir",
+        "scoreLabel": "14 gol",
+        "aliases": [
+          "Sağır"
+        ]
+      },
+      {
+        "value": "Olivier Ntcham",
+        "entityId": "player:tm-historical-224088-olivier-ntcham",
+        "scoreLabel": "14 gol",
+        "aliases": [
+          "Ntcham"
+        ]
+      },
+      {
+        "value": "İlhan Mansız",
+        "entityId": "player:tm-historical-6875-ilhan-mansiz",
+        "scoreLabel": "12 gol",
+        "aliases": [
+          "Mansız"
+        ]
+      },
+      {
+        "value": "Tümer Metin",
+        "entityId": "player:tm-historical-6879-tumer-metin",
+        "scoreLabel": "11 gol",
+        "aliases": [
+          "Metin"
+        ]
+      },
+      {
+        "value": "Caner Altın",
+        "entityId": "player:tm-historical-7138-caner-altin",
+        "scoreLabel": "11 gol",
+        "aliases": [
+          "Altın"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-152-most-apps",
+    "status": "draft",
+    "shortLabel": "Samsunspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Samsunspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Kenan Yelek",
+        "entityId": "player:tm-historical-7058-kenan-yelek",
+        "scoreLabel": "175 maç",
+        "aliases": [
+          "Yelek"
+        ]
+      },
+      {
+        "value": "Celil Sağır",
+        "entityId": "player:tm-historical-7057-celil-sagir",
+        "scoreLabel": "147 maç",
+        "aliases": [
+          "Sağır"
+        ]
+      },
+      {
+        "value": "Adnan Güngör",
+        "entityId": "player:tm-historical-7052-adnan-gungor",
+        "scoreLabel": "138 maç",
+        "aliases": [
+          "Güngör"
+        ]
+      },
+      {
+        "value": "Musa Aydın",
+        "entityId": "player:tm-historical-7139-musa-aydin",
+        "scoreLabel": "124 maç",
+        "aliases": [
+          "Aydın"
+        ]
+      },
+      {
+        "value": "Mehmet Nas",
+        "entityId": "player:tm-historical-7153-mehmet-nas",
+        "scoreLabel": "111 maç",
+        "aliases": [
+          "Nas"
+        ]
+      },
+      {
+        "value": "Okan Kocuk",
+        "entityId": "player:tm-historical-204189-okan-kocuk",
+        "scoreLabel": "103 maç",
+        "aliases": [
+          "Kocuk"
+        ]
+      },
+      {
+        "value": "Müslim Can",
+        "entityId": "player:tm-historical-7143-muslim-can",
+        "scoreLabel": "100 maç",
+        "aliases": [
+          "Can"
+        ]
+      },
+      {
+        "value": "Carlo Holse",
+        "entityId": "player:tm-historical-345577-carlo-holse",
+        "scoreLabel": "98 maç",
+        "aliases": [
+          "Holse"
+        ]
+      },
+      {
+        "value": "Marius Mouandilmadji",
+        "entityId": "player:tm-historical-598399-marius-mouandilmadji",
+        "scoreLabel": "98 maç",
+        "aliases": [
+          "Mouandilmadji"
+        ]
+      },
+      {
+        "value": "Rick van Drongelen",
+        "entityId": "player:tm-historical-354340-rick-van-drongelen",
+        "scoreLabel": "95 maç",
+        "aliases": [
+          "Drongelen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-524-most-apps",
+    "status": "draft",
+    "shortLabel": "Gaziantepspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Gaziantepspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Zydrunas Karcemarskas",
+        "entityId": "player:tm-historical-15676-zydrunas-karcemarskas",
+        "scoreLabel": "172 maç",
+        "aliases": [
+          "Karcemarskas"
+        ]
+      },
+      {
+        "value": "Şenol Can",
+        "entityId": "player:tm-historical-7309-senol-can",
+        "scoreLabel": "145 maç",
+        "aliases": [
+          "Can"
+        ]
+      },
+      {
+        "value": "Mehmet Polat",
+        "entityId": "player:tm-historical-6101-mehmet-polat",
+        "scoreLabel": "142 maç",
+        "aliases": [
+          "Polat"
+        ]
+      },
+      {
+        "value": "Elyasa Süme",
+        "entityId": "player:tm-historical-2587-elyasa-sume",
+        "scoreLabel": "140 maç",
+        "aliases": [
+          "Süme"
+        ]
+      },
+      {
+        "value": "Ömer Çatkıç",
+        "entityId": "player:tm-historical-7249-omer-catkic",
+        "scoreLabel": "140 maç",
+        "aliases": [
+          "Çatkıç"
+        ]
+      },
+      {
+        "value": "Cristian Zurita",
+        "entityId": "player:tm-historical-44992-cristian-zurita",
+        "scoreLabel": "139 maç",
+        "aliases": [
+          "Zurita"
+        ]
+      },
+      {
+        "value": "Ekrem Dag",
+        "entityId": "player:tm-historical-3059-ekrem-dag",
+        "scoreLabel": "130 maç",
+        "aliases": [
+          "Dag"
+        ]
+      },
+      {
+        "value": "Murat Ceylan",
+        "entityId": "player:tm-historical-55683-murat-ceylan",
+        "scoreLabel": "128 maç",
+        "aliases": [
+          "Ceylan"
+        ]
+      },
+      {
+        "value": "Erdal Güneş",
+        "entityId": "player:tm-historical-7287-erdal-gunes",
+        "scoreLabel": "125 maç",
+        "aliases": [
+          "Güneş"
+        ]
+      },
+      {
+        "value": "Bekir İrtegün",
+        "entityId": "player:tm-historical-7401-bekir-irtegun",
+        "scoreLabel": "125 maç",
+        "aliases": [
+          "İrtegün"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-club-11282-most-apps",
+    "status": "draft",
+    "shortLabel": "Alanyaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "prompt": "Alanyaspor: Süper Lig'de en çok maç (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Efecan Karaca",
+        "entityId": "player:tm-50655-efecan-karaca",
+        "scoreLabel": "303 maç",
+        "aliases": [
+          "Karaca"
+        ]
+      },
+      {
+        "value": "Fatih Aksoy",
+        "entityId": "player:tm-historical-338794-fatih-aksoy",
+        "scoreLabel": "148 maç",
+        "aliases": [
+          "Aksoy"
+        ]
+      },
+      {
+        "value": "Georgios Tzavellas",
+        "entityId": "player:tm-historical-42942-georgios-tzavellas",
+        "scoreLabel": "124 maç",
+        "aliases": [
+          "Tzavellas"
+        ]
+      },
+      {
+        "value": "Fabrice N'Sakala",
+        "entityId": "player:tm-historical-86930-fabrice-n-sakala",
+        "scoreLabel": "116 maç",
+        "aliases": [
+          "N'Sakala"
+        ]
+      },
+      {
+        "value": "Yusuf Özdemir",
+        "entityId": "player:tm-652426-yusuf-ozdemir",
+        "scoreLabel": "104 maç",
+        "aliases": [
+          "Özdemir"
+        ]
+      },
+      {
+        "value": "Fidan Aliti",
+        "entityId": "player:tm-historical-182870-fidan-aliti",
+        "scoreLabel": "99 maç",
+        "aliases": [
+          "Aliti"
+        ]
+      },
+      {
+        "value": "Emre Akbaba",
+        "entityId": "player:tm-278654-emre-akbaba",
+        "scoreLabel": "97 maç",
+        "aliases": [
+          "Akbaba"
+        ]
+      },
+      {
+        "value": "Junior Fernandes",
+        "entityId": "player:tm-historical-89708-junior-fernandes",
+        "scoreLabel": "94 maç",
+        "aliases": [
+          "Fernandes"
+        ]
+      },
+      {
+        "value": "Nicolas Janvier",
+        "entityId": "player:tm-historical-324803-nicolas-janvier",
+        "scoreLabel": "94 maç",
+        "aliases": [
+          "Janvier"
+        ]
+      },
+      {
+        "value": "Florent Hadergjonaj",
+        "entityId": "player:tm-238809-florent-hadergjonaj",
+        "scoreLabel": "93 maç",
+        "aliases": [
+          "Hadergjonaj"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-superlig-foreign-top-scorers",
+    "status": "draft",
+    "shortLabel": "Süper Lig'de en çok gol atan yabancılar (2000/01–2025/26)",
+    "prompt": "Süper Lig'de en çok gol atan yabancılar (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Alex",
+        "entityId": "player:tm-historical-18537-alex",
+        "scoreLabel": "136 gol"
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "101 gol",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Bogdan Stancu",
+        "entityId": "player:tm-historical-46658-bogdan-stancu",
+        "scoreLabel": "85 gol",
+        "aliases": [
+          "Stancu"
+        ]
+      },
+      {
+        "value": "Bobô",
+        "entityId": "player:tm-historical-37944-bobo",
+        "scoreLabel": "78 gol"
+      },
+      {
+        "value": "Mbaye Diagne",
+        "entityId": "player:tm-historical-271966-mbaye-diagne",
+        "scoreLabel": "76 gol",
+        "aliases": [
+          "Diagne"
+        ]
+      },
+      {
+        "value": "Mame Thiam",
+        "entityId": "player:tm-historical-163053-mame-thiam",
+        "scoreLabel": "70 gol",
+        "aliases": [
+          "Thiam"
+        ]
+      },
+      {
+        "value": "Zdravko Lazarov",
+        "entityId": "player:tm-historical-10126-zdravko-lazarov",
+        "scoreLabel": "69 gol",
+        "aliases": [
+          "Lazarov"
+        ]
+      },
+      {
+        "value": "Hugo Rodallega",
+        "entityId": "player:tm-historical-37934-hugo-rodallega",
+        "scoreLabel": "69 gol",
+        "aliases": [
+          "Rodallega"
+        ]
+      },
+      {
+        "value": "Filip Holosko",
+        "entityId": "player:tm-historical-21245-filip-holosko",
+        "scoreLabel": "68 gol",
+        "aliases": [
+          "Holosko"
+        ]
+      },
+      {
+        "value": "Moussa Sow",
+        "entityId": "player:tm-historical-22382-moussa-sow",
+        "scoreLabel": "67 gol",
+        "aliases": [
+          "Sow"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-superlig-foreign-most-apps",
+    "status": "draft",
+    "shortLabel": "Süper Lig'de en çok maça çıkan yabancılar (2000/01–2025/26)",
+    "prompt": "Süper Lig'de en çok maça çıkan yabancılar (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "437 maç",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "414 maç",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Diego Ângelo",
+        "entityId": "player:tm-historical-59333-diego-angelo",
+        "scoreLabel": "294 maç",
+        "aliases": [
+          "Ângelo"
+        ]
+      },
+      {
+        "value": "Isaac Promise",
+        "entityId": "player:tm-historical-33789-isaac-promise",
+        "scoreLabel": "271 maç",
+        "aliases": [
+          "Promise"
+        ]
+      },
+      {
+        "value": "Atiba Hutchinson",
+        "entityId": "player:tm-historical-16101-atiba-hutchinson",
+        "scoreLabel": "270 maç",
+        "aliases": [
+          "Hutchinson"
+        ]
+      },
+      {
+        "value": "Abdelzaher El Saka",
+        "entityId": "player:tm-historical-7026-abdelzaher-el-saka",
+        "scoreLabel": "268 maç",
+        "aliases": [
+          "Saka"
+        ]
+      },
+      {
+        "value": "Ruud Boffin",
+        "entityId": "player:tm-historical-31336-ruud-boffin",
+        "scoreLabel": "268 maç",
+        "aliases": [
+          "Boffin"
+        ]
+      },
+      {
+        "value": "Bogdan Stancu",
+        "entityId": "player:tm-historical-46658-bogdan-stancu",
+        "scoreLabel": "264 maç",
+        "aliases": [
+          "Stancu"
+        ]
+      },
+      {
+        "value": "Souleymanou Hamidou",
+        "entityId": "player:tm-historical-7196-souleymanou-hamidou",
+        "scoreLabel": "256 maç",
+        "aliases": [
+          "Hamidou"
+        ]
+      },
+      {
+        "value": "Alioum Saidou",
+        "entityId": "player:tm-historical-7160-alioum-saidou",
+        "scoreLabel": "249 maç",
+        "aliases": [
+          "Saidou"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-superlig-most-apps",
+    "status": "draft",
+    "shortLabel": "Süper Lig'de en çok maça çıkanlar (2000/01–2025/26)",
+    "prompt": "Süper Lig'de en çok maça çıkanlar (2000/01–2025/26)",
+    "entityType": "player",
+    "category": "all-time",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "515 maç",
+        "aliases": [
+          "Bulut"
+        ]
+      },
+      {
+        "value": "Veysel Sarı",
+        "entityId": "player:tm-historical-88374-veysel-sari",
+        "scoreLabel": "443 maç",
+        "aliases": [
+          "Sarı"
+        ]
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "437 maç",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Güray Vural",
+        "entityId": "player:tm-historical-52281-guray-vural",
+        "scoreLabel": "433 maç",
+        "aliases": [
+          "Vural"
+        ]
+      },
+      {
+        "value": "Serkan Balcı",
+        "entityId": "player:tm-historical-7345-serkan-balci",
+        "scoreLabel": "418 maç",
+        "aliases": [
+          "Balcı"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "414 maç",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Gökhan Gönül",
+        "entityId": "player:tm-historical-33793-gokhan-gonul",
+        "scoreLabel": "408 maç",
+        "aliases": [
+          "Gönül"
+        ]
+      },
+      {
+        "value": "Selçuk İnan",
+        "entityId": "player:tm-historical-35026-selcuk-inan",
+        "scoreLabel": "408 maç",
+        "aliases": [
+          "İnan"
+        ]
+      },
+      {
+        "value": "Caner Erkin",
+        "entityId": "player:tm-39333-caner-erkin",
+        "scoreLabel": "408 maç",
+        "aliases": [
+          "Erkin"
+        ]
+      },
+      {
+        "value": "İlhan Parlak",
+        "entityId": "player:tm-historical-37091-ilhan-parlak",
+        "scoreLabel": "393 maç",
+        "aliases": [
+          "Parlak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2000-most-minutes",
+    "status": "draft",
+    "shortLabel": "2000/01 Süper Lig'de en çok süre alanlar",
+    "prompt": "2000/01 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "İsmet Taşdemir",
+        "entityId": "player:tm-historical-7086-ismet-tasdemir",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Taşdemir"
+        ]
+      },
+      {
+        "value": "Devran Ayhan",
+        "entityId": "player:tm-historical-7191-devran-ayhan",
+        "scoreLabel": "3.013 dk",
+        "aliases": [
+          "Ayhan"
+        ]
+      },
+      {
+        "value": "Tamer Tuna",
+        "entityId": "player:tm-historical-16071-tamer-tuna",
+        "scoreLabel": "2.988 dk",
+        "aliases": [
+          "Tuna"
+        ]
+      },
+      {
+        "value": "Murat Sözkesen",
+        "entityId": "player:tm-historical-7229-murat-sozkesen",
+        "scoreLabel": "2.982 dk",
+        "aliases": [
+          "Sözkesen"
+        ]
+      },
+      {
+        "value": "Vedin Music",
+        "entityId": "player:tm-historical-17148-vedin-music",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Music"
+        ]
+      },
+      {
+        "value": "Charles",
+        "entityId": "player:tm-historical-650959-charles-roberto-da-silva",
+        "scoreLabel": "2.970 dk"
+      },
+      {
+        "value": "Gökdeniz Karadeniz",
+        "entityId": "player:tm-historical-6871-gokdeniz-karadeniz",
+        "scoreLabel": "2.956 dk",
+        "aliases": [
+          "Karadeniz"
+        ]
+      },
+      {
+        "value": "Rüştü Reçber",
+        "entityId": "player:tm-historical-4077-rustu-recber",
+        "scoreLabel": "2.952 dk",
+        "aliases": [
+          "Reçber"
+        ]
+      },
+      {
+        "value": "Milorad Korać",
+        "entityId": "player:tm-historical-314934-milorad-korac",
+        "scoreLabel": "2.896 dk",
+        "aliases": [
+          "Korać"
+        ]
+      },
+      {
+        "value": "Selim Özer",
+        "entityId": "player:tm-historical-16713-selim-ozer",
+        "scoreLabel": "2.891 dk",
+        "aliases": [
+          "Özer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2001-most-minutes",
+    "status": "draft",
+    "shortLabel": "2001/02 Süper Lig'de en çok süre alanlar",
+    "prompt": "2001/02 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Celaleddin Koçak",
+        "entityId": "player:tm-historical-10134-celaleddin-kocak",
+        "scoreLabel": "3.042 dk",
+        "aliases": [
+          "Koçak"
+        ]
+      },
+      {
+        "value": "Murat Duman",
+        "entityId": "player:tm-historical-6965-murat-duman",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Duman"
+        ]
+      },
+      {
+        "value": "Burhan Saatçioğlu",
+        "entityId": "player:tm-historical-7209-burhan-saatcioglu",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Saatçioğlu"
+        ]
+      },
+      {
+        "value": "Gökdeniz Karadeniz",
+        "entityId": "player:tm-historical-6871-gokdeniz-karadeniz",
+        "scoreLabel": "2.964 dk",
+        "aliases": [
+          "Karadeniz"
+        ]
+      },
+      {
+        "value": "Mehmet Yılmaz",
+        "entityId": "player:tm-historical-6915-mehmet-yilmaz",
+        "scoreLabel": "2.956 dk",
+        "aliases": [
+          "Yılmaz"
+        ]
+      },
+      {
+        "value": "Mehmet Aurélio",
+        "entityId": "player:tm-historical-7421-mehmet-aurelio",
+        "scoreLabel": "2.944 dk",
+        "aliases": [
+          "Aurélio"
+        ]
+      },
+      {
+        "value": "Recep Asıl",
+        "entityId": "player:tm-historical-6886-recep-asil",
+        "scoreLabel": "2.885 dk",
+        "aliases": [
+          "Asıl"
+        ]
+      },
+      {
+        "value": "Augustine Ahinful",
+        "entityId": "player:tm-historical-6987-augustine-ahinful",
+        "scoreLabel": "2.879 dk",
+        "aliases": [
+          "Ahinful"
+        ]
+      },
+      {
+        "value": "Gökmen Barış",
+        "entityId": "player:tm-historical-6999-gokmen-baris",
+        "scoreLabel": "2.870 dk",
+        "aliases": [
+          "Barış"
+        ]
+      },
+      {
+        "value": "Veysel Cihan",
+        "entityId": "player:tm-historical-7048-veysel-cihan",
+        "scoreLabel": "2.864 dk",
+        "aliases": [
+          "Cihan"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2003-most-minutes",
+    "status": "draft",
+    "shortLabel": "2003/04 Süper Lig'de en çok süre alanlar",
+    "prompt": "2003/04 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Roman Kratochvíl",
+        "entityId": "player:tm-historical-7084-roman-kratochvil",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Kratochvíl"
+        ]
+      },
+      {
+        "value": "Abdurrahman Dereli",
+        "entityId": "player:tm-historical-7937-abdurrahman-dereli",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Dereli"
+        ]
+      },
+      {
+        "value": "Pierre van Hooijdonk",
+        "entityId": "player:tm-historical-3520-pierre-van-hooijdonk",
+        "scoreLabel": "3.057 dk",
+        "aliases": [
+          "Hooijdonk"
+        ]
+      },
+      {
+        "value": "Miikka Multaharju",
+        "entityId": "player:tm-historical-10154-miikka-multaharju",
+        "scoreLabel": "2.988 dk",
+        "aliases": [
+          "Multaharju"
+        ]
+      },
+      {
+        "value": "Mert Korkmaz",
+        "entityId": "player:tm-historical-6990-mert-korkmaz",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Korkmaz"
+        ]
+      },
+      {
+        "value": "Alioum Saidou",
+        "entityId": "player:tm-historical-7160-alioum-saidou",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Saidou"
+        ]
+      },
+      {
+        "value": "Fabio Luciano",
+        "entityId": "player:tm-historical-7277-fabio-luciano",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Luciano"
+        ]
+      },
+      {
+        "value": "Hacı Arif Turgut",
+        "entityId": "player:tm-historical-7123-haci-arif-turgut",
+        "scoreLabel": "2.960 dk",
+        "aliases": [
+          "Turgut"
+        ]
+      },
+      {
+        "value": "Celaleddin Koçak",
+        "entityId": "player:tm-historical-10134-celaleddin-kocak",
+        "scoreLabel": "2.957 dk",
+        "aliases": [
+          "Koçak"
+        ]
+      },
+      {
+        "value": "Gökdeniz Karadeniz",
+        "entityId": "player:tm-historical-6871-gokdeniz-karadeniz",
+        "scoreLabel": "2.933 dk",
+        "aliases": [
+          "Karadeniz"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2004-most-minutes",
+    "status": "draft",
+    "shortLabel": "2004/05 Süper Lig'de en çok süre alanlar",
+    "prompt": "2004/05 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Ragıp Başdağ",
+        "entityId": "player:tm-historical-17448-ragip-basdag",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Başdağ"
+        ]
+      },
+      {
+        "value": "Faryd Mondragón",
+        "entityId": "player:tm-historical-6100-faryd-mondragon",
+        "scoreLabel": "3.045 dk",
+        "aliases": [
+          "Mondragón"
+        ]
+      },
+      {
+        "value": "Fatih Tekke",
+        "entityId": "player:tm-historical-6924-fatih-tekke",
+        "scoreLabel": "2.989 dk",
+        "aliases": [
+          "Tekke"
+        ]
+      },
+      {
+        "value": "Ömer Çatkıç",
+        "entityId": "player:tm-historical-7249-omer-catkic",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Çatkıç"
+        ]
+      },
+      {
+        "value": "Mehmet Aurélio",
+        "entityId": "player:tm-historical-7421-mehmet-aurelio",
+        "scoreLabel": "2.956 dk",
+        "aliases": [
+          "Aurélio"
+        ]
+      },
+      {
+        "value": "Cem Can",
+        "entityId": "player:tm-historical-44608-cem-can",
+        "scoreLabel": "2.933 dk",
+        "aliases": [
+          "Can"
+        ]
+      },
+      {
+        "value": "Yasin Çelik",
+        "entityId": "player:tm-historical-8039-yasin-celik",
+        "scoreLabel": "2.929 dk",
+        "aliases": [
+          "Çelik"
+        ]
+      },
+      {
+        "value": "Stjepan Tomas",
+        "entityId": "player:tm-historical-13937-stjepan-tomas",
+        "scoreLabel": "2.917 dk",
+        "aliases": [
+          "Tomas"
+        ]
+      },
+      {
+        "value": "Oğuz Dağlaroğlu",
+        "entityId": "player:tm-historical-7090-oguz-daglaroglu",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Dağlaroğlu"
+        ]
+      },
+      {
+        "value": "Wederson",
+        "entityId": "player:tm-historical-21480-wederson",
+        "scoreLabel": "2.880 dk"
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2005-most-minutes",
+    "status": "draft",
+    "shortLabel": "2005/06 Süper Lig'de en çok süre alanlar",
+    "prompt": "2005/06 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Faryd Mondragón",
+        "entityId": "player:tm-historical-6100-faryd-mondragon",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Mondragón"
+        ]
+      },
+      {
+        "value": "Ümit Özat",
+        "entityId": "player:tm-historical-6933-umit-ozat",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Özat"
+        ]
+      },
+      {
+        "value": "Roman Kratochvíl",
+        "entityId": "player:tm-historical-7084-roman-kratochvil",
+        "scoreLabel": "3.056 dk",
+        "aliases": [
+          "Kratochvíl"
+        ]
+      },
+      {
+        "value": "Dragoslav Jevric",
+        "entityId": "player:tm-historical-4414-dragoslav-jevric",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Jevric"
+        ]
+      },
+      {
+        "value": "Hüseyin Çimşir",
+        "entityId": "player:tm-historical-6897-huseyin-cimsir",
+        "scoreLabel": "2.934 dk",
+        "aliases": [
+          "Çimşir"
+        ]
+      },
+      {
+        "value": "Cenk İşler",
+        "entityId": "player:tm-historical-1294-cenk-isler",
+        "scoreLabel": "2.919 dk",
+        "aliases": [
+          "İşler"
+        ]
+      },
+      {
+        "value": "Erhan Albayrak",
+        "entityId": "player:tm-historical-1393-erhan-albayrak",
+        "scoreLabel": "2.908 dk",
+        "aliases": [
+          "Albayrak"
+        ]
+      },
+      {
+        "value": "Fabio Luciano",
+        "entityId": "player:tm-historical-7277-fabio-luciano",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Luciano"
+        ]
+      },
+      {
+        "value": "Burak Özsaraç",
+        "entityId": "player:tm-historical-7005-burak-ozsarac",
+        "scoreLabel": "2.877 dk",
+        "aliases": [
+          "Özsaraç"
+        ]
+      },
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "2.873 dk",
+        "aliases": [
+          "Bulut"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2007-most-minutes",
+    "status": "draft",
+    "shortLabel": "2007/08 Süper Lig'de en çok süre alanlar",
+    "prompt": "2007/08 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Orhan Şam",
+        "entityId": "player:tm-historical-10121-orhan-sam",
+        "scoreLabel": "3.054 dk",
+        "aliases": [
+          "Şam"
+        ]
+      },
+      {
+        "value": "Tomas Abraham",
+        "entityId": "player:tm-historical-21001-tomas-abraham",
+        "scoreLabel": "2.969 dk",
+        "aliases": [
+          "Abraham"
+        ]
+      },
+      {
+        "value": "Servet Çetin",
+        "entityId": "player:tm-historical-7041-servet-cetin",
+        "scoreLabel": "2.965 dk",
+        "aliases": [
+          "Çetin"
+        ]
+      },
+      {
+        "value": "Mehmet Yıldız",
+        "entityId": "player:tm-historical-33570-mehmet-yildiz",
+        "scoreLabel": "2.947 dk",
+        "aliases": [
+          "Yıldız"
+        ]
+      },
+      {
+        "value": "Adem Koçak",
+        "entityId": "player:tm-historical-6994-adem-kocak",
+        "scoreLabel": "2.945 dk",
+        "aliases": [
+          "Koçak"
+        ]
+      },
+      {
+        "value": "Cem Can",
+        "entityId": "player:tm-historical-44608-cem-can",
+        "scoreLabel": "2.943 dk",
+        "aliases": [
+          "Can"
+        ]
+      },
+      {
+        "value": "İlkem Özkaynak",
+        "entityId": "player:tm-historical-33802-ilkem-ozkaynak",
+        "scoreLabel": "2.858 dk",
+        "aliases": [
+          "Özkaynak"
+        ]
+      },
+      {
+        "value": "Umut Bulut",
+        "entityId": "player:tm-historical-10143-umut-bulut",
+        "scoreLabel": "2.831 dk",
+        "aliases": [
+          "Bulut"
+        ]
+      },
+      {
+        "value": "Gustave Bebbe",
+        "entityId": "player:tm-historical-37085-gustave-bebbe",
+        "scoreLabel": "2.822 dk",
+        "aliases": [
+          "Bebbe"
+        ]
+      },
+      {
+        "value": "Filip Holosko",
+        "entityId": "player:tm-historical-21245-filip-holosko",
+        "scoreLabel": "2.777 dk",
+        "aliases": [
+          "Holosko"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2008-most-minutes",
+    "status": "draft",
+    "shortLabel": "2008/09 Süper Lig'de en çok süre alanlar",
+    "prompt": "2008/09 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Souleymanou Hamidou",
+        "entityId": "player:tm-historical-7196-souleymanou-hamidou",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Hamidou"
+        ]
+      },
+      {
+        "value": "Fábio Bilica",
+        "entityId": "player:tm-historical-15454-fabio-bilica",
+        "scoreLabel": "2.975 dk",
+        "aliases": [
+          "Bilica"
+        ]
+      },
+      {
+        "value": "Serkan Kırıntılı",
+        "entityId": "player:tm-historical-16058-serkan-kirintili",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Kırıntılı"
+        ]
+      },
+      {
+        "value": "Eren Güngör",
+        "entityId": "player:tm-historical-58829-eren-gungor",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Güngör"
+        ]
+      },
+      {
+        "value": "Roman Kratochvíl",
+        "entityId": "player:tm-historical-7084-roman-kratochvil",
+        "scoreLabel": "2.962 dk",
+        "aliases": [
+          "Kratochvíl"
+        ]
+      },
+      {
+        "value": "Erhan Güven",
+        "entityId": "player:tm-historical-33794-erhan-guven",
+        "scoreLabel": "2.916 dk",
+        "aliases": [
+          "Güven"
+        ]
+      },
+      {
+        "value": "Armand Deumi",
+        "entityId": "player:tm-historical-4873-armand-deumi",
+        "scoreLabel": "2.910 dk",
+        "aliases": [
+          "Deumi"
+        ]
+      },
+      {
+        "value": "Michael Petkovic",
+        "entityId": "player:tm-historical-6926-michael-petkovic",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Petkovic"
+        ]
+      },
+      {
+        "value": "Ömer Çatkıç",
+        "entityId": "player:tm-historical-7249-omer-catkic",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Çatkıç"
+        ]
+      },
+      {
+        "value": "Dimitar Ivankov",
+        "entityId": "player:tm-historical-15256-dimitar-ivankov",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Ivankov"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2009-most-minutes",
+    "status": "draft",
+    "shortLabel": "2009/10 Süper Lig'de en çok süre alanlar",
+    "prompt": "2009/10 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Volkan Demirel",
+        "entityId": "player:tm-historical-7079-volkan-demirel",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Demirel"
+        ]
+      },
+      {
+        "value": "Aykut Demir",
+        "entityId": "player:tm-historical-37722-aykut-demir",
+        "scoreLabel": "2.869 dk",
+        "aliases": [
+          "Demir"
+        ]
+      },
+      {
+        "value": "Orhan Şam",
+        "entityId": "player:tm-historical-10121-orhan-sam",
+        "scoreLabel": "2.808 dk",
+        "aliases": [
+          "Şam"
+        ]
+      },
+      {
+        "value": "Vanja Ivesa",
+        "entityId": "player:tm-historical-27539-vanja-ivesa",
+        "scoreLabel": "2.791 dk",
+        "aliases": [
+          "Ivesa"
+        ]
+      },
+      {
+        "value": "Souleymanou Hamidou",
+        "entityId": "player:tm-historical-7196-souleymanou-hamidou",
+        "scoreLabel": "2.790 dk",
+        "aliases": [
+          "Hamidou"
+        ]
+      },
+      {
+        "value": "Ömer Çatkıç",
+        "entityId": "player:tm-historical-7249-omer-catkic",
+        "scoreLabel": "2.790 dk",
+        "aliases": [
+          "Çatkıç"
+        ]
+      },
+      {
+        "value": "Serdar Kulbilge",
+        "entityId": "player:tm-historical-7311-serdar-kulbilge",
+        "scoreLabel": "2.790 dk",
+        "aliases": [
+          "Kulbilge"
+        ]
+      },
+      {
+        "value": "Tomas Sivok",
+        "entityId": "player:tm-historical-26936-tomas-sivok",
+        "scoreLabel": "2.714 dk",
+        "aliases": [
+          "Sivok"
+        ]
+      },
+      {
+        "value": "Ali Tandoğan",
+        "entityId": "player:tm-historical-7054-ali-tandogan",
+        "scoreLabel": "2.704 dk",
+        "aliases": [
+          "Tandoğan"
+        ]
+      },
+      {
+        "value": "Aydın Toscalı",
+        "entityId": "player:tm-historical-37095-aydin-toscali",
+        "scoreLabel": "2.700 dk",
+        "aliases": [
+          "Toscalı"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2010-most-minutes",
+    "status": "draft",
+    "shortLabel": "2010/11 Süper Lig'de en çok süre alanlar",
+    "prompt": "2010/11 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Mehmet Topuz",
+        "entityId": "player:tm-historical-17140-mehmet-topuz",
+        "scoreLabel": "2.977 dk",
+        "aliases": [
+          "Topuz"
+        ]
+      },
+      {
+        "value": "Armand Deumi",
+        "entityId": "player:tm-historical-4873-armand-deumi",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Deumi"
+        ]
+      },
+      {
+        "value": "Vjekoslav Tomic",
+        "entityId": "player:tm-historical-28124-vjekoslav-tomic",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Tomic"
+        ]
+      },
+      {
+        "value": "Selçuk İnan",
+        "entityId": "player:tm-historical-35026-selcuk-inan",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "İnan"
+        ]
+      },
+      {
+        "value": "Hasan Ali Kaldırım",
+        "entityId": "player:tm-historical-55605-hasan-ali-kaldirim",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Kaldırım"
+        ]
+      },
+      {
+        "value": "İlker Avcıbay",
+        "entityId": "player:tm-historical-7110-ilker-avcibay",
+        "scoreLabel": "2.925 dk",
+        "aliases": [
+          "Avcıbay"
+        ]
+      },
+      {
+        "value": "Anthony Seric",
+        "entityId": "player:tm-historical-5967-anthony-seric",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Seric"
+        ]
+      },
+      {
+        "value": "Jan Rajnoch",
+        "entityId": "player:tm-historical-21108-jan-rajnoch",
+        "scoreLabel": "2.853 dk",
+        "aliases": [
+          "Rajnoch"
+        ]
+      },
+      {
+        "value": "Volkan Demirel",
+        "entityId": "player:tm-historical-7079-volkan-demirel",
+        "scoreLabel": "2.835 dk",
+        "aliases": [
+          "Demirel"
+        ]
+      },
+      {
+        "value": "Selim Teber",
+        "entityId": "player:tm-historical-831-selim-teber",
+        "scoreLabel": "2.831 dk",
+        "aliases": [
+          "Teber"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2011-most-minutes",
+    "status": "draft",
+    "shortLabel": "2011/12 Süper Lig'de en çok süre alanlar",
+    "prompt": "2011/12 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Tolga Zengin",
+        "entityId": "player:tm-historical-16816-tolga-zengin",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Zengin"
+        ]
+      },
+      {
+        "value": "Joseph Yobo",
+        "entityId": "player:tm-historical-3270-joseph-yobo",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Yobo"
+        ]
+      },
+      {
+        "value": "Hasan Ali Kaldırım",
+        "entityId": "player:tm-historical-55605-hasan-ali-kaldirim",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Kaldırım"
+        ]
+      },
+      {
+        "value": "Selçuk İnan",
+        "entityId": "player:tm-historical-35026-selcuk-inan",
+        "scoreLabel": "2.968 dk",
+        "aliases": [
+          "İnan"
+        ]
+      },
+      {
+        "value": "Yalçın Ayhan",
+        "entityId": "player:tm-historical-7152-yalcin-ayhan",
+        "scoreLabel": "2.967 dk",
+        "aliases": [
+          "Ayhan"
+        ]
+      },
+      {
+        "value": "Diego Ângelo",
+        "entityId": "player:tm-historical-59333-diego-angelo",
+        "scoreLabel": "2.958 dk",
+        "aliases": [
+          "Ângelo"
+        ]
+      },
+      {
+        "value": "Jakub Navratil",
+        "entityId": "player:tm-historical-21086-jakub-navratil",
+        "scoreLabel": "2.899 dk",
+        "aliases": [
+          "Navratil"
+        ]
+      },
+      {
+        "value": "Tomas Ujfalusi",
+        "entityId": "player:tm-historical-325-tomas-ujfalusi",
+        "scoreLabel": "2.898 dk",
+        "aliases": [
+          "Ujfalusi"
+        ]
+      },
+      {
+        "value": "Kadir Bekmezci",
+        "entityId": "player:tm-historical-32380-kadir-bekmezci",
+        "scoreLabel": "2.898 dk",
+        "aliases": [
+          "Bekmezci"
+        ]
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "2.893 dk",
+        "aliases": [
+          "Muslera"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2012-most-minutes",
+    "status": "draft",
+    "shortLabel": "2012/13 Süper Lig'de en çok süre alanlar",
+    "prompt": "2012/13 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Andreas Isaksson",
+        "entityId": "player:tm-historical-6590-andreas-isaksson",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Isaksson"
+        ]
+      },
+      {
+        "value": "Oğuz Dağlaroğlu",
+        "entityId": "player:tm-historical-7090-oguz-daglaroglu",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Dağlaroğlu"
+        ]
+      },
+      {
+        "value": "Emrah Eren",
+        "entityId": "player:tm-historical-28283-emrah-eren",
+        "scoreLabel": "3.035 dk",
+        "aliases": [
+          "Eren"
+        ]
+      },
+      {
+        "value": "Vanja Ivesa",
+        "entityId": "player:tm-historical-27539-vanja-ivesa",
+        "scoreLabel": "3.015 dk",
+        "aliases": [
+          "Ivesa"
+        ]
+      },
+      {
+        "value": "Kalu Uche",
+        "entityId": "player:tm-historical-6585-kalu-uche",
+        "scoreLabel": "3.003 dk",
+        "aliases": [
+          "Uche"
+        ]
+      },
+      {
+        "value": "Ruud Boffin",
+        "entityId": "player:tm-historical-31336-ruud-boffin",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Boffin"
+        ]
+      },
+      {
+        "value": "Eduardo",
+        "entityId": "player:tm-historical-34159-eduardo",
+        "scoreLabel": "2.970 dk"
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "2.959 dk",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Dusko Tosic",
+        "entityId": "player:tm-historical-17184-dusko-tosic",
+        "scoreLabel": "2.954 dk",
+        "aliases": [
+          "Tosic"
+        ]
+      },
+      {
+        "value": "Pablo Batalla",
+        "entityId": "player:tm-historical-26432-pablo-batalla",
+        "scoreLabel": "2.916 dk",
+        "aliases": [
+          "Batalla"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2015-most-minutes",
+    "status": "draft",
+    "shortLabel": "2015/16 Süper Lig'de en çok süre alanlar",
+    "prompt": "2015/16 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Volkan Babacan",
+        "entityId": "player:tm-historical-52261-volkan-babacan",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Babacan"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "3.057 dk",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Yalçın Ayhan",
+        "entityId": "player:tm-historical-7152-yalcin-ayhan",
+        "scoreLabel": "3.030 dk",
+        "aliases": [
+          "Ayhan"
+        ]
+      },
+      {
+        "value": "Atiba Hutchinson",
+        "entityId": "player:tm-historical-16101-atiba-hutchinson",
+        "scoreLabel": "3.004 dk",
+        "aliases": [
+          "Hutchinson"
+        ]
+      },
+      {
+        "value": "Charles Itandje",
+        "entityId": "player:tm-historical-5470-charles-itandje",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Itandje"
+        ]
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Caner Osmanpaşa",
+        "entityId": "player:tm-historical-157993-caner-osmanpasa",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Osmanpaşa"
+        ]
+      },
+      {
+        "value": "Ali Camdali",
+        "entityId": "player:tm-historical-9339-ali-camdali",
+        "scoreLabel": "2.937 dk",
+        "aliases": [
+          "Camdali"
+        ]
+      },
+      {
+        "value": "Hugo Rodallega",
+        "entityId": "player:tm-historical-37934-hugo-rodallega",
+        "scoreLabel": "2.930 dk",
+        "aliases": [
+          "Rodallega"
+        ]
+      },
+      {
+        "value": "Titi",
+        "entityId": "player:tm-historical-55250-titi",
+        "scoreLabel": "2.925 dk"
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2017-most-minutes",
+    "status": "draft",
+    "shortLabel": "2017/18 Süper Lig'de en çok süre alanlar",
+    "prompt": "2017/18 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Fabri",
+        "entityId": "player:tm-historical-45882-fabri",
+        "scoreLabel": "3.060 dk"
+      },
+      {
+        "value": "Volkan Babacan",
+        "entityId": "player:tm-historical-52261-volkan-babacan",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Babacan"
+        ]
+      },
+      {
+        "value": "Serkan Kırıntılı",
+        "entityId": "player:tm-historical-16058-serkan-kirintili",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Kırıntılı"
+        ]
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Diego Ângelo",
+        "entityId": "player:tm-historical-59333-diego-angelo",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Ângelo"
+        ]
+      },
+      {
+        "value": "Johannes Hopf",
+        "entityId": "player:tm-historical-110941-johannes-hopf",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Hopf"
+        ]
+      },
+      {
+        "value": "Castro",
+        "entityId": "player:tm-historical-58267-castro",
+        "scoreLabel": "2.951 dk"
+      },
+      {
+        "value": "Mattias Bjärsmyr",
+        "entityId": "player:tm-historical-30386-mattias-bjarsmyr",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Bjärsmyr"
+        ]
+      },
+      {
+        "value": "Strahil Popov",
+        "entityId": "player:tm-historical-87299-strahil-popov",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Popov"
+        ]
+      },
+      {
+        "value": "Souza",
+        "entityId": "player:tm-historical-73741-souza",
+        "scoreLabel": "2.871 dk"
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2018-most-minutes",
+    "status": "draft",
+    "shortLabel": "2018/19 Süper Lig'de en çok süre alanlar",
+    "prompt": "2018/19 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Léo Schwechlen",
+        "entityId": "player:tm-historical-60594-leo-schwechlen",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Schwechlen"
+        ]
+      },
+      {
+        "value": "Trezeguet",
+        "entityId": "player:tm-historical-234189-trezeguet",
+        "scoreLabel": "3.058 dk"
+      },
+      {
+        "value": "Mert Günok",
+        "entityId": "player:tm-historical-51894-mert-gunok",
+        "scoreLabel": "3.056 dk",
+        "aliases": [
+          "Günok"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "3.049 dk",
+        "aliases": [
+          "Visca"
+        ]
+      },
+      {
+        "value": "Vedat Muriqi",
+        "entityId": "player:tm-historical-256267-vedat-muriqi",
+        "scoreLabel": "3.026 dk",
+        "aliases": [
+          "Muriqi"
+        ]
+      },
+      {
+        "value": "Gökhan Akkan",
+        "entityId": "player:tm-historical-223025-gokhan-akkan",
+        "scoreLabel": "3.015 dk",
+        "aliases": [
+          "Akkan"
+        ]
+      },
+      {
+        "value": "Serkan Kırıntılı",
+        "entityId": "player:tm-historical-16058-serkan-kirintili",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Kırıntılı"
+        ]
+      },
+      {
+        "value": "Fernando Muslera",
+        "entityId": "player:tm-historical-58088-fernando-muslera",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Muslera"
+        ]
+      },
+      {
+        "value": "Hakan Arslan",
+        "entityId": "player:tm-historical-85127-hakan-arslan",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Arslan"
+        ]
+      },
+      {
+        "value": "Júnior Caiçara",
+        "entityId": "player:tm-historical-112062-junior-caicara",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Caiçara"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2019-most-minutes",
+    "status": "draft",
+    "shortLabel": "2019/20 Süper Lig'de en çok süre alanlar",
+    "prompt": "2019/20 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Fabien Farnolle",
+        "entityId": "player:tm-historical-34937-fabien-farnolle",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Farnolle"
+        ]
+      },
+      {
+        "value": "Alin Toșca",
+        "entityId": "player:tm-historical-148004-alin-tosca",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Toșca"
+        ]
+      },
+      {
+        "value": "Aaron Appindangoyé",
+        "entityId": "player:tm-historical-254249-aaron-appindangoye",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Appindangoyé"
+        ]
+      },
+      {
+        "value": "Dario Melnjak",
+        "entityId": "player:tm-historical-238500-dario-melnjak",
+        "scoreLabel": "3.014 dk",
+        "aliases": [
+          "Melnjak"
+        ]
+      },
+      {
+        "value": "Alexander Sørloth",
+        "entityId": "player:tm-historical-238407-alexander-sorloth",
+        "scoreLabel": "2.990 dk",
+        "aliases": [
+          "Sørloth"
+        ]
+      },
+      {
+        "value": "Mert Günok",
+        "entityId": "player:tm-historical-51894-mert-gunok",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Günok"
+        ]
+      },
+      {
+        "value": "Marafona",
+        "entityId": "player:tm-historical-56005-marafona",
+        "scoreLabel": "2.970 dk"
+      },
+      {
+        "value": "Júnior Caiçara",
+        "entityId": "player:tm-historical-112062-junior-caicara",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Caiçara"
+        ]
+      },
+      {
+        "value": "Jean-Armel Kana-Biyik",
+        "entityId": "player:tm-historical-57404-jean-armel-kana-biyik",
+        "scoreLabel": "2.959 dk",
+        "aliases": [
+          "Kana-Biyik"
+        ]
+      },
+      {
+        "value": "Edin Visca",
+        "entityId": "player:tm-109217-edin-visca",
+        "scoreLabel": "2.942 dk",
+        "aliases": [
+          "Visca"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2020-most-minutes",
+    "status": "draft",
+    "shortLabel": "2020/21 Süper Lig'de en çok süre alanlar",
+    "prompt": "2020/21 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Günay Güvenç",
+        "entityId": "player:tm-historical-114422-gunay-guvenc",
+        "scoreLabel": "3.420 dk",
+        "aliases": [
+          "Güvenç"
+        ]
+      },
+      {
+        "value": "Uğurcan Çakır",
+        "entityId": "player:tm-historical-292199-ugurcan-cakir",
+        "scoreLabel": "3.420 dk",
+        "aliases": [
+          "Çakır"
+        ]
+      },
+      {
+        "value": "Max Gradel",
+        "entityId": "player:tm-historical-28140-max-gradel",
+        "scoreLabel": "3.400 dk",
+        "aliases": [
+          "Gradel"
+        ]
+      },
+      {
+        "value": "Halil Akbunar",
+        "entityId": "player:tm-historical-212229-halil-akbunar",
+        "scoreLabel": "3.365 dk",
+        "aliases": [
+          "Akbunar"
+        ]
+      },
+      {
+        "value": "Nejc Skubic",
+        "entityId": "player:tm-historical-91434-nejc-skubic",
+        "scoreLabel": "3.334 dk",
+        "aliases": [
+          "Skubic"
+        ]
+      },
+      {
+        "value": "Marafona",
+        "entityId": "player:tm-historical-56005-marafona",
+        "scoreLabel": "3.330 dk"
+      },
+      {
+        "value": "Abdülkerim Bardakcı",
+        "entityId": "player:tm-historical-199316-abdulkerim-bardakci",
+        "scoreLabel": "3.316 dk",
+        "aliases": [
+          "Bardakcı"
+        ]
+      },
+      {
+        "value": "Munir El Kajoui",
+        "entityId": "player:tm-97925-munir-el-kajoui",
+        "scoreLabel": "3.283 dk",
+        "aliases": [
+          "Kajoui"
+        ]
+      },
+      {
+        "value": "Hugo Rodallega",
+        "entityId": "player:tm-historical-37934-hugo-rodallega",
+        "scoreLabel": "3.274 dk",
+        "aliases": [
+          "Rodallega"
+        ]
+      },
+      {
+        "value": "Rayane Aabid",
+        "entityId": "player:tm-historical-468244-rayane-aabid",
+        "scoreLabel": "3.266 dk",
+        "aliases": [
+          "Aabid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tm-season-2025-most-minutes",
+    "status": "draft",
+    "shortLabel": "2025/26 Süper Lig'de en çok süre alanlar",
+    "prompt": "2025/26 Süper Lig'de en çok süre alanlar",
+    "entityType": "player",
+    "category": "season-stats",
+    "sourceLabel": "Transfermarkt Süper Lig 2000/01+",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/startseite/wettbewerb/TR1",
+    "answers": [
+      {
+        "value": "Mateusz Lis",
+        "entityId": "player:tm-historical-345437-mateusz-lis",
+        "scoreLabel": "3.060 dk",
+        "aliases": [
+          "Lis"
+        ]
+      },
+      {
+        "value": "Amin Cherni",
+        "entityId": "player:tm-historical-782935-amin-cherni",
+        "scoreLabel": "3.008 dk",
+        "aliases": [
+          "Cherni"
+        ]
+      },
+      {
+        "value": "Andreas Gianniotis",
+        "entityId": "player:tm-historical-226802-andreas-gianniotis",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Gianniotis"
+        ]
+      },
+      {
+        "value": "Muhammed Şengezer",
+        "entityId": "player:tm-historical-330871-muhammed-sengezer",
+        "scoreLabel": "2.970 dk",
+        "aliases": [
+          "Şengezer"
+        ]
+      },
+      {
+        "value": "Eldor Shomurodov",
+        "entityId": "player:tm-historical-358166-eldor-shomurodov",
+        "scoreLabel": "2.928 dk",
+        "aliases": [
+          "Shomurodov"
+        ]
+      },
+      {
+        "value": "Dimitrios Goutas",
+        "entityId": "player:tm-191829-dimitrios-goutas",
+        "scoreLabel": "2.907 dk",
+        "aliases": [
+          "Goutas"
+        ]
+      },
+      {
+        "value": "Kenneth Paal",
+        "entityId": "player:tm-historical-247596-kenneth-paal",
+        "scoreLabel": "2.882 dk",
+        "aliases": [
+          "Paal"
+        ]
+      },
+      {
+        "value": "Ivo Grbic",
+        "entityId": "player:tm-historical-226073-ivo-grbic",
+        "scoreLabel": "2.880 dk",
+        "aliases": [
+          "Grbic"
+        ]
+      },
+      {
+        "value": "Héliton",
+        "entityId": "player:tm-historical-676115-heliton",
+        "scoreLabel": "2.871 dk"
+      },
+      {
+        "value": "Miguel Cardoso",
+        "entityId": "player:tm-348425-miguel-cardoso",
+        "scoreLabel": "2.856 dk",
+        "aliases": [
+          "Cardoso"
+        ]
+      }
+    ]
   }
 ]
