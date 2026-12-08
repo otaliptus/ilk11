@@ -331,6 +331,15 @@ function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
             </span>
             <span className="font-mono text-3xl font-extrabold">{view.score[index]}</span>
             <span className="text-xs text-slate-300 truncate max-w-full min-h-4">{status}</span>
+            {view.phase !== "lobby" && view.used[index].length > 0 && (
+              <ul className="mt-1 w-full border-t border-white/10 pt-1.5 flex flex-col gap-0.5 text-center text-[11px] text-slate-300">
+                {view.used[index].map((team) => (
+                  <li key={team} className="truncate">
+                    {names.team(team)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )
       })}
@@ -430,9 +439,6 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         <p className="text-center text-sm text-slate-300">
           Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
         </p>
-      )}
-      {view.you !== null && view.used[view.you].length > 0 && (
-        <p className="text-center text-xs text-slate-400">Seçtiklerin: {view.used[view.you].map(names.team).join(", ")}</p>
       )}
       {left !== null && <Countdown left={left} total={DUELLO_PICK_SECONDS} />}
     </div>
