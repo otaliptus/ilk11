@@ -30,7 +30,7 @@ const RULES = [
   "Her takımı maç boyunca bir kez seçebilirsin.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
-  `${DUELLO_WINS} tur alan kazanır.`,
+  `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
   "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 ]
 
@@ -407,7 +407,10 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
-      <p className="text-center text-sm font-bold text-emerald-400">Her takımı maç boyunca bir kez seçebilirsin.</p>
+      <div className="text-center text-sm font-bold text-emerald-400">
+        <p>5 tur üzerinden, {DUELLO_WINS}&apos;te biter.</p>
+        <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
+      </div>
       {view.notice && (
         <p className="text-sm text-amber-300 text-center">
           {view.notice === "same" ? "İkiniz de aynı takımı seçtiniz. Yeniden seçin." : "Bu iki takımda oynamış oyuncu yok. Yeniden seçin."}
