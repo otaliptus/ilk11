@@ -38,7 +38,7 @@ function coveredFrom(ok: (stints: Stint[], season: number) => boolean): number {
 }
 
 const ASSISTS_FROM = coveredFrom((stints) => sum(stints, (s) => s.assists) >= 0.5 * sum(stints, (s) => s.goals))
-const CARDS_FROM = coveredFrom((stints, season) => sum(stints, (s) => s.yellow) >= 2.5 * (matches.get(season) ?? Infinity))
+const CARDS_FROM = coveredFrom((stints, season) => sum(stints, (s) => s.yellow) >= 3 * (matches.get(season) ?? Infinity))
 const SUBS_FROM = coveredFrom((stints, season) => sum(stints, (s) => s.subsOn) >= 3 * (matches.get(season) ?? Infinity))
 const NUMBERS_FROM = coveredFrom((stints) => stints.filter((s) => s.number !== null).length >= 0.6 * stints.length)
 const AGE_FROM = coveredFrom((stints) => stints.filter((s) => s.age !== null).length >= 0.95 * stints.length)
@@ -125,7 +125,7 @@ const add = (entry: Draft | null) => drafts.push(entry)
   const top = (stints: Stint[], key: "goals" | "apps" | "minutes", unit: string) => topTen(totalsBy(stints, (s) => s[key], unit), "player")
   for (const club of clubsWith(legacy, 10)) {
     const stints = legacy.filter((stint) => stint.club === club)
-    add(draft("club-goals", `tm-club-${club}-top-scorers`, `${clubOf(club)}: Süper Lig'de en çok gol (${r})`, "player", "all-time", src, top(stints, "goals", "gol")))
+    add(draft("club-scorers", `tm-club-${club}-top-scorers`, `${clubOf(club)}: Süper Lig'de en çok gol (${r})`, "player", "all-time", src, top(stints, "goals", "gol")))
     add(draft("club-apps", `tm-club-${club}-most-apps`, `${clubOf(club)}: Süper Lig'de en çok maç (${r})`, "player", "all-time", src, top(stints, "apps", "maç")))
   }
   const foreign = legacy.filter((stint) => !turkish(stint.player))
@@ -172,12 +172,12 @@ const REGIONS: Record<string, { label: string; countries: string[] }> = {
   for (const [country, demonym] of Object.entries(DEMONYMS)) {
     const stints = all.filter((stint) => nat(stint.player) === country)
     const slug = country.toLowerCase().replace(/[^a-z]+/g, "-")
-    add(draft("nationality-goals", `tm-nat-${slug}-goals`, `Süper Lig'de en çok gol atan ${plural(demonym)} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player", { min: 6 })))
+    add(draft("nationality-scorers", `tm-nat-${slug}-scorers`, `Süper Lig'de en çok gol atan ${plural(demonym)} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player", { min: 6 })))
     add(draft("nationality-apps", `tm-nat-${slug}-apps`, `Süper Lig'de en çok maça çıkan ${plural(demonym)} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.apps, "maç"), "player", { min: 40 })))
   }
   for (const [key, region] of Object.entries(REGIONS)) {
     const stints = all.filter((stint) => region.countries.includes(nat(stint.player)))
-    add(draft("region-goals", `tm-region-${key}-goals`, `Süper Lig'de en çok gol atan ${region.label} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player")))
+    add(draft("region-scorers", `tm-region-${key}-scorers`, `Süper Lig'de en çok gol atan ${region.label} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player")))
     add(draft("region-apps", `tm-region-${key}-apps`, `Süper Lig'de en çok maça çıkan ${region.label} (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.apps, "maç"), "player")))
   }
 }
@@ -200,14 +200,14 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
   const src = source(FIRST)
   const r = range(FIRST)
   for (const group of ["cb", "fb", "dm", "cm", "am", "wing"]) {
-    add(draft("position-goals", `tm-pos-${group}-goals`, `Süper Lig'de en çok gol atan ${POSITION_GROUPS[group].label} (${r})`, "player", "all-time", src, topTen(totalsBy(all.filter(inGroup(group)), (s) => s.goals, "gol"), "player")))
+    add(draft("position-scorers", `tm-pos-${group}-scorers`, `Süper Lig'de en çok gol atan ${POSITION_GROUPS[group].label} (${r})`, "player", "all-time", src, topTen(totalsBy(all.filter(inGroup(group)), (s) => s.goals, "gol"), "player")))
   }
   for (const group of ["gk", "cb", "fb", "dm", "cf"]) {
     add(draft("position-apps", `tm-pos-${group}-apps`, `Süper Lig'de en çok maça çıkan ${POSITION_GROUPS[group].label} (${r})`, "player", "all-time", src, topTen(totalsBy(all.filter(inGroup(group)), (s) => s.apps, "maç"), "player")))
   }
   const assists = since(ASSISTS_FROM)
   for (const group of ["cb", "fb", "dm", "cf"]) {
-    add(draft("position-assists", `tm-pos-${group}-assists`, `Süper Lig'de en çok asist yapan ${POSITION_GROUPS[group].label} (${range(ASSISTS_FROM)})`, "player", "all-time", source(ASSISTS_FROM), topTen(totalsBy(assists.filter(inGroup(group)), (s) => s.assists, "asist"), "player")))
+    add(draft("position-assisters", `tm-pos-${group}-assisters`, `Süper Lig'de en çok asist yapan ${POSITION_GROUPS[group].label} (${range(ASSISTS_FROM)})`, "player", "all-time", source(ASSISTS_FROM), topTen(totalsBy(assists.filter(inGroup(group)), (s) => s.assists, "asist"), "player")))
   }
 }
 
@@ -222,7 +222,7 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
   add(draft("assists", "tm-assists-foreign", `Süper Lig'de en çok asist yapan yabancılar (${r})`, "player", "all-time", src, topTen(totalsBy(assists.filter((s) => !turkish(s.player)), (s) => s.assists, "asist"), "player")))
   for (const club of clubsWith(assists, 10)) {
     const stints = assists.filter((stint) => stint.club === club)
-    add(draft("club-assists", `tm-club-${club}-assists`, `${clubOf(club)}: Süper Lig'de en çok asist (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.assists, "asist"), "player", { min: 5 })))
+    add(draft("club-assisters", `tm-club-${club}-assisters`, `${clubOf(club)}: Süper Lig'de en çok asist (${r})`, "player", "all-time", src, topTen(totalsBy(stints, (s) => s.assists, "asist"), "player", { min: 5 })))
   }
   add(draft("goal-contributions", "tm-contrib-all", `Süper Lig'de en çok gol + asist (${r})`, "player", "all-time", src, topTen(totalsBy(assists, (s) => s.goals + s.assists, "gol+asist"), "player")))
   for (const club of MAJOR) {
@@ -238,13 +238,13 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
   const r = range(FIRST)
   for (const club of clubsWith(all, 15)) {
     const stints = all.filter((stint) => stint.club === club)
-    add(draft("club-foreign-goals", `tm-club-${club}-foreign-goals`, `${clubOf(club)}: Süper Lig'de en çok gol atan yabancılar (${r})`, "player", "all-time", src, topTen(totalsBy(stints.filter((s) => !turkish(s.player)), (s) => s.goals, "gol"), "player", { min: 5 })))
-    add(draft("club-turkish-goals", `tm-club-${club}-turkish-goals`, `${clubOf(club)}: Süper Lig'de en çok gol atan yerli futbolcular (${r})`, "player", "all-time", src, topTen(totalsBy(stints.filter((s) => turkish(s.player)), (s) => s.goals, "gol"), "player", { min: 8 })))
+    add(draft("club-foreign-scorers", `tm-club-${club}-foreign-scorers`, `${clubOf(club)}: Süper Lig'de en çok gol atan yabancılar (${r})`, "player", "all-time", src, topTen(totalsBy(stints.filter((s) => !turkish(s.player)), (s) => s.goals, "gol"), "player", { min: 5 })))
+    add(draft("club-turkish-scorers", `tm-club-${club}-turkish-scorers`, `${clubOf(club)}: Süper Lig'de en çok gol atan yerli futbolcular (${r})`, "player", "all-time", src, topTen(totalsBy(stints.filter((s) => turkish(s.player)), (s) => s.goals, "gol"), "player", { min: 8 })))
     add(draft("club-goalkeepers", `tm-club-${club}-goalkeepers`, `${clubOf(club)}: Süper Lig'de en çok maça çıkan kaleciler (${r})`, "player", "all-time", src, topTen(totalsBy(stints.filter(inGroup("gk")), (s) => s.apps, "maç"), "player", { min: 5 })))
   }
   for (const club of MAJOR) {
     const stints = all.filter((stint) => stint.club === club)
-    add(draft("club-best-season", `tm-club-${club}-best-season-goals`, `${clubOf(club)}: bir Süper Lig sezonunda en çok gol atanlar (${r})`, "player", "season-stats", src, topTen(bestSeason(stints, (s) => s.goals, "gol"), "player")))
+    add(draft("club-best-season", `tm-club-${club}-best-season-scorers`, `${clubOf(club)}: bir Süper Lig sezonunda en çok gol atanlar (${r})`, "player", "season-stats", src, topTen(bestSeason(stints, (s) => s.goals, "gol"), "player")))
   }
 }
 
@@ -256,7 +256,7 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
   add(draft("season-record", "tm-record-season-goals-turkish", `Bir Süper Lig sezonunda en çok gol atan yerli futbolcular (${r})`, "player", "season-stats", src, topTen(bestSeason(all.filter((s) => turkish(s.player)), (s) => s.goals, "gol"), "player")))
   add(draft("season-record", "tm-record-season-goals-defenders", `Bir Süper Lig sezonunda en çok gol atan defans oyuncuları (${r})`, "player", "season-stats", src, topTen(bestSeason(all.filter(inGroup("cb", "fb")), (s) => s.goals, "gol"), "player")))
   add(draft("season-record", "tm-record-season-goals-midfielders", `Bir Süper Lig sezonunda en çok gol atan orta saha oyuncuları (${r})`, "player", "season-stats", src, topTen(bestSeason(all.filter(inGroup("dm", "cm", "am")), (s) => s.goals, "gol"), "player")))
-  add(draft("season-record", "tm-record-season-assists", `Bir Süper Lig sezonunda en çok asist yapanlar (${range(ASSISTS_FROM)})`, "player", "season-stats", source(ASSISTS_FROM), topTen(bestSeason(since(ASSISTS_FROM), (s) => s.assists, "asist"), "player")))
+  add(draft("season-record", "tm-record-season-assisters", `Bir Süper Lig sezonunda en çok asist yapanlar (${range(ASSISTS_FROM)})`, "player", "season-stats", source(ASSISTS_FROM), topTen(bestSeason(since(ASSISTS_FROM), (s) => s.assists, "asist"), "player")))
 }
 
 // ---- season by season: top scorers, top assists, champions ----
@@ -267,10 +267,10 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
     const stints = all.filter((stint) => stint.season === season)
     const src = source(season)
     if (!coveredGoals.has(season)) {
-      add(draft("season-scorers", `tm-season-${season}-goals`, `${seasonLabel(season)} Süper Lig'in en golcüleri`, "player", "season-stats", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player")))
+      add(draft("season-scorers", `tm-season-${season}-scorers`, `${seasonLabel(season)} Süper Lig'in en golcüleri`, "player", "season-stats", src, topTen(totalsBy(stints, (s) => s.goals, "gol"), "player")))
     }
     if (season >= ASSISTS_FROM && season < 2022) {
-      add(draft("season-assists", `tm-season-${season}-assists`, `${seasonLabel(season)} Süper Lig'in en çok asist yapanları`, "player", "season-stats", src, topTen(totalsBy(stints, (s) => s.assists, "asist"), "player")))
+      add(draft("season-assisters", `tm-season-${season}-assisters`, `${seasonLabel(season)} Süper Lig'in en çok asist yapanları`, "player", "season-stats", src, topTen(totalsBy(stints, (s) => s.assists, "asist"), "player")))
     }
     const champion = tables.find((table) => table.season === season)?.rows.find((row) => row.pos === 1)
     if (champion) {
@@ -293,7 +293,7 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
     }
   }
   for (const number of [7, 9, 10, 11]) {
-    add(draft("shirt-number-goals", `tm-number-${number}-goals`, `Süper Lig'de ${number} numaralı formayla en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(numbered.filter((s) => s.number === number), (s) => s.goals, "gol"), "player")))
+    add(draft("shirt-number-scorers", `tm-number-${number}-scorers`, `Süper Lig'de ${number} numaralı formayla en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(numbered.filter((s) => s.number === number), (s) => s.goals, "gol"), "player")))
   }
 }
 
@@ -354,12 +354,12 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
   const src = source(AGE_FROM)
   const young = aged.filter((s) => (s.age ?? 99) <= 20)
   const old = aged.filter((s) => (s.age ?? 0) >= 34)
-  add(draft("young", "tm-age-young-goals", `Süper Lig'de 21 yaşından önce en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(young, (s) => s.goals, "gol"), "player")))
+  add(draft("young", "tm-age-young-scorers", `Süper Lig'de 21 yaşından önce en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(young, (s) => s.goals, "gol"), "player")))
   add(draft("young", "tm-age-young-apps", `Süper Lig'de 21 yaşından önce en çok maça çıkanlar (${r})`, "player", "all-time", src, topTen(totalsBy(young, (s) => s.apps, "maç"), "player")))
   for (const club of BIG) {
     add(draft("club-young", `tm-club-${club}-young-apps`, `${clubOf(club)}: 21 yaşından önce en çok maça çıkanlar (${r})`, "player", "all-time", src, topTen(totalsBy(young.filter((s) => s.club === club), (s) => s.apps, "maç"), "player")))
   }
-  add(draft("veteran", "tm-age-old-goals", `Süper Lig'de 34 yaşından sonra en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(old, (s) => s.goals, "gol"), "player")))
+  add(draft("veteran", "tm-age-old-scorers", `Süper Lig'de 34 yaşından sonra en çok gol atanlar (${r})`, "player", "all-time", src, topTen(totalsBy(old, (s) => s.goals, "gol"), "player")))
   add(draft("veteran", "tm-age-old-apps", `Süper Lig'de 34 yaşından sonra en çok maça çıkanlar (${r})`, "player", "all-time", src, topTen(totalsBy(old, (s) => s.apps, "maç"), "player")))
 }
 
@@ -411,7 +411,7 @@ const inGroup = (...groups: string[]) => (stint: Stint) => groups.some((group) =
     return [...best].map(([club, entry]) => ({ name: clubOf(club), value: entry.value, score: `${fmt(entry.value)} ${unit} · ${seasonLabel(entry.season)}` }))
   }
   add(draft("team-totals", "tm-team-anatolian-points", `Süper Lig'de en çok puan toplayan Anadolu kulüpleri (${r})`, "team", "all-time", src, teamTopTen(teamTotals((row) => row.pts, "puan", anatolian))))
-  add(draft("team-totals", "tm-team-goals", `Süper Lig'de en çok gol atan takımlar (${r})`, "team", "all-time", src, teamTopTen(teamTotals((row) => row.gf, "gol"))))
+  add(draft("team-totals", "tm-team-scorers", `Süper Lig'de en çok gol atan takımlar (${r})`, "team", "all-time", src, teamTopTen(teamTotals((row) => row.gf, "gol"))))
   add(draft("team-totals", "tm-team-conceded", `Süper Lig'de en çok gol yiyen takımlar (${r})`, "team", "all-time", src, teamTopTen(teamTotals((row) => row.ga, "gol"))))
   add(draft("team-totals", "tm-team-wins", `Süper Lig'de en çok galibiyet alan takımlar (${r})`, "team", "all-time", src, teamTopTen(teamTotals((row) => row.w, "galibiyet"))))
   add(draft("team-season", "tm-team-best-season-anatolian", `Bir Süper Lig sezonunda en çok puan toplayan Anadolu kulüpleri (${r})`, "team", "season-stats", src, teamTopTen(teamBest((row) => row.pts, "puan", anatolian))))

@@ -139,7 +139,7 @@ const add = (entry: Draft | null) => drafts.push(entry)
     const src = { label: `Transfermarkt Süper Lig ${season} yaz transferleri`, url: `${url}/saison_id/${season}/s_w/s` }
     const rows = transfers.filter((row) => row.season === season)
     if (!existingSummers.has(season)) {
-      add(draft("summer-arrivals", `tm-transfers-in-${season}`, `${season} Yazı En Pahalı Transferleri (Süper Lig'e Gelenler)`, "player", "season-stats", src, topTen(best(rows.filter((row) => row.direction === "in"), (row) => `${money(row.fee ?? 0)} · ${clubOf(row.club)}`), "player", { min: 1_000_000 })))
+      add(draft("summer-arrivals", `tm-transfers-in-${season}`, `${season} Yazı Süper Lig Kulüplerinin En Pahalı Transferleri`, "player", "season-stats", src, topTen(best(rows.filter((row) => row.direction === "in"), (row) => `${money(row.fee ?? 0)} · ${clubOf(row.club)}`), "player", { min: 1_000_000 })))
     }
     add(draft("summer-departures", `tm-transfers-out-${season}`, `${season} Yazı Süper Lig'den Yurt Dışına En Pahalı Satışlar`, "player", "season-stats", src, topTen(best(rows.filter((row) => row.direction === "out" && abroad(row)), (row) => `${money(row.fee ?? 0)} · ${clubOf(row.club)} → ${row.otherName}`), "player", { min: 1_000_000 })))
   }

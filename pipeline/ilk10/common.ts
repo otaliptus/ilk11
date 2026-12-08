@@ -117,6 +117,8 @@ export function draft(
   source: { label: string; url: string },
   answers: Ilk10Answer[] | null
 ): Draft | null {
+  // lib/ilk10.ts treats season-stats ids ending in -goals or -assists as live.
+  if (/-(goals|assists)$/.test(id)) throw new Error(`draft id ${id} would be picked up as live`)
   if (!answers) return null
   return {
     style,
@@ -134,13 +136,15 @@ export function draft(
   }
 }
 
-const answerKey = (answer: Ilk10Answer) => answer.entityId ?? normalizeIlk10Answer(answer.value)
+// An answer matches another by entity id or by normalized name (hand-made questions often have no id).
+const answerKeys = (answer: Ilk10Answer) => [answer.entityId, normalizeIlk10Answer(answer.value)].filter(Boolean) as string[]
+const shared = (a: Ilk10Answer[], b: Set<string>) => a.filter((answer) => answerKeys(answer).some((key) => b.has(key))).length
 
 // Appends drafts whose ids are new and whose answers share fewer than 8 names with any other question.
 export function appendDrafts(drafts: Array<Draft | null>, tag: string) {
   const questions = JSON.parse(fs.readFileSync(QUESTIONS_FILE, "utf8")) as Ilk10Question[]
   const ids = new Set(questions.map((question) => question.id))
-  const sets = questions.map((question) => new Set(question.answers.map(answerKey)))
+  const sets = questions.map((question) => new Set(question.answers.flatMap(answerKeys)))
   const added: Ilk10Question[] = []
   const styles = new Map<string, number>()
   let similar = 0
@@ -151,13 +155,12 @@ export function appendDrafts(drafts: Array<Draft | null>, tag: string) {
       continue
     }
     if (ids.has(entry.question.id)) continue
-    const set = new Set(entry.question.answers.map(answerKey))
-    if (sets.some((other) => [...set].filter((key) => other.has(key)).length >= 8)) {
+    if (sets.some((other) => shared(entry.question.answers, other) >= 8)) {
       similar += 1
       continue
     }
     ids.add(entry.question.id)
-    sets.push(set)
+    sets.push(new Set(entry.question.answers.flatMap(answerKeys)))
     added.push(entry.question)
     styles.set(entry.style, (styles.get(entry.style) ?? 0) + 1)
   }
