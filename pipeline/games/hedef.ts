@@ -17,6 +17,9 @@ export const HEDEF_MIN_KNOWN = 8
 export const HEDEF_MIN_COMBOS = 12
 export const HEDEF_PAIR_GAP_DAYS = 14
 export const HEDEF_CLUB_GAP_DAYS = 4
+export const HEDEF_TARGET_GAP_DAYS = 365
+// Recognisable: apps or goals for the club, and no stint there before 2000/01.
+export const HEDEF_KNOWN = { big: { apps: 100, goals: 25 }, other: { apps: 80, goals: 20 } }
 const TOP = 10
 const YEAR = 365
 
@@ -35,10 +38,14 @@ export type HedefTable = {
 // fame: Süper Lig apps plus twice the goals, for every club.
 export type HedefContext = { data: Dataset; tables: HedefTable[]; fame: Map<number, number> }
 
-// Recognisable: 100+ apps or 25+ goals for a big club, 60+ or 15+ for the others, and no stint there before 2000/01.
 export function hedefKnown(club: number, apps: number, goals: number): boolean {
-  const big = HEDEF_BIG_CLUBS.includes(club)
-  return apps >= (big ? 100 : 60) || goals >= (big ? 25 : 15)
+  const known = HEDEF_BIG_CLUBS.includes(club) ? HEDEF_KNOWN.big : HEDEF_KNOWN.other
+  return apps >= known.apps || goals >= known.goals
+}
+
+// Assists only for the big clubs.
+export function hedefStats(club: number): HedefStat[] {
+  return HEDEF_BIG_CLUBS.includes(club) ? HEDEF_STATS : HEDEF_STATS.filter((stat) => stat !== "assists")
 }
 
 export function hedefClubs(data: Dataset): number[] {
@@ -103,7 +110,7 @@ export function hedefContext(data: Dataset, everyone: Dataset): HedefContext {
     const totals = hedefTotals(data, club)
     const known = (player: number) =>
       !earlier.has(player) && hedefKnown(club, totals.apps.get(player) ?? 0, totals.goals.get(player) ?? 0)
-    for (const stat of HEDEF_STATS) {
+    for (const stat of hedefStats(club)) {
       const table: HedefTable = {
         club,
         stat,
@@ -181,8 +188,9 @@ function pairKey(puzzle: { club: number; stat: HedefStat }): string {
   return `${puzzle.club}:${puzzle.stat}`
 }
 
-// Each club-stat pair spreads its targets over a year, at most once per HEDEF_PAIR_GAP_DAYS + 1 days. A big club
-// pair goes first once its turn comes; otherwise the pair furthest behind its pace.
+// Each club-stat pair spreads its targets over a year, at most once per HEDEF_PAIR_GAP_DAYS + 1 days, and a target
+// comes back after HEDEF_TARGET_GAP_DAYS. A big club pair goes first once its turn comes; otherwise the pair
+// furthest behind its pace.
 export function generateHedef(
   context: HedefContext,
   dateKey: string,
@@ -196,7 +204,7 @@ export function generateHedef(
   const since = (days: number) => earlier.filter((entry) => entry.key >= addDays(dateKey, -days))
   const recentPairs = new Set(since(HEDEF_PAIR_GAP_DAYS).map(pairKey))
   const recentClubs = new Set(since(HEDEF_CLUB_GAP_DAYS).map((entry) => entry.club))
-  const used = new Set(earlier.map((entry) => `${pairKey(entry)}:${entry.target}`))
+  const used = new Set(since(HEDEF_TARGET_GAP_DAYS).map((entry) => `${pairKey(entry)}:${entry.target}`))
   const topDays = earlier.filter((entry) => HEDEF_TOP_CLUBS.includes(entry.club)).length
   const topOpen = topDays + 1 <= HEDEF_TOP_SHARE * (earlier.length + 1)
   const day = dayNumber(start, dateKey)

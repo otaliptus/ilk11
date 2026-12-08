@@ -58,7 +58,7 @@ export function hedefStop(puzzle: HedefPuzzle, state: HedefState): HedefState {
 
 export function hedefScore(puzzle: HedefPuzzle, state: HedefState): number {
   const total = hedefTotal(puzzle, state)
-  return total > puzzle.target ? 0 : Math.round((100 * total) / puzzle.target)
+  return total > puzzle.target ? 0 : Math.floor((100 * total) / puzzle.target)
 }
 
 // Ten squares: one per full tenth of the target, all red on a bust.

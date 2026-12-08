@@ -17,12 +17,14 @@ import { loadDataset } from "@/pipeline/games/dataset"
 import {
   HEDEF_CLUB_GAP_DAYS,
   HEDEF_PAIR_GAP_DAYS,
+  HEDEF_TARGET_GAP_DAYS,
   HEDEF_TOP_CLUBS,
   HEDEF_TOP_SHARE,
   hedefCheck,
   hedefCombos,
   hedefContext,
   hedefKnown,
+  hedefStats,
 } from "@/pipeline/games/hedef"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
@@ -93,10 +95,10 @@ describe("hedef", () => {
     expect(hedefBar(entry, state)).toBe("🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜")
   })
 
-  it("rounds the score and fills a square per full tenth", () => {
+  it("scores 100 only for an exact hit and fills a square per full tenth", () => {
     const entry = { ...puzzle(450), values: { 1: 449 } }
     const state = play(entry, [1])
-    expect(hedefScore(entry, state)).toBe(100)
+    expect(hedefScore(entry, state)).toBe(99)
     expect(hedefBar(entry, state)).toBe("🟩".repeat(9) + "⬜")
     expect(hedefScore({ ...entry, values: { 1: 302 } }, state)).toBe(67)
   })
@@ -113,12 +115,14 @@ describe("hedef", () => {
     expect(hedefCombos(known, 130)).toEqual([])
   })
 
-  it("uses the club size for recognisable players", () => {
+  it("uses the club size for recognisable players and assists", () => {
     expect(hedefKnown(141, 100, 0)).toBe(true)
     expect(hedefKnown(141, 99, 24)).toBe(false)
-    expect(hedefKnown(2293, 60, 0)).toBe(true)
-    expect(hedefKnown(2293, 59, 14)).toBe(false)
-    expect(hedefKnown(2293, 10, 15)).toBe(true)
+    expect(hedefKnown(2293, 80, 0)).toBe(true)
+    expect(hedefKnown(2293, 79, 19)).toBe(false)
+    expect(hedefKnown(2293, 10, 20)).toBe(true)
+    expect(hedefStats(6890)).toEqual(["goals", "apps", "assists"])
+    expect(hedefStats(2293)).toEqual(["goals", "apps"])
   })
 })
 
@@ -161,10 +165,12 @@ describe("hedef schedule", () => {
     expect(kept).toBeGreaterThan(0)
   })
 
-  it("never repeats a target, a club and stat within 14 days or a club within 4 days", () => {
-    const keys = days.map(([, entry]) => `${entry.club.id}:${entry.stat}:${entry.target}`)
-    expect(new Set(keys).size).toBe(keys.length)
+  it("never repeats a target within a year, a club and stat within 14 days or a club within 4 days", () => {
     days.forEach(([dateKey, entry], index) => {
+      for (const [otherKey, other] of days.slice(Math.max(0, index - HEDEF_TARGET_GAP_DAYS), index)) {
+        const same = other.club.id === entry.club.id && other.stat === entry.stat && other.target === entry.target
+        expect(same, `${otherKey} ${dateKey}`).toBe(false)
+      }
       for (const [otherKey, other] of days.slice(Math.max(0, index - HEDEF_PAIR_GAP_DAYS), index)) {
         expect(other.club.id === entry.club.id && other.stat === entry.stat, `${otherKey} ${dateKey}`).toBe(false)
       }
@@ -174,6 +180,7 @@ describe("hedef schedule", () => {
     })
     expect(HEDEF_PAIR_GAP_DAYS).toBe(14)
     expect(HEDEF_CLUB_GAP_DAYS).toBe(4)
+    expect(HEDEF_TARGET_GAP_DAYS).toBe(365)
   })
 
   it("puts Galatasaray, Fenerbahçe, Beşiktaş and Trabzonspor on at most 55% of days", () => {
