@@ -12,12 +12,12 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
 import {
+  hocaClues,
   hocaFinished,
   hocaFlag,
   hocaGuess,
   hocaInitialState,
   hocaScore,
-  hocaSeasons,
   hocaShareText,
 } from "@/lib/games/hoca"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle } from "@/lib/games/types"
@@ -144,23 +144,33 @@ describe("hoca", () => {
     coach: { id: 9, name: "Mustafa Denizli" },
   }
 
-  it("takes one guess per stage and scores correct stages", () => {
+  it("opens a clue per wrong guess and scores guesses used", () => {
     let state = hocaInitialState()
-    state = hocaGuess(state, { id: 36, name: "Fenerbahçe" })
-    state = hocaGuess(state, { id: 2001, name: "2001/02" })
-    state = hocaGuess(state, { id: 120, name: "Kocaelispor" })
-    expect(hocaFinished(state)).toBe(false)
-    state = hocaGuess(state, { id: 9, name: "Mustafa Denizli" })
-    expect(hocaFinished(state)).toBe(true)
-    expect(hocaGuess(state, { id: 1, name: "x" })).toBe(state)
+    expect(hocaClues(puzzle, state)).toBe(0)
+    let outcome = hocaGuess(puzzle, state, { id: 141, name: "Galatasaray" })
+    expect(outcome.result).toBe("wrong")
+    state = outcome.state
+    expect(hocaClues(puzzle, state)).toBe(1)
+    expect(hocaGuess(puzzle, state, { id: 141, name: "Galatasaray" }).result).toBe("duplicate")
+    state = hocaGuess(puzzle, state, { id: 114, name: "Beşiktaş" }).state
+    expect(hocaClues(puzzle, state)).toBe(2)
+    outcome = hocaGuess(puzzle, state, { id: 36, name: "Fenerbahçe" })
+    expect(outcome.result).toBe("correct")
+    state = outcome.state
+    expect(hocaFinished(puzzle, state)).toBe(true)
+    expect(hocaClues(puzzle, state)).toBe(4)
+    expect(hocaGuess(puzzle, state, { id: 1, name: "x" }).result).toBe("over")
     expect(hocaScore(puzzle, state)).toBe(3)
-    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/4\n🟩🟥🟩🟩\nu")
+    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/5\n🟥🟥🟩\nu")
   })
 
-  it("lists seasons up to the running one", () => {
-    expect(hocaSeasons("2026-12-08").at(-1)).toBe(2026)
-    expect(hocaSeasons("2027-07-15").at(-1)).toBe(2026)
-    expect(hocaSeasons("2026-12-08")[0]).toBe(2000)
+  it("ends after five wrong guesses", () => {
+    let state = hocaInitialState()
+    for (const id of [1, 2, 3, 4, 5]) state = hocaGuess(puzzle, state, { id, name: "x" }).state
+    expect(hocaFinished(puzzle, state)).toBe(true)
+    expect(hocaScore(puzzle, state)).toBe(0)
+    expect(hocaShareText(puzzle, state, 1, "u").split("\n")[1]).toBe("X/5")
+    expect(formatScore("hoca", 3)).toBe("3/5")
   })
 
   it("draws flags", () => {

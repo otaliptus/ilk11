@@ -1,40 +1,40 @@
 "use client"
 
-import { useId } from "react"
+import { useId, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
 import {
+  HOCA_CLUES,
   HOCA_GREY_KIT,
+  HOCA_GUESSES,
   HOCA_KITS,
-  HOCA_STAGES,
-  type HocaAnswer,
   type HocaState,
+  hocaClues,
   hocaFinished,
   hocaFlag,
   hocaGuess,
   hocaInitialState,
-  hocaMarks,
   hocaPuzzleId,
   hocaScore,
   hocaSeasonLabel,
-  hocaSeasons,
   hocaShareText,
+  hocaSolved,
 } from "@/lib/games/hoca"
 import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 import type { HocaPuzzle } from "@/lib/games/types"
 import { DEFAULT_TEAM_CONFIG, type TeamConfig } from "@/lib/teams"
 
 const RULES = [
-  "Bir Süper Lig maçında sahaya çıkan ilk 11'in forma numaraları ve uyrukları verilir.",
-  "Sırayla takımı, sezonu, rakibi ve teknik direktörü tahmin et. Her biri için tek hakkın var.",
-  "Maçlar 2000/01 sezonundan bu yana oynananlar arasından seçilir.",
+  "Bir Süper Lig maçında sahaya çıkan ilk 11'in uyrukları verilir. Takımı bul.",
+  "Her yanlış tahminde bir ipucu açılır: önce forma numaraları, sonra sezon, teknik direktör ve rakip.",
+  `${HOCA_GUESSES} hakkın var. Maçlar 2000/01 sezonundan bu yana seçilir.`,
 ]
 
 const SHIRT_PATH = "M12 22 L22 8 Q50 18 78 8 L88 22 L95 38 L82 44 L82 95 Q50 102 18 95 L18 44 L5 38 Z"
 
-function Shirt({ number, kit }: { number: number; kit: TeamConfig }) {
+function Shirt({ number, kit }: { number: number | null; kit: TeamConfig }) {
   const id = useId().replace(/:/g, "")
   const fill = kit.pattern === "striped" ? `url(#s${id})` : kit.pattern === "half" ? `url(#h${id})` : kit.primary
   return (
@@ -70,7 +70,7 @@ function Shirt({ number, kit }: { number: number; kit: TeamConfig }) {
   )
 }
 
-function Pitch({ puzzle, kit }: { puzzle: HocaPuzzle; kit: TeamConfig }) {
+function Pitch({ puzzle, kit, numbers }: { puzzle: HocaPuzzle; kit: TeamConfig; numbers: boolean }) {
   const counts = [1, ...puzzle.formation.split("-").map(Number)]
   const rows = counts.map((count, index) => {
     const start = counts.slice(0, index).reduce((sum, value) => sum + value, 0)
@@ -93,7 +93,7 @@ function Pitch({ puzzle, kit }: { puzzle: HocaPuzzle; kit: TeamConfig }) {
           <div key={rowIndex} className="flex items-center justify-around px-1">
             {row.map((player, index) => (
               <div key={index} className="flex flex-col items-center">
-                <Shirt number={player.number} kit={kit} />
+                <Shirt number={numbers ? player.number : null} kit={kit} />
                 <span className="text-lg leading-none" title={player.country} aria-label={player.country}>
                   {hocaFlag(player.country)}
                 </span>
@@ -112,85 +112,87 @@ function formatDate(date: string): string {
   )
 }
 
-function stageValue(puzzle: HocaPuzzle, stage: number): [string, string?] {
-  if (stage === 0) return [puzzle.team.name]
-  if (stage === 1) return [hocaSeasonLabel(puzzle.season)]
-  if (stage === 2) {
-    const [home, away] = puzzle.home ? [puzzle.team, puzzle.opponent] : [puzzle.opponent, puzzle.team]
-    return [`${home.name} - ${away.name}`, formatDate(puzzle.date)]
-  }
-  return [puzzle.coach.name]
+function clueValue(puzzle: HocaPuzzle, clue: number): [string, string?] {
+  if (clue === 0) return ["Formalarda"]
+  if (clue === 1) return [hocaSeasonLabel(puzzle.season)]
+  if (clue === 2) return [puzzle.coach.name]
+  return [`${puzzle.opponent.name} · ${puzzle.home ? "iç saha" : "deplasman"}`, formatDate(puzzle.date)]
 }
 
 export function HocaGame() {
   const { daily, error } = useDailyPuzzle("hoca")
-  const storageKey = daily ? `hoca:${daily.dateKey}:${hocaPuzzleId(daily.puzzle)}` : null
+  const storageKey = daily ? `hoca-takim:${daily.dateKey}:${hocaPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HocaState>(storageKey, hocaInitialState)
+  const [message, setMessage] = useState<string | null>(null)
 
   const puzzle = daily?.puzzle
-  const finished = Boolean(puzzle && ready && hocaFinished(state))
-  const stage = state.answers.length
-  const marks = puzzle ? hocaMarks(puzzle, state) : []
-  const kit = puzzle && stage > 0 ? HOCA_KITS[puzzle.team.id] ?? DEFAULT_TEAM_CONFIG : HOCA_GREY_KIT
+  const finished = Boolean(puzzle && ready && hocaFinished(puzzle, state))
+  const open = puzzle ? hocaClues(puzzle, state) : 0
+  const kit = puzzle && finished ? HOCA_KITS[puzzle.team.id] ?? DEFAULT_TEAM_CONFIG : HOCA_GREY_KIT
 
-  const answer = (value: HocaAnswer) => setState(hocaGuess(state, value))
+  const guess = (team: { id: number; name: string }) => {
+    if (!puzzle) return
+    const outcome = hocaGuess(puzzle, state, { id: team.id, name: team.name })
+    setState(outcome.state)
+    setMessage(outcome.result === "duplicate" ? "Bu takımı zaten denedin." : null)
+  }
 
   return (
     <GameShell game="hoca" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && daily && (
         <>
-          <Pitch puzzle={puzzle} kit={kit} />
+          <Pitch puzzle={puzzle} kit={kit} numbers={open > 0} />
 
           <ol className="glass rounded-2xl overflow-hidden text-sm">
-            {HOCA_STAGES.map((label, index) => {
-              const done = index < stage
-              const [value, detail] = done ? stageValue(puzzle, index) : []
-              const tone = !done ? "" : marks[index] ? "bg-emerald-600/30" : "bg-red-700/30"
+            {HOCA_CLUES.map((label, index) => {
+              const [value, detail] = clueValue(puzzle, index)
               return (
-                <li
-                  key={label}
-                  className={`flex items-center gap-3 px-3 py-2 ${index > 0 ? "border-t border-white/5" : ""} ${tone} ${
-                    index === stage ? "ring-1 ring-inset ring-emerald-400/60" : ""
-                  }`}
-                >
-                  <span className="w-12 flex-shrink-0 text-xs text-slate-400">{label}</span>
-                  <span className="flex-1 min-w-0">
-                    {done ? (
-                      <>
-                        <span className="block font-bold text-white">{value}</span>
-                        {detail && <span className="block text-xs text-slate-300">{detail}</span>}
-                        {!marks[index] && (
-                          <span className="block text-xs text-red-200/80 line-through">{state.answers[index].name}</span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="text-slate-500">?</span>
-                    )}
-                  </span>
-                  {done && <span className="font-bold">{marks[index] ? "✓" : "✗"}</span>}
+                <li key={label} className={`flex items-center gap-3 px-3 py-2 ${index > 0 ? "border-t border-white/5" : ""}`}>
+                  <span className="w-28 flex-shrink-0 text-xs text-slate-400">{label}</span>
+                  {index < open ? (
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-bold text-white">{value}</span>
+                      {detail && <span className="block text-xs text-slate-300">{detail}</span>}
+                    </span>
+                  ) : (
+                    <span className="flex-1 h-4 rounded bg-slate-700/60" />
+                  )}
                 </li>
               )
             })}
           </ol>
 
-          {stage === 0 && <PlayerSearch key="team" source="teams" placeholder="Takım ara" onSelect={answer} />}
-          {stage === 1 && (
-            <div className="grid grid-cols-5 gap-1.5">
-              {hocaSeasons(daily.dateKey).map((season) => (
-                <button
-                  key={season}
-                  type="button"
-                  onClick={() => answer({ id: season, name: hocaSeasonLabel(season) })}
-                  className="rounded-lg border border-white/10 bg-slate-800/70 py-2 font-mono text-xs text-white hover:bg-slate-700/70"
-                >
-                  {hocaSeasonLabel(season)}
-                </button>
-              ))}
+          {finished ? (
+            <div
+              className={`rounded-xl px-4 py-3 text-center font-bold text-lg ${
+                hocaSolved(puzzle, state) ? "bg-emerald-600/70" : "bg-red-700/60"
+              }`}
+            >
+              {puzzle.team.name}
             </div>
+          ) : (
+            <>
+              <div className="text-sm text-slate-300">
+                Kalan hak: <span className="font-bold text-white">{HOCA_GUESSES - state.guesses.length}</span>
+              </div>
+              <PlayerSearch key="team" source="teams" placeholder="Takım ara" onSelect={guess} />
+            </>
           )}
-          {stage === 2 && <PlayerSearch key="opponent" source="teams" placeholder="Rakip ara" onSelect={answer} />}
-          {stage === 3 && (
-            <PlayerSearch key="coach" source="coaches" hints="years" placeholder="Teknik direktör ara" onSelect={answer} />
+          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+
+          {state.guesses.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {state.guesses.map((entry) => (
+                <li
+                  key={entry.id}
+                  className={`rounded-lg px-3 py-1.5 text-sm ${
+                    entry.id === puzzle.team.id ? "bg-emerald-600/40 text-emerald-100" : "bg-red-900/30 text-red-200"
+                  }`}
+                >
+                  {entry.id === puzzle.team.id ? "✓" : "✗"} {entry.name}
+                </li>
+              ))}
+            </ul>
           )}
 
           {finished && (

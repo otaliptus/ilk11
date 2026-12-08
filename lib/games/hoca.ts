@@ -1,16 +1,19 @@
 import type { HocaPuzzle } from "@/lib/games/types"
 import { TEAM_CONFIGS, type TeamConfig } from "@/lib/teams"
 
-export const HOCA_STAGES = ["Takım", "Sezon", "Maç", "Hoca"] as const
+export const HOCA_GUESSES = 5
 
-export const HOCA_FIRST_SEASON = 2000
+// Opened one per wrong guess, in this order.
+export const HOCA_CLUES = ["Forma numaraları", "Sezon", "Teknik direktör", "Rakip"] as const
 
-export type HocaAnswer = { id: number; name: string }
+export type HocaGuess = { id: number; name: string }
 
-export type HocaState = { answers: HocaAnswer[] }
+export type HocaState = { guesses: HocaGuess[] }
+
+export type HocaResult = "correct" | "wrong" | "duplicate" | "over"
 
 export function hocaInitialState(): HocaState {
-  return { answers: [] }
+  return { guesses: [] }
 }
 
 export function hocaPuzzleId(puzzle: HocaPuzzle): string {
@@ -21,38 +24,34 @@ export function hocaSeasonLabel(season: number): string {
   return `${season}/${String(season + 1).slice(-2)}`
 }
 
-// Seasons from 2000/01 up to the one running on dateKey.
-export function hocaSeasons(dateKey: string): number[] {
-  const [year, month] = dateKey.split("-").map(Number)
-  const last = month >= 8 ? year : year - 1
-  return Array.from({ length: last - HOCA_FIRST_SEASON + 1 }, (_, index) => HOCA_FIRST_SEASON + index)
+export function hocaSolved(puzzle: HocaPuzzle, state: HocaState): boolean {
+  return state.guesses.some((guess) => guess.id === puzzle.team.id)
 }
 
-function truth(puzzle: HocaPuzzle): number[] {
-  return [puzzle.team.id, puzzle.season, puzzle.opponent.id, puzzle.coach.id]
+export function hocaFinished(puzzle: HocaPuzzle, state: HocaState): boolean {
+  return hocaSolved(puzzle, state) || state.guesses.length >= HOCA_GUESSES
 }
 
-export function hocaMarks(puzzle: HocaPuzzle, state: HocaState): boolean[] {
-  const expected = truth(puzzle)
-  return state.answers.map((answer, index) => answer.id === expected[index])
+// How many clues are open; all of them once the game is over.
+export function hocaClues(puzzle: HocaPuzzle, state: HocaState): number {
+  return hocaFinished(puzzle, state) ? HOCA_CLUES.length : Math.min(state.guesses.length, HOCA_CLUES.length)
 }
 
-export function hocaFinished(state: HocaState): boolean {
-  return state.answers.length >= HOCA_STAGES.length
-}
-
-export function hocaGuess(state: HocaState, answer: HocaAnswer): HocaState {
-  if (hocaFinished(state)) return state
-  return { answers: [...state.answers, answer] }
+export function hocaGuess(puzzle: HocaPuzzle, state: HocaState, guess: HocaGuess): { state: HocaState; result: HocaResult } {
+  if (hocaFinished(puzzle, state)) return { state, result: "over" }
+  if (state.guesses.some((entry) => entry.id === guess.id)) return { state, result: "duplicate" }
+  const next = { guesses: [...state.guesses, guess] }
+  return { state: next, result: guess.id === puzzle.team.id ? "correct" : "wrong" }
 }
 
 export function hocaScore(puzzle: HocaPuzzle, state: HocaState): number {
-  return hocaMarks(puzzle, state).filter(Boolean).length
+  return hocaSolved(puzzle, state) ? HOCA_GUESSES + 1 - state.guesses.length : 0
 }
 
 export function hocaShareText(puzzle: HocaPuzzle, state: HocaState, number: number, url: string): string {
-  const marks = hocaMarks(puzzle, state).map((correct) => (correct ? "🟩" : "🟥")).join("")
-  return [`Hoca #${number}`, `${hocaScore(puzzle, state)}/${HOCA_STAGES.length}`, marks, url].join("\n")
+  const used = hocaSolved(puzzle, state) ? state.guesses.length : "X"
+  const squares = state.guesses.map((guess) => (guess.id === puzzle.team.id ? "🟩" : "🟥")).join("")
+  return [`Hoca #${number}`, `${used}/${HOCA_GUESSES}`, squares, url].join("\n")
 }
 
 export const HOCA_GREY_KIT: TeamConfig = { primary: "#64748B", secondary: "#475569", pattern: "solid" }
