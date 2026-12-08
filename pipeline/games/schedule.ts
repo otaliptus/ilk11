@@ -5,8 +5,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
-import type { FazlalikPuzzle } from "@/lib/games/types"
+import type { EslePuzzle, FazlalikPuzzle } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
+import { esleContext, generateEsle } from "./esle"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
   type KesisimEntry,
@@ -92,3 +93,7 @@ extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
   siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
   return siralaPlan[dateKey]
 })
+
+const esle = esleContext(data, loadDataset(0))
+console.log(`[schedule] esle pool: ${esle.pool.length}`)
+extend<EslePuzzle>("esle", (dateKey, schedule) => generateEsle(esle, dateKey, schedule.days))

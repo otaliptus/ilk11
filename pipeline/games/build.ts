@@ -9,8 +9,9 @@ import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
 import { hocaFlag } from "@/lib/games/hoca"
 import type { DailyPuzzle, HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
-import type { FazlalikPuzzle } from "@/lib/games/types"
+import type { EslePuzzle, FazlalikPuzzle } from "@/lib/games/types"
 import { clubName, loadDataset, playerHint } from "./dataset"
+import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
@@ -118,6 +119,12 @@ emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
 const siralaProblems = siralaFairness(data, readTables())
 emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
   for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
+  return entry
+})
+
+const esle = esleContext(data, loadDataset(0))
+emit("esle", load<EslePuzzle>("esle"), (entry, dateKey) => {
+  for (const error of esleCheck(esle, entry)) errors.push(`esle ${dateKey}: ${error}`)
   return entry
 })
 
