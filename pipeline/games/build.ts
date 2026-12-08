@@ -27,7 +27,7 @@ import { clubName, loadDataset, playerHint } from "./dataset"
 import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
-import { haftaCheck, haftaContext, readClubNames } from "./hafta"
+import { HAFTA_REUSE_DAYS, haftaCheck, haftaContext, readClubNames } from "./hafta"
 import { hedefCheck, hedefContext } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
@@ -169,11 +169,12 @@ emit("esle", load<EslePuzzle>("esle"), (entry, dateKey) => {
 
 const hafta = haftaContext()
 const haftaClubs = readClubNames()
-const haftaUsed = new Set<string>()
+const haftaShown = new Map<string, string>()
 emit("hafta", load<HaftaPuzzle>("hafta"), (entry, dateKey) => {
   const key = haftaKey(entry)
-  if (haftaUsed.has(key)) errors.push(`hafta ${dateKey}: ${key} repeats`)
-  haftaUsed.add(key)
+  const before = haftaShown.get(key)
+  if (before && before >= addDays(dateKey, -HAFTA_REUSE_DAYS)) errors.push(`hafta ${dateKey}: ${key} was shown on ${before}`)
+  haftaShown.set(key, dateKey)
   for (const error of haftaCheck(hafta, haftaClubs, entry)) errors.push(`hafta ${dateKey}: ${error}`)
   return entry
 })

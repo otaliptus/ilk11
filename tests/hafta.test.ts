@@ -17,14 +17,17 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import type { HaftaPuzzle } from "@/lib/games/types"
 import {
+  HAFTA_FALLBACK_GAPS,
   HAFTA_LATE_ROUNDS,
   HAFTA_MAX_SPAN_DAYS,
+  HAFTA_REUSE_DAYS,
   HAFTA_SEASON_GAP_DAYS,
   type Fixture,
   haftaBig,
   haftaCheck,
   haftaContext,
   haftaTable,
+  planHafta,
   readClubNames,
   readFixtures,
 } from "@/pipeline/games/hafta"
@@ -178,24 +181,48 @@ describe("hafta schedule", () => {
     }
   })
 
-  it(`never repeats a round or shows a season twice within ${HAFTA_SEASON_GAP_DAYS} days`, () => {
-    const keys = days.map(([, entry]) => haftaKey(entry))
-    expect(new Set(keys).size).toBe(keys.length)
-    const last = new Map<number, string>()
-    for (const [dateKey, entry] of days) {
-      const before = last.get(entry.season)
-      if (before) expect(dayNumber(before, dateKey) - 1, `${dateKey} ${entry.season}`).toBeGreaterThanOrEqual(HAFTA_SEASON_GAP_DAYS)
-      last.set(entry.season, dateKey)
+  it(`has no repeat and a ${HAFTA_SEASON_GAP_DAYS}-day season gap up to 2027-12-31`, () => {
+    const first = days.filter(([dateKey]) => dateKey <= "2027-12-31")
+    expect(new Set(first.map(([, entry]) => haftaKey(entry))).size).toBe(first.length)
+    expectSpacing(first, HAFTA_SEASON_GAP_DAYS)
+  })
+
+  it(`never shows a round again within ${HAFTA_REUSE_DAYS} days or a season within ${Math.min(...HAFTA_FALLBACK_GAPS)}`, () => {
+    expectSpacing(days, Math.min(...HAFTA_FALLBACK_GAPS))
+  })
+
+  it("spreads rounds evenly over the seasons", () => {
+    const rounds = new Map<number, Set<string>>()
+    for (const [, entry] of days) rounds.set(entry.season, (rounds.get(entry.season) ?? new Set()).add(haftaKey(entry)))
+    const most = Math.max(...[...rounds.values()].map((set) => set.size))
+    for (let season = 2000; season <= 2025; season += 1) {
+      const all = context.candidates.filter((entry) => entry.season === season).length
+      const count = rounds.get(season)?.size ?? 0
+      expect(count === all || count >= most - 1, String(season)).toBe(true)
     }
   })
 
-  it("spreads days evenly over the seasons", () => {
-    const counts = new Map<number, number>()
-    for (const [, entry] of days) counts.set(entry.season, (counts.get(entry.season) ?? 0) + 1)
-    const most = Math.max(...counts.values())
-    for (let season = 2000; season <= 2025; season += 1) {
-      const all = context.candidates.filter((entry) => entry.season === season).length
-      expect(counts.get(season) === all || counts.get(season)! >= most - 1, String(season)).toBe(true)
-    }
+  it("extends to 2029-12-31, reusing rounds after a year", () => {
+    const until = "2029-12-31"
+    const extended = { ...schedule.days, ...planHafta(context, clubs, schedule.days, addDays(days.at(-1)![0], 1), until) }
+    const all = Object.entries(extended).sort(([a], [b]) => a.localeCompare(b))
+    expect(all.at(-1)![0]).toBe(until)
+    for (const [dateKey, entry] of days) expect(extended[dateKey], dateKey).toEqual(entry)
+    for (const [dateKey, entry] of all) expect(haftaCheck(context, clubs, entry), dateKey).toEqual([])
+    expect(new Set(all.map(([, entry]) => haftaKey(entry))).size).toBe(context.candidates.length)
+    expectSpacing(all, Math.min(...HAFTA_FALLBACK_GAPS))
   })
 })
+
+function expectSpacing(days: Array<[string, HaftaPuzzle]>, seasonGap: number) {
+  const season = new Map<number, string>()
+  const round = new Map<string, string>()
+  for (const [dateKey, entry] of days) {
+    const before = season.get(entry.season)
+    if (before) expect(dayNumber(before, dateKey) - 1, `${dateKey} ${entry.season}`).toBeGreaterThanOrEqual(seasonGap)
+    const shown = round.get(haftaKey(entry))
+    if (shown) expect(dayNumber(shown, dateKey) - 1, `${dateKey} ${haftaKey(entry)}`).toBeGreaterThan(HAFTA_REUSE_DAYS)
+    season.set(entry.season, dateKey)
+    round.set(haftaKey(entry), dateKey)
+  }
+}

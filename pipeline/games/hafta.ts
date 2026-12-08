@@ -22,6 +22,10 @@ export const HAFTA_LATE_ROUNDS = 6
 export const HAFTA_RACE_POINTS = 3
 export const HAFTA_MAX_SPAN_DAYS = 4
 export const HAFTA_SEASON_GAP_DAYS = 10
+// Shorter gaps, in order, when no round fits a day.
+export const HAFTA_FALLBACK_GAPS = [7, 5]
+// A round comes back only after this many days.
+export const HAFTA_REUSE_DAYS = 365
 // 2022/23: Gaziantep FK and Hatayspor withdrew after the earthquake; their later matches were forfeits.
 const WITHDRAWN: Array<[number, number, string]> = [
   [2022, 2832, "2023-02-06"],
@@ -177,6 +181,8 @@ export function haftaPuzzle(entry: HaftaRound, clubs: Map<number, string>): Haft
 // Days from `first` to `until`. Each day of the window goes to the season shown least so far (most unused
 // rounds left on a tie), so seasons get as even a share as their rounds allow. A season's share is its most
 // interesting unused rounds in random order, spread over the window, never within HAFTA_SEASON_GAP_DAYS days.
+// When no unused round fits a day, the gap drops to 7, then 5 days. After that the day takes a round last
+// shown more than HAFTA_REUSE_DAYS days earlier, the one shown longest ago first, with the same gaps.
 export function planHafta(
   context: HaftaContext,
   clubs: Map<number, string>,
@@ -186,16 +192,18 @@ export function planHafta(
 ): Record<string, HaftaPuzzle> {
   const random = seededRandom(`hafta:${first}`)
   const earlier = Object.entries(days).filter(([key]) => key < first)
-  const used = new Set(earlier.map(([, puzzle]) => haftaKey(puzzle)))
   const shown = new Map<number, number>()
+  // Last day shown, by season and by round.
   const last = new Map<number, string>()
+  const lastRound = new Map<string, string>()
   for (const [key, puzzle] of earlier) {
     shown.set(puzzle.season, (shown.get(puzzle.season) ?? 0) + 1)
     if (key > (last.get(puzzle.season) ?? "")) last.set(puzzle.season, key)
+    if (key > (lastRound.get(haftaKey(puzzle)) ?? "")) lastRound.set(haftaKey(puzzle), key)
   }
   const pools = new Map<number, HaftaRound[]>()
   for (const entry of context.candidates) {
-    if (!used.has(haftaKey(entry))) pools.set(entry.season, [...(pools.get(entry.season) ?? []), entry])
+    if (!lastRound.has(haftaKey(entry))) pools.set(entry.season, [...(pools.get(entry.season) ?? []), entry])
   }
 
   const share = new Map<number, number>()
@@ -203,7 +211,7 @@ export function planHafta(
   const left = (season: number) => pools.get(season)!.length - (share.get(season) ?? 0)
   for (let day = 0; day < dayNumber(first, until); day += 1) {
     const open = [...pools.keys()].filter((season) => left(season) > 0)
-    if (open.length === 0) throw new Error(`hafta: not enough rounds for ${first} .. ${until}`)
+    if (open.length === 0) break
     const season = open.reduce((a, b) => (count(b) < count(a) || (count(b) === count(a) && left(b) > left(a)) ? b : a))
     share.set(season, (share.get(season) ?? 0) + 1)
   }
@@ -215,18 +223,40 @@ export function planHafta(
       return [season, shuffle(ranked.slice(0, size), random)]
     })
   )
+  const gaps = [HAFTA_SEASON_GAP_DAYS, ...HAFTA_FALLBACK_GAPS]
+  const free = (season: number, dateKey: string, gap: number) => (last.get(season) ?? "") < addDays(dateKey, -gap)
+  const done = (season: number) => 1 - queues.get(season)!.length / share.get(season)!
+  const shownOn = (entry: HaftaRound) => lastRound.get(haftaKey(entry)) ?? ""
+  // Never shown first, then shown longest ago; the most interesting first on a tie.
+  const reuse = (dateKey: string): HaftaRound => {
+    const before = addDays(dateKey, -HAFTA_REUSE_DAYS)
+    const ranked = [...context.candidates].sort(
+      (a, b) => shownOn(a).localeCompare(shownOn(b)) || haftaInterest(b) - haftaInterest(a)
+    )
+    for (const gap of gaps) {
+      const pick = ranked.find((entry) => shownOn(entry) < before && free(entry.season, dateKey, gap))
+      if (pick) return pick
+    }
+    return ranked[0]
+  }
+
   // Each day goes to the open season with the smallest part of its share used.
   const result: Record<string, HaftaPuzzle> = {}
   for (let dateKey = first; dateKey <= until; dateKey = addDays(dateKey, 1)) {
-    const from = addDays(dateKey, -HAFTA_SEASON_GAP_DAYS)
-    const done = (season: number) => 1 - queues.get(season)!.length / share.get(season)!
-    const open = shuffle([...queues.keys()], random).filter(
-      (season) => queues.get(season)!.length > 0 && (last.get(season) ?? "") < from
-    )
-    if (open.length === 0) throw new Error(`hafta: no season for ${dateKey}`)
-    const season = open.reduce((best, next) => (done(next) < done(best) ? next : best))
-    result[dateKey] = haftaPuzzle(queues.get(season)!.shift()!, clubs)
-    last.set(season, dateKey)
+    const order = shuffle([...queues.keys()], random).filter((season) => queues.get(season)!.length > 0)
+    const gap = gaps.find((value) => order.some((season) => free(season, dateKey, value)))
+    let entry: HaftaRound
+    if (gap !== undefined) {
+      const open = order.filter((season) => free(season, dateKey, gap))
+      entry = queues.get(open.reduce((best, next) => (done(next) < done(best) ? next : best)))!.shift()!
+    } else {
+      entry = reuse(dateKey)
+      const queue = queues.get(entry.season)
+      if (queue?.includes(entry)) queue.splice(queue.indexOf(entry), 1)
+    }
+    result[dateKey] = haftaPuzzle(entry, clubs)
+    last.set(entry.season, dateKey)
+    lastRound.set(haftaKey(entry), dateKey)
   }
   return result
 }
