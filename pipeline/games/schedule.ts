@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { AlfabePuzzle, EslePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { AlfabePuzzle, EslePuzzle, FazlalikPuzzle, HaftaPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { alfabeContext, generateAlfabe } from "./alfabe"
 import { currentSeason, loadDataset } from "./dataset"
 import { esleContext, generateEsle } from "./esle"
@@ -17,6 +17,7 @@ import {
   hangisiPools,
   kariyerCandidates,
 } from "./generate"
+import { haftaContext, planHafta, readClubNames } from "./hafta"
 import { generateHedef, hedefContext } from "./hedef"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { generateKac, kacPool, readKacSources } from "./kac"
@@ -119,3 +120,12 @@ extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedu
 const alfabe = alfabeContext(data)
 console.log(`[schedule] alfabe clubs: ${alfabe.tables.length}`)
 extend<AlfabePuzzle>("alfabe", (dateKey, schedule) => generateAlfabe(alfabe, dateKey, schedule.start, schedule.days))
+
+const hafta = haftaContext()
+const haftaClubs = readClubNames()
+console.log(`[schedule] hafta rounds: ${hafta.candidates.length} of ${hafta.rounds.length}`)
+let haftaPlan: Record<string, HaftaPuzzle> | null = null
+extend<HaftaPuzzle>("hafta", (dateKey, schedule) => {
+  haftaPlan ??= planHafta(hafta, haftaClubs, schedule.days, dateKey, until!)
+  return haftaPlan[dateKey]
+})

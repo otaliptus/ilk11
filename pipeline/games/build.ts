@@ -7,12 +7,14 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
+import { haftaKey } from "@/lib/games/hafta"
 import { hocaFlag } from "@/lib/games/hoca"
 import type {
   AlfabePuzzle,
   DailyPuzzle,
   EslePuzzle,
   FazlalikPuzzle,
+  HaftaPuzzle,
   HangisiPuzzle,
   HedefPuzzle,
   HocaPuzzle,
@@ -28,6 +30,7 @@ import { clubName, loadDataset, playerHint } from "./dataset"
 import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
+import { HAFTA_REUSE_DAYS, haftaCheck, haftaContext, readClubNames } from "./hafta"
 import { hedefCheck, hedefContext } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
@@ -183,6 +186,18 @@ const alfabe = alfabeContext(data)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
   return alfabeFresh(alfabe, entry)
+})
+
+const hafta = haftaContext()
+const haftaClubs = readClubNames()
+const haftaShown = new Map<string, string>()
+emit("hafta", load<HaftaPuzzle>("hafta"), (entry, dateKey) => {
+  const key = haftaKey(entry)
+  const before = haftaShown.get(key)
+  if (before && before >= addDays(dateKey, -HAFTA_REUSE_DAYS)) errors.push(`hafta ${dateKey}: ${key} was shown on ${before}`)
+  haftaShown.set(key, dateKey)
+  for (const error of haftaCheck(hafta, haftaClubs, entry)) errors.push(`hafta ${dateKey}: ${error}`)
+  return entry
 })
 
 const index: PlayerIndexRow[] = [...data.byPlayer]
