@@ -13,7 +13,7 @@ export function kimGroup(position: string | undefined): number {
   return 3
 }
 
-// public/data/games/kim-players.json, seasons 2000/01–2025/26: nationalities as [name, flag or ""], and by player id
+// public/data/games/kim-players.json, seasons 2000/01–2025/26: nationalities as [name, flag file code or ""], and by player id
 // [first season, goals, apps, nationality index, group, ...club ids]. First season 2000 is 2000/01 or earlier;
 // 2026 comes with no apps.
 export type KimPlayers = { nats: Array<[string, string]>; players: Record<string, number[]> }

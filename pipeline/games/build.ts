@@ -7,14 +7,13 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
-import { haftaKey } from "@/lib/games/hafta"
-import { HOCA_REGIONS, hocaFlag } from "@/lib/games/hoca"
+import { flagCode } from "@/lib/games/flags"
+import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
   AlfabePuzzle,
   DailyPuzzle,
   EslePuzzle,
   FazlalikPuzzle,
-  HaftaPuzzle,
   HangisiPuzzle,
   HedefPuzzle,
   HocaPuzzle,
@@ -30,14 +29,12 @@ import { clubName, loadDataset, playerHint } from "./dataset"
 import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
-import { HAFTA_REUSE_DAYS, haftaCheck, haftaContext, readClubNames } from "./hafta"
 import { hedefCheck, hedefContext } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
 import { kimCheck, kimContext, kimPlayers } from "./kim"
 import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
-import { type SiralaPuzzle, readTables, siralaFairness } from "./sirala"
 
 const MIN_DAYS_AHEAD = 30
 const HOME_DAYS = 400
@@ -111,7 +108,7 @@ emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
     errors.push(`hoca ${dateKey}: lineup does not fit ${entry.formation}`)
   }
   for (const player of entry.players) {
-    if (!hocaFlag(player.country)) errors.push(`hoca ${dateKey}: no flag for ${player.country}`)
+    if (!flagCode(player.country)) errors.push(`hoca ${dateKey}: no flag for ${player.country}`)
   }
   if (!coachIds.has(entry.coach.id)) errors.push(`hoca ${dateKey}: coach ${entry.coach.id} not in index`)
   if (!HOCA_REGIONS[entry.team.id]) errors.push(`hoca ${dateKey}: no region for ${entry.team.name}`)
@@ -155,12 +152,6 @@ emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
   return entry
 })
 
-const siralaProblems = siralaFairness(data, readTables())
-emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
-  for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
-  return entry
-})
-
 const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
@@ -188,18 +179,6 @@ const alfabe = alfabeContext(data)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
   return alfabeFresh(alfabe, entry)
-})
-
-const hafta = haftaContext()
-const haftaClubs = readClubNames()
-const haftaShown = new Map<string, string>()
-emit("hafta", load<HaftaPuzzle>("hafta"), (entry, dateKey) => {
-  const key = haftaKey(entry)
-  const before = haftaShown.get(key)
-  if (before && before >= addDays(dateKey, -HAFTA_REUSE_DAYS)) errors.push(`hafta ${dateKey}: ${key} was shown on ${before}`)
-  haftaShown.set(key, dateKey)
-  for (const error of haftaCheck(hafta, haftaClubs, entry)) errors.push(`hafta ${dateKey}: ${error}`)
-  return entry
 })
 
 const index: PlayerIndexRow[] = [...data.byPlayer]

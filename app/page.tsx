@@ -8,7 +8,7 @@ import { Trophy } from "lucide-react"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
 import { ILK10_PATH, ILK11_PATH } from "@/lib/routes"
 import { getTurkeyDateKey } from "@/lib/date"
-import { NEW_GAMES, NEW_GAME_KEYS } from "@/lib/games/meta"
+import { NEW_GAMES, OPEN_GAME_KEYS } from "@/lib/games/meta"
 import {
   type Ilk11RuntimePoolFile,
   decodeIlk11DailyPayload,
@@ -139,11 +139,11 @@ export default function LandingPage() {
           </Link>
 
           <div className="grid grid-cols-2 gap-3">
-            {NEW_GAME_KEYS.map((key) => (
+            {OPEN_GAME_KEYS.map((key) => (
               <Link
                 key={key}
                 href={NEW_GAMES[key].path}
-                className={`relative py-4 px-2 rounded-xl border text-white transition-all duration-200 flex flex-col items-center gap-1 text-center active:scale-[0.97] ${NEW_GAMES[key].tile}`}
+                className={`relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] ${NEW_GAMES[key].tile}`}
               >
                 <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">{NEW_GAMES[key].title}</span>
                 <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>

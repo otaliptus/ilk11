@@ -88,7 +88,7 @@ export function KesisimGame() {
                         setSelected(isSelected ? null : index)
                         setMessage(null)
                       }}
-                      className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center text-center transition-colors ${
+                      className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all active:scale-[0.97] ${
                         cell
                           ? `bg-emerald-600/70 ${isSelected ? "border-sky-300" : "border-emerald-400/50"}`
                           : isSelected

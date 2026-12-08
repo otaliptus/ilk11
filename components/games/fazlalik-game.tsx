@@ -97,7 +97,7 @@ export function FazlalikGame() {
                       type="button"
                       disabled={showing !== null}
                       onClick={() => pick(player.id)}
-                      className={`min-h-[5.5rem] rounded-2xl border p-3 text-center font-bold leading-tight transition-colors ${tone}`}
+                      className={`min-h-[5.5rem] rounded-2xl border p-3 text-center font-bold leading-tight shadow-md shadow-black/20 transition-all active:scale-[0.98] ${tone}`}
                     >
                       {player.name}
                     </button>

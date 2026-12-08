@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
+import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
@@ -14,7 +15,6 @@ import {
   type HocaState,
   hocaClues,
   hocaFinished,
-  hocaFlag,
   hocaGuess,
   hocaInitialState,
   hocaPuzzleId,
@@ -95,9 +95,7 @@ function Pitch({ puzzle, kit, numbers }: { puzzle: HocaPuzzle; kit: TeamConfig; 
             {row.map((player, index) => (
               <div key={index} className="flex flex-col items-center">
                 <Shirt number={numbers ? player.number : null} kit={kit} />
-                <span className="text-lg leading-none" title={player.country} aria-label={player.country}>
-                  {hocaFlag(player.country)}
-                </span>
+                <Flag country={player.country} className="mt-1 h-3.5 w-5" />
               </div>
             ))}
           </div>

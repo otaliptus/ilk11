@@ -61,7 +61,9 @@ export function GameShell({ game, number, rules, finished, error, loading, child
       </header>
 
       <div className="flex-1 w-full max-w-md mx-auto px-3 py-4 flex flex-col gap-4">
-        {error ? (
+        {NEW_GAMES[game].off ? (
+          <div className="glass rounded-2xl p-6 text-center text-slate-300">Bu oyun şu an kapalı.</div>
+        ) : error ? (
           <div className="glass rounded-2xl p-6 text-center text-red-400 font-medium">{error}</div>
         ) : loading ? (
           <div className="glass rounded-2xl p-6 text-center">

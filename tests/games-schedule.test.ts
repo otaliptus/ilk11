@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { hocaFlag } from "@/lib/games/hoca"
+import { flagCode } from "@/lib/games/flags"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "@/pipeline/games/generate"
@@ -80,7 +80,7 @@ describe("hoca schedule", () => {
       expect(entry.players).toHaveLength(11)
       for (const player of entry.players) {
         expect(player.number).toBeGreaterThan(0)
-        expect(hocaFlag(player.country)).not.toBe("")
+        expect(flagCode(player.country)).not.toBe("")
       }
       expect(teams.has(entry.team.id) && teams.has(entry.opponent.id)).toBe(true)
       expect(entry.team.id).not.toBe(entry.opponent.id)

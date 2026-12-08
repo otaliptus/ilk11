@@ -1,5 +1,5 @@
 import { eraClubName } from "@/lib/games/club-names"
-import { hocaFlag } from "@/lib/games/hoca"
+import { flagCode } from "@/lib/games/flags"
 import { KIM_FIRST_SEASON, KIM_LAST_SEASON, type KimPlayers, kimGroup } from "@/lib/games/kim"
 import { seededRandom } from "@/lib/games/rng"
 import type { KimPuzzle } from "@/lib/games/types"
@@ -169,7 +169,7 @@ export function kimPlayers(context: KimContext): KimPlayers {
     const country = info?.nat[0] ?? ""
     if (!natIndex.has(country)) {
       natIndex.set(country, nats.length)
-      nats.push([countryLabel(country), hocaFlag(countryLabel(country))])
+      nats.push([countryLabel(country), flagCode(countryLabel(country))])
     }
     players[player] = [stats.first, stats.goals, stats.apps, natIndex.get(country)!, kimGroup(info?.pos), ...stats.clubs]
   }

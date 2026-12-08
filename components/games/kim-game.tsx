@@ -1,6 +1,7 @@
 "use client"
 
 import { type ReactNode, useEffect, useState } from "react"
+import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
@@ -89,7 +90,7 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
       <div className="mb-1.5 px-1 text-sm font-bold truncate">{name}</div>
       <div className="grid grid-cols-5 gap-1 text-center">
         <Cell tone={tone(mark.nat)} title={row.nat}>
-          {row.flag ? <span className="text-lg">{row.flag}</span> : row.nat}
+          <Flag country={row.nat} className="h-3.5 w-5" />
         </Cell>
         <Cell tone={tone(mark.group)}>{KIM_GROUPS[row.group]}</Cell>
         {number(kimSeasonLabel(row.first), mark.first)}
@@ -156,22 +157,20 @@ export function KimGame() {
           )}
           {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
-          {rows.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-5 gap-1 px-2 text-center text-[11px] text-slate-400">
-                <span>Uyruk</span>
-                <span>Mevki</span>
-                <span>İlk sezon</span>
-                <span>Gol</span>
-                <span>Maç</span>
-              </div>
-              <ul className="flex flex-col gap-1.5">
-                {[...rows].reverse().map(({ guess: entry, row, mark }) => (
-                  <GuessRow key={entry.player} name={entry.name} row={row} mark={mark} />
-                ))}
-              </ul>
+          <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-5 gap-1 rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] text-slate-400">
+              <span>Uyruk</span>
+              <span>Mevki</span>
+              <span>İlk sezon</span>
+              <span>Gol</span>
+              <span>Maç</span>
             </div>
-          )}
+            <ul className="flex flex-col gap-1.5">
+              {[...rows].reverse().map(({ guess: entry, row, mark }) => (
+                <GuessRow key={entry.player} name={entry.name} row={row} mark={mark} />
+              ))}
+            </ul>
+          </div>
 
           {finished && daily && (
             <ResultPanel

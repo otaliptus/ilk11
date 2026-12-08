@@ -6,10 +6,11 @@ type GameMeta = {
   subtitle: string
   maxScore: number
   // "tries": the stored score is maxScore + 1 - tries used, shown as tries used out of maxScore.
-  // "count": shown as a plain count, for games whose daily maximum varies.
-  scoreAs?: "tries" | "count"
+  scoreAs?: "tries"
   // Home page tile colours.
   tile: string
+  // Hidden from the home page and closed for play.
+  off?: boolean
 }
 
 export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
@@ -57,14 +58,6 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     maxScore: 5,
     tile: "bg-orange-700/50 hover:bg-orange-600/60 border-orange-400/30 hover:border-orange-400/50",
   },
-  sirala: {
-    title: "Sırala",
-    path: "/sirala",
-    subtitle: "Takımları sezon sonu sırasına diz",
-    maxScore: 4,
-    scoreAs: "tries",
-    tile: "bg-lime-700/50 hover:bg-lime-600/60 border-lime-400/30 hover:border-lime-400/50",
-  },
   kac: {
     title: "Kaç",
     path: "/kac",
@@ -78,6 +71,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "Üç oyuncuyla hedef sayıya ulaş",
     maxScore: 100,
     tile: "bg-cyan-700/50 hover:bg-cyan-600/60 border-cyan-400/30 hover:border-cyan-400/50",
+    off: true,
   },
   esle: {
     title: "Eşle",
@@ -102,24 +96,17 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     maxScore: 10,
     tile: "bg-blue-700/50 hover:bg-blue-600/60 border-blue-400/30 hover:border-blue-400/50",
   },
-  hafta: {
-    title: "Hafta",
-    path: "/hafta",
-    subtitle: "Geçmiş bir haftanın maçlarını tahmin et",
-    maxScore: 10,
-    scoreAs: "count",
-    tile: "bg-red-700/50 hover:bg-red-600/60 border-red-400/30 hover:border-red-400/50",
-  },
 }
 
 export const NEW_GAME_KEYS = Object.keys(NEW_GAMES) as NewGameKey[]
+
+export const OPEN_GAME_KEYS = NEW_GAME_KEYS.filter((key) => !NEW_GAMES[key].off)
 
 export const SHARE_ORIGIN = "https://play.otaliptus.com"
 
 export function formatScore(game: NewGameKey, score: number): string {
   const { maxScore, scoreAs } = NEW_GAMES[game]
   if (scoreAs === "tries") return score === 0 ? `X/${maxScore}` : `${maxScore + 1 - score}/${maxScore}`
-  if (scoreAs === "count") return `${score} doğru`
   return `${score}/${maxScore}`
 }
 

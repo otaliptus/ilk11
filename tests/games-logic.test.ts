@@ -9,12 +9,12 @@ import {
   kariyerRevealed,
   kariyerScore,
 } from "@/lib/games/kariyer"
+import { flagCode } from "@/lib/games/flags"
 import { formatScore } from "@/lib/games/meta"
 import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
 import {
   hocaClues,
   hocaFinished,
-  hocaFlag,
   hocaGuess,
   hocaInitialState,
   hocaScore,
@@ -174,8 +174,9 @@ describe("hoca", () => {
   })
 
   it("draws flags", () => {
-    expect(hocaFlag("Türkiye")).toBe("🇹🇷")
-    expect(hocaFlag("İngiltere")).toBe("🏴󠁧󠁢󠁥󠁮󠁧󠁿")
+    expect(flagCode("Türkiye")).toBe("tr")
+    expect(flagCode("İngiltere")).toBe("gb-eng")
+    expect(flagCode("Atlantis")).toBe("")
   })
 
   it("parses games.csv labels and seasons", () => {
