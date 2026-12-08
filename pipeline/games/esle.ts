@@ -6,22 +6,27 @@ import { addDays } from "./schedule-file"
 
 export const ESLE_BIG = [141, 36, 114, 449]
 const PLAYERS = 5
-export const ESLE_MAX_BIG = 2
+export const ESLE_MAX_BIG = 3
 // The top club leads every other club by 20+ apps.
 export const ESLE_LEAD = 20
 // A club he plays for after 2025/26 could add two seasons of apps before the schedule ends.
 const ACTIVE_LEAD = ESLE_LEAD + 2 * 34
-// Known: 150+ apps, or 100+ at a top club from the big four.
+// Known: 150+ apps, or 100+ at a top club from the big four; 80+ at the top club. With a top club outside
+// the big four also 120+ apps there, 40+ goals or 60+ apps at a big four club.
 const MIN_APPS = 150
 const MIN_TOP_BIG_APPS = 100
+const MIN_TOP_APPS = 80
+const MIN_TOP_OTHER_APPS = 120
+const MIN_GOALS = 40
+const MIN_BIG_APPS = 60
 // Shown clubs: the big four and clubs with 15+ Süper Lig seasons since 1985/86.
 const CLUB_SEASONS = 15
 // A player is crossed when he has 20+ apps at another shown club.
 const CROSS_APPS = 20
 export const ESLE_MIN_CROSSED = 3
-export const ESLE_REPEAT_DAYS = 30
-// Two players are not shown together again within 180 days.
-export const ESLE_TOGETHER_DAYS = 180
+export const ESLE_REPEAT_DAYS = 21
+// Two players are not shown together again within 120 days.
+export const ESLE_TOGETHER_DAYS = 120
 // Eras by the apps-weighted middle of the career.
 const ERA_STARTS = [2000, 2008, 2016]
 const PER_ERA = 3
@@ -94,14 +99,16 @@ export function esleContext(data: Dataset, everyone: Dataset): EsleContext {
     if (top === null || !clubs.has(top)) continue
     const total = [...byClub.values()].reduce((sum, value) => sum + value, 0)
     const topApps = byClub.get(top)!
-    if (total < MIN_APPS && !(topApps >= MIN_TOP_BIG_APPS && ESLE_BIG.includes(top))) continue
     const stints = data.byPlayer.get(player) ?? []
-    const now = stints.filter((stint) => stint.season > ESLE_LAST_SEASON && stint.apps > 0 && stint.club !== top)
-    if (now.some((stint) => topApps - (byClub.get(stint.club) ?? 0) < ACTIVE_LEAD)) continue
     const done = stints.filter((stint) => stint.season <= ESLE_LAST_SEASON)
-    const middle = done.reduce((sum, stint) => sum + stint.season * stint.apps, 0) / total
     const goals = done.reduce((sum, stint) => sum + stint.goals, 0)
     const big = Math.max(...ESLE_BIG.map((club) => byClub.get(club) ?? 0))
+    if (total < MIN_APPS && !(topApps >= MIN_TOP_BIG_APPS && ESLE_BIG.includes(top))) continue
+    if (topApps < MIN_TOP_APPS) continue
+    if (!ESLE_BIG.includes(top) && topApps < MIN_TOP_OTHER_APPS && goals < MIN_GOALS && big < MIN_BIG_APPS) continue
+    const now = stints.filter((stint) => stint.season > ESLE_LAST_SEASON && stint.apps > 0 && stint.club !== top)
+    if (now.some((stint) => topApps - (byClub.get(stint.club) ?? 0) < ACTIVE_LEAD)) continue
+    const middle = done.reduce((sum, stint) => sum + stint.season * stint.apps, 0) / total
     pool.push({
       id: player,
       top,

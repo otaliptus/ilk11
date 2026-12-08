@@ -127,16 +127,22 @@ describe("esle schedule", () => {
     for (const [dateKey, entry] of days) {
       for (const player of entry.players) {
         expect(everyone.byPlayer.get(player.id)!.some((stint) => stint.season < 2000 && stint.apps > 0), dateKey).toBe(false)
-        const [[top, most], second] = [...appsAt(player.id)].sort((a, b) => b[1] - a[1])
+        const apps = appsAt(player.id)
+        const [[top, most], second] = [...apps].sort((a, b) => b[1] - a[1])
         const total = done(player.id).reduce((sum, stint) => sum + stint.apps, 0)
-        expect(total >= 150 || (most >= 100 && ESLE_BIG.includes(top)), `${dateKey} ${player.name}`).toBe(true)
+        const goals = done(player.id).reduce((sum, stint) => sum + stint.goals, 0)
+        const big = Math.max(...ESLE_BIG.map((club) => apps.get(club) ?? 0))
+        const label = `${dateKey} ${player.name}`
+        expect(total >= 150 || (most >= 100 && ESLE_BIG.includes(top)), label).toBe(true)
+        expect(most, label).toBeGreaterThanOrEqual(80)
+        expect(ESLE_BIG.includes(top) || most >= 120 || goals >= 40 || big >= 60, label).toBe(true)
         expect(most - (second?.[1] ?? 0), `${dateKey} ${player.name}`).toBeGreaterThanOrEqual(ESLE_LEAD)
         expect(entry.clubs.map((club) => club.id)).toContain(top)
       }
     }
   })
 
-  it("shows today's club names in alphabetical order, at most 2 big clubs, 3+ crossed players", () => {
+  it("shows today's club names in alphabetical order, at most 3 big clubs, 3+ crossed players", () => {
     for (const [dateKey, entry] of days) {
       const names = entry.clubs.map((club) => club.name)
       expect(names, dateKey).toEqual([...names].sort((a, b) => a.localeCompare(b, "tr")))
