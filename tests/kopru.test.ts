@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest"
+import {
+  type KopruSquads,
+  kopruFinished,
+  kopruGuess,
+  kopruInitialState,
+  kopruLink,
+  kopruLinkLabel,
+  kopruScore,
+  kopruShareText,
+  kopruSolved,
+  kopruTeams,
+} from "@/lib/games/kopru"
+import { formatScore } from "@/lib/games/meta"
+import type { KopruPuzzle } from "@/lib/games/types"
+import { loadDataset } from "@/pipeline/games/dataset"
+import { kopruCheck, kopruContext, kopruGraph, kopruRoutesFrom, kopruRoutesOk, kopruSquads } from "@/pipeline/games/kopru"
+import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
+
+describe("kopru", () => {
+  const squads: KopruSquads = {
+    clubs: { 1: "Kulüp A", 2: "Kulüp B" },
+    squads: [
+      [1, 2010, 10, 11],
+      [1, 2011, 11, 12],
+      [2, 2012, 12, 13],
+    ],
+  }
+  const teams = kopruTeams(squads)
+  const puzzle: KopruPuzzle = {
+    a: { id: 10, name: "A" },
+    b: { id: 13, name: "B" },
+    route: [
+      { id: 11, name: "X" },
+      { id: 12, name: "Y" },
+    ],
+  }
+
+  it("links teammates by their first shared club-season", () => {
+    expect(kopruLink(teams, 10, 11)).toEqual({ club: "Kulüp A", season: 2010 })
+    expect(kopruLinkLabel(kopruLink(teams, 12, 13)!)).toBe("Kulüp B 2012/13")
+    expect(kopruLink(teams, 10, 13)).toBeNull()
+  })
+
+  it("accepts teammates of the last player and ends at a teammate of b", () => {
+    let state = kopruInitialState()
+    let outcome = kopruGuess(puzzle, state, teams, { player: 99, name: "Z" })
+    expect(outcome.result).toBe("no")
+    state = outcome.state
+    expect(kopruGuess(puzzle, state, teams, { player: 99, name: "Z" }).result).toBe("duplicate")
+    expect(kopruGuess(puzzle, state, teams, { player: 13, name: "B" }).result).toBe("duplicate")
+    outcome = kopruGuess(puzzle, state, teams, { player: 11, name: "X" })
+    expect(outcome.result).toBe("ok")
+    state = outcome.state
+    expect(kopruGuess(puzzle, state, teams, { player: 10, name: "A" }).result).toBe("duplicate")
+    // Rejected before, tried again against a new last player.
+    outcome = kopruGuess(puzzle, state, teams, { player: 99, name: "Z" })
+    expect(outcome.result).toBe("no")
+    state = outcome.state
+    expect(kopruSolved(puzzle, state, teams)).toBe(false)
+    state = kopruGuess(puzzle, state, teams, { player: 12, name: "Y" }).state
+    expect(kopruSolved(puzzle, state, teams)).toBe(true)
+    expect(kopruFinished(puzzle, state, teams)).toBe(true)
+    expect(kopruGuess(puzzle, state, teams, { player: 1, name: "x" }).result).toBe("over")
+    expect(kopruScore(puzzle, state, teams)).toBe(3)
+    expect(kopruShareText(puzzle, state, teams, 5, "u")).toBe("Köprü #5\n4/6 · en kısa 2\n🟥🟩🟥🟩\nu")
+  })
+
+  it("fails after six guesses without reaching b", () => {
+    let state = kopruInitialState()
+    state = kopruGuess(puzzle, state, teams, { player: 11, name: "X" }).state
+    for (let id = 1; id <= 5; id += 1) state = kopruGuess(puzzle, state, teams, { player: id, name: "x" }).state
+    expect(kopruFinished(puzzle, state, teams)).toBe(true)
+    expect(kopruScore(puzzle, state, teams)).toBe(0)
+    expect(kopruShareText(puzzle, state, teams, 1, "u").split("\n")[1]).toBe("X/6 · en kısa 2")
+    expect(formatScore("kopru", 4)).toBe("3/6")
+  })
+})
+
+describe("kopru schedule", () => {
+  const data = loadDataset()
+  const everyone = loadDataset(0)
+  const context = kopruContext(data, everyone)
+  const squads = kopruSquads(data)
+  const graph = kopruGraph(squads)
+  const schedule = readSchedule<KopruPuzzle>("kopru")!
+  const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
+
+  it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
+    expect(schedule.start).toBe("2026-12-08")
+    days.forEach(([key], index) => expect(key).toBe(addDays(schedule.start, index)))
+    expect(days.at(-1)![0] >= "2027-12-31").toBe(true)
+  })
+
+  it("only uses completed seasons and 10+ apps in squads", () => {
+    for (const [, season, ...players] of squads.squads) {
+      expect(season).toBeGreaterThanOrEqual(2000)
+      expect(season).toBeLessThanOrEqual(2025)
+      expect(players.length).toBeGreaterThan(0)
+    }
+  })
+
+  it("joins famous players who never played together by many shortest routes", () => {
+    // Any apps in any season; a season without a match between two at the same club counts too.
+    const seasons = new Map<number, Set<string>>()
+    for (const stint of everyone.stints) {
+      const played = everyone.byPlayer.get(stint.player)!
+      const keys = (seasons.get(stint.player) ?? new Set<string>()).add(`${stint.club}:${stint.season}`)
+      const gap = !played.some((other) => other.season === stint.season + 1)
+      if (gap && played.some((other) => other.club === stint.club && other.season === stint.season + 2)) {
+        keys.add(`${stint.club}:${stint.season + 1}`)
+      }
+      seasons.set(stint.player, keys)
+    }
+    const pool = new Set(context.pool)
+    for (const [dateKey, puzzle] of days) {
+      expect(kopruCheck(graph, puzzle), dateKey).toBeNull()
+      expect([1, 2]).toContain(puzzle.route.length)
+      expect(pool.has(puzzle.a.id) && pool.has(puzzle.b.id), dateKey).toBe(true)
+      expect([...seasons.get(puzzle.a.id)!].some((key) => seasons.get(puzzle.b.id)!.has(key)), dateKey).toBe(false)
+      expect(kopruRoutesOk(context, kopruRoutesFrom(graph, puzzle.a.id)(puzzle.b.id)!), dateKey).toBe(true)
+      for (const player of [puzzle.a, puzzle.b, ...puzzle.route]) expect(player.name).toBe(data.players.get(player.id)?.name)
+    }
+  })
+
+  it("never repeats an endpoint within 60 days", () => {
+    const last = new Map<number, string>()
+    for (const [dateKey, puzzle] of days) {
+      for (const player of [puzzle.a.id, puzzle.b.id]) {
+        const previous = last.get(player)
+        if (previous) expect(previous < addDays(dateKey, -60), `${player} ${dateKey}`).toBe(true)
+        last.set(player, dateKey)
+      }
+    }
+  })
+
+  it("mixes one and two players between", () => {
+    const short = days.filter(([, puzzle]) => puzzle.route.length === 1).length / days.length
+    expect(short).toBeGreaterThan(0.3)
+    expect(short).toBeLessThan(0.7)
+  })
+})

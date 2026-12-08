@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, NewGameKey } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { currentSeason, loadDataset } from "./dataset"
 import {
   type KesisimEntry,
@@ -15,6 +15,7 @@ import {
   kariyerCandidates,
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
+import { generateKopru, kopruContext } from "./kopru"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
 
 function option(name: string): string | undefined {
@@ -72,3 +73,7 @@ extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).map((entry) => entry.match))
   return generateHoca(dateKey, hoca.candidates, used)
 })
+
+const kopru = kopruContext(data, loadDataset(0))
+console.log(`[schedule] kopru pool: ${kopru.pool.length}`)
+extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey, schedule.days))
