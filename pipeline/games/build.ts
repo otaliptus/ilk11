@@ -13,6 +13,7 @@ import { clubName, loadDataset, playerHint } from "./dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
+import { type SiralaPuzzle, readTables, siralaFairness } from "./sirala"
 
 const MIN_DAYS_AHEAD = 30
 const HOME_DAYS = 400
@@ -94,6 +95,12 @@ emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
 writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
+
+const siralaProblems = siralaFairness(data, readTables())
+emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
+  for (const problem of siralaProblems(entry)) errors.push(`sirala ${dateKey}: ${problem}`)
+  return entry
+})
 
 const index: PlayerIndexRow[] = [...data.byPlayer]
   .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])
