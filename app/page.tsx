@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Trophy } from "lucide-react"
-import { LeaderboardModal } from "@/components/leaderboard-modal"
+import { HomeLeaderboard } from "@/components/home-leaderboard"
 import { ILK10_PATH, ILK11_PATH } from "@/lib/routes"
 import { getTurkeyDateKey } from "@/lib/date"
 import { NEW_GAMES, OPEN_GAME_KEYS } from "@/lib/games/meta"
@@ -187,12 +187,7 @@ export default function LandingPage() {
         </footer>
       </div>
 
-      <LeaderboardModal
-        open={showLeaderboard}
-        onOpenChange={setShowLeaderboard}
-        activeGame="ilk11"
-        isGameComplete={false}
-      />
+      <HomeLeaderboard open={showLeaderboard} onOpenChange={setShowLeaderboard} />
     </main>
   )
 }
