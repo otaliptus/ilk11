@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef" | "esle"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "sirala" | "kac" | "hedef" | "esle" | "hafta"
 
 export type ClubRef = { id: number; name: string }
 
@@ -96,6 +96,14 @@ export type EslePlayer = { id: number; name: string; apps: number[] }
 // Clubs in alphabetical order, with today's names.
 export type EslePuzzle = { players: EslePlayer[]; clubs: ClubRef[] }
 
+// pos: league position going into the round; none in round 1.
+export type HaftaTeam = { id: number; name: string; pos?: number }
+
+export type HaftaMatch = { date: string; home: HaftaTeam; away: HaftaTeam; hg: number; ag: number }
+
+// Every match of one round, by date.
+export type HaftaPuzzle = { season: number; round: number; matches: HaftaMatch[] }
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
@@ -107,6 +115,7 @@ export type PuzzleByGame = {
   kac: KacPuzzle
   hedef: HedefPuzzle
   esle: EslePuzzle
+  hafta: HaftaPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {
