@@ -146,6 +146,18 @@ describe("sirala schedule", () => {
     })
   })
 
+  it("puts a club on at most a third of its season's days, a big four club on at most half", () => {
+    const bySeason = new Map<number, SiralaPuzzle[]>()
+    for (const [, entry] of days) bySeason.set(entry.season, [...(bySeason.get(entry.season) ?? []), entry])
+    for (const [season, entries] of bySeason) {
+      const counts = new Map<number, number>()
+      for (const entry of entries) for (const club of entry.clubs) counts.set(club.id, (counts.get(club.id) ?? 0) + 1)
+      for (const [club, count] of counts) {
+        expect(count, `${season} ${club}`).toBeLessThanOrEqual(entries.length / (BIG_FOUR.includes(club) ? 2 : 3))
+      }
+    }
+  })
+
   it("shares at most three clubs with an earlier day of the same season", () => {
     days.forEach(([dateKey, entry], index) => {
       for (const [, other] of days.slice(0, index).filter(([, earlier]) => earlier.season === entry.season)) {

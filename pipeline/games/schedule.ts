@@ -16,7 +16,7 @@ import {
 } from "./generate"
 import { generateHoca, hocaCandidates, readCoaches, readLineups } from "./hoca"
 import { addDays, readSchedule, scheduleFile, type Schedule } from "./schedule-file"
-import { type SiralaPuzzle, generateSirala, readTables, siralaCandidates } from "./sirala"
+import { type SiralaPuzzle, planSirala, readTables, siralaCandidates } from "./sirala"
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(name)
@@ -76,4 +76,8 @@ extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
 
 const sirala = siralaCandidates(data, readTables())
 console.log(`[schedule] sirala candidates: ${sirala.length}`)
-extend<SiralaPuzzle>("sirala", (dateKey, schedule) => generateSirala(dateKey, sirala, schedule.days))
+let siralaPlan: Record<string, SiralaPuzzle> | null = null
+extend<SiralaPuzzle>("sirala", (dateKey, schedule) => {
+  siralaPlan ??= planSirala(sirala, schedule.days, dateKey, until!)
+  return siralaPlan[dateKey]
+})

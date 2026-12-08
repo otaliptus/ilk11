@@ -3,7 +3,7 @@ import path from "node:path"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { SiralaPuzzle } from "@/lib/games/types"
 import { type Dataset, GAMES_FROM, clubName } from "./dataset"
-import { addDays } from "./schedule-file"
+import { addDays, dayNumber } from "./schedule-file"
 
 export type { SiralaPuzzle }
 
@@ -16,6 +16,7 @@ export const SIRALA_CLUBS = 5
 export const SIRALA_MIN_GAP = 3
 export const SIRALA_SEASON_GAP_DAYS = 20
 export const SIRALA_MAX_SHARED = 3
+const SIRALA_DECK_TRIES = 10
 export const BIG_FOUR = [141, 36, 114, 449]
 const BIG = [...BIG_FOUR, 6890]
 const KNOWN_SEASONS = 15
@@ -168,42 +169,127 @@ export function siralaCandidates(data: Dataset, tables: SeasonTable[]): SiralaPu
   return candidates
 }
 
-// A random season not used in the last 20 days, then five clubs never used together that share at most
-// three clubs with an earlier day of that season. Clubs shown least often for that season go first.
-export function generateSirala(
-  dateKey: string,
-  candidates: SiralaPuzzle[],
-  days: Record<string, SiralaPuzzle>
-): SiralaPuzzle {
-  const random = seededRandom(`sirala:${dateKey}`)
-  const from = addDays(dateKey, -SIRALA_SEASON_GAP_DAYS)
-  const earlier = Object.values(days)
-  const recent = new Set(
-    Object.entries(days)
-      .filter(([key]) => key >= from && key < dateKey)
-      .map(([, entry]) => entry.season)
+function shared(a: SiralaPuzzle, b: SiralaPuzzle): number {
+  return a.clubs.filter((club) => b.clubs.some((other) => other.id === club.id)).length
+}
+
+// Up to `length` days (3 * cap to 3 * cap + 2) for one season, each club on at most `cap` of them, so at most
+// a third. A big four club goes over only when nothing else fits, and never past half of 3 * cap. Five clubs
+// are never used together twice, a day shares at most three clubs with an earlier day of the season, and
+// clubs shown least often for the season go first.
+function buildDeck(
+  pool: SiralaPuzzle[],
+  history: SiralaPuzzle[],
+  used: Set<string>,
+  cap: number,
+  length: number,
+  random: () => number
+): SiralaPuzzle[] {
+  const deck: SiralaPuzzle[] = []
+  const counts = new Map<number, number>()
+  const shown = new Map<number, number>()
+  for (const entry of history) for (const club of entry.clubs) shown.set(club.id, (shown.get(club.id) ?? 0) + 1)
+  let open = pool.filter(
+    (candidate) => !used.has(clubsKey(candidate)) && history.every((entry) => shared(entry, candidate) <= SIRALA_MAX_SHARED)
   )
+  const fits = (candidate: SiralaPuzzle, bigCap: number) =>
+    candidate.clubs.every((club) => (counts.get(club.id) ?? 0) < (BIG_FOUR.includes(club.id) ? bigCap : cap))
+  const seen = (candidate: SiralaPuzzle) => candidate.clubs.reduce((sum, club) => sum + (shown.get(club.id) ?? 0), 0)
+  while (deck.length < length) {
+    const under = open.filter((candidate) => fits(candidate, cap))
+    const options = under.length > 0 ? under : open.filter((candidate) => fits(candidate, Math.floor((3 * cap) / 2)))
+    if (options.length === 0) break
+    const least = Math.min(...options.map(seen))
+    const best = options.filter((candidate) => seen(candidate) === least)
+    const pick = best[Math.floor(random() * best.length)]
+    deck.push(pick)
+    for (const club of pick.clubs) {
+      counts.set(club.id, (counts.get(club.id) ?? 0) + 1)
+      shown.set(club.id, (shown.get(club.id) ?? 0) + 1)
+    }
+    open = open.filter((candidate) => candidate !== pick && shared(candidate, pick) <= SIRALA_MAX_SHARED)
+  }
+  return deck
+}
+
+// Puzzles for every day from `first` to `until`. Each season gets a number of days N it can fill with every
+// club on at most N/3 of them (a big four club on at most N/2 when needed), as evenly as possible; a season
+// that can't fill its share leaves the days to the others. Each day goes to the season with the most days
+// left that was not used in the last 20 days.
+export function planSirala(
+  candidates: SiralaPuzzle[],
+  days: Record<string, SiralaPuzzle>,
+  first: string,
+  until: string
+): Record<string, SiralaPuzzle> {
+  const random = seededRandom(`sirala:${first}`)
+  const total = dayNumber(first, until)
+  const most = Math.ceil(total / (SIRALA_SEASON_GAP_DAYS + 1))
+  const earlier = Object.values(days)
   const used = new Set(earlier.map(clubsKey))
-  const shown = new Map<string, number>()
-  for (const entry of earlier) {
-    for (const club of entry.clubs) shown.set(`${entry.season}:${club.id}`, (shown.get(`${entry.season}:${club.id}`) ?? 0) + 1)
+  const seasons = [...new Set(candidates.map((candidate) => candidate.season))].sort((a, b) => a - b)
+
+  // decks.get(season)[cap]: the longest deck with that cap, up to 3 * cap + 2 days
+  const decks = new Map<number, SiralaPuzzle[][]>()
+  const lengths = new Map<number, number[]>()
+  for (const season of seasons) {
+    const pool = candidates.filter((candidate) => candidate.season === season)
+    const history = earlier.filter((entry) => entry.season === season)
+    const byCap: SiralaPuzzle[][] = [[]]
+    const feasible = [0]
+    for (let cap = 1; 3 * cap <= most; cap += 1) {
+      // Greedy decks differ by seed; keep the longest, then the one with big four clubs least over the cap.
+      const over = (deck: SiralaPuzzle[]) =>
+        BIG_FOUR.reduce((sum, id) => sum + Math.max(0, deck.filter((entry) => entry.clubs.some((club) => club.id === id)).length - cap), 0)
+      const deck = Array.from({ length: SIRALA_DECK_TRIES }, (_, attempt) =>
+        buildDeck(pool, history, used, cap, Math.min(3 * cap + 2, most), seededRandom(`sirala:${first}:${season}:${cap}:${attempt}`))
+      ).reduce((best, next) =>
+        next.length > best.length || (next.length === best.length && over(next) < over(best)) ? next : best
+      )
+      byCap.push(deck)
+      for (let length = 3 * cap; length <= deck.length; length += 1) feasible.push(length)
+    }
+    for (const deck of byCap) for (const entry of deck) used.add(clubsKey(entry))
+    decks.set(season, byCap)
+    lengths.set(season, feasible)
   }
-  const fresh = (candidate: SiralaPuzzle) =>
-    !used.has(clubsKey(candidate)) &&
-    earlier.every(
-      (entry) =>
-        entry.season !== candidate.season ||
-        candidate.clubs.filter((club) => entry.clubs.some((other) => other.id === club.id)).length <= SIRALA_MAX_SHARED
-    )
-  const seen = (candidate: SiralaPuzzle) =>
-    candidate.clubs.reduce((sum, club) => sum + (shown.get(`${candidate.season}:${club.id}`) ?? 0), 0)
-  const seasons = [...new Set(candidates.map((candidate) => candidate.season))].filter((season) => !recent.has(season))
-  for (const season of shuffle(seasons, random)) {
-    const pool = candidates.filter((candidate) => candidate.season === season && fresh(candidate))
-    if (pool.length === 0) continue
-    const least = Math.min(...pool.map(seen))
-    const best = pool.filter((candidate) => seen(candidate) === least)
-    return best[Math.floor(random() * best.length)]
+
+  // The smallest even target whose feasible lengths cover the window, trimmed back to exactly `total`.
+  const fit = (season: number, target: number) => Math.max(...lengths.get(season)!.filter((length) => length <= target))
+  const sum = (target: number) => seasons.reduce((count, season) => count + fit(season, target), 0)
+  let target = 0
+  while (sum(target) < total) {
+    target += 1
+    if (target > most) throw new Error(`sirala: not enough puzzles for ${first} .. ${until}`)
   }
-  throw new Error(`sirala: no candidates for ${dateKey}`)
+  const plan = new Map(seasons.map((season) => [season, fit(season, target)]))
+  for (let excess = sum(target) - total; excess > 0; excess -= 1) {
+    const options = seasons.filter((season) => lengths.get(season)!.includes(plan.get(season)! - 1))
+    if (options.length === 0) throw new Error(`sirala: cannot split ${total} days between seasons`)
+    const top = Math.max(...options.map((season) => plan.get(season)!))
+    const season = shuffle(
+      options.filter((option) => plan.get(option) === top),
+      random
+    )[0]
+    plan.set(season, top - 1)
+  }
+
+  const queues = new Map(
+    seasons.map((season) => {
+      const length = plan.get(season)!
+      return [season, decks.get(season)![Math.floor(length / 3)].slice(0, length)]
+    })
+  )
+  const last = new Map<number, string>()
+  for (const [key, entry] of Object.entries(days)) if (key > (last.get(entry.season) ?? "")) last.set(entry.season, key)
+  const result: Record<string, SiralaPuzzle> = {}
+  for (let dateKey = first; dateKey <= until; dateKey = addDays(dateKey, 1)) {
+    const from = addDays(dateKey, -SIRALA_SEASON_GAP_DAYS)
+    const open = shuffle(seasons, random).filter((season) => queues.get(season)!.length > 0 && (last.get(season) ?? "") < from)
+    if (open.length === 0) throw new Error(`sirala: no season for ${dateKey}`)
+    const season = open.reduce((best, next) => (queues.get(next)!.length > queues.get(best)!.length ? next : best))
+    result[dateKey] = queues.get(season)!.shift()!
+    last.set(season, dateKey)
+  }
+  return result
 }
