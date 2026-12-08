@@ -137,9 +137,11 @@ writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
 
-// Düello: every club's players with their Süper Lig appearances for it.
+// Düello: every club's players with their Süper Lig appearances for it. Players who
+// played from 2000/01 on count with their whole career (Ersen Martin: Beşiktaş 1999/00).
 const duelloApps = new Map<number, Map<number, number>>()
-for (const stint of data.stints) {
+for (const stint of allSeasons.stints) {
+  if (!data.byPlayer.has(stint.player) || !teamIds.has(stint.club)) continue
   const players = duelloApps.get(stint.club) ?? new Map<number, number>()
   players.set(stint.player, (players.get(stint.player) ?? 0) + stint.apps)
   duelloApps.set(stint.club, players)

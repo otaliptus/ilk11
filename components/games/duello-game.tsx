@@ -31,7 +31,7 @@ const RULES = [
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `${DUELLO_WINS} tur alan kazanır.`,
-  "Süper Lig, 2000/01 sonrası sezonlar sayılır. Aynı sezon olması gerekmez.",
+  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 ]
 
 const TOKEN_KEY = "duello_token"
