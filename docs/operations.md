@@ -115,7 +115,7 @@ Then deploy the three Pages outputs:
 
 ## Düello
 
-Live two-player rooms run in a separate Worker, `workers/duello` (Durable Object `DuelloRoom`, one per room code). The `play` Pages project binds it as `DUELLO` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets to it. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 2000/01 onwards) from the site, so data updates need no Worker deploy.
+Live two-player rooms run in a separate Worker, `workers/duello`: Durable Object `DuelloRoom`, one per room code, and `DuelloLobby`, one list of open and live rooms that rooms report to. The `play` Pages project binds them as `DUELLO` and `DUELLO_LOBBY` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets and `/api/duello?liste=1` to them. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 2000/01 onwards) from the site, so data updates need no Worker deploy.
 
 GitHub Actions does not deploy the Worker. After changing `workers/duello` or `lib/games/duello.ts`:
 
