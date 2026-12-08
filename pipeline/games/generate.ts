@@ -21,9 +21,11 @@ export type KesisimEntry = { rows: number[]; cols: number[] }
 
 export const KESISIM_MIN_ANSWERS = 4
 
-export function clubMembers(data: Dataset): Map<number, Set<number>> {
+// everyone: the dataset with all seasons; players from data then count with their whole Süper Lig career.
+export function clubMembers(data: Dataset, everyone: Dataset = data): Map<number, Set<number>> {
   const members = new Map<number, Set<number>>()
-  for (const stint of data.stints) {
+  for (const stint of everyone.stints) {
+    if (!data.byPlayer.has(stint.player)) continue
     const set = members.get(stint.club) ?? new Set<number>()
     set.add(stint.player)
     members.set(stint.club, set)

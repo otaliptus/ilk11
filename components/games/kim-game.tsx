@@ -34,7 +34,7 @@ const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
   "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk Süper Lig sezonu, golü ve maçı gösterilir.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
-  "2000/01–2025/26 sezonları sayılır; gol ve maçlar 2025/26 sonuna kadardır. İlk Süper Lig sezonu 2000/01 ya da öncesi olan oyuncular ≤2000/01 yazılır.",
+  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Gol ve maçlar 2025/26 sonuna kadardır, veriler 1985/86'dan başlar.",
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
 ]
 

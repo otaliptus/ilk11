@@ -36,7 +36,7 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
-  "Takım arkadaşı: aynı sezon aynı kulüpte, ikisi de en az 10 Süper Lig maçına çıkmış oyuncular. 2000/01–2025/26 sezonları sayılır.",
+  "Takım arkadaşı: aynı sezon aynı kulüpte, ikisi de en az 10 Süper Lig maçına çıkmış oyuncular. 2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, 2025/26'ya kadar kariyerlerinin tamamı sayılır.",
   "Tahmin zincirdeki herhangi bir oyuncuyla oynamışsa zincire eklenir ve hak harcamaz. Ortadaki bir oyuncuya bağlanırsa ondan sonrakiler yedeğe döner.",
   "Kimseyle oynamamışsa yedeğe gider ve bir hak harcar.",
   "Yedekteki oyuncuya dokunursan zincire eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",

@@ -25,7 +25,7 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
   "Her harfe, adı ya da soyadı o harfle başlayan ve bu kulüpte Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "2000/01 sezonundan bu yana oynanan maçlar sayılır.",
+  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır.",
   "Ad ilk kelime, soyadı son kelimedir: Arda Turan → A ya da T. Tek isimli oyuncularda o isim: Alex → A.",
   "Ç, Ş, İ, Ö, Ü harfleri C, S, I, O, U sayılır.",
   `Başla'ya bastığında ${ALFABE_SECONDS} saniyen başlar. Süre bitince ya da Bitir'e basınca oyun biter.`,

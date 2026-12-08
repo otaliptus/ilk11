@@ -34,7 +34,7 @@ Other local scraper/backfill helpers stay ignored unless they become part of the
 
 ## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Fazlalık, Kaç, Hedef, Eşle, Kim, Alfabe)
 
-Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. The games use 2000/01 onwards; İlk10 drafts use every season. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
+Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Puzzles use 2000/01 onwards; İlk10 drafts use every season. Answers players type (Kesişim, Köprü links, Alfabe, Kim guesses, Düello) accept the whole Süper Lig career of anyone who played from 2000/01 on. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
 
 ```bash
 npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache

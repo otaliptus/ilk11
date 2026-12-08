@@ -1,7 +1,9 @@
 import type { ClubRef, KimPuzzle } from "@/lib/games/types"
 
 export const KIM_GUESSES = 8
+// Answers start after KIM_FIRST_SEASON. Guesses count their whole career from KIM_DATA_FROM (1985/86).
 export const KIM_FIRST_SEASON = 2000
+export const KIM_DATA_FROM = 1985
 export const KIM_LAST_SEASON = 2025
 export const KIM_GROUPS = ["Kaleci", "Defans", "Orta saha", "Forvet"]
 
@@ -13,9 +15,9 @@ export function kimGroup(position: string | undefined): number {
   return 3
 }
 
-// public/data/games/kim-players.json, seasons 2000/01–2025/26: nationalities as [name, flag file code or ""], and by player id
-// [first season, goals, apps, nationality index, group, ...club ids]. First season 2000 is 2000/01 or earlier;
-// 2026 comes with no apps.
+// public/data/games/kim-players.json, players from 2000/01 on with their whole career to 2025/26: nationalities as
+// [name, flag file code or ""], and by player id [first season, goals, apps, nationality index, group, ...club ids].
+// First season 1985 is 1985/86 or earlier; 2026 comes with no apps.
 export type KimPlayers = { nats: Array<[string, string]>; players: Record<string, number[]> }
 
 export type KimRow = { first: number; goals: number; apps: number; nat: string; flag: string; group: number; clubs: number[] }
@@ -111,7 +113,7 @@ export function kimShareText(marks: KimMarks[], number: number, url: string): st
 
 export function kimSeasonLabel(season: number): string {
   const label = `${season}/${String(season + 1).slice(-2)}`
-  return season <= KIM_FIRST_SEASON ? `≤${label}` : label
+  return season <= KIM_DATA_FROM ? `≤${label}` : label
 }
 
 // "Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol"

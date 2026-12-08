@@ -19,7 +19,7 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
   "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "2000/01 sezonundan bu yana oynanan maçlar sayılır.",
+  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır.",
   "9 hakkın var. Yanlış tahmin de bir hak harcar.",
   "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
 ]

@@ -43,13 +43,15 @@ export function alfabeClubs(data: Dataset): number[] {
   return [...new Set([...ALFABE_BIG_CLUBS, ...long])]
 }
 
-export function alfabeTable(data: Dataset, club: number): AlfabeTable {
+// everyone: the dataset with all seasons; players from data are accepted for the club at any time.
+export function alfabeTable(data: Dataset, club: number, everyone: Dataset = data): AlfabeTable {
   const all = new Set<number>()
+  for (const stint of everyone.stints) {
+    if (stint.club === club && stint.apps >= 1 && data.byPlayer.has(stint.player)) all.add(stint.player)
+  }
   const done = new Map<number, { apps: number; goals: number }>()
   for (const stint of data.stints) {
-    if (stint.club !== club || stint.apps < 1) continue
-    all.add(stint.player)
-    if (stint.season > ALFABE_KNOWN_UNTIL) continue
+    if (stint.club !== club || stint.apps < 1 || stint.season > ALFABE_KNOWN_UNTIL) continue
     const total = done.get(stint.player) ?? { apps: 0, goals: 0 }
     done.set(stint.player, { apps: total.apps + stint.apps, goals: total.goals + stint.goals })
   }
@@ -72,8 +74,8 @@ export function alfabeTable(data: Dataset, club: number): AlfabeTable {
   return { club, ids, known, letters, hard }
 }
 
-export function alfabeContext(data: Dataset): AlfabeContext {
-  return { data, tables: alfabeClubs(data).map((club) => alfabeTable(data, club)) }
+export function alfabeContext(data: Dataset, everyone: Dataset = data): AlfabeContext {
+  return { data, tables: alfabeClubs(data).map((club) => alfabeTable(data, club, everyone)) }
 }
 
 export function alfabePuzzle(context: AlfabeContext, table: AlfabeTable, letters: string[]): AlfabePuzzle {

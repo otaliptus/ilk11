@@ -45,7 +45,7 @@ const today = getTurkeyDateKey(new Date())
 const firstDate = addDays(today, -2)
 const data = loadDataset()
 const allSeasons = loadDataset(0)
-const members = clubMembers(data)
+const members = clubMembers(data, allSeasons)
 const errors: string[] = []
 
 function writeJson(file: string, value: unknown) {
@@ -158,7 +158,8 @@ emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
   if (error) errors.push(`kopru ${dateKey}: ${error}`)
   return entry
 })
-writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
+// Links in the game: players from 2000/01 on, with their whole career. The puzzle route above uses 2000/01 on.
+writeJson(path.join(PUBLIC, "games", "squads.json"), kopruSquads(data, allSeasons))
 console.log(`[games] squads: ${squads.squads.length}`)
 
 const fazlalik = fazlalikContext(data, allSeasons)
@@ -190,7 +191,7 @@ const kimFile = kimPlayers(kim)
 writeJson(path.join(PUBLIC, "games", "kim-players.json"), kimFile)
 console.log(`[games] kim players: ${Object.keys(kimFile.players).length}`)
 
-const alfabe = alfabeContext(data)
+const alfabe = alfabeContext(data, allSeasons)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
   return alfabeFresh(alfabe, entry)

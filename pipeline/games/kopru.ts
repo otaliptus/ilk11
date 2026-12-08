@@ -9,10 +9,13 @@ const MIN_ROUTES = 10
 const NOTABLE_APPS = 100
 const REPEAT_DAYS = 60
 
-export function kopruSquads(data: Dataset): KopruSquads {
+// everyone: the dataset with all seasons; players from data then link through their whole career.
+export function kopruSquads(data: Dataset, everyone?: Dataset): KopruSquads {
   const squads = new Map<string, number[]>()
-  for (const stint of data.stints) {
-    if (stint.season < KOPRU_FIRST_SEASON || stint.season > KOPRU_LAST_SEASON || stint.apps < KOPRU_MIN_APPS) continue
+  const from = everyone ? 0 : KOPRU_FIRST_SEASON
+  for (const stint of (everyone ?? data).stints) {
+    if (!data.byPlayer.has(stint.player)) continue
+    if (stint.season < from || stint.season > KOPRU_LAST_SEASON || stint.apps < KOPRU_MIN_APPS) continue
     const key = `${stint.club}:${stint.season}`
     squads.set(key, [...(squads.get(key) ?? [stint.club, stint.season]), stint.player])
   }

@@ -30,17 +30,18 @@ export type KimContext = {
   pool: number[]
 }
 
-// Seasons 2000/01–2025/26 per player. first: the first Süper Lig season, 2000 for 2000/01 or earlier, 2026 with
+// Players from 2000/01 on, with their whole career to 2025/26. first: the first Süper Lig season, 2026 with
 // nothing else for a player who only plays 2026/27. everyone: the dataset with all seasons.
 function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
   const stats = new Map<number, Stats>()
-  for (const [player, stints] of data.byPlayer) {
+  for (const [player, recent] of data.byPlayer) {
+    const stints = everyone.byPlayer.get(player) ?? recent
     const done = stints.filter((stint) => stint.season <= KIM_LAST_SEASON).sort((a, b) => a.season - b.season)
     // Clubs in order of the first season there, with the last season there.
     const left = new Map<number, number>()
     for (const stint of done) left.set(stint.club, stint.season)
     const at = (club: number) => done.filter((stint) => stint.club === club)
-    const first = Math.max(KIM_FIRST_SEASON, Math.min(...(everyone.byPlayer.get(player) ?? stints).map((stint) => stint.season)))
+    const first = Math.min(...stints.map((stint) => stint.season))
     stats.set(player, {
       first,
       last: done.at(-1)?.season ?? first,
