@@ -4,7 +4,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { EslePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { AlfabePuzzle, EslePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import { alfabeContext, generateAlfabe } from "./alfabe"
 import { currentSeason, loadDataset } from "./dataset"
 import { esleContext, generateEsle } from "./esle"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
@@ -114,3 +115,7 @@ extend<EslePuzzle>("esle", (dateKey, schedule) => generateEsle(esle, dateKey, sc
 const kim = kimContext(data, loadDataset(0))
 console.log(`[schedule] kim pool: ${kim.pool.length}`)
 extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedule.days))
+
+const alfabe = alfabeContext(data)
+console.log(`[schedule] alfabe clubs: ${alfabe.tables.length}`)
+extend<AlfabePuzzle>("alfabe", (dateKey, schedule) => generateAlfabe(alfabe, dateKey, schedule.start, schedule.days))
