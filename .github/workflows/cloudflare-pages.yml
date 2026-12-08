@@ -29,14 +29,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
       - name: Build static export
         run: npm run build
+
+      - name: Validate data
+        run: npm run data:validate:all
 
       - name: Prepare ilk10 subdomain bundle
         run: node cloudflare/prepare-ilk10-subdomain.mjs
 
       - name: Prepare ilk11 subdomain bundle
         run: node cloudflare/prepare-ilk11-subdomain.mjs
+
+      - name: Remove staging pages
+        run: rm -rf out/staging out/staging.html out/staging.txt out-ilk11/staging out-ilk11/staging.html out-ilk11/staging.txt
 
       - name: Ensure play Pages project exists
         run: |

@@ -59,6 +59,8 @@ scripts/lib/*
 !scripts/lib/lineup-align.mjs
 !scripts/DATA-README.md
 public/data/daily/
+public/data/games/
+public/data/home/
 *.report.json
 *.log
 reorder-*
@@ -71,3 +73,6 @@ progress.md
 
 data/seasons/*.txt
 public/games.merge*.txt
+
+# pipeline cache
+/pipeline/.cache/
