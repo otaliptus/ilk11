@@ -10,6 +10,7 @@ import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDa
 import { hocaFlag } from "@/lib/games/hoca"
 import type {
   DailyPuzzle,
+  EslePuzzle,
   FazlalikPuzzle,
   HangisiPuzzle,
   HedefPuzzle,
@@ -21,6 +22,7 @@ import type {
   PlayerIndexRow,
 } from "@/lib/games/types"
 import { clubName, loadDataset, playerHint } from "./dataset"
+import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext } from "./hedef"
@@ -153,6 +155,12 @@ emit("sirala", load<SiralaPuzzle>("sirala"), (entry, dateKey) => {
 const hedef = hedefContext(data, loadDataset(0))
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
+  return entry
+})
+
+const esle = esleContext(data, loadDataset(0))
+emit("esle", load<EslePuzzle>("esle"), (entry, dateKey) => {
+  for (const error of esleCheck(esle, entry)) errors.push(`esle ${dateKey}: ${error}`)
   return entry
 })
 
