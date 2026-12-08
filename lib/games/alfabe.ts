@@ -2,11 +2,12 @@ import { foldName } from "@/lib/games/normalize"
 import type { AlfabePuzzle } from "@/lib/games/types"
 
 export const ALFABE_LETTERS = 10
-export const ALFABE_LIVES = 3
+export const ALFABE_SECONDS = 120
 
 export type AlfabeCell = { player: number; name: string } | null
 
-export type AlfabeState = { cells: AlfabeCell[]; wrong: number; stopped: boolean }
+// startedAt: ms timestamp of Başla; the clock keeps running across reloads.
+export type AlfabeState = { cells: AlfabeCell[]; wrong: number; stopped: boolean; startedAt?: number }
 
 // "letter": neither his first name nor his surname starts with the letter. "club": he never played for the club.
 export type AlfabeResult = "correct" | "letter" | "club" | "duplicate" | "filled" | "over"
@@ -37,17 +38,28 @@ export function alfabeFilled(state: AlfabeState): number {
   return state.cells.filter(Boolean).length
 }
 
-export function alfabeFinished(state: AlfabeState): boolean {
-  return state.stopped || state.wrong >= ALFABE_LIVES || alfabeFilled(state) === ALFABE_LETTERS
+export function alfabeStart(state: AlfabeState, now: number): AlfabeState {
+  return state.startedAt ? state : { ...state, startedAt: now }
+}
+
+export function alfabeSecondsLeft(state: AlfabeState, now: number): number {
+  if (!state.startedAt) return ALFABE_SECONDS
+  return Math.max(0, ALFABE_SECONDS - Math.floor((now - state.startedAt) / 1000))
+}
+
+export function alfabeFinished(state: AlfabeState, now: number): boolean {
+  if (state.stopped || alfabeFilled(state) === ALFABE_LETTERS) return true
+  return Boolean(state.startedAt) && alfabeSecondsLeft(state, now) === 0
 }
 
 export function alfabeGuess(
   puzzle: AlfabePuzzle,
   state: AlfabeState,
   index: number,
-  player: { id: number; name: string }
+  player: { id: number; name: string },
+  now: number
 ): { state: AlfabeState; result: AlfabeResult } {
-  if (alfabeFinished(state)) return { state, result: "over" }
+  if (!state.startedAt || alfabeFinished(state, now)) return { state, result: "over" }
   if (state.cells[index]) return { state, result: "filled" }
   if (state.cells.some((cell) => cell?.player === player.id)) return { state, result: "duplicate" }
 
@@ -61,8 +73,8 @@ export function alfabeGuess(
   return { state: { ...state, wrong: state.wrong + 1 }, result }
 }
 
-export function alfabeStop(state: AlfabeState): AlfabeState {
-  if (alfabeFinished(state) || alfabeFilled(state) + state.wrong === 0) return state
+export function alfabeStop(state: AlfabeState, now: number): AlfabeState {
+  if (!state.startedAt || alfabeFinished(state, now)) return state
   return { ...state, stopped: true }
 }
 

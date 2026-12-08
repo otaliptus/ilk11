@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest"
 import {
-  ALFABE_LIVES,
+  ALFABE_SECONDS,
   type AlfabeState,
   alfabeFilled,
   alfabeFinished,
   alfabeGuess,
   alfabeInitialState,
+  alfabeSecondsLeft,
   alfabeShareText,
+  alfabeStart,
   alfabeStop,
+  nameLetters,
   surnameLetter,
 } from "@/lib/games/alfabe"
 import { formatScore } from "@/lib/games/meta"
@@ -33,8 +36,14 @@ function puzzle(): AlfabePuzzle {
   }
 }
 
-function guess(entry: AlfabePuzzle, state: AlfabeState, index: number, id: number, name: string) {
-  return alfabeGuess(entry, state, index, { id, name })
+const T0 = 1_000_000
+
+function started(): AlfabeState {
+  return alfabeStart(alfabeInitialState(), T0)
+}
+
+function guess(entry: AlfabePuzzle, state: AlfabeState, index: number, id: number, name: string, now = T0 + 1000) {
+  return alfabeGuess(entry, state, index, { id, name }, now)
 }
 
 describe("alfabe", () => {
@@ -53,44 +62,56 @@ describe("alfabe", () => {
     expect(surnameLetter("Emre Çolak")).toBe("C")
   })
 
-  it("fills a letter, takes a life for a wrong letter or club, and ends at the third", () => {
+  it("counts first names too", () => {
+    expect(nameLetters("Arda Turan")).toEqual(["A", "T"])
+    expect(nameLetters("Alex")).toEqual(["A"])
+  })
+
+  it("fills letters while the clock runs and says why a guess is wrong", () => {
     const entry = puzzle()
-    let outcome = guess(entry, alfabeInitialState(), 0, 1, "Ali Arslan")
+    expect(guess(entry, alfabeInitialState(), 0, 1, "Ali Arslan").result).toBe("over")
+    let outcome = guess(entry, started(), 0, 1, "Ali Arslan")
     expect(outcome.result).toBe("correct")
     expect(alfabeFilled(outcome.state)).toBe(1)
     outcome = guess(entry, outcome.state, 1, 50, "Can Demir")
     expect(outcome.result).toBe("letter")
     outcome = guess(entry, outcome.state, 1, 51, "Can Bayram")
     expect(outcome.result).toBe("club")
-    expect(outcome.state.wrong).toBe(2)
-    expect(alfabeFinished(outcome.state)).toBe(false)
-    outcome = guess(entry, outcome.state, 2, 52, "Can Cem")
-    expect(outcome.state.wrong).toBe(ALFABE_LIVES)
-    expect(alfabeFinished(outcome.state)).toBe(true)
-    expect(guess(entry, outcome.state, 2, 3, "Cem Cin").result).toBe("over")
+    expect(alfabeFinished(outcome.state, T0 + 5000)).toBe(false)
     expect(alfabeShareText(outcome.state, 4, "https://x/alfabe")).toBe(
       ["Alfabe #4", "1/10", "🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜", "https://x/alfabe"].join("\n")
     )
     expect(formatScore("alfabe", 7)).toBe("7/10")
   })
 
-  it("ignores a filled letter and a player already used without taking a life", () => {
+  it("ends when the time runs out", () => {
     const entry = puzzle()
-    const state = guess(entry, alfabeInitialState(), 0, 1, "Ali Arslan").state
+    const state = started()
+    expect(alfabeSecondsLeft(alfabeInitialState(), T0)).toBe(ALFABE_SECONDS)
+    expect(alfabeSecondsLeft(state, T0 + 30_500)).toBe(ALFABE_SECONDS - 30)
+    expect(alfabeFinished(state, T0 + ALFABE_SECONDS * 1000 - 1)).toBe(false)
+    expect(alfabeFinished(state, T0 + ALFABE_SECONDS * 1000)).toBe(true)
+    expect(guess(entry, state, 0, 1, "Ali Arslan", T0 + ALFABE_SECONDS * 1000).result).toBe("over")
+    expect(alfabeStart(state, T0 + 5000)).toBe(state)
+  })
+
+  it("ignores a filled letter and a player already used", () => {
+    const entry = puzzle()
+    const state = guess(entry, started(), 0, 1, "Ali Arslan").state
     expect(guess(entry, state, 0, 1, "Ali Arslan")).toEqual({ state, result: "filled" })
     expect(guess(entry, state, 1, 1, "Ali Arslan")).toEqual({ state, result: "duplicate" })
   })
 
   it("ends when every letter is filled or the player stops", () => {
     const entry = puzzle()
-    expect(alfabeStop(alfabeInitialState())).toEqual(alfabeInitialState())
-    const one = guess(entry, alfabeInitialState(), 3, 4, "Deniz Demir").state
-    const stopped = alfabeStop(one)
-    expect(alfabeFinished(stopped)).toBe(true)
+    expect(alfabeStop(alfabeInitialState(), T0)).toEqual(alfabeInitialState())
+    const one = guess(entry, started(), 3, 4, "Deniz Demir").state
+    const stopped = alfabeStop(one, T0 + 2000)
+    expect(alfabeFinished(stopped, T0 + 2000)).toBe(true)
     expect(guess(entry, stopped, 0, 1, "Ali Arslan").result).toBe("over")
-    const full = LETTERS.reduce((state, letter, index) => guess(entry, state, index, index + 1, `X ${letter}`).state, alfabeInitialState())
+    const full = LETTERS.reduce((state, letter, index) => guess(entry, state, index, index + 1, `X ${letter}`).state, started())
     expect(alfabeFilled(full)).toBe(10)
-    expect(alfabeFinished(full)).toBe(true)
+    expect(alfabeFinished(full, T0 + 2000)).toBe(true)
     expect(alfabeShareText(full, 1, "u").split("\n")[2]).toBe("🟩".repeat(10))
   })
 })
