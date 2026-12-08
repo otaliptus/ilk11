@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "sirala"
 
 export type ClubRef = { id: number; name: string }
 
@@ -51,12 +51,18 @@ export type KopruPuzzle = {
   route: KopruPlayer[]
 }
 
+export type SiralaClub = { id: number; name: string; pos: number; pts: number }
+
+// Clubs in alphabetical order; pos and pts are from the season's final table.
+export type SiralaPuzzle = { season: number; clubs: SiralaClub[] }
+
 export type PuzzleByGame = {
   kesisim: KesisimPuzzle
   kariyer: KariyerPuzzle
   hangisi: HangisiPuzzle
   hoca: HocaPuzzle
   kopru: KopruPuzzle
+  sirala: SiralaPuzzle
 }
 
 export type DailyPuzzle<G extends NewGameKey> = {
