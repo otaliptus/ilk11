@@ -7,6 +7,7 @@ import {
   kopruFromBench,
   kopruMisses,
   kopruGuess,
+  kopruRoutes,
   kopruInitialState,
   kopruLink,
   kopruLinkLabel,
@@ -21,6 +22,26 @@ import type { KopruPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
 import { kopruCheck, kopruContext, kopruGraph, kopruRoutesFrom, kopruRoutesOk, kopruSquads } from "@/pipeline/games/kopru"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
+
+describe("kopru routes", () => {
+  it("lists every shortest route", () => {
+    const teams = kopruTeams({
+      clubs: { 1: "Kulüp A" },
+      squads: [
+        [1, 2010, 10, 11, 12],
+        [1, 2011, 11, 20, 13],
+        [1, 2012, 12, 20],
+        [1, 2013, 14, 20],
+      ],
+    })
+    expect(kopruRoutes(teams, 10, 20).sort()).toEqual([[11], [12]])
+    expect(kopruRoutes(teams, 10, 14).sort()).toEqual([
+      [11, 20],
+      [12, 20],
+    ])
+    expect(kopruRoutes(teams, 10, 99)).toEqual([])
+  })
+})
 
 describe("kopru", () => {
   const squads: KopruSquads = {

@@ -35,6 +35,33 @@ export function kopruLink(teams: KopruTeams, a: number, b: number): KopruLink | 
   return { club: eraClubName(club, season) ?? teams.squads.clubs[club] ?? String(club), season }
 }
 
+function mates(teams: KopruTeams, player: number): Set<number> {
+  const set = new Set<number>()
+  for (const index of teams.byPlayer.get(player) ?? []) {
+    for (const other of teams.squads.squads[index].slice(2)) if (other !== player) set.add(other)
+  }
+  return set
+}
+
+// Every shortest route from a to b with one or two players between, without a and b; [] if there is none.
+export function kopruRoutes(teams: KopruTeams, a: number, b: number): number[][] {
+  const fromA = mates(teams, a)
+  const fromB = mates(teams, b)
+  const one = [...fromA].filter((player) => fromB.has(player))
+  if (one.length > 0) return one.map((player) => [player])
+  const routes: number[][] = []
+  for (const x of fromA) {
+    const next = mates(teams, x)
+    for (const y of fromB) if (next.has(y)) routes.push([x, y])
+  }
+  return routes
+}
+
+// Players between a and b on the shortest route in the game's teammate data.
+export function kopruShortest(puzzle: KopruPuzzle, teams: KopruTeams): number {
+  return kopruRoutes(teams, puzzle.a.id, puzzle.b.id)[0]?.length ?? puzzle.route.length
+}
+
 export function kopruLinkLabel(link: KopruLink): string {
   return `${link.club} ${link.season}/${String(link.season + 1).slice(-2)}`
 }
@@ -178,5 +205,5 @@ export function kopruShareText(
   const squares = missFlags(puzzle, state, teams)
     .map((miss) => (miss ? "🟥" : "🟩"))
     .join("")
-  return [`Köprü #${number}`, `${result} · en kısa ${puzzle.route.length}`, squares, url].join("\n")
+  return [`Köprü #${number}`, `${result} · en kısa ${kopruShortest(puzzle, teams)}`, squares, url].join("\n")
 }

@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
-import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
 import {
   KOPRU_GUESSES,
   type KopruSquads,
@@ -24,13 +24,15 @@ import {
   kopruMisses,
   kopruPuzzleId,
   kopruScore,
+  kopruRoutes,
   kopruShareText,
+  kopruShortest,
   kopruSolved,
   kopruTeams,
   kopruToBench,
 } from "@/lib/games/kopru"
 import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
-import type { KopruPlayer, KopruPuzzle } from "@/lib/games/types"
+import type { KopruPuzzle } from "@/lib/games/types"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
@@ -69,32 +71,34 @@ function useTeams() {
 }
 
 // Players top to bottom with the club-season that links each to the one above; open leaves a gap before the last.
-function Route({ players, teams, open }: { players: KopruPlayer[]; teams: KopruTeams; open: boolean }) {
+// Every shortest route, the puzzle's own first.
+function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+  const { players } = usePlayerIndex("players")
+  const names = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
+  const routes = useMemo(() => {
+    const own = puzzle.route.map((player) => player.id).join("-")
+    const name = (route: number[]) => route.map((id) => names.get(id) ?? "").join(" ")
+    return kopruRoutes(teams, puzzle.a.id, puzzle.b.id).sort(
+      (x, y) => Number(y.join("-") === own) - Number(x.join("-") === own) || name(x).localeCompare(name(y), "tr")
+    )
+  }, [puzzle, teams, names])
+  if (!routes.length) return null
   return (
-    <ol className="flex flex-col">
-      {players.map((player, index) => {
-        const end = index === 0 || index === players.length - 1
-        const gap = open && index === players.length - 1
-        const link = index > 0 && !gap ? kopruLink(teams, players[index - 1].id, player.id) : null
-        return (
-          <li key={`${index}-${player.id}`}>
-            {index > 0 && (
-              <div
-                className={`ml-[5px] border-l-2 pl-4 text-xs ${
-                  gap ? "border-dashed border-slate-600 py-3 text-slate-500" : "border-indigo-400/50 py-1.5 text-slate-400"
-                }`}
-              >
-                {gap ? "?" : link && kopruLinkLabel(link)}
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              <span className={`h-3 w-3 flex-shrink-0 rounded-full ${end ? "bg-indigo-400" : "bg-slate-300"}`} />
-              <span className={end ? "font-bold text-white" : "text-slate-100"}>{player.name}</span>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
+    <div className="glass rounded-2xl px-4 py-3">
+      <div className="mb-1 text-xs text-slate-400">En kısa yollar ({routes.length})</div>
+      <ul className="max-h-80 overflow-y-auto divide-y divide-white/5">
+        {routes.map((route) => {
+          const chain = [puzzle.a.id, ...route, puzzle.b.id]
+          const links = chain.slice(1).map((id, index) => kopruLink(teams, chain[index], id))
+          return (
+            <li key={route.join("-")} className="py-2">
+              <div className="text-sm font-bold text-white">{route.map((id) => names.get(id) ?? "…").join(" → ")}</div>
+              <div className="text-[11px] text-slate-400">{links.map((link) => (link ? kopruLinkLabel(link) : "")).join(" · ")}</div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
@@ -236,7 +240,7 @@ export function KopruGame() {
 
           <div className="flex justify-between text-sm text-slate-300">
             <span>
-              En kısa: <span className="font-bold text-white">{puzzle.route.length} ara oyuncu</span>
+              En kısa: <span className="font-bold text-white">{kopruShortest(puzzle, teams)} ara oyuncu</span>
             </span>
             {!finished && (
               <span>
@@ -275,10 +279,7 @@ export function KopruGame() {
 
           {finished && (
             <>
-              <div className="glass rounded-2xl px-4 py-3">
-                <div className="mb-2 text-xs text-slate-400">En kısa yol</div>
-                <Route players={[puzzle.a, ...puzzle.route, puzzle.b]} teams={teams} open={false} />
-              </div>
+              <AllRoutes puzzle={puzzle} teams={teams} />
               <ResultPanel
                 game="kopru"
                 dateKey={daily.dateKey}
