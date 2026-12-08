@@ -6,7 +6,8 @@ type GameMeta = {
   subtitle: string
   maxScore: number
   // "tries": the stored score is maxScore + 1 - tries used, shown as tries used out of maxScore.
-  scoreAs?: "tries"
+  // "count": shown as a plain count, for games whose daily maximum varies.
+  scoreAs?: "tries" | "count"
   // Home page tile colours.
   tile: string
 }
@@ -110,6 +111,7 @@ export const SHARE_ORIGIN = "https://play.otaliptus.com"
 export function formatScore(game: NewGameKey, score: number): string {
   const { maxScore, scoreAs } = NEW_GAMES[game]
   if (scoreAs === "tries") return score === 0 ? `X/${maxScore}` : `${maxScore + 1 - score}/${maxScore}`
+  if (scoreAs === "count") return `${score} doğru`
   return `${score}/${maxScore}`
 }
 
