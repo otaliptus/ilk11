@@ -20,10 +20,15 @@ export function surnameLetter(name: string): string {
   return initial(words(name).at(-1) ?? "")
 }
 
-// Letters a player counts for: his first name's and his surname's. Arda Turan → A, T.
+const PARTICLES = new Set(["al", "ben", "bin", "da", "das", "de", "del", "della", "den", "der", "di", "do", "dos", "du", "el", "la", "le", "ter", "van", "von"])
+
+// Letters a player counts for: his first name, surname and middle names, but not a van, de, da... in the middle.
+// Arda Turan → A, T. İrfan Can Kahveci → I, C, K. Robin van Persie → R, P. Ben Rienstra → B, R.
 export function nameLetters(name: string): string[] {
-  const list = words(name)
-  return [...new Set([initial(list[0] ?? ""), initial(list.at(-1) ?? "")].filter(Boolean))]
+  const list = words(name).filter(
+    (word, index, all) => index === 0 || index === all.length - 1 || !PARTICLES.has(word.toLowerCase())
+  )
+  return [...new Set(list.map(initial).filter(Boolean))]
 }
 
 export function alfabeInitialState(): AlfabeState {

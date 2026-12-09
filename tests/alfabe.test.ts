@@ -67,6 +67,14 @@ describe("alfabe", () => {
     expect(nameLetters("Alex")).toEqual(["A"])
   })
 
+  it("counts middle names but not particles", () => {
+    expect(nameLetters("İrfan Can Kahveci")).toEqual(["I", "C", "K"])
+    expect(nameLetters("Robin van Persie")).toEqual(["R", "P"])
+    expect(nameLetters("Alex de Souza")).toEqual(["A", "S"])
+    expect(nameLetters("Silviu Lung Jr.")).toEqual(["S", "L"])
+    expect(nameLetters("Ben Rienstra")).toEqual(["B", "R"])
+  })
+
   it("fills letters while the clock runs and says why a guess is wrong", () => {
     const entry = puzzle()
     expect(guess(entry, alfabeInitialState(), 0, 1, "Ali Arslan").result).toBe("over")
