@@ -75,7 +75,7 @@ export type PlayerOption = { id: number; name: string; hint: string; duplicate: 
 
 type IndexedPlayer = PlayerOption & { key: string; words: string[] }
 
-export type SearchSource = "players" | "coaches" | "teams"
+export type SearchSource = "players" | "coaches" | "teams" | "avrupa-players" | "avrupa-teams"
 
 const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
 
@@ -89,14 +89,14 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
       })
       .then((rows) => {
         const counts = new Map<string, number>()
-        for (const [, name] of rows) counts.set(name, (counts.get(name) ?? 0) + 1)
-        return rows.map(([id, name, hint]) => ({
+        for (const [, name, , alias] of rows) if (!alias) counts.set(name, (counts.get(name) ?? 0) + 1)
+        return rows.map(([id, name, hint, alias]) => ({
           id,
           name,
           hint,
           duplicate: (counts.get(name) ?? 0) > 1,
-          key: searchKey(name),
-          words: foldName(name).split(" "),
+          key: searchKey(alias ?? name),
+          words: foldName(alias ?? name).split(" "),
         }))
       })
       .catch((err) => {
@@ -108,11 +108,13 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
   return promise
 }
 
-export function usePlayerIndex(source: SearchSource = "players") {
+// null waits: nothing is loaded until the source is known.
+export function usePlayerIndex(source: SearchSource | null = "players") {
   const [players, setPlayers] = useState<IndexedPlayer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (!source) return
     let cancelled = false
     loadIndex(source)
       .then((rows) => {

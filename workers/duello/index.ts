@@ -4,9 +4,11 @@
 
 import {
   DUELLO_CODE,
+  DUELLO_DATA,
   type DuelloClientMessage,
   type DuelloData,
   type DuelloListing,
+  type DuelloMode,
   type DuelloRoom as Room,
   type DuelloServerMessage,
   duelloGuess,
@@ -17,6 +19,7 @@ import {
   duelloReady,
   duelloResign,
   duelloRoom,
+  duelloSetMode,
   duelloShared,
   duelloSit,
   duelloStand,
@@ -28,23 +31,25 @@ const IDLE_MS = 12 * 60 * 60 * 1000
 const MAX_MESSAGE = 512
 const TOKEN = /^[a-f0-9-]{36}$/
 
-let dataCache: { origin: string; data: Promise<DuelloData> } | null = null
+const dataCache = new Map<DuelloMode, { origin: string; data: Promise<DuelloData> }>()
 
-function loadData(origin: string): Promise<DuelloData> {
-  if (!dataCache || dataCache.origin !== origin) {
-    const data = fetch(`${origin}/data/games/duello.json?t=${Date.now()}`).then((res) => {
-      if (!res.ok) throw new Error(`duello.json ${res.status}`)
-      return res.json() as Promise<DuelloData>
-    })
-    data.catch(() => {
-      dataCache = null
-    })
-    dataCache = { origin, data }
-  }
-  return dataCache.data
+function loadData(origin: string, mode: DuelloMode): Promise<DuelloData> {
+  const cached = dataCache.get(mode)
+  if (cached && cached.origin === origin) return cached.data
+  const file = DUELLO_DATA[mode]
+  const data = fetch(`${origin}/data/games/${file}?t=${Date.now()}`).then((res) => {
+    if (!res.ok) throw new Error(`${file} ${res.status}`)
+    return res.json() as Promise<DuelloData>
+  })
+  data.catch(() => {
+    if (dataCache.get(mode)?.data === data) dataCache.delete(mode)
+  })
+  dataCache.set(mode, { origin, data })
+  return data
 }
 
-type Attachment = { token: string | null }
+// modes: the page sends its mode, so it can play Avrupa rooms. Pages from before modes cannot sit in one.
+type Attachment = { token: string | null; modes?: boolean }
 type Env = { LOBBY: DurableObjectNamespace }
 
 export class DuelloRoom {
@@ -74,10 +79,11 @@ export class DuelloRoom {
       this.code = code
       await this.ctx.storage.put({ origin: this.origin, code })
     }
+    if (duelloSetMode(this.room, url.searchParams.get("mod"))) await this.ctx.storage.put("room", this.room)
     const pair = new WebSocketPair()
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
-    server.serializeAttachment({ token: null } satisfies Attachment)
+    server.serializeAttachment({ token: null, modes: url.searchParams.has("mod") } satisfies Attachment)
     await this.schedule()
     this.broadcast()
     return new Response(null, { status: 101, webSocket: client })
@@ -94,7 +100,7 @@ export class DuelloRoom {
     const attachment = ws.deserializeAttachment() as Attachment
     if (message.t === "hello") {
       if (typeof message.token !== "string" || !TOKEN.test(message.token)) return
-      ws.serializeAttachment({ token: message.token } satisfies Attachment)
+      ws.serializeAttachment({ ...attachment, token: message.token } satisfies Attachment)
       this.broadcast()
       return
     }
@@ -106,6 +112,7 @@ export class DuelloRoom {
     try {
       switch (message.t) {
         case "sit":
+          if (this.room.mode === "avrupa" && !attachment?.modes) break
           changed = duelloSit(this.room, token, message.name, this.online())
           break
         case "stand":
@@ -122,7 +129,7 @@ export class DuelloRoom {
           break
         case "pick": {
           if (!Number.isInteger(message.team)) break
-          const data = await loadData(this.origin)
+          const data = await loadData(this.origin, this.room.mode ?? "superlig")
           if (!data.clubs[message.team]) break
           changed = duelloPick(this.room, token, message.team, Date.now(), (a, b) => duelloShared(data, a, b))
           break
@@ -253,7 +260,8 @@ export class DuelloLobby {
     const url = new URL(request.url)
     const now = Date.now()
     if (request.method === "GET" && url.pathname === "/list") {
-      return Response.json(duelloList([...this.rooms.values()], now), { headers: { "Cache-Control": "no-store" } })
+      const list = duelloList([...this.rooms.values()], now, url.searchParams.has("avrupa"))
+      return Response.json(list, { headers: { "Cache-Control": "no-store" } })
     }
     if (request.method !== "POST" || url.pathname !== "/update") return new Response("Not found", { status: 404 })
     const { code, listing } = (await request.json()) as { code: string; listing: Omit<DuelloListing, "at"> | null }

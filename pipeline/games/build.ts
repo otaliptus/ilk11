@@ -7,7 +7,7 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
-import type { DuelloData } from "@/lib/games/duello"
+import { DUELLO_DATA, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
@@ -25,6 +25,7 @@ import type {
   PlayerIndexRow,
 } from "@/lib/games/types"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
+import { avrupaDuello, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
@@ -149,6 +150,18 @@ const duello: DuelloData = { clubs: {} }
 for (const [club, players] of duelloApps) duello.clubs[club] = [...players]
 for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
+
+// Düello Avrupa: 100 European clubs. Turkish clubs and players keep their Süper Lig names.
+const europe = loadEurope()
+const superligClubs = new Map([...data.clubs].map(([id, club]) => [id, club.name]))
+const superligPlayers = new Map([...data.players].map(([id, player]) => [id, player.name]))
+const avrupa = avrupaDuello(europe)
+for (const id of Object.keys(europe.clubs)) if (!avrupa.clubs[id]) errors.push(`duello avrupa: club ${id} has no players`)
+const avrupaIndex = avrupaPlayers(europe, superligPlayers)
+writeJson(path.join(PUBLIC, "games", DUELLO_DATA.avrupa), avrupa)
+writeJson(path.join(PUBLIC, "games", "avrupa-players.json"), avrupaIndex)
+writeJson(path.join(PUBLIC, "games", "avrupa-teams.json"), avrupaTeams(europe, superligClubs))
+console.log(`[games] duello avrupa: ${Object.keys(avrupa.clubs).length} clubs, ${avrupaIndex.length} players`)
 
 const squads = kopruSquads(data)
 const teammates = kopruGraph(squads)

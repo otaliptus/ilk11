@@ -8,6 +8,14 @@ export const DUELLO_NAME_MAX = 16
 export const DUELLO_CODE = /^[A-HJ-NP-Z2-9]{6}$/
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
+// Süper Lig clubs, or Avrupa: 100 European clubs. Same rules, different data.
+export type DuelloMode = "superlig" | "avrupa"
+export const DUELLO_DATA: Record<DuelloMode, string> = { superlig: "duello.json", avrupa: "duello-avrupa.json" }
+
+export function duelloMode(raw: unknown): DuelloMode {
+  return raw === "avrupa" ? "avrupa" : "superlig"
+}
+
 export type SeatIndex = 0 | 1
 export type DuelloSeat = { token: string; name: string; ready: boolean }
 export type DuelloGuess = { player: number; ok: boolean }
@@ -24,6 +32,8 @@ export type DuelloRound = {
 export type DuelloPhase = "lobby" | "pick" | "guess" | "done"
 export type DuelloNotice = "same" | "none" | null
 export type DuelloRoom = {
+  // Set by the first visitor; rooms from before modes have none and are Süper Lig.
+  mode?: DuelloMode
   phase: DuelloPhase
   seats: [DuelloSeat | null, DuelloSeat | null]
   score: [number, number]
@@ -42,6 +52,7 @@ export type DuelloResult = { winner: SeatIndex; resigned: boolean }
 
 export type DuelloSeatView = { name: string; ready: boolean; online: boolean }
 export type DuelloView = {
+  mode: DuelloMode
   phase: DuelloPhase
   you: SeatIndex | null
   seats: [DuelloSeatView | null, DuelloSeatView | null]
@@ -64,6 +75,13 @@ export type DuelloView = {
 
 export function duelloRoom(): DuelloRoom {
   return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null, used: [[], []] }
+}
+
+// A new room takes the mode of the first visitor's link. It never changes after that.
+export function duelloSetMode(room: DuelloRoom, raw: unknown): boolean {
+  if (room.mode || room.phase !== "lobby" || room.seats[0] || room.seats[1]) return false
+  room.mode = duelloMode(raw)
+  return true
 }
 
 export function duelloCode(random: () => number = Math.random): string {
@@ -242,6 +260,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
   const round = room.round
   const picking = room.phase === "pick"
   return {
+    mode: room.mode ?? "superlig",
     phase: room.phase,
     you,
     seats: room.seats.map((seat) => (seat ? { name: seat.name, ready: seat.ready, online: online.has(seat.token) } : null)) as DuelloView["seats"],
@@ -278,7 +297,7 @@ export type DuelloClientMessage =
 
 export type DuelloServerMessage = { t: "state"; view: DuelloView } | { t: "error"; text: string }
 
-// Compact data file: club id → [player id, apps] for 2000/01 onwards.
+// Compact data file: club id → [player id, apps] for players from 2000/01 onwards.
 export type DuelloData = { clubs: Record<string, [number, number][]> }
 
 export function duelloShared(data: DuelloData, a: number, b: number): number[] {
@@ -295,6 +314,8 @@ export const DUELLO_LIST_MAX = 20
 export const DUELLO_LIST_TTL_MS = 60 * 60 * 1000
 export type DuelloListing = {
   code: string
+  // Missing on listings from before modes.
+  mode?: DuelloMode
   live: boolean
   names: [string | null, string | null]
   score: [number, number]
@@ -312,17 +333,21 @@ export function duelloListing(
   watchers: number
 ): Omit<DuelloListing, "at"> | null {
   if (sockets === 0) return null
+  const mode = room.mode
   if (room.phase === "pick" || room.phase === "guess") {
-    return { code, live: true, names: room.seats.map((seat) => seat?.name ?? null) as DuelloListing["names"], score: room.score, watchers }
+    return { code, mode, live: true, names: room.seats.map((seat) => seat?.name ?? null) as DuelloListing["names"], score: room.score, watchers }
   }
   if (room.phase !== "lobby") return null
   const names = room.seats.map((seat) => (seat && online.has(seat.token) ? seat.name : null)) as DuelloListing["names"]
   if (names.filter(Boolean).length !== 1) return null
-  return { code, live: false, names, score: [0, 0], watchers }
+  return { code, mode, live: false, names, score: [0, 0], watchers }
 }
 
-export function duelloList(rooms: DuelloListing[], now: number): DuelloList {
-  const fresh = rooms.filter((room) => now - room.at < DUELLO_LIST_TTL_MS).sort((a, b) => b.at - a.at)
+// Pages from before modes ask without `avrupa` and get only Süper Lig rooms.
+export function duelloList(rooms: DuelloListing[], now: number, avrupa = true): DuelloList {
+  const fresh = rooms
+    .filter((room) => now - room.at < DUELLO_LIST_TTL_MS && (avrupa || (room.mode ?? "superlig") === "superlig"))
+    .sort((a, b) => b.at - a.at)
   return {
     open: fresh.filter((room) => !room.live).slice(0, DUELLO_LIST_MAX),
     live: fresh.filter((room) => room.live).slice(0, DUELLO_LIST_MAX),

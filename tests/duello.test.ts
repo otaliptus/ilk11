@@ -10,11 +10,13 @@ import {
   duelloGuess,
   duelloList,
   duelloListing,
+  duelloMode,
   duelloPick,
   duelloQuit,
   duelloReady,
   duelloResign,
   duelloRoom,
+  duelloSetMode,
   duelloShared,
   duelloSit,
   duelloStand,
@@ -259,5 +261,61 @@ describe("düello room list", () => {
     )
     expect(list.open.map((room) => room.code)).toEqual(["BBBBBB", "AAAAAA"])
     expect(list.live.map((room) => room.code)).toEqual(["CCCCCC"])
+  })
+})
+
+describe("düello modes", () => {
+  it("reads the mode from a link, Süper Lig by default", () => {
+    expect(duelloMode("avrupa")).toBe("avrupa")
+    expect(duelloMode("superlig")).toBe("superlig")
+    expect(duelloMode(null)).toBe("superlig")
+    expect(duelloMode("AVRUPA")).toBe("superlig")
+  })
+
+  it("sets the mode once, from the first visitor of a new room", () => {
+    const room = duelloRoom()
+    expect(duelloView(room, null, online, 0, 0).mode).toBe("superlig")
+    expect(duelloSetMode(room, "avrupa")).toBe(true)
+    expect(duelloSetMode(room, null)).toBe(false)
+    expect(duelloSetMode(room, "superlig")).toBe(false)
+    expect(duelloView(room, null, online, 0, 0).mode).toBe("avrupa")
+  })
+
+  it("leaves rooms from before modes as Süper Lig once someone sits", () => {
+    const room = duelloRoom()
+    duelloSit(room, A, "Ali", online)
+    expect(duelloSetMode(room, "avrupa")).toBe(false)
+    expect(room.mode).toBeUndefined()
+    expect(duelloView(room, A, online, 0, 0).mode).toBe("superlig")
+  })
+
+  it("keeps the mode through a match, a rematch and a player leaving", () => {
+    const room = duelloRoom()
+    duelloSetMode(room, "avrupa")
+    duelloSit(room, A, "Ali", online)
+    duelloSit(room, B, "Berk", online)
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    duelloResign(room, A)
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    duelloQuit(room, B)
+    expect(room.mode).toBe("avrupa")
+    expect(duelloView(room, A, online, 0, 0).mode).toBe("avrupa")
+  })
+
+  it("lists the mode and hides Avrupa rooms from pages that do not ask for them", () => {
+    const room = duelloRoom()
+    duelloSetMode(room, "avrupa")
+    duelloSit(room, A, "Ali", online)
+    expect(duelloListing(room, "ABCDEF", online, 1, 0)?.mode).toBe("avrupa")
+    const base = { names: ["Ali", null] as [string | null, string | null], score: [0, 0] as [number, number], watchers: 0, live: false }
+    const rooms = [
+      { ...base, code: "AAAAAA", at: 1000 },
+      { ...base, code: "BBBBBB", mode: "superlig" as const, at: 2000 },
+      { ...base, code: "CCCCCC", mode: "avrupa" as const, at: 3000 },
+    ]
+    expect(duelloList(rooms, 5000).open.map((listing) => listing.code)).toEqual(["CCCCCC", "BBBBBB", "AAAAAA"])
+    expect(duelloList(rooms, 5000, false).open.map((listing) => listing.code)).toEqual(["BBBBBB", "AAAAAA"])
   })
 })

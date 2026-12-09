@@ -17,11 +17,13 @@ import {
   type DuelloClientMessage,
   type DuelloList,
   type DuelloListing,
+  type DuelloMode,
   type DuelloRound,
   type DuelloServerMessage,
   type DuelloView,
   type SeatIndex,
   duelloCode,
+  duelloMode,
   duelloName,
 } from "@/lib/games/duello"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
@@ -34,8 +36,19 @@ const RULES = [
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
   "Maç sırasında pes eden kaybeder.",
-  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 ]
+const POOL_RULE: Record<DuelloMode, string> = {
+  superlig: "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+  avrupa:
+    "2000/01 sonrası bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+}
+const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa" }
+const SOURCES = {
+  superlig: { players: "players", teams: "teams" },
+  avrupa: { players: "avrupa-players", teams: "avrupa-teams" },
+} as const
+// Süper Lig links stay as they were; Avrupa adds the mode.
+const roomUrl = (code: string, mode: DuelloMode) => `/duello?oda=${code}${mode === "avrupa" ? "&mod=avrupa" : ""}`
 
 const TOKEN_KEY = "duello_token"
 const sitKey = (code: string) => `duello_sit:${code}`
@@ -52,7 +65,8 @@ function deviceToken(): string {
   return token
 }
 
-function useRoom(code: string | null) {
+// `mode` only sets up a new room; the room's own mode comes back in the view.
+function useRoom(code: string | null, mode: DuelloMode) {
   const [view, setView] = useState<DuelloView | null>(null)
   const [connected, setConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -67,7 +81,9 @@ function useRoom(code: string | null) {
     const token = deviceToken()
 
     const connect = () => {
-      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}`)
+      const ws = new WebSocket(
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}&mod=${mode}`
+      )
       socket.current = ws
       ws.onopen = () => {
         retry = 0
@@ -107,7 +123,7 @@ function useRoom(code: string | null) {
       clearTimeout(timer)
       socket.current?.close()
     }
-  }, [code])
+  }, [code, mode])
 
   const send = useCallback((message: DuelloClientMessage) => {
     const ws = socket.current
@@ -128,9 +144,9 @@ function useSecondsLeft(deadline: number | null | undefined, offset: { current: 
   return Math.max(0, (deadline - (now + offset.current)) / 1000)
 }
 
-function useNames() {
-  const { players } = usePlayerIndex("players")
-  const { players: teams } = usePlayerIndex("teams")
+function useNames(mode: DuelloMode | null) {
+  const { players } = usePlayerIndex(mode && SOURCES[mode].players)
+  const { players: teams } = usePlayerIndex(mode && SOURCES[mode].teams)
   const playerNames = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   // Teams list old names too; the row without a hint is the current name.
   const teamNames = useMemo(() => {
@@ -148,6 +164,8 @@ export function DuelloGame() {
   const params = useSearchParams()
   const raw = params.get("oda")?.toUpperCase() ?? null
   const code = raw && DUELLO_CODE.test(raw) ? raw : null
+  const linkMode = duelloMode(params.get("mod"))
+  const [mode, setMode] = useState<DuelloMode>(linkMode)
   const [showRules, setShowRules] = useState(false)
 
   return (
@@ -183,7 +201,11 @@ export function DuelloGame() {
       </header>
 
       <div className="flex-1 w-full max-w-md mx-auto px-3 py-4 flex flex-col gap-4">
-        {code ? <Room code={code} /> : <Start invalid={raw !== null} />}
+        {code ? (
+          <Room code={code} linkMode={linkMode} onMode={setMode} />
+        ) : (
+          <Start invalid={raw !== null} mode={mode} onMode={setMode} />
+        )}
       </div>
 
       <Dialog open={showRules} onOpenChange={setShowRules}>
@@ -192,7 +214,7 @@ export function DuelloGame() {
             <DialogTitle className="text-white text-lg">Düello</DialogTitle>
           </DialogHeader>
           <ul className="flex flex-col gap-2 text-sm text-slate-200 list-disc pl-5">
-            {RULES.map((rule) => (
+            {[...RULES, POOL_RULE[mode]].map((rule) => (
               <li key={rule}>{rule}</li>
             ))}
           </ul>
@@ -207,7 +229,7 @@ const input =
 const primary = "w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold disabled:opacity-50"
 const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
 
-function Start({ invalid }: { invalid: boolean }) {
+function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
   const [name, setName] = useState("")
   const [join, setJoin] = useState("")
@@ -220,25 +242,40 @@ function Start({ invalid }: { invalid: boolean }) {
     setStoredNickname(clean)
     const code = duelloCode()
     sessionStorage.setItem(sitKey(code), clean)
-    router.push(`/duello?oda=${code}`)
+    router.push(roomUrl(code, mode))
   }
 
   const joinCode = join.trim().toUpperCase()
 
   // Joining a waiting room with a name typed in takes the free seat straight away.
-  const enter = (code: string, sit: boolean) => {
+  const enter = (room: DuelloListing, sit: boolean) => {
     const clean = duelloName(name)
     if (sit && clean) {
       setStoredNickname(clean)
-      sessionStorage.setItem(sitKey(code), clean)
+      sessionStorage.setItem(sitKey(room.code), clean)
     }
-    router.push(`/duello?oda=${code}`)
+    router.push(roomUrl(room.code, room.mode ?? "superlig"))
   }
 
   return (
     <>
       <div className="glass rounded-2xl p-4 flex flex-col gap-3">
         {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-white/10 p-1">
+          {(["superlig", "avrupa"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onMode(option)}
+              aria-pressed={mode === option}
+              className={`h-9 rounded-lg text-sm font-bold transition-colors ${
+                mode === option ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              {MODE_NAME[option]}
+            </button>
+          ))}
+        </div>
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -279,7 +316,7 @@ function useRoomList() {
   useEffect(() => {
     let cancelled = false
     const load = () =>
-      fetch(`/api/duello?liste=1&t=${Date.now()}`)
+      fetch(`/api/duello?liste=1&avrupa=1&t=${Date.now()}`)
         .then((res) => (res.ok ? (res.json() as Promise<DuelloList>) : null))
         .then((next) => {
           if (!cancelled && next) setList(next)
@@ -295,11 +332,12 @@ function useRoomList() {
   return list
 }
 
-function RoomList({ onEnter }: { onEnter: (code: string, sit: boolean) => void }) {
+function RoomList({ onEnter }: { onEnter: (room: DuelloListing, sit: boolean) => void }) {
   const list = useRoomList()
   if (!list) return null
   const row = (room: DuelloListing, action: string, sit: boolean) => (
     <li key={room.code} className="flex items-center gap-2 px-3 py-2 border-t border-white/5 first:border-t-0">
+      <ModeTag mode={room.mode ?? "superlig"} />
       <span className="flex-1 min-w-0 text-sm truncate">
         {room.live ? (
           <>
@@ -314,7 +352,7 @@ function RoomList({ onEnter }: { onEnter: (code: string, sit: boolean) => void }
         )}
         {room.watchers > 0 && <span className="text-xs text-slate-400"> · {room.watchers} izleyici</span>}
       </span>
-      <Button onClick={() => onEnter(room.code, sit)} className={`${secondary} h-8 px-3 text-xs`}>
+      <Button onClick={() => onEnter(room, sit)} className={`${secondary} h-8 px-3 text-xs`}>
         {action}
       </Button>
     </li>
@@ -339,11 +377,25 @@ function RoomList({ onEnter }: { onEnter: (code: string, sit: boolean) => void }
   )
 }
 
-function Room({ code }: { code: string }) {
+function ModeTag({ mode }: { mode: DuelloMode }) {
+  return (
+    <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 font-sans text-[11px] font-bold text-slate-200">
+      {MODE_NAME[mode]}
+    </span>
+  )
+}
+
+function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
-  const { view, connected, error, send, offset } = useRoom(code)
-  const names = useNames()
+  const { view, connected, error, send, offset } = useRoom(code, linkMode)
+  // A Worker from before modes sends none: Süper Lig.
+  const mode = view ? duelloMode(view.mode) : null
+  const names = useNames(mode)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (mode) onMode(mode)
+  }, [mode, onMode])
 
   const leave = () => {
     if (view?.you !== null && view?.you !== undefined) send({ t: view.phase === "lobby" ? "stand" : "quit" })
@@ -351,7 +403,7 @@ function Room({ code }: { code: string }) {
   }
 
   const copy = async () => {
-    if (await copyText(`${location.origin}/duello?oda=${code}`)) {
+    if (await copyText(`${location.origin}${roomUrl(code, mode ?? linkMode)}`)) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -360,8 +412,11 @@ function Room({ code }: { code: string }) {
   return (
     <>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-mono text-slate-300">
-          Oda <span className="font-bold tracking-widest text-white">{code}</span>
+        <span className="flex items-center gap-2 font-mono text-slate-300">
+          <span>
+            Oda <span className="font-bold tracking-widest text-white">{code}</span>
+          </span>
+          {mode && <ModeTag mode={mode} />}
         </span>
         <span className="flex items-center gap-2">
           {view && <span className="text-xs text-slate-400">İzleyici: {view.watchers}</span>}
@@ -531,7 +586,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
       ) : mine === null ? (
         <PlayerSearch
-          source="teams"
+          source={SOURCES[duelloMode(view.mode)].teams}
           hints="years"
           placeholder="Takımını seç"
           exclude={view.used[view.you]}
@@ -551,6 +606,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   const round = view.round!
   const left = useSecondsLeft(round.deadline, offset) ?? 0
   const mine = view.you === null ? null : round.guesses[view.you]
+  const mode = duelloMode(view.mode)
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
@@ -568,7 +624,8 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
           </p>
         ) : (
           <PlayerSearch
-            hints="years"
+            source={SOURCES[mode].players}
+            hints={mode === "avrupa" ? "full" : "years"}
             autoFocus
             disabled={left <= 0}
             placeholder="İki takımda da oynayan oyuncu"
