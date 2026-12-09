@@ -21,13 +21,13 @@ export function wordCells(puzzle: Pick<BulmacaPuzzle, "cols">, word: BulmacaWord
   )
 }
 
-// Cell index -> the true letter and the across / down word through it.
+// Cell index -> the letter (A–Z) and the across / down word through it.
 export type BulmacaCell = { letter: string; across?: number; down?: number }
 
 export function bulmacaCells(puzzle: BulmacaPuzzle): Map<number, BulmacaCell> {
   const cells = new Map<number, BulmacaCell>()
   puzzle.words.forEach((word, index) => {
-    const letters = [...word.answer]
+    const letters = [...foldAnswer(word.answer)]
     wordCells(puzzle, word).forEach((cell, at) => {
       const entry = cells.get(cell) ?? { letter: letters[at] }
       entry[word.dir] = index
@@ -44,7 +44,7 @@ export function bulmacaNumbers(puzzle: BulmacaPuzzle): number[] {
 }
 
 // letters: cell index -> typed letter. solved: word indices in the order they were solved.
-// revealed: Pes et was pressed; words solved after that do not count.
+// revealed: Bitir was pressed; words solved after that do not count.
 export type BulmacaState = { letters: Record<string, string>; solved: number[]; revealed: boolean }
 
 export function bulmacaInitialState(): BulmacaState {
@@ -79,12 +79,11 @@ function withSolved(puzzle: BulmacaPuzzle, state: BulmacaState, letters: Record<
   return { ...state, letters, solved }
 }
 
-// Types a letter into a cell. Anything that does not fold to one A–Z letter is ignored.
+// Types a letter into a cell as A–Z (Ş → S). Anything that does not fold to one A–Z letter is ignored.
 export function bulmacaType(puzzle: BulmacaPuzzle, state: BulmacaState, cell: number, letter: string): BulmacaState {
   if (bulmacaFinished(puzzle, state) || bulmacaLocked(puzzle, state).has(cell)) return state
   if (!bulmacaCells(puzzle).has(cell) || !foldLetter(letter)) return state
-  const typed = letter.toLocaleUpperCase("tr")
-  return withSolved(puzzle, state, { ...state.letters, [cell]: typed.length === 1 ? typed : foldLetter(letter) })
+  return withSolved(puzzle, state, { ...state.letters, [cell]: foldLetter(letter) })
 }
 
 export function bulmacaErase(puzzle: BulmacaPuzzle, state: BulmacaState, cell: number): BulmacaState {
@@ -98,10 +97,17 @@ export function bulmacaReveal(puzzle: BulmacaPuzzle, state: BulmacaState): Bulma
   return bulmacaFinished(puzzle, state) ? state : { ...state, revealed: true }
 }
 
-// What a cell shows: the true letter once a word through it is solved or the grid is revealed, else what was typed.
+// What a cell shows, A–Z only: the answer's letter once a word through it is solved or the grid is revealed, else
+// what was typed.
 export function bulmacaShown(cells: Map<number, BulmacaCell>, state: BulmacaState, cell: number, locked: Set<number>): string {
   if (state.revealed || locked.has(cell)) return cells.get(cell)?.letter ?? ""
-  return state.letters[cell] ?? ""
+  return foldLetter(state.letters[cell] ?? "")
+}
+
+// After Bitir: the letter typed in a cell of an unsolved word matches the answer.
+export function bulmacaLetterRight(cells: Map<number, BulmacaCell>, state: BulmacaState, cell: number): boolean {
+  const typed = foldLetter(state.letters[cell] ?? "")
+  return typed !== "" && typed === cells.get(cell)?.letter
 }
 
 export type BulmacaDir = BulmacaWord["dir"]

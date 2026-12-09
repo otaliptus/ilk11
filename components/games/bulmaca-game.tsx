@@ -14,6 +14,7 @@ import {
   bulmacaErase,
   bulmacaFinished,
   bulmacaInitialState,
+  bulmacaLetterRight,
   bulmacaLocked,
   bulmacaNextWord,
   bulmacaNumbers,
@@ -34,14 +35,14 @@ import type { BulmacaPuzzle } from "@/lib/games/types"
 const RULES = [
   "İpuçlarındaki Süper Lig oyuncularının soyadlarını yaz. Tek isimle bilinenlerde o isim: Alex.",
   "Bir kareye dokun ve yaz. Aynı kareye yeniden dokunmak yönü değiştirir.",
-  "Ç, Ğ, İ, Ö, Ş, Ü harfleri C, G, I, O, S, U sayılır.",
-  "Doğru kelime yeşile döner. Pes edersen kalanlar açılır. Puan: bulduğun kelime sayısı.",
+  "Türkçe karakter yok: Ç, Ğ, İ, Ö, Ş, Ü yerine C, G, I, O, S, U.",
+  "Doğru kelime yeşile döner. Bitir'e basınca cevaplar açılır, doğru harfler yeşil olur. Puan: bulduğun kelime sayısı.",
 ]
 
 const KEYS = [
-  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
-  ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
-  ["Z", "X", "C", "V", "B", "N", "M", "Ö", "Ç", "Backspace"],
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["Z", "X", "C", "V", "B", "N", "M", "Backspace"],
 ]
 
 const ARROWS: Record<BulmacaDir, string> = { across: "→", down: "↓" }
@@ -77,7 +78,7 @@ function Grid({
         if (!cells.has(cell)) return <div key={cell} className="aspect-square" />
         const solved = locked.has(cell)
         const selected = !finished && cursor?.cell === cell
-        const tone = solved
+        const tone = solved || (state.revealed && bulmacaLetterRight(cells, state, cell))
           ? "bg-emerald-600/80 border-emerald-300/60 text-white"
           : state.revealed
             ? "bg-red-900/50 border-red-400/40 text-red-100"
@@ -263,8 +264,8 @@ export function BulmacaGame() {
 
   const clueList = (dir: BulmacaDir, title: string) =>
     puzzle && (
-      <div className="glass rounded-2xl px-3 py-2.5">
-        <h2 className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">{title}</h2>
+      <div className="glass min-w-0 rounded-2xl px-1.5 py-2">
+        <h2 className="mb-1 px-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">{title}</h2>
         <ul className="flex flex-col gap-1">
           {bulmacaClues(puzzle, dir).map((index) => {
             const word = puzzle.words[index]
@@ -276,14 +277,14 @@ export function BulmacaGame() {
                   type="button"
                   disabled={finished}
                   onClick={() => selectWord(index)}
-                  className={`flex w-full gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors ${
+                  className={`flex w-full gap-1.5 rounded-lg px-1 py-1 text-left text-[13px] leading-snug transition-colors ${
                     selected ? "bg-lime-700/50" : "hover:bg-white/5"
                   } ${solved ? "text-emerald-300" : finished ? "text-red-200" : "text-slate-100"}`}
                 >
-                  <span className="w-5 shrink-0 text-right font-mono font-bold">{numbers[index]}</span>
+                  <span className="w-4 shrink-0 text-right font-mono font-bold">{numbers[index]}</span>
                   <span className="min-w-0">
                     {word.clue}
-                    {finished && <span className="block text-xs text-slate-300">{word.name}</span>}
+                    {finished && <span className="block text-[11px] text-slate-300">{word.name}</span>}
                   </span>
                 </button>
               </li>
@@ -321,7 +322,7 @@ export function BulmacaGame() {
               </div>
               <Keyboard onKey={press} />
               <Button onClick={() => setState(bulmacaReveal(puzzle, state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
-                Pes et
+                Bitir
               </Button>
             </>
           )}
@@ -335,8 +336,10 @@ export function BulmacaGame() {
             />
           )}
 
-          {clueList("across", "Soldan sağa")}
-          {clueList("down", "Yukarıdan aşağı")}
+          <div className="grid grid-cols-2 items-start gap-2">
+            {clueList("across", "Soldan sağa")}
+            {clueList("down", "Yukarıdan aşağı")}
+          </div>
         </>
       )}
     </GameShell>

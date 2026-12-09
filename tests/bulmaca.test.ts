@@ -12,6 +12,7 @@ import {
   bulmacaErase,
   bulmacaFinished,
   bulmacaInitialState,
+  bulmacaLetterRight,
   bulmacaLocked,
   bulmacaNextWord,
   bulmacaNumbers,
@@ -114,17 +115,18 @@ describe("bulmaca play", () => {
     expect(bulmacaClues(toy, "down")).toEqual([1, 2])
     const cells = bulmacaCells(toy)
     expect(cells.get(0)).toEqual({ letter: "K", across: 0, down: 1 })
+    expect(cells.get(8)?.letter).toBe("C")
     expect(cells.get(3)).toEqual({ letter: "A", across: 0, down: 2 })
   })
 
-  it("folds Turkish letters, solves and locks words", () => {
+  it("works in A–Z only, solves and locks words", () => {
     let state = typeWord(toy, bulmacaInitialState(), 1, "koc")
     expect(state.solved).toEqual([1])
     expect(bulmacaLocked(toy, state).has(4)).toBe(true)
     // Locked cells keep their letter.
     expect(bulmacaType(toy, state, 4, "X")).toBe(state)
     expect(bulmacaErase(toy, state, 4)).toBe(state)
-    expect(bulmacaShown(bulmacaCells(toy), state, 8, bulmacaLocked(toy, state))).toBe("Ç")
+    expect(bulmacaShown(bulmacaCells(toy), state, 8, bulmacaLocked(toy, state))).toBe("C")
     state = typeWord(toy, state, 0, "kara")
     expect(state.solved).toEqual([1, 0])
     state = typeWord(toy, state, 2, "AÇİ")
@@ -135,20 +137,27 @@ describe("bulmaca play", () => {
 
   it("ignores keys that are not letters and lets unsolved cells be erased", () => {
     const state = bulmacaType(toy, bulmacaInitialState(), 3, "ş")
-    expect(state.letters[3]).toBe("Ş")
+    expect(state.letters[3]).toBe("S")
+    // Turkish letters saved before the switch to A–Z show folded.
+    expect(bulmacaShown(bulmacaCells(toy), { ...state, letters: { 3: "Ş" } }, 3, new Set())).toBe("S")
     expect(bulmacaType(toy, state, 3, "1")).toBe(state)
     expect(bulmacaType(toy, state, 5, "A")).toBe(state)
     expect(bulmacaErase(toy, state, 3).letters).toEqual({})
   })
 
-  it("reveals the rest on Pes et and scores only what was solved", () => {
+  it("reveals the rest on Bitir, marks right letters and scores only what was solved", () => {
     const solved = typeWord(toy, bulmacaInitialState(), 0, "KARA")
     const revealed = bulmacaReveal(toy, solved)
     expect(bulmacaFinished(toy, revealed)).toBe(true)
     expect(bulmacaScore(revealed)).toBe(1)
-    expect(bulmacaShown(bulmacaCells(toy), revealed, 8, bulmacaLocked(toy, revealed))).toBe("Ç")
+    expect(bulmacaShown(bulmacaCells(toy), revealed, 8, bulmacaLocked(toy, revealed))).toBe("C")
     expect(bulmacaType(toy, revealed, 4, "O")).toBe(revealed)
     expect(bulmacaShareText(toy, revealed, 7, "u")).toBe("Bulmaca #7\n1/3\n🟩⬜⬜\nu")
+    const cells = bulmacaCells(toy)
+    const partial = bulmacaReveal(toy, { ...bulmacaInitialState(), letters: { 4: "o", 8: "X" } })
+    expect(bulmacaLetterRight(cells, partial, 4)).toBe(true)
+    expect(bulmacaLetterRight(cells, partial, 8)).toBe(false)
+    expect(bulmacaLetterRight(cells, partial, 0)).toBe(false)
   })
 
   it("moves through words, skipping locked cells", () => {
