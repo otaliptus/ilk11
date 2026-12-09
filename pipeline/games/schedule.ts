@@ -6,6 +6,7 @@ import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
 import type { AlfabePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { alfabeContext, generateAlfabe } from "./alfabe"
+import { type BulmacaEntry, bulmacaContext, generateBulmaca } from "./bulmaca"
 import { currentSeason, loadDataset } from "./dataset"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
@@ -98,6 +99,10 @@ extend<KacPuzzle>("kac", (dateKey, schedule) => {
 const hedef = hedefContext(data, allSeasons)
 console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
 extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))
+
+const bulmaca = bulmacaContext(data, allSeasons)
+console.log(`[schedule] bulmaca answers: ${bulmaca.pool.size}`)
+extend<BulmacaEntry>("bulmaca", (dateKey, schedule) => generateBulmaca(bulmaca, dateKey, schedule.days))
 
 const kim = kimContext(data, allSeasons)
 console.log(`[schedule] kim pool: ${kim.pool.length}`)

@@ -12,6 +12,7 @@ Daily Süper Lig games:
 - Fazlalık: pick the player who never played with the other three.
 - Kaç: estimate five numbers from Süper Lig history.
 - Hedef: reach a club total with up to three players.
+- Bulmaca: a mini crossword of eight player surnames.
 - Kim: find the mystery player from comparisons.
 - Alfabe: in 120 seconds, name a club's player for each letter (first name or surname).
 

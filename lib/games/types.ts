@@ -1,4 +1,4 @@
-export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "kac" | "hedef" | "kim" | "alfabe"
+export type NewGameKey = "kesisim" | "kariyer" | "hangisi" | "hoca" | "kopru" | "fazlalik" | "kac" | "hedef" | "bulmaca" | "kim" | "alfabe"
 
 export type ClubRef = { id: number; name: string }
 
@@ -85,6 +85,20 @@ export type HedefPuzzle = {
   combo: HedefPlayer[]
 }
 
+// answer: Turkish capitals, one per cell (ŞÜKÜR). row, col: the first cell, from 0. name: the player's full name.
+export type BulmacaWord = {
+  row: number
+  col: number
+  dir: "across" | "down"
+  answer: string
+  clue: string
+  player: number
+  name: string
+}
+
+// Words in clue order. Crossing cells hold the same letter in both words.
+export type BulmacaPuzzle = { rows: number; cols: number; words: BulmacaWord[] }
+
 
 // Süper Lig 2000/01–2025/26. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
 export type KimPuzzle = {
@@ -121,6 +135,7 @@ export type PuzzleByGame = {
   fazlalik: FazlalikPuzzle
   kac: KacPuzzle
   hedef: HedefPuzzle
+  bulmaca: BulmacaPuzzle
   kim: KimPuzzle
   alfabe: AlfabePuzzle
 }

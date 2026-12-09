@@ -32,7 +32,7 @@ Tracked data scripts are intentionally limited to the scripts required by build/
 
 Other local scraper/backfill helpers stay ignored unless they become part of the normal build.
 
-## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Fazlalık, Kaç, Hedef, Kim, Alfabe)
+## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Fazlalık, Kaç, Hedef, Bulmaca, Kim, Alfabe)
 
 Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Puzzles use 2000/01 onwards; İlk10 drafts use every season. Answers players type (Kesişim, Köprü links, Alfabe, Kim guesses, Düello) accept the whole Süper Lig career of anyone who played from 2000/01 on. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
 
@@ -43,7 +43,7 @@ npm run games:schedule -- --until 2028-06-30                   # append days to 
 npm run games:kariyer-gaps                                     # label career gaps for new Kariyer days
 ```
 
-`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer and Hangisi days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time. Kariyer gaps (yurt dışı, alt lig, sakat, emekli) come from Transfermarkt transfer and injury histories; the build fails for a day from today on without them.
+`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer, Hangisi and Bulmaca days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time. Kariyer gaps (yurt dışı, alt lig, sakat, emekli) come from Transfermarkt transfer and injury histories; the build fails for a day from today on without them.
 
 `npm run build` runs `games:build`, which writes `public/data/games/` and `public/data/home/`. It fails when a schedule has fewer than 30 days left.
 

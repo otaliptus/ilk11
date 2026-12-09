@@ -73,6 +73,13 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     tile: "bg-cyan-700/50 hover:bg-cyan-600/60 border-cyan-400/30 hover:border-cyan-400/50",
     off: true,
   },
+  bulmaca: {
+    title: "Bulmaca",
+    path: "/bulmaca",
+    subtitle: "Oyuncu soyadlarıyla bulmaca",
+    maxScore: 8,
+    tile: "bg-lime-700/50 hover:bg-lime-600/60 border-lime-400/30 hover:border-lime-400/50",
+  },
   kim: {
     title: "Kim",
     path: "/kim",

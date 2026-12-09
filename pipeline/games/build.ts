@@ -25,6 +25,7 @@ import type {
   PlayerIndexRow,
 } from "@/lib/games/types"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
+import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, playerHint } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
@@ -170,6 +171,14 @@ const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
   return entry
+})
+
+// Upcoming clues must still have one answer in the data.
+const bulmaca = bulmacaContext(data, allSeasons)
+const bulmacaSchedule = load<BulmacaEntry>("bulmaca")
+emit("bulmaca", bulmacaSchedule, (entry, dateKey) => {
+  for (const error of bulmacaCheck(bulmaca, dateKey, entry, bulmacaSchedule.days, dateKey >= today)) errors.push(`bulmaca ${dateKey}: ${error}`)
+  return bulmacaFresh(entry)
 })
 
 // Upcoming answers must still match the data.

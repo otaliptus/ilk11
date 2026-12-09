@@ -1,0 +1,344 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { GameShell } from "@/components/games/game-shell"
+import { ResultPanel } from "@/components/games/result-panel"
+import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import {
+  type BulmacaDir,
+  type BulmacaState,
+  bulmacaCells,
+  bulmacaClues,
+  bulmacaEntryCell,
+  bulmacaErase,
+  bulmacaFinished,
+  bulmacaInitialState,
+  bulmacaLocked,
+  bulmacaNextWord,
+  bulmacaNumbers,
+  bulmacaPuzzleId,
+  bulmacaReveal,
+  bulmacaScore,
+  bulmacaShareText,
+  bulmacaShown,
+  bulmacaStep,
+  bulmacaType,
+  bulmacaWordAt,
+  foldLetter,
+  wordCells,
+} from "@/lib/games/bulmaca"
+import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import type { BulmacaPuzzle } from "@/lib/games/types"
+
+const RULES = [
+  "İpuçlarındaki Süper Lig oyuncularının soyadlarını yaz. Tek isimle bilinenlerde o isim: Alex.",
+  "Bir kareye dokun ve yaz. Aynı kareye yeniden dokunmak yönü değiştirir.",
+  "Ç, Ğ, İ, Ö, Ş, Ü harfleri C, G, I, O, S, U sayılır.",
+  "Doğru kelime yeşile döner. Pes edersen kalanlar açılır. Puan: bulduğun kelime sayısı.",
+]
+
+const KEYS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
+  ["Z", "X", "C", "V", "B", "N", "M", "Ö", "Ç", "Backspace"],
+]
+
+const ARROWS: Record<BulmacaDir, string> = { across: "→", down: "↓" }
+
+type Cursor = { cell: number; dir: BulmacaDir }
+
+function Grid({
+  puzzle,
+  state,
+  cursor,
+  finished,
+  onTap,
+}: {
+  puzzle: BulmacaPuzzle
+  state: BulmacaState
+  cursor: Cursor | null
+  finished: boolean
+  onTap: (cell: number) => void
+}) {
+  const cells = useMemo(() => bulmacaCells(puzzle), [puzzle])
+  const numbers = useMemo(() => bulmacaNumbers(puzzle), [puzzle])
+  const locked = bulmacaLocked(puzzle, state)
+  const starts = new Map(puzzle.words.map((word, index) => [word.row * puzzle.cols + word.col, numbers[index]]))
+  const current = cursor && !finished ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
+  const active = new Set(current ? wordCells(puzzle, puzzle.words[current.index]) : [])
+
+  return (
+    <div
+      className="mx-auto grid gap-[3px]"
+      style={{ gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))`, width: `min(100%, ${puzzle.cols * 2.75}rem)` }}
+    >
+      {Array.from({ length: puzzle.rows * puzzle.cols }, (_, cell) => {
+        if (!cells.has(cell)) return <div key={cell} className="aspect-square" />
+        const solved = locked.has(cell)
+        const selected = !finished && cursor?.cell === cell
+        const tone = solved
+          ? "bg-emerald-600/80 border-emerald-300/60 text-white"
+          : state.revealed
+            ? "bg-red-900/50 border-red-400/40 text-red-100"
+            : selected
+              ? "bg-lime-500/80 border-lime-200 text-slate-950"
+              : active.has(cell)
+                ? "bg-lime-800/70 border-lime-400/50 text-white"
+                : "bg-slate-800/80 border-white/15 text-white"
+        return (
+          <button
+            key={cell}
+            type="button"
+            data-cell={cell}
+            disabled={finished}
+            onClick={() => onTap(cell)}
+            className={`relative aspect-square rounded-md border outline-none font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
+          >
+            {starts.has(cell) && (
+              <span className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">{starts.get(cell)}</span>
+            )}
+            {bulmacaShown(cells, state, cell, locked)}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function Keyboard({ onKey }: { onKey: (key: string) => void }) {
+  return (
+    <div className="flex flex-col gap-1.5 select-none">
+      {KEYS.map((row) => (
+        <div key={row[0]} className="flex justify-center gap-1">
+          {row.map((key) => (
+            <button
+              key={key}
+              type="button"
+              tabIndex={-1}
+              onClick={() => onKey(key)}
+              aria-label={key === "Backspace" ? "Sil" : key}
+              className={`${key === "Backspace" ? "flex-[1.6]" : "flex-1"} h-11 min-w-0 rounded-md bg-slate-600/90 border border-slate-400/40 text-white text-sm font-bold touch-manipulation active:brightness-125 active:scale-[0.94] transition`}
+            >
+              {key === "Backspace" ? "⌫" : key}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function BulmacaGame() {
+  const { daily, error } = useDailyPuzzle("bulmaca")
+  const storageKey = daily ? `bulmaca:${daily.dateKey}:${bulmacaPuzzleId(daily.puzzle)}` : null
+  const { state, setState, ready } = useStoredState<BulmacaState>(storageKey, bulmacaInitialState)
+  const [cursor, setCursor] = useState<Cursor | null>(null)
+
+  const puzzle = daily?.puzzle
+  const finished = Boolean(puzzle && ready && bulmacaFinished(puzzle, state))
+  const cells = useMemo(() => (puzzle ? bulmacaCells(puzzle) : new Map()), [puzzle])
+  const numbers = useMemo(() => (puzzle ? bulmacaNumbers(puzzle) : []), [puzzle])
+  const current = cursor ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
+
+  // Start on the first unsolved word.
+  useEffect(() => {
+    if (!puzzle || !ready || cursor || finished) return
+    const index = bulmacaNextWord(puzzle, state, -1) ?? 0
+    setCursor({ cell: bulmacaEntryCell(puzzle, state, index, bulmacaLocked(puzzle, state)), dir: puzzle.words[index].dir })
+  }, [puzzle, ready, cursor, finished, state])
+
+  const selectWord = useCallback(
+    (index: number, from: BulmacaState = state) => {
+      if (!puzzle) return
+      setCursor({ cell: bulmacaEntryCell(puzzle, from, index, bulmacaLocked(puzzle, from)), dir: puzzle.words[index].dir })
+    },
+    [puzzle, state]
+  )
+
+  const tap = (cell: number) => {
+    if (!cursor || cursor.cell !== cell) {
+      const word = bulmacaWordAt(cells, cell, cursor?.dir ?? "across")
+      if (word) setCursor({ cell, dir: word.dir })
+      return
+    }
+    const other: BulmacaDir = cursor.dir === "across" ? "down" : "across"
+    if (cells.get(cell)?.[other] !== undefined) setCursor({ cell, dir: other })
+  }
+
+  const type = useCallback(
+    (letter: string) => {
+      if (!puzzle || !cursor || !current || finished) return
+      const locked = bulmacaLocked(puzzle, state)
+      const cell = locked.has(cursor.cell) ? bulmacaStep(puzzle, current.index, cursor.cell, 1, locked) : cursor.cell
+      if (cell === null) return
+      const next = bulmacaType(puzzle, state, cell, letter)
+      if (next === state) return
+      setState(next)
+      if (bulmacaFinished(puzzle, next)) return
+      if (next.solved.includes(current.index)) {
+        const word = bulmacaNextWord(puzzle, next, current.index)
+        if (word !== null) selectWord(word, next)
+        return
+      }
+      const step = bulmacaStep(puzzle, current.index, cell, 1, bulmacaLocked(puzzle, next))
+      setCursor({ cell: step ?? cell, dir: current.dir })
+    },
+    [puzzle, cursor, current, finished, state, setState, selectWord]
+  )
+
+  const erase = useCallback(() => {
+    if (!puzzle || !cursor || !current || finished) return
+    const locked = bulmacaLocked(puzzle, state)
+    if (state.letters[cursor.cell] && !locked.has(cursor.cell)) {
+      setState(bulmacaErase(puzzle, state, cursor.cell))
+      return
+    }
+    const previous = bulmacaStep(puzzle, current.index, cursor.cell, -1, locked)
+    if (previous === null) return
+    setState(bulmacaErase(puzzle, state, previous))
+    setCursor({ cell: previous, dir: current.dir })
+  }, [puzzle, cursor, current, finished, state, setState])
+
+  // Arrow keys: turn to that direction first, then move to the next letter cell that way.
+  const move = useCallback(
+    (dir: BulmacaDir, step: 1 | -1) => {
+      if (!puzzle || !cursor) return
+      if (cursor.dir !== dir && cells.get(cursor.cell)?.[dir] !== undefined) {
+        setCursor({ cell: cursor.cell, dir })
+        return
+      }
+      let row = Math.floor(cursor.cell / puzzle.cols)
+      let col = cursor.cell % puzzle.cols
+      for (;;) {
+        if (dir === "across") col += step
+        else row += step
+        if (row < 0 || col < 0 || row >= puzzle.rows || col >= puzzle.cols) return
+        const cell = row * puzzle.cols + col
+        const word = bulmacaWordAt(cells, cell, dir)
+        if (word) {
+          setCursor({ cell, dir: word.dir })
+          return
+        }
+      }
+    },
+    [puzzle, cursor, cells]
+  )
+
+  const press = useCallback(
+    (key: string) => {
+      if (key === "Backspace") erase()
+      else type(key)
+    },
+    [erase, type]
+  )
+
+  // Physical keyboards.
+  const handler = useRef<(event: KeyboardEvent) => void>()
+  handler.current = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || finished) return
+    if (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable], [role=dialog]")) return
+    const arrows: Record<string, [BulmacaDir, 1 | -1]> = {
+      ArrowLeft: ["across", -1],
+      ArrowRight: ["across", 1],
+      ArrowUp: ["down", -1],
+      ArrowDown: ["down", 1],
+    }
+    if (arrows[event.key]) {
+      event.preventDefault()
+      move(...arrows[event.key])
+    } else if (event.key === "Backspace") {
+      event.preventDefault()
+      erase()
+    } else if (event.key.length === 1 && foldLetter(event.key)) {
+      event.preventDefault()
+      type(event.key)
+    }
+  }
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => handler.current?.(event)
+    window.addEventListener("keydown", listener)
+    return () => window.removeEventListener("keydown", listener)
+  }, [])
+
+  const clueList = (dir: BulmacaDir, title: string) =>
+    puzzle && (
+      <div className="glass rounded-2xl px-3 py-2.5">
+        <h2 className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">{title}</h2>
+        <ul className="flex flex-col gap-1">
+          {bulmacaClues(puzzle, dir).map((index) => {
+            const word = puzzle.words[index]
+            const solved = state.solved.includes(index)
+            const selected = !finished && current?.index === index
+            return (
+              <li key={index}>
+                <button
+                  type="button"
+                  disabled={finished}
+                  onClick={() => selectWord(index)}
+                  className={`flex w-full gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors ${
+                    selected ? "bg-lime-700/50" : "hover:bg-white/5"
+                  } ${solved ? "text-emerald-300" : finished ? "text-red-200" : "text-slate-100"}`}
+                >
+                  <span className="w-5 shrink-0 text-right font-mono font-bold">{numbers[index]}</span>
+                  <span className="min-w-0">
+                    {word.clue}
+                    {finished && <span className="block text-xs text-slate-300">{word.name}</span>}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    )
+
+  return (
+    <GameShell game="bulmaca" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
+      {puzzle && daily && (
+        <>
+          <div className="text-right text-sm text-slate-300">
+            Skor:{" "}
+            <span className="font-bold text-emerald-300">
+              {bulmacaScore(state)}/{puzzle.words.length}
+            </span>
+          </div>
+
+          <Grid puzzle={puzzle} state={state} cursor={cursor} finished={finished} onTap={tap} />
+
+          {!finished && (
+            <>
+              <div className="flex min-h-[3rem] items-center gap-2 rounded-xl bg-lime-900/40 border border-lime-500/30 px-3 py-2 text-sm">
+                {current && (
+                  <>
+                    <span className="shrink-0 font-mono font-bold text-lime-300">
+                      {numbers[current.index]}
+                      {ARROWS[current.dir]}
+                    </span>
+                    <span className="leading-snug">{puzzle.words[current.index].clue}</span>
+                  </>
+                )}
+              </div>
+              <Keyboard onKey={press} />
+              <Button onClick={() => setState(bulmacaReveal(puzzle, state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
+                Pes et
+              </Button>
+            </>
+          )}
+
+          {finished && (
+            <ResultPanel
+              game="bulmaca"
+              dateKey={daily.dateKey}
+              score={bulmacaScore(state)}
+              shareText={bulmacaShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.bulmaca.path}`)}
+            />
+          )}
+
+          {clueList("across", "Soldan sağa")}
+          {clueList("down", "Yukarıdan aşağı")}
+        </>
+      )}
+    </GameShell>
+  )
+}
