@@ -8,6 +8,8 @@ import { setTimeout as sleep } from "node:timers/promises"
 const ENDPOINT = "https://query.wikidata.org/sparql"
 const UA = "club-stints-script/1.0 (football data research)"
 export const CURRENT_SEASON = 2026
+// An open stint with no later club counts for at most this many seasons: Wikidata leaves many old stints open.
+export const OPEN_STINT_SEASONS = 5
 
 // Every club stint (national teams left out) of players who played for the club, with date precision.
 const stintsQuery = (club) => `SELECT ?tm ?team ?teamTm ?start ?sp ?end ?ep WHERE {
@@ -56,7 +58,8 @@ export function dateSeason(date, precision, end) {
   return month >= 6 ? year : year - 1
 }
 
-// One club's file → Map(player → { seasons: Set, undated }). An open stint runs to the player's next club stint, or to now.
+// One club's file → Map(player → { seasons: Set, undated }). An open stint runs to the player's next club stint, or for
+// OPEN_STINT_SEASONS seasons when there is none.
 export function clubSeasons(file, club) {
   const byPlayer = new Map()
   const seen = new Set()
@@ -89,7 +92,7 @@ export function clubSeasons(file, club) {
         const next = stints
           .filter((item) => item.team !== stint.team && item.start && item.start > stint.start)
           .sort((a, b) => (a.start < b.start ? -1 : 1))[0]
-        last = next ? dateSeason(next.start, next.sp, true) : CURRENT_SEASON
+        last = next ? dateSeason(next.start, next.sp, true) : Math.min(CURRENT_SEASON, (first ?? CURRENT_SEASON) + OPEN_STINT_SEASONS - 1)
       }
       const from = first ?? last
       const to = Math.min(last ?? first, CURRENT_SEASON)
