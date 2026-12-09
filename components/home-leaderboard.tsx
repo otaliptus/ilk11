@@ -4,13 +4,13 @@ import { type ReactNode, useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { formatDateForDisplay, getLastNDates } from "@/lib/date"
-import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
+import { type GameLeaderboardEntry, fetchGameLeaderboard, isBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES, OPEN_GAME_KEYS, formatScore } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
 import { fetchLeaderboard } from "@/lib/leaderboard"
 import type { Ilk10LeaderboardResponse, Ilk11LeaderboardEntry, Ilk11LeaderboardResponse } from "@/types/leaderboard"
 
-// The home page leaderboard: every game. Today's scores stay hidden here, as in the İlk 11 / İlk 10 modal.
+// The home page leaderboard: every game. Today's scores stay hidden until this device has finished that game.
 type Game = "ilk11" | "ilk10" | NewGameKey
 
 const GAMES: { key: Game; title: string; selected: string }[] = [
@@ -82,7 +82,7 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const hide = date === today
+  const hide = date === today && !isBoardFinished(game === "ilk11" ? `ilk11-${difficulty}` : game, today)
 
   useEffect(() => {
     if (!open) return

@@ -1,3 +1,4 @@
+import { isNewGameKey } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
 
 export type GameLeaderboardEntry = { rank: number; nickname: string; score: number }
@@ -17,6 +18,28 @@ export function isGameScoreSubmitted(game: NewGameKey, dateKey: string): boolean
 export function markGameScoreSubmitted(game: NewGameKey, dateKey: string): void {
   try {
     localStorage.setItem(submittedKey(game, dateKey), "1")
+  } catch {
+    // ignore storage errors
+  }
+}
+
+// Today's scores on the home page unlock per board once this device has finished it.
+export type Board = NewGameKey | "ilk10" | "ilk11-easy" | "ilk11-hard"
+
+const finishedKey = (board: Board, dateKey: string) => `leaderboard_finished_${board}_${dateKey}`
+
+export function isBoardFinished(board: Board, dateKey: string): boolean {
+  try {
+    if (localStorage.getItem(finishedKey(board, dateKey)) === "1") return true
+    return isNewGameKey(board) && isGameScoreSubmitted(board, dateKey)
+  } catch {
+    return false
+  }
+}
+
+export function markBoardFinished(board: Board, dateKey: string): void {
+  try {
+    localStorage.setItem(finishedKey(board, dateKey), "1")
   } catch {
     // ignore storage errors
   }

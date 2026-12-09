@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Trophy } from "lucide-react"
 import { fetchLeaderboard } from "@/lib/leaderboard"
+import { markBoardFinished } from "@/lib/games/leaderboard"
 import { getLastNDates, formatDateForDisplay } from "@/lib/date"
 import type {
   GameKey,
@@ -59,6 +60,10 @@ export function LeaderboardModal({
   }, [open, selectedDate, selectedGame])
 
   const today = dates[0]
+
+  useEffect(() => {
+    if (isGameComplete) markBoardFinished(activeGame === "ilk11" ? `ilk11-${ilk11Difficulty ?? "easy"}` : "ilk10", today)
+  }, [activeGame, ilk11Difficulty, isGameComplete, today])
 
   // Hide today's scores until the user finishes (only for their active game).
   const hideScores =

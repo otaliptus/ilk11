@@ -1,11 +1,13 @@
 "use client"
 
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import Link from "next/link"
 import { BarChart3, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { GameLeaderboard } from "@/components/games/game-leaderboard"
+import { getTurkeyDateKey } from "@/lib/date"
+import { markBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
 
@@ -26,6 +28,10 @@ export function GameShell({ game, number, rules, finished, error, loading, child
   const [showRules, setShowRules] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const title = NEW_GAMES[game].title
+
+  useEffect(() => {
+    if (finished) markBoardFinished(game, getTurkeyDateKey())
+  }, [game, finished])
 
   return (
     <main className="min-h-screen gradient-dark text-white flex flex-col">
