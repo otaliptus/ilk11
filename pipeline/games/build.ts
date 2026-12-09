@@ -24,6 +24,7 @@ import type {
   NewGameKey,
   PlayerIndexRow,
 } from "@/lib/games/types"
+import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { avrupaDuello, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
@@ -80,7 +81,7 @@ emit("kesisim", load<KesisimEntry>("kesisim"), (entry, dateKey) => {
   answers.forEach((cell, index) => {
     if (cell.length < KESISIM_MIN_ANSWERS) errors.push(`kesisim ${dateKey}: cell ${index} has ${cell.length} answers`)
   })
-  const ref = (id: number) => ({ id, name: clubName(data, id) })
+  const ref = (id: number) => ({ id, name: bothClubNames(id, clubName(data, id)) })
   return { rows: entry.rows.map(ref), cols: entry.cols.map(ref), answers }
 })
 

@@ -10,3 +10,11 @@ const ERA_NAMES: Array<[number, number, number, string]> = [
 export function eraClubName(club: number, season: number): string | undefined {
   return ERA_NAMES.find(([id, from, to]) => id === club && from <= season && season <= to)?.[3]
 }
+
+// Clubs whose earlier Süper Lig name is a different name altogether. Labels that cover every season show both.
+const FORMER_NAMES: Record<number, string> = { 2944: "Osmanlıspor", 6890: "İstanbul BB", 10483: "Gençlerbirliği OFTAŞ" }
+
+export function bothClubNames(club: number, name: string): string {
+  const former = FORMER_NAMES[club]
+  return former ? `${name} / ${former}` : name
+}

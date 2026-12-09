@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import { bothClubNames } from "@/lib/games/club-names"
 import { HOCA_KITS } from "@/lib/games/hoca"
 import { foldName, searchKey } from "@/lib/games/normalize"
 import { seededRandom } from "@/lib/games/rng"
@@ -206,7 +207,7 @@ function leagueClubs(data: Dataset): Set<number> {
 
 export function teamIndex(data: Dataset): PlayerIndexRow[] {
   const clubs = leagueClubs(data)
-  const rows: PlayerIndexRow[] = [...clubs].map((id) => [id, clubName(data, id), ""])
+  const rows: PlayerIndexRow[] = [...clubs].map((id) => [id, bothClubNames(id, clubName(data, id)), ""])
   for (const [id, name] of Object.values(CSV_CLUBS)) {
     if (name && clubs.has(id) && !rows.some((row) => row[1] === name)) rows.push([id, name, clubName(data, id)])
   }

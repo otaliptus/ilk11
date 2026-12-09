@@ -1,5 +1,6 @@
 import type { HangisiRound, HangisiSide, KariyerGap, KariyerPuzzle, KariyerRow } from "@/lib/games/types"
 import { seededRandom, shuffle } from "@/lib/games/rng"
+import { eraClubName } from "@/lib/games/club-names"
 import { type Dataset, type Stint, clubName, seasonLabel, totals } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
 
@@ -100,12 +101,14 @@ function careerRows(data: Dataset, stints: Stint[]): KariyerRow[] | null {
   let lastSeason = -1
   for (const stint of ordered) {
     const row = rows.at(-1)
-    if (row && row.club === clubName(data, stint.club) && stint.season <= lastSeason + 1) {
+    // The name the club had that season: Osmanlıspor 2015/16–2017/18, Ankaraspor before.
+    const club = eraClubName(stint.club, stint.season) ?? clubName(data, stint.club)
+    if (row && row.club === club && stint.season <= lastSeason + 1) {
       row.to = stint.season + 1
       row.apps += stint.apps
       row.goals += stint.goals
     } else {
-      rows.push({ from: stint.season, to: stint.season + 1, club: clubName(data, stint.club), apps: stint.apps, goals: stint.goals })
+      rows.push({ from: stint.season, to: stint.season + 1, club, apps: stint.apps, goals: stint.goals })
     }
     lastSeason = stint.season
   }
