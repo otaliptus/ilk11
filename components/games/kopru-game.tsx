@@ -271,9 +271,9 @@ export function KopruGame() {
             </div>
           )}
 
-          {!finished && kopruMisses(puzzle, state, teams) >= KOPRU_GUESSES && (
+          {!finished && state.guesses.length > 0 && (
             <Button onClick={() => setState(kopruGiveUp(state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
-              Bitir
+              Pes et
             </Button>
           )}
 

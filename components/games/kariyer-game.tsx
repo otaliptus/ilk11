@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
+import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -9,6 +10,7 @@ import {
   KARIYER_GUESSES,
   type KariyerState,
   kariyerFinished,
+  kariyerGiveUp,
   kariyerGuess,
   kariyerInitialState,
   kariyerPuzzleId,
@@ -128,6 +130,18 @@ export function KariyerGame() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {!finished && state.guesses.length > 0 && (
+            <Button
+              onClick={() => {
+                setState(kariyerGiveUp(state))
+                setMessage(null)
+              }}
+              className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
+            >
+              Pes et
+            </Button>
           )}
 
           {finished && daily && (

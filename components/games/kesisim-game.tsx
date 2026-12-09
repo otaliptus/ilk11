@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
+import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
@@ -10,6 +11,7 @@ import {
   type KesisimState,
   kesisimFilled,
   kesisimFinished,
+  kesisimGiveUp,
   kesisimGuess,
   kesisimInitialState,
   kesisimPuzzleId,
@@ -123,6 +125,18 @@ export function KesisimGame() {
           )}
           {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}
           {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+
+          {!finished && state.used > 0 && (
+            <Button
+              onClick={() => {
+                setState(kesisimGiveUp(state))
+                setSelected(null)
+              }}
+              className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
+            >
+              Pes et
+            </Button>
+          )}
 
           {finished && selected === null && <p className="text-sm text-slate-400 text-center">Oyuncuları görmek için bir kutu seç.</p>}
           {finished && selected !== null && (

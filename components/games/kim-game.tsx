@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
+import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -15,6 +16,7 @@ import {
   type KimRow,
   type KimState,
   kimFinished,
+  kimGiveUp,
   kimGuess,
   kimInitialState,
   kimLine,
@@ -171,6 +173,18 @@ export function KimGame() {
               ))}
             </ul>
           </div>
+
+          {!finished && state.guesses.length > 0 && (
+            <Button
+              onClick={() => {
+                setState(kimGiveUp(state))
+                setMessage(null)
+              }}
+              className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
+            >
+              Pes et
+            </Button>
+          )}
 
           {finished && daily && (
             <ResultPanel

@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { foldName, searchKey } from "@/lib/games/normalize"
 import { searchPlayers } from "@/lib/games/client"
-import { kesisimFinished, kesisimGuess, kesisimInitialState, kesisimShareText } from "@/lib/games/kesisim"
+import { kesisimFilled, kesisimFinished, kesisimGiveUp, kesisimGuess, kesisimInitialState, kesisimShareText } from "@/lib/games/kesisim"
 import {
   kariyerFinished,
+  kariyerGiveUp,
   kariyerGuess,
   kariyerInitialState,
   kariyerRevealed,
   kariyerScore,
+  kariyerShareText,
 } from "@/lib/games/kariyer"
 import { flagCode } from "@/lib/games/flags"
 import { formatScore } from "@/lib/games/meta"
@@ -15,12 +17,14 @@ import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from 
 import {
   hocaClues,
   hocaFinished,
+  hocaGiveUp,
   hocaGuess,
   hocaInitialState,
   hocaScore,
   hocaShareText,
 } from "@/lib/games/hoca"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle } from "@/lib/games/types"
+import { kimFinished, kimGiveUp, kimGuess, kimInitialState, kimScore } from "@/lib/games/kim"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle, KimPuzzle } from "@/lib/games/types"
 import { coachesAt, matchSeason, parseMatchLabel, surnameMatches } from "@/pipeline/games/hoca"
 
 const grid: KesisimPuzzle = {
@@ -72,6 +76,17 @@ describe("kesisim", () => {
     expect(kesisimGuess(grid, state, 0, { id: 100, name: "A" }).result).toBe("over")
     expect(kesisimShareText(state, 3, "u").split("\n")[1]).toBe("0/9")
   })
+
+  it("gives up with the filled squares as the score", () => {
+    let state = kesisimGuess(grid, kesisimInitialState(), 4, { id: 104, name: "A" }).state
+    state = kesisimGuess(grid, state, 0, { id: 999, name: "X" }).state
+    expect(kesisimFinished({ cells: state.cells, used: state.used })).toBe(false)
+    state = kesisimGiveUp(state)
+    expect(kesisimFinished(state)).toBe(true)
+    expect(kesisimFilled(state)).toBe(1)
+    expect(kesisimGuess(grid, state, 0, { id: 100, name: "B" }).result).toBe("over")
+    expect(kesisimShareText(state, 3, "u")).toBe("Kesişim #3\n1/9\n⬜⬜⬜\n⬜🟩⬜\n⬜⬜⬜\nu")
+  })
 })
 
 describe("kariyer", () => {
@@ -110,6 +125,17 @@ describe("kariyer", () => {
     for (let id = 1; id <= 6; id += 1) state = kariyerGuess(puzzle, state, { player: id, name: "x" }).state
     expect(kariyerFinished(puzzle, state)).toBe(true)
     expect(kariyerScore(puzzle, state)).toBe(0)
+  })
+
+  it("gives up as a loss with every clue open", () => {
+    let state = kariyerGuess(puzzle, kariyerInitialState(), { player: 1, name: "x" }).state
+    expect(kariyerFinished(puzzle, { guesses: state.guesses })).toBe(false)
+    state = kariyerGiveUp(state)
+    expect(kariyerFinished(puzzle, state)).toBe(true)
+    expect(kariyerRevealed(puzzle, state)).toBe(5)
+    expect(kariyerGuess(puzzle, state, { player: 7, name: "P" }).result).toBe("over")
+    expect(formatScore("kariyer", kariyerScore(puzzle, state))).toBe("X/6")
+    expect(kariyerShareText(puzzle, state, 2, "u")).toBe("Kariyer #2\nX/6\n🟥\nu")
   })
 })
 
@@ -173,6 +199,17 @@ describe("hoca", () => {
     expect(formatScore("hoca", 4)).toBe("3/6")
   })
 
+  it("gives up as a loss with every clue open", () => {
+    let state = hocaGuess(puzzle, hocaInitialState(), { id: 141, name: "Galatasaray" }).state
+    expect(hocaFinished(puzzle, { guesses: state.guesses })).toBe(false)
+    state = hocaGiveUp(state)
+    expect(hocaFinished(puzzle, state)).toBe(true)
+    expect(hocaClues(puzzle, state)).toBe(5)
+    expect(hocaGuess(puzzle, state, { id: 36, name: "Fenerbahçe" }).result).toBe("over")
+    expect(formatScore("hoca", hocaScore(puzzle, state))).toBe("X/6")
+    expect(hocaShareText(puzzle, state, 1, "u")).toBe("Hoca #1\nX/6\n🟥\nu")
+  })
+
   it("draws flags", () => {
     expect(flagCode("Türkiye")).toBe("tr")
     expect(flagCode("İngiltere")).toBe("gb-eng")
@@ -205,5 +242,18 @@ describe("hoca", () => {
     expect(coachesAt(rows, 5, "2011-03-01", "2026-12-08").map((row) => row.coach)).toEqual([2, 1])
     expect(coachesAt(rows, 5, "2012-01-01", "2026-12-08").map((row) => row.coach)).toEqual([2])
     expect(coachesAt(rows, 5, "2009-01-01", "2026-12-08")).toEqual([])
+  })
+})
+
+describe("kim give up", () => {
+  const puzzle = { player: 1 } as KimPuzzle
+
+  it("gives up as a loss", () => {
+    let state = kimGuess(puzzle, kimInitialState(), { player: 2, name: "B" }).state
+    expect(kimFinished(puzzle, { guesses: state.guesses })).toBe(false)
+    state = kimGiveUp(state)
+    expect(kimFinished(puzzle, state)).toBe(true)
+    expect(kimGuess(puzzle, state, { player: 1, name: "Gizli" }).result).toBe("over")
+    expect(formatScore("kim", kimScore(puzzle, state))).toBe("X/8")
   })
 })

@@ -24,7 +24,7 @@ export const HOCA_REGIONS: Record<number, string> = {
 
 export type HocaGuess = { id: number; name: string }
 
-export type HocaState = { guesses: HocaGuess[] }
+export type HocaState = { guesses: HocaGuess[]; done?: boolean }
 
 export type HocaResult = "correct" | "wrong" | "duplicate" | "over"
 
@@ -45,7 +45,11 @@ export function hocaSolved(puzzle: HocaPuzzle, state: HocaState): boolean {
 }
 
 export function hocaFinished(puzzle: HocaPuzzle, state: HocaState): boolean {
-  return hocaSolved(puzzle, state) || state.guesses.length >= HOCA_GUESSES
+  return hocaSolved(puzzle, state) || state.guesses.length >= HOCA_GUESSES || Boolean(state.done)
+}
+
+export function hocaGiveUp(state: HocaState): HocaState {
+  return { ...state, done: true }
 }
 
 // How many clues are open; all of them once the game is over.

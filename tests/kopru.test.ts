@@ -5,6 +5,7 @@ import {
   kopruChains,
   kopruFinished,
   kopruFromBench,
+  kopruGiveUp,
   kopruMisses,
   kopruGuess,
   kopruRoutes,
@@ -135,6 +136,16 @@ describe("kopru", () => {
     expect(kopruScore(puzzle, state, teams)).toBe(0)
     expect(kopruShareText(puzzle, state, teams, 1, "u").split("\n")[1]).toBe("X · en kısa 2")
     expect(formatScore("kopru", 4)).toBe("4/6")
+  })
+
+  it("gives up as a loss", () => {
+    let state = kopruGuess(puzzle, kopruInitialState(), teams, { player: 11, name: "X" }).state
+    expect(kopruFinished(puzzle, state, teams)).toBe(false)
+    state = kopruGiveUp(state)
+    expect(kopruFinished(puzzle, state, teams)).toBe(true)
+    expect(kopruGuess(puzzle, state, teams, { player: 12, name: "Y" }).result).toBe("over")
+    expect(kopruScore(puzzle, state, teams)).toBe(0)
+    expect(kopruShareText(puzzle, state, teams, 1, "u")).toBe("Köprü #1\nX · en kısa 2\n🟩\nu")
   })
 })
 

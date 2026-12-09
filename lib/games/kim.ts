@@ -32,7 +32,7 @@ export function kimRow(players: KimPlayers, id: number): KimRow | null {
 
 export type KimGuess = { player: number; name: string }
 
-export type KimState = { guesses: KimGuess[] }
+export type KimState = { guesses: KimGuess[]; done?: boolean }
 
 export type KimResult = "correct" | "wrong" | "duplicate" | "over"
 
@@ -62,7 +62,11 @@ export function kimSolved(puzzle: KimPuzzle, state: KimState): boolean {
 }
 
 export function kimFinished(puzzle: KimPuzzle, state: KimState): boolean {
-  return kimSolved(puzzle, state) || state.guesses.length >= KIM_GUESSES
+  return kimSolved(puzzle, state) || state.guesses.length >= KIM_GUESSES || Boolean(state.done)
+}
+
+export function kimGiveUp(state: KimState): KimState {
+  return { ...state, done: true }
 }
 
 export function kimGuess(puzzle: KimPuzzle, state: KimState, guess: KimGuess): { state: KimState; result: KimResult } {

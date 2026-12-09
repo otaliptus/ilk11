@@ -3,6 +3,7 @@
 import { useId, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
+import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -15,6 +16,7 @@ import {
   type HocaState,
   hocaClues,
   hocaFinished,
+  hocaGiveUp,
   hocaGuess,
   hocaInitialState,
   hocaPuzzleId,
@@ -199,6 +201,12 @@ export function HocaGame() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {!finished && state.guesses.length > 0 && (
+            <Button onClick={() => setState(hocaGiveUp(state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
+              Pes et
+            </Button>
           )}
 
           {finished && (

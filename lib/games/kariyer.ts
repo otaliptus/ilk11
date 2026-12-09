@@ -4,7 +4,7 @@ export const KARIYER_GUESSES = 6
 
 export type KariyerGuess = { player: number; name: string }
 
-export type KariyerState = { guesses: KariyerGuess[] }
+export type KariyerState = { guesses: KariyerGuess[]; done?: boolean }
 
 export type KariyerResult = "correct" | "wrong" | "duplicate" | "over"
 
@@ -21,7 +21,11 @@ export function kariyerSolved(puzzle: KariyerPuzzle, state: KariyerState): boole
 }
 
 export function kariyerFinished(puzzle: KariyerPuzzle, state: KariyerState): boolean {
-  return kariyerSolved(puzzle, state) || state.guesses.length >= KARIYER_GUESSES
+  return kariyerSolved(puzzle, state) || state.guesses.length >= KARIYER_GUESSES || Boolean(state.done)
+}
+
+export function kariyerGiveUp(state: KariyerState): KariyerState {
+  return { ...state, done: true }
 }
 
 // Clues: one per career row, then position, then nationality.

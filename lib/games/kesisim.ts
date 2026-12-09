@@ -4,7 +4,7 @@ export const KESISIM_GUESSES = 9
 
 export type KesisimCell = { player: number; name: string } | null
 
-export type KesisimState = { cells: KesisimCell[]; used: number }
+export type KesisimState = { cells: KesisimCell[]; used: number; done?: boolean }
 
 export type KesisimResult = "correct" | "wrong" | "duplicate" | "filled" | "over"
 
@@ -21,7 +21,11 @@ export function kesisimFilled(state: KesisimState): number {
 }
 
 export function kesisimFinished(state: KesisimState): boolean {
-  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === 9
+  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === 9 || Boolean(state.done)
+}
+
+export function kesisimGiveUp(state: KesisimState): KesisimState {
+  return { ...state, done: true }
 }
 
 export function kesisimGuess(
