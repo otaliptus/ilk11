@@ -34,7 +34,7 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
-  "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, takım sayısı, golü ve maçı gösterilir.",
+  "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, Süper Lig'de oynadığı takım sayısı, golü ve maçı gösterilir.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
   "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Son sezon, takım sayısı, gol ve maçlar 2025/26 sonuna kadardır, veriler 1985/86'dan başlar.",
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
@@ -42,9 +42,10 @@ const RULES = [
 
 const ARROWS: Record<KimArrow, string> = { up: "↑", down: "↓", equal: "" }
 
-// Uyruk, Mevki, İlk sezon, Son sezon, Takım, Gol, Maç, sized to their widest value to fit a 390px screen.
+// Uyruk, Mevki, İlk sezon, Son sezon, takım sayısı, Gol, Maç, sized to their widest value to fit a 390px screen. From
+// sm, the page is wider and the takım sayısı column takes its full header.
 const COLUMNS =
-  "grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3fr)_minmax(0,3.2fr)_minmax(0,3.2fr)] gap-1"
+  "grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3.6fr)_minmax(0,3.4fr)_minmax(0,3.4fr)] sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3.4fr)_minmax(0,3.4fr)] gap-1"
 
 function usePlayers() {
   const [players, setPlayers] = useState<KimPlayers | null>(null)
@@ -144,6 +145,7 @@ export function KimGame() {
   return (
     <GameShell
       game="kim"
+      wide
       number={daily?.number}
       rules={RULES}
       finished={finished}
@@ -168,12 +170,15 @@ export function KimGame() {
           {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
           <div className="flex flex-col gap-1.5">
-            <div className={`${COLUMNS} rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] text-slate-400`}>
+            <div className={`${COLUMNS} items-center rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] leading-tight text-slate-400`}>
               <span>Uyruk</span>
               <span>Mevki</span>
               <span>İlk sezon</span>
               <span>Son sezon</span>
-              <span>Takım</span>
+              <span>
+                <span className="sm:hidden">Takım sayısı</span>
+                <span className="hidden sm:inline">Süper Lig&apos;de oynadığı takım sayısı</span>
+              </span>
               <span>Gol</span>
               <span>Maç</span>
             </div>

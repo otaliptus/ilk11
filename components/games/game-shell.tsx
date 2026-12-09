@@ -18,13 +18,15 @@ type Props = {
   finished: boolean
   error?: string | null
   loading?: boolean
+  // A wider column on large screens.
+  wide?: boolean
   children: ReactNode
 }
 
 const iconButton =
   "glass border-white/20 text-white hover:bg-white/10 hover:border-white/30 transition-all duration-200 shadow-lg h-9 w-9"
 
-export function GameShell({ game, number, rules, finished, error, loading, children }: Props) {
+export function GameShell({ game, number, rules, finished, error, loading, wide, children }: Props) {
   const [showRules, setShowRules] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const title = NEW_GAMES[game].title
@@ -66,7 +68,7 @@ export function GameShell({ game, number, rules, finished, error, loading, child
         </div>
       </header>
 
-      <div className="flex-1 w-full max-w-md mx-auto px-3 py-4 flex flex-col gap-4">
+      <div className={`flex-1 w-full ${wide ? "max-w-2xl" : "max-w-md"} mx-auto px-3 py-4 flex flex-col gap-4`}>
         {NEW_GAMES[game].off ? (
           <div className="glass rounded-2xl p-6 text-center text-slate-300">Bu oyun şu an kapalı.</div>
         ) : error ? (
