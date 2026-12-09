@@ -16,18 +16,28 @@ export function kimGroup(position: string | undefined): number {
 }
 
 // public/data/games/kim-players.json, players from 2000/01 on with their whole career to 2025/26: nationalities as
-// [name, flag file code or ""], and by player id [first season, goals, apps, nationality index, group, ...club ids].
-// First season 1985 is 1985/86 or earlier; 2026 comes with no apps.
+// [name, flag file code or ""], and by player id [first season, goals, apps, nationality index, group, last season,
+// ...club ids]. First season 1985 is 1985/86 or earlier; 2026 comes with no apps and no clubs.
+// Old clients read the last season as a club id; no club id is a season number, so it matches nothing.
 export type KimPlayers = { nats: Array<[string, string]>; players: Record<string, number[]> }
 
-export type KimRow = { first: number; goals: number; apps: number; nat: string; flag: string; group: number; clubs: number[] }
+export type KimRow = {
+  first: number
+  last: number
+  goals: number
+  apps: number
+  nat: string
+  flag: string
+  group: number
+  clubs: number[]
+}
 
 export function kimRow(players: KimPlayers, id: number): KimRow | null {
   const row = players.players[id]
   if (!row) return null
-  const [first, goals, apps, nat, group, ...clubs] = row
+  const [first, goals, apps, nat, group, last, ...clubs] = row
   const [name, flag] = players.nats[nat] ?? ["", ""]
-  return { first, goals, apps, nat: name, flag, group, clubs }
+  return { first, last, goals, apps, nat: name, flag, group, clubs }
 }
 
 export type KimGuess = { player: number; name: string }
@@ -45,6 +55,9 @@ export type KimMarks = {
   group: boolean
   clubs: ClubRef[]
   first: KimArrow
+  last: KimArrow
+  // Number of clubs.
+  teams: KimArrow
   goals: KimArrow
   apps: KimArrow
 }
@@ -86,6 +99,8 @@ export function kimMarks(puzzle: KimPuzzle, player: number, row: KimRow): KimMar
     group: row.group === puzzle.group,
     clubs: puzzle.clubs.filter((club) => row.clubs.includes(club.id)),
     first: arrow(row.first, puzzle.first),
+    last: arrow(row.last, puzzle.last),
+    teams: arrow(row.clubs.length, puzzle.clubs.length),
     goals: arrow(row.goals, puzzle.goals),
     apps: arrow(row.apps, puzzle.apps),
   }
@@ -97,16 +112,18 @@ export function kimScore(puzzle: KimPuzzle, state: KimState): number {
 
 const SQUARES: Record<KimArrow, string> = { up: "⬆️", down: "⬇️", equal: "🟩" }
 
-// One row per guess: nationality, position, clubs, first season, goals, apps.
+// One row per guess: nationality, position, clubs, first season, last season, number of clubs, goals, apps.
 export function kimShareText(marks: KimMarks[], number: number, url: string): string {
   const rows = marks.map((mark) =>
     mark.correct
-      ? "🟩".repeat(6)
+      ? "🟩".repeat(8)
       : [
           mark.nat ? "🟩" : "⬜",
           mark.group ? "🟩" : "⬜",
           mark.clubs.length > 0 ? "🟨" : "⬜",
           SQUARES[mark.first],
+          SQUARES[mark.last],
+          SQUARES[mark.teams],
           SQUARES[mark.goals],
           SQUARES[mark.apps],
         ].join("")

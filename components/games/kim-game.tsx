@@ -34,13 +34,17 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
-  "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk Süper Lig sezonu, golü ve maçı gösterilir.",
+  "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, takım sayısı, golü ve maçı gösterilir.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
-  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Gol ve maçlar 2025/26 sonuna kadardır, veriler 1985/86'dan başlar.",
+  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Son sezon, takım sayısı, gol ve maçlar 2025/26 sonuna kadardır, veriler 1985/86'dan başlar.",
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
 ]
 
 const ARROWS: Record<KimArrow, string> = { up: "↑", down: "↓", equal: "" }
+
+// Uyruk, Mevki, İlk sezon, Son sezon, Takım, Gol, Maç, sized to their widest value to fit a 390px screen.
+const COLUMNS =
+  "grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3fr)_minmax(0,3.2fr)_minmax(0,3.2fr)] gap-1"
 
 function usePlayers() {
   const [players, setPlayers] = useState<KimPlayers | null>(null)
@@ -83,19 +87,23 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
   const tone = (ok: boolean) => (ok || mark.correct ? "hit" : "miss")
   const number = (value: string, arrow: KimArrow) => (
     <Cell tone={tone(arrow === "equal")}>
-      {value}
-      {ARROWS[arrow] && <span className="ml-0.5 text-sm">{ARROWS[arrow]}</span>}
+      <span className="flex flex-col items-center">
+        {value}
+        {ARROWS[arrow] && <span className="text-sm leading-none">{ARROWS[arrow]}</span>}
+      </span>
     </Cell>
   )
   return (
     <li className="glass rounded-xl p-2">
       <div className="mb-1.5 px-1 text-sm font-bold truncate">{name}</div>
-      <div className="grid grid-cols-5 gap-1 text-center">
+      <div className={`${COLUMNS} text-center`}>
         <Cell tone={tone(mark.nat)} title={row.nat}>
           <Flag country={row.nat} className="h-3.5 w-5" />
         </Cell>
         <Cell tone={tone(mark.group)}>{KIM_GROUPS[row.group]}</Cell>
         {number(kimSeasonLabel(row.first), mark.first)}
+        {number(kimSeasonLabel(row.last), mark.last)}
+        {number(String(row.clubs.length), mark.teams)}
         {number(String(row.goals), mark.goals)}
         {number(String(row.apps), mark.apps)}
       </div>
@@ -160,10 +168,12 @@ export function KimGame() {
           {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
           <div className="flex flex-col gap-1.5">
-            <div className="grid grid-cols-5 gap-1 rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] text-slate-400">
+            <div className={`${COLUMNS} rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] text-slate-400`}>
               <span>Uyruk</span>
               <span>Mevki</span>
               <span>İlk sezon</span>
+              <span>Son sezon</span>
+              <span>Takım</span>
               <span>Gol</span>
               <span>Maç</span>
             </div>

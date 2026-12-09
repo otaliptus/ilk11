@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
+  KIM_DATA_FROM,
   KIM_GROUPS,
+  KIM_LAST_SEASON,
   type KimPlayers,
   kimFinished,
   kimGroup,
@@ -40,9 +42,11 @@ const players: KimPlayers = {
     ["Brezilya", "🇧🇷"],
   ],
   players: {
-    1: [2006, 187, 412, 0, 3, 449, 141],
-    2: [2000, 40, 300, 1, 2, 36, 141, 449],
-    3: [2006, 200, 100, 0, 3, 114],
+    1: [2006, 187, 412, 0, 3, 2020, 449, 141],
+    2: [2000, 40, 300, 1, 2, 2010, 36, 141, 449],
+    3: [2006, 200, 100, 0, 3, 2022, 114],
+    4: [1985, 0, 60, 1, 0, 2020, 6, 20],
+    5: [2026, 0, 0, 0, 1, 2026],
   },
 }
 
@@ -60,6 +64,16 @@ describe("kim logic", () => {
   })
 
   it("compares a guess with the answer", () => {
+    expect(kimRow(players, 2)).toEqual({
+      first: 2000,
+      last: 2010,
+      goals: 40,
+      apps: 300,
+      nat: "Brezilya",
+      flag: "🇧🇷",
+      group: 2,
+      clubs: [36, 141, 449],
+    })
     const mark = kimMarks(puzzle, 2, kimRow(players, 2)!)
     expect(mark).toEqual({
       correct: false,
@@ -70,11 +84,35 @@ describe("kim logic", () => {
         { id: 141, name: "Galatasaray" },
       ],
       first: "up",
+      last: "up",
+      teams: "down",
       goals: "up",
       apps: "up",
     })
     const other = kimMarks(puzzle, 3, kimRow(players, 3)!)
-    expect([other.nat, other.group, other.clubs, other.first, other.goals, other.apps]).toEqual([true, true, [], "equal", "down", "up"])
+    expect([other.nat, other.group, other.clubs, other.first, other.last, other.teams, other.goals, other.apps]).toEqual([
+      true,
+      true,
+      [],
+      "equal",
+      "down",
+      "up",
+      "down",
+      "up",
+    ])
+    const early = kimMarks(puzzle, 4, kimRow(players, 4)!)
+    expect([early.first, early.last, early.teams]).toEqual(["up", "equal", "equal"])
+    const recent = kimMarks(puzzle, 5, kimRow(players, 5)!)
+    expect([recent.first, recent.last, recent.teams, recent.clubs]).toEqual(["down", "down", "up", []])
+    const answer = kimMarks(puzzle, 1, kimRow(players, 1)!)
+    expect([answer.correct, answer.first, answer.last, answer.teams, answer.goals, answer.apps]).toEqual([
+      true,
+      "equal",
+      "equal",
+      "equal",
+      "equal",
+      "equal",
+    ])
     expect(kimRow(players, 9)).toBeNull()
     expect(kimSeasonLabel(2000)).toBe("2000/01")
     expect(kimSeasonLabel(1985)).toBe("≤1985/86")
@@ -95,7 +133,7 @@ describe("kim logic", () => {
     expect(kimScore(puzzle, state)).toBe(6)
     expect(formatScore("kim", 6)).toBe("3/8")
     const marks = state.guesses.map((guess) => kimMarks(puzzle, guess.player, kimRow(players, guess.player)!))
-    expect(kimShareText(marks, 4, "u")).toBe("Kim #4\n3/8\n⬜⬜🟨⬆️⬆️⬆️\n🟩🟩⬜🟩⬇️⬆️\n🟩🟩🟩🟩🟩🟩\nu")
+    expect(kimShareText(marks, 4, "u")).toBe("Kim #4\n3/8\n⬜⬜🟨⬆️⬆️⬇️⬆️⬆️\n🟩🟩⬜🟩⬇️⬆️⬇️⬆️\n🟩🟩🟩🟩🟩🟩🟩🟩\nu")
 
     let lost = kimInitialState()
     for (let player = 10; player < 18; player += 1) lost = kimGuess(puzzle, lost, { player, name: "x" }).state
@@ -170,14 +208,28 @@ describe("kim schedule", () => {
     expect(Object.keys(file.players).map(Number).sort((a, b) => a - b)).toEqual([...data.byPlayer.keys()].sort((a, b) => a - b))
     for (const [dateKey, entry] of days) {
       const row = kimRow(file, entry.player)!
-      expect([row.first, row.goals, row.apps, row.nat, row.group, row.clubs], dateKey).toEqual([
+      expect([row.first, row.last, row.goals, row.apps, row.nat, row.group, row.clubs], dateKey).toEqual([
         entry.first,
+        entry.last,
         entry.goals,
         entry.apps,
         entry.nat,
         entry.group,
         entry.clubs.map((club) => club.id),
       ])
+    }
+  })
+
+  it("gives every player the last season and the number of clubs to 2025/26", () => {
+    for (const id of Object.keys(file.players)) {
+      const row = kimRow(file, Number(id))!
+      const all = everyone.byPlayer.get(Number(id))!
+      const done = all.filter((stint) => stint.season <= KIM_LAST_SEASON)
+      const last = done.length > 0 ? Math.max(...done.map((stint) => stint.season)) : Math.min(...all.map((stint) => stint.season))
+      expect([row.last, row.clubs.length], id).toEqual([last, new Set(done.map((stint) => stint.club)).size])
+      expect(row.last >= row.first && row.last > KIM_DATA_FROM, id).toBe(true)
+      // Old clients read the last season as a club id, so no club id may look like a season.
+      for (const club of row.clubs) expect(club >= KIM_DATA_FROM && club <= KIM_LAST_SEASON + 1, `${id} ${club}`).toBe(false)
     }
   })
 })

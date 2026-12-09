@@ -30,8 +30,8 @@ export type KimContext = {
   pool: number[]
 }
 
-// Players from 2000/01 on, with their whole career to 2025/26. first: the first Süper Lig season, 2026 with
-// nothing else for a player who only plays 2026/27. everyone: the dataset with all seasons.
+// Players from 2000/01 on, with their whole career to 2025/26. first: the first Süper Lig season, last: the last
+// one to 2025/26; both 2026 with nothing else for a player who only plays 2026/27. everyone: the dataset with all seasons.
 function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
   const stats = new Map<number, Stats>()
   for (const [player, recent] of data.byPlayer) {
@@ -172,7 +172,7 @@ export function kimPlayers(context: KimContext): KimPlayers {
       natIndex.set(country, nats.length)
       nats.push([countryLabel(country), flagCode(countryLabel(country))])
     }
-    players[player] = [stats.first, stats.goals, stats.apps, natIndex.get(country)!, kimGroup(info?.pos), ...stats.clubs]
+    players[player] = [stats.first, stats.goals, stats.apps, natIndex.get(country)!, kimGroup(info?.pos), stats.last, ...stats.clubs]
   }
   return { nats, players }
 }
