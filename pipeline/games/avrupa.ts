@@ -16,8 +16,8 @@ export type Europe = {
   stints: [number, number | null, number, number | null][]
 }
 
-// Like the Süper Lig mode: players who appeared from 2000/01 on, with every season counted.
-export const AVRUPA_FROM = 2000
+// Players with a season at one of the clubs from 1992/93 on, with every season counted.
+export const AVRUPA_FROM = 1992
 
 const DIR = path.resolve(__dirname, "../../data/europe")
 

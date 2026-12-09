@@ -83,7 +83,7 @@ describe("avrupa wikidata", () => {
     expect(seasons.get(3)).toEqual({ seasons: new Set(), undated: true })
   })
 
-  it("fills seasons without a page: dataset with the league, else dataset games and Wikidata", () => {
+  it("fills seasons without a page with everyone the dataset, FootballSquads or Wikidata has there", () => {
     const player = (id: number, apps: number | null) => ({ id, name: `P${id}`, nat: [], pos: "", apps })
     const squads = new Map([
       ["1 2013", [player(10, 30)]],
@@ -102,23 +102,31 @@ describe("avrupa wikidata", () => {
         },
       ],
     ])
+    const footballsquads = new Map([
+      ["1 2013", [player(10, null), player(14, null)]],
+      ["1 2001", [player(15, null)]],
+    ])
     const { pages, coverage } = fillGaps(
       [
         [1, 2013],
+        [1, 2001],
         [2, 2013],
         [2, 2005],
         [2, 1999],
       ],
       squads,
       new Set(["1 2013"]),
-      wikidata
+      wikidata,
+      footballsquads
     )
-    expect(coverage).toMatchObject({
-      1: { dataset: [2013] },
-      2: { "dataset+wikidata": [2013], wikidata: [2005], missing: [1999] },
+    expect(coverage).toEqual({
+      1: { "dataset+footballsquads": [2013], footballsquads: [2001] },
+      2: { "cups+wikidata": [2013], wikidata: [2005], missing: [1999] },
     })
     expect(pages.map((page) => [page.club, page.season, page.source, page.squad.map((p: { id: number }) => p.id)])).toEqual([
       [1, 2013, "dataset", [10]],
+      [1, 2013, "footballsquads", [14]],
+      [1, 2001, "footballsquads", [15]],
       [2, 2013, "dataset", [11]],
       [2, 2013, "wikidata", [12]],
       [2, 2005, "wikidata", [12]],
@@ -130,6 +138,8 @@ describe("avrupa wikidata", () => {
       [11, 2013, 2, 2],
       [12, 2005, 2, null],
       [12, 2013, 2, null],
+      [14, 2013, 1, null],
+      [15, 2001, 1, null],
     ])
   })
 })
@@ -137,17 +147,23 @@ describe("avrupa wikidata", () => {
 describe("avrupa data", () => {
   const player = (id: number, apps: number, name = `P${id}`) => ({ id, name, pos: "Centre-Back", nat: ["Brazil"], apps })
 
-  it("keeps players from 2000/01 on with every season from 1992/93", () => {
+  it("keeps players with a season from 1992/93 on, but not those with only undated stints", () => {
     const { players, stints } = europeData([
       { club: 1, season: 1995, squad: [player(10, 20), player(11, 30)] },
       { club: 2, season: 2001, squad: [player(10, 5, "Ten")] },
       { club: 1, season: 1999, squad: [player(11, 3)] },
+      { club: 2, season: null, source: "wikidata", squad: [player(12, 0)] },
     ])
     expect(stints).toEqual([
       [10, 1995, 1, 20],
       [10, 2001, 2, 5],
+      [11, 1995, 1, 30],
+      [11, 1999, 1, 3],
     ])
-    expect(players).toEqual({ 10: { name: "Ten", nat: ["Brazil"], pos: "Centre-Back" } })
+    expect(players).toEqual({
+      10: { name: "Ten", nat: ["Brazil"], pos: "Centre-Back" },
+      11: { name: "P11", nat: ["Brazil"], pos: "Centre-Back" },
+    })
   })
 
   const europe: Europe = {
@@ -176,6 +192,7 @@ describe("avrupa data", () => {
   it("writes club → [player, apps] for the pool", () => {
     expect(avrupaDuello(europe).clubs).toEqual({
       1: [
+        [13, 34],
         [12, 22],
         [10, 5],
       ],
@@ -190,6 +207,7 @@ describe("avrupa data", () => {
       [11, "Danilo", "Brezilya · Sağ bek · 2010/11"],
       [12, "Danilo", "Brezilya · Ön libero · 2015-2017"],
       [10, "Hakan Şükür", ""],
+      [13, "Old Boy", ""],
     ])
   })
 
@@ -216,7 +234,7 @@ describe("avrupa committed data", () => {
     for (const id of Object.keys(data.clubs)) expect(duello.clubs[id]?.length).toBeGreaterThan(50)
   })
 
-  it("finds well-known shared players, with seasons before 2000/01 for players from 2000/01 on", () => {
+  it("finds well-known shared players, from 1992/93 on", () => {
     const expected: [string, string, string[]][] = [
       ["Real Madrid", "Juventus", ["Cristiano Ronaldo", "Zinédine Zidane"]],
       ["Barcelona", "Inter", ["Ronaldo", "Samuel Eto'o"]],

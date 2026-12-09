@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Parses cached Transfermarkt pages into data/europe/{players,stints}.json.
-// With --partial, club seasons without a page come from the transfermarkt-datasets export (2012/13 on, complete
-// where it has the club's league), then from Wikidata club stints; data/europe/coverage.json lists them by source.
+// With --partial, club seasons without a page take everyone the transfermarkt-datasets export (2012/13 on),
+// FootballSquads squads or Wikidata club stints have there; data/europe/coverage.json lists them by source.
 // Usage: node pipeline/europe/build.mjs [--partial]
 
 import fs from "node:fs/promises"
 import path from "node:path"
-import { readDataset } from "./dataset.mjs"
+import { readDataset, readPlayers } from "./dataset.mjs"
+import { readSquads, seasonSquad } from "./footballsquads.mjs"
+import { candidates, footballsquadsSquads } from "./match.mjs"
 import { pageFile, parseSquad, readPage } from "./parse.mjs"
-import { clubSeasons, wikidataFile, wikidataPlayers } from "./wikidata.mjs"
+import { BIRTHS, clubSeasons, readBirths, wikidataFile, wikidataPlayers } from "./wikidata.mjs"
 
 const CACHE = path.resolve(process.env.TM_EUROPE_CACHE ?? "pipeline/.cache/tm-europe")
 const DATASET = path.resolve(process.env.TM_DATASET ?? "pipeline/.cache/transfermarkt-datasets")
@@ -16,9 +18,9 @@ const WIKIDATA = path.resolve(process.env.WIKIDATA_CACHE ?? "pipeline/.cache/wik
 const OUT = path.resolve(process.env.EUROPE_OUT ?? "data/europe")
 export const EUROPE_FIRST = 1992
 export const EUROPE_LAST = 2026
-// Players who appeared from this season on are in the pool, with every season from EUROPE_FIRST.
-export const EUROPE_FROM = 2000
-const SOURCES = ["wikidata", "dataset", "page"]
+// Players with a season at one of the clubs from this season on are in the pool, with every season counted.
+export const EUROPE_FROM = EUROPE_FIRST
+const SOURCES = ["footballsquads", "wikidata", "dataset", "page"]
 
 // pages: [{ club, season, source, squad }]; season null: Wikidata stint without dates; apps null: count unknown.
 // → players (name, nat, pos from the best source, then the latest season) and stints [player, season, club, apps].
@@ -65,36 +67,84 @@ export function datasetSquads({ apps, players }) {
   return squads
 }
 
-// Fills club seasons without a page: dataset seasons with the league, else dataset games plus Wikidata, else Wikidata.
-// Wikidata stints without dates join for players with nothing else at the club. Returns pages and coverage by club.
-export function fillGaps(gaps, squads, league, wikidata) {
+// Fills club seasons without a page with everyone the dataset, FootballSquads or Wikidata has at the club.
+// Wikidata stints without dates join for players with nothing else at the club. Returns pages and coverage by club:
+// seasons by their sources, "dataset" (the export has the league), "cups" (only cup and European games),
+// "footballsquads" and "wikidata", joined with "+", or "missing".
+export function fillGaps(gaps, squads, league, wikidata, footballsquads = new Map()) {
   const pages = []
   const coverage = {}
   const known = new Set()
   const fromWikidata = (stints, id) => ({ id, name: "", nat: [], ...stints.players.get(id), pos: "", apps: null })
   for (const [club, season] of gaps) {
-    const games = squads.get(`${club} ${season}`) ?? []
+    const key = `${club} ${season}`
+    const games = squads.get(key) ?? []
+    const listed = footballsquads.get(key) ?? []
     const stints = wikidata.get(club)
+    const dated = [...(stints?.seasons ?? [])].filter(([, entry]) => entry.seasons.has(season)).map(([id]) => id)
     const ids = new Set(games.map((player) => player.id))
-    const extra = league.has(`${club} ${season}`)
-      ? []
-      : [...(stints?.seasons ?? [])].filter(([id, entry]) => entry.seasons.has(season) && !ids.has(id)).map(([id]) => fromWikidata(stints, id))
+    const newListed = listed.filter((player) => !ids.has(player.id))
+    for (const player of newListed) ids.add(player.id)
+    const extra = dated.filter((id) => !ids.has(id)).map((id) => fromWikidata(stints, id))
     if (games.length) pages.push({ club, season, source: "dataset", squad: games })
+    if (newListed.length) pages.push({ club, season, source: "footballsquads", squad: newListed })
     if (extra.length) pages.push({ club, season, source: "wikidata", squad: extra })
-    for (const player of [...games, ...extra]) known.add(`${player.id} ${club}`)
-    let kind = "missing"
-    if (games.length && league.has(`${club} ${season}`)) kind = "dataset"
-    else if (games.length && extra.length) kind = "dataset+wikidata"
-    else if (games.length) kind = "partial"
-    else if (extra.length) kind = "wikidata"
-    coverage[club] ??= { dataset: [], "dataset+wikidata": [], partial: [], wikidata: [], missing: [] }
-    coverage[club][kind].push(season)
+    for (const player of [...games, ...newListed, ...extra]) known.add(`${player.id} ${club}`)
+    const sources = [
+      games.length && (league.has(key) ? "dataset" : "cups"),
+      listed.length && "footballsquads",
+      dated.length && "wikidata",
+    ].filter(Boolean)
+    const kind = sources.join("+") || "missing"
+    coverage[club] ??= {}
+    coverage[club][kind] = [...(coverage[club][kind] ?? []), season]
   }
   for (const [club, stints] of wikidata) {
     const undated = [...stints.seasons].filter(([id, entry]) => entry.undated && !entry.seasons.size && !known.has(`${id} ${club}`))
     if (undated.length) pages.push({ club, season: null, source: "wikidata", squad: undated.map(([id]) => fromWikidata(stints, id)) })
   }
   return { pages, coverage }
+}
+
+// Players at each club by the other sources: club → Map(id → Set(season)); undated Wikidata stints count as season 0.
+export function clubPlayers(pages, apps, wikidata) {
+  const known = new Map()
+  const add = (club, id, season) => {
+    const players = known.get(club) ?? new Map()
+    players.set(id, (players.get(id) ?? new Set()).add(season))
+    known.set(club, players)
+  }
+  for (const { club, season, squad } of pages) for (const player of squad) add(club, player.id, season)
+  for (const key of apps.keys()) {
+    const [id, season, club] = key.split(" ").map(Number)
+    add(club, id, season)
+  }
+  for (const [club, { seasons }] of wikidata) {
+    for (const [id, entry] of seasons) {
+      for (const season of entry.seasons) add(club, id, season)
+      if (entry.undated) add(club, id, 0)
+    }
+  }
+  return known
+}
+
+// FootballSquads squads (data/europe/footballsquads.json, cached pages) of club seasons without a page, matched to
+// Transfermarkt ids by name and date of birth: "club season" → players.
+async function footballsquadsGaps(gaps, pages, dataset, wikidata) {
+  const open = new Set(gaps.map(([club, season]) => `${club} ${season}`))
+  const squads = (await readSquads()).filter(({ club, season }) => open.has(`${club} ${season}`))
+  if (!squads.length) {
+    console.log("[europe] no FootballSquads pages")
+    return new Map()
+  }
+  const names = new Map()
+  for (const { squad } of pages) for (const player of squad) names.set(player.id, [player.name])
+  for (const { players } of wikidata.values()) for (const [id, player] of players) names.set(id, [...(names.get(id) ?? []), player.name])
+  const people = candidates(await readPlayers(DATASET).catch(() => new Map()), await readBirths(BIRTHS), names)
+  const rows = squads.flatMap((page) => seasonSquad(page).map((player) => ({ ...player, club: page.club, season: page.season })))
+  const { squads: listed, counts } = footballsquadsSquads(rows, people, clubPlayers(pages, dataset?.apps ?? new Map(), wikidata))
+  console.log(`[europe] FootballSquads: ${squads.length} pages, ${JSON.stringify(counts)}`)
+  return listed
 }
 
 async function main() {
@@ -136,7 +186,8 @@ async function main() {
       console.log(`[europe] no Wikidata for club ${club}`)
     }
   }
-  const filled = fillGaps(gaps, dataset ? datasetSquads(dataset) : new Map(), dataset?.league ?? new Set(), wikidata)
+  const listed = await footballsquadsGaps(gaps, pages, dataset, wikidata)
+  const filled = fillGaps(gaps, dataset ? datasetSquads(dataset) : new Map(), dataset?.league ?? new Set(), wikidata, listed)
   pages.push(...filled.pages)
   const counts = {}
   for (const kinds of Object.values(filled.coverage)) for (const [kind, seasons] of Object.entries(kinds)) counts[kind] = (counts[kind] ?? 0) + seasons.length

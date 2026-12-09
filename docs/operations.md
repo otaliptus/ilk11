@@ -124,7 +124,9 @@ npm run europe:fetch -- --refresh 2026
 npm run europe:data
 ```
 
-`europe:data` fails while pages are missing. `npm run europe:data -- --partial` builds anyway: club seasons without a page come from the [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) export unzipped into `pipeline/.cache/transfermarkt-datasets` (2012/13 on), then from Wikidata club stints (`node pipeline/europe/wikidata.mjs`, cached in `pipeline/.cache/wikidata-europe`). `data/europe/coverage.json` lists those club seasons by source.
+`europe:data` fails while pages are missing. `npm run europe:data -- --partial` builds anyway: a club season without a page takes every player the [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) export (unzipped into `pipeline/.cache/transfermarkt-datasets`, 2012/13 on), FootballSquads or Wikidata club stints (`node pipeline/europe/wikidata.mjs`, cached in `pipeline/.cache/wikidata-europe`) have there. `data/europe/coverage.json` lists those club seasons by source.
+
+FootballSquads has squads for 1993/94–2017/18 where the site has the club's league (not Serbia, Cyprus, Bulgaria, Romania, Israel, Belarus, Azerbaijan or Croatia). `npm run europe:footballsquads` maps the clubs to squad pages (`data/europe/footballsquads.json`) and fetches them into `pipeline/.cache/footballsquads` (one request every 4–6 s, resumable, about 3 hours). Players are matched to Transfermarkt ids by date of birth and name, with dates from the dataset and from Wikidata (`node pipeline/europe/wikidata.mjs --births` after the fetch, cached in `pipeline/.cache/wikidata-births`). Unmatched players at two or more of the clubs get a negative id. The Düello rules credit FootballSquads in Avrupa mode.
 
 GitHub Actions does not deploy the Worker. After changing `workers/duello` or `lib/games/duello.ts`:
 

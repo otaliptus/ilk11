@@ -36,6 +36,7 @@
     "games:data": "node pipeline/superlig/build.mjs",
     "europe:fetch": "node pipeline/europe/fetch.mjs",
     "europe:data": "node pipeline/europe/build.mjs",
+    "europe:footballsquads": "node pipeline/europe/footballsquads.mjs",
     "games:schedule": "tsx pipeline/games/schedule.ts",
     "games:kariyer-gaps": "tsx pipeline/games/kariyer-gaps.ts",
     "games:build": "tsx pipeline/games/build.ts",

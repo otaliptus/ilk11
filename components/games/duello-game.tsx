@@ -41,7 +41,7 @@ const RULES = [
 const POOL_RULE: Record<DuelloMode, string> = {
   superlig: "1985/86'dan beri Süper Lig'de oynamış tüm oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
   avrupa:
-    "2000/01 sonrası bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+    "1992/93 sonrası bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 }
 const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa" }
 const SOURCES = {
@@ -219,6 +219,7 @@ export function DuelloGame() {
               <li key={rule}>{rule}</li>
             ))}
           </ul>
+          {mode === "avrupa" && <p className="text-xs text-slate-400">Kadro verisi: FootballSquads.com</p>}
         </DialogContent>
       </Dialog>
     </main>

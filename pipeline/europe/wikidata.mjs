@@ -29,10 +29,73 @@ const playersQuery = (club) => `SELECT ?tm (SAMPLE(?label) AS ?name) (SAMPLE(?co
   OPTIONAL { ?player wdt:P27 ?country . ?country rdfs:label ?countryLabel FILTER(LANG(?countryLabel) = "en") }
 } GROUP BY ?tm`
 
+// Players with a Transfermarkt id: day-precision dates of birth, English label and aliases, a citizenship.
+// By Transfermarkt ids, or everyone born on the given dates ("yyyy-mm-dd").
+const birthsQuery = (values) => `SELECT ?tm ?dob (SAMPLE(?label) AS ?name) (GROUP_CONCAT(DISTINCT ?alt; separator="|") AS ?alts) (SAMPLE(?natLabel) AS ?nat) WHERE {
+  ${values}
+  ?p wdt:P2446 ?tm .
+  OPTIONAL { ?p p:P569/psv:P569 ?bv . ?bv wikibase:timeValue ?dob ; wikibase:timePrecision 11 }
+  OPTIONAL { ?p rdfs:label ?label FILTER(LANG(?label) = "en") }
+  OPTIONAL { ?p skos:altLabel ?alt FILTER(LANG(?alt) = "en") }
+  OPTIONAL { ?p wdt:P27 ?country . ?country rdfs:label ?natLabel FILTER(LANG(?natLabel) = "en") }
+} GROUP BY ?tm ?dob`
+const byIds = (ids) => birthsQuery(`VALUES ?tm { ${ids.map((id) => `"${id}"`).join(" ")} }`)
+const byDates = (dates) =>
+  birthsQuery(`VALUES ?born { ${dates.map((date) => `"${date}T00:00:00Z"^^xsd:dateTime`).join(" ")} }\n  ?p wdt:P569 ?born .`)
+
+// Births cache: { ids: { tm: { dob: [], name, alts: [], nat } }, dates: { date: [tm] } }; ids Wikidata lacks get dob [].
+export async function readBirths(file) {
+  return JSON.parse(await fs.readFile(file, "utf8").catch(() => '{"ids":{},"dates":{}}'))
+}
+
+function addBirths(births, rows) {
+  for (const row of rows) {
+    const tm = value(row, "tm")
+    if (!/^\d+$/.test(tm)) continue
+    const entry = (births.ids[tm] ??= { dob: [], name: "", alts: [], nat: "" })
+    const dob = value(row, "dob")?.slice(0, 10)
+    if (dob && !entry.dob.includes(dob)) entry.dob.push(dob)
+    entry.name ||= value(row, "name") ?? ""
+    entry.nat ||= value(row, "nat") ?? ""
+    for (const alt of (value(row, "alts") ?? "").split("|")) if (alt && !entry.alts.includes(alt)) entry.alts.push(alt)
+  }
+}
+
+// Fetches the ids and dates not in the cache, 300 a query, 2 s apart; the cache is saved after each query.
+export async function fetchBirths(file, ids, dates) {
+  const births = await readBirths(file)
+  const todoIds = [...new Set(ids.map(String))].filter((id) => !births.ids[id])
+  const todoDates = [...new Set(dates)].filter((date) => !births.dates[date]).sort()
+  for (let i = 0; i < todoIds.length; i += 300) {
+    const chunk = todoIds.slice(i, i + 300)
+    addBirths(births, await query(byIds(chunk)))
+    for (const id of chunk) births.ids[id] ??= { dob: [], name: "", alts: [], nat: "" }
+    await fs.writeFile(file, JSON.stringify(births))
+    console.log(`[wikidata] births by id ${Math.min(i + 300, todoIds.length)}/${todoIds.length}`)
+    await sleep(2000)
+  }
+  for (let i = 0; i < todoDates.length; i += 300) {
+    const chunk = todoDates.slice(i, i + 300)
+    const rows = await query(byDates(chunk))
+    addBirths(births, rows)
+    for (const date of chunk) births.dates[date] = []
+    for (const row of rows) {
+      const dob = value(row, "dob")?.slice(0, 10)
+      if (births.dates[dob] && !births.dates[dob].includes(value(row, "tm"))) births.dates[dob].push(value(row, "tm"))
+    }
+    await fs.writeFile(file, JSON.stringify(births))
+    console.log(`[wikidata] births by date ${Math.min(i + 300, todoDates.length)}/${todoDates.length}`)
+    await sleep(2000)
+  }
+  return births
+}
+
 async function query(sparql) {
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     try {
-      const res = await fetch(`${ENDPOINT}?query=${encodeURIComponent(sparql)}`, {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        body: new URLSearchParams({ query: sparql }),
         headers: { Accept: "application/sparql-results+json", "User-Agent": UA },
         signal: AbortSignal.timeout(60_000),
       })
@@ -109,11 +172,35 @@ export function wikidataPlayers(file) {
 
 export const wikidataFile = (cache, club) => path.join(cache, `${club}.json`)
 
+export const BIRTHS = path.resolve(process.env.WIKIDATA_BIRTHS ?? "pipeline/.cache/wikidata-births/births.json")
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const cache = path.resolve(process.env.WIKIDATA_CACHE ?? "pipeline/.cache/wikidata-europe")
   const refresh = process.argv.includes("--refresh")
   const clubs = Object.keys(JSON.parse(await fs.readFile(path.resolve("data/europe/clubs.json"), "utf8")))
   await fs.mkdir(cache, { recursive: true })
+  if (process.argv.includes("--births")) {
+    // Births of known players the dataset has no date for; then of everyone born on the date of a FootballSquads
+    // player no known player matches (same date and a shared name token).
+    const { readPlayers } = await import("./dataset.mjs")
+    const { readSquads } = await import("./footballsquads.mjs")
+    const { candidates, shared } = await import("./match.mjs")
+    const dataset = await readPlayers(path.resolve(process.env.TM_DATASET ?? "pipeline/.cache/transfermarkt-datasets"))
+    const ids = new Set(Object.keys(JSON.parse(await fs.readFile(path.resolve("data/europe/players.json"), "utf8"))))
+    for (const club of clubs) {
+      const file = JSON.parse(await fs.readFile(wikidataFile(cache, club), "utf8"))
+      for (const row of file.stints) ids.add(value(row, "tm"))
+    }
+    await fs.mkdir(path.dirname(BIRTHS), { recursive: true })
+    const births = await fetchBirths(BIRTHS, [...ids].filter((id) => /^\d+$/.test(id) && !dataset.get(Number(id))?.dob), [])
+    const byDob = new Map()
+    for (const person of candidates(dataset, births).values()) for (const dob of person.dob) byDob.set(dob, [...(byDob.get(dob) ?? []), person])
+    const rows = (await readSquads()).flatMap(({ squad, left }) => [...squad, ...left]).filter((player) => player.dob)
+    const unknown = rows.filter((player) => !(byDob.get(player.dob) ?? []).some((person) => person.names.some((name) => shared(player.name, name))))
+    await fetchBirths(BIRTHS, [], unknown.map((player) => player.dob))
+    console.log(`[wikidata] births done, ${unknown.length} of ${rows.length} FootballSquads players looked up by date`)
+    process.exit(0)
+  }
   for (const club of clubs) {
     const file = wikidataFile(cache, club)
     if (!refresh && (await fs.access(file).then(() => true, () => false))) continue

@@ -40,6 +40,20 @@ async function* rows(file) {
   }
 }
 
+// Every player in the export: id → { name, dob ("yyyy-mm-dd" or ""), nat, pos }.
+export async function readPlayers(dir) {
+  const players = new Map()
+  for await (const player of rows(path.join(dir, "players.csv.gz"))) {
+    players.set(Number(player.player_id), {
+      name: player.name.replace(/\s+/g, " ").trim(),
+      dob: player.date_of_birth.slice(0, 10),
+      nat: player.country_of_citizenship ? [player.country_of_citizenship] : [],
+      pos: player.sub_position || player.position,
+    })
+  }
+  return players
+}
+
 // For the given clubs: appearances per player, season and club; club seasons with domestic league games
 // (the league is in the export, so the season is complete); and player name, nationality and position.
 export async function readDataset(dir, clubs) {
