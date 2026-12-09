@@ -215,7 +215,7 @@ describe("bulmaca schedule", () => {
       const crossings = [...cells.values()].filter((cell) => cell.across !== undefined && cell.down !== undefined).length
       expect(crossings).toBeGreaterThanOrEqual(BULMACA_MIN_CROSSINGS)
     }
-    expect(BULMACA_REPEAT_DAYS).toBeGreaterThanOrEqual(60)
+    expect(BULMACA_REPEAT_DAYS).toBeGreaterThanOrEqual(40)
   })
 
   it("has true clues with one answer of their length from today on", () => {

@@ -18,6 +18,8 @@ export const BULMACA_MIN_LENGTH = 3
 export const BULMACA_MAX_LENGTH = 8
 // Clues use completed seasons only, from 2000/01.
 export const BULMACA_FIRST_SEASON = 2000
+// New days: answers are players with a Süper Lig app from 2010/11 on, and their clues use those seasons and clubs only.
+export const BULMACA_PLAYERS_FROM = 2010
 export const BULMACA_LAST_SEASON = 2025
 // A clue season needs this many apps from the answer.
 export const BULMACA_SEASON_APPS = 10
@@ -31,7 +33,7 @@ export const BULMACA_PAIR_APPS = 10
 export const BULMACA_MIN_CROSSINGS = 9
 export const BULMACA_MIN_LENGTHS = 3
 // No answer twice within this many days; each earlier use lowers an answer's weight by BULMACA_USE_COST.
-export const BULMACA_REPEAT_DAYS = 60
+export const BULMACA_REPEAT_DAYS = 40
 export const BULMACA_USE_COST = 0.3
 export const BULMACA_NUMBER_CLUES = 3
 // Two days share at most this many answers.
@@ -365,7 +367,7 @@ function pairSettled(context: BulmacaContext, fact: Extract<BulmacaFact, { kind:
 function playerFacts(context: BulmacaContext, player: number, answer: string): BulmacaFact[] {
   const facts: BulmacaFact[] = []
   const stints = (context.everyone.byPlayer.get(player) ?? []).filter(
-    (stint) => stint.season >= BULMACA_FIRST_SEASON && stint.season <= BULMACA_LAST_SEASON
+    (stint) => stint.season >= BULMACA_PLAYERS_FROM && stint.season <= BULMACA_LAST_SEASON
   )
   const nat = nationality(context, player)
   const group = groupOf(context, player)
@@ -377,7 +379,7 @@ function playerFacts(context: BulmacaContext, player: number, answer: string): B
     if (nat && stint.apps >= BULMACA_SEASON_APPS) facts.push({ kind: "squad", club, season, nat, group })
   }
   for (const season of new Set(stints.map((stint) => stint.season))) facts.push({ kind: "king", season })
-  const clubs = [...new Set((context.everyone.byPlayer.get(player) ?? []).map((stint) => stint.club))].sort((a, b) => a - b)
+  const clubs = [...new Set(stints.map((stint) => stint.club))].sort((a, b) => a - b)
   for (const [index, a] of clubs.entries()) {
     for (const b of clubs.slice(index + 1)) {
       if (!nat) continue
