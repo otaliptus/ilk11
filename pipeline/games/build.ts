@@ -13,7 +13,6 @@ import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
   AlfabePuzzle,
   DailyPuzzle,
-  EslePuzzle,
   FazlalikPuzzle,
   HangisiPuzzle,
   HedefPuzzle,
@@ -27,7 +26,6 @@ import type {
 } from "@/lib/games/types"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { clubName, loadDataset, playerHint } from "./dataset"
-import { esleCheck, esleContext } from "./esle"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext } from "./hedef"
@@ -171,12 +169,6 @@ emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
 const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
-  return entry
-})
-
-const esle = esleContext(data, allSeasons)
-emit("esle", load<EslePuzzle>("esle"), (entry, dateKey) => {
-  for (const error of esleCheck(esle, entry)) errors.push(`esle ${dateKey}: ${error}`)
   return entry
 })
 

@@ -4,10 +4,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { AlfabePuzzle, EslePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { AlfabePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { alfabeContext, generateAlfabe } from "./alfabe"
 import { currentSeason, loadDataset } from "./dataset"
-import { esleContext, generateEsle } from "./esle"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
   type KesisimEntry,
@@ -99,10 +98,6 @@ extend<KacPuzzle>("kac", (dateKey, schedule) => {
 const hedef = hedefContext(data, allSeasons)
 console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
 extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))
-
-const esle = esleContext(data, allSeasons)
-console.log(`[schedule] esle pool: ${esle.pool.length}`)
-extend<EslePuzzle>("esle", (dateKey, schedule) => generateEsle(esle, dateKey, schedule.days))
 
 const kim = kimContext(data, allSeasons)
 console.log(`[schedule] kim pool: ${kim.pool.length}`)
