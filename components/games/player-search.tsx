@@ -38,9 +38,11 @@ export function PlayerSearch({
 
   useEffect(() => setActive(0), [query])
 
+  // Focus once the input can take it: it is disabled until the list has loaded.
+  const enabled = Boolean(players) && !disabled
   useEffect(() => {
-    if (autoFocus) inputRef.current?.focus()
-  }, [autoFocus])
+    if (autoFocus && enabled) inputRef.current?.focus()
+  }, [autoFocus, enabled])
 
   const choose = (player: PlayerOption) => {
     setQuery("")
