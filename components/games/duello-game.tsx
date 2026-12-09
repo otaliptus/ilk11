@@ -32,6 +32,7 @@ const RULES = [
   "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
   "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
   "Her takımı maç boyunca bir kez seçebilirsin. Ortak oyuncusu olmayan iki takım seçilirse ikisi de tekrar seçilemez.",
+  "Her oyuncuyu maç boyunca bir kez yazabilirsin.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
@@ -571,6 +572,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
       <div className="text-center text-sm font-bold text-emerald-400">
         <p>5 tur üzerinden, {DUELLO_WINS}&apos;te biter.</p>
         <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
+        <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
       </div>
       {view.notice && (
         <div className="text-sm text-amber-300 text-center">
@@ -627,6 +629,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
             source={SOURCES[mode].players}
             hints={mode === "avrupa" ? "full" : "years"}
             autoFocus
+            exclude={view.guessed?.[view.you]}
             disabled={left <= 0}
             placeholder="İki takımda da oynayan oyuncu"
             onSelect={(player) => send({ t: "guess", player: player.id })}

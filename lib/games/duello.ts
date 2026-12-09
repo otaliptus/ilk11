@@ -44,6 +44,8 @@ export type DuelloRoom = {
   rejected?: [number, number] | null
   // Clubs each player has already played this match; a club can be picked once.
   used?: [number[], number[]]
+  // Footballers each player has already written this match; each can be written once.
+  guessed?: [number[], number[]]
   // Set when a match ends.
   result?: DuelloResult | null
 }
@@ -68,13 +70,14 @@ export type DuelloView = {
   notice: DuelloNotice
   rejected: [number, number] | null
   used: [number[], number[]]
+  guessed: [number[], number[]]
   result: DuelloResult | null
   watchers: number
   now: number
 }
 
 export function duelloRoom(): DuelloRoom {
-  return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null, used: [[], []] }
+  return { phase: "lobby", seats: [null, null], score: [0, 0], round: null, last: null, notice: null, used: [[], []], guessed: [[], []] }
 }
 
 // A new room takes the mode of the first visitor's link. It never changes after that.
@@ -140,6 +143,7 @@ export function duelloReady(room: DuelloRoom, token: string, ready: boolean): bo
     room.last = null
     room.notice = null
     room.used = [[], []]
+    room.guessed = [[], []]
     room.result = null
   }
   return true
@@ -230,6 +234,9 @@ export function duelloGuess(room: DuelloRoom, token: string, player: number, now
   const own = seatOf(room, token)
   const round = room.round
   if (own === null || room.phase !== "guess" || !round || round.guesses[own] || now >= (round.deadline ?? 0)) return false
+  const guessed = room.guessed ?? [[], []]
+  if (guessed[own].includes(player)) return false
+  room.guessed = guessed.map((list, index) => (index === own ? [...list, player] : list)) as [number[], number[]]
   const ok = round.answers.includes(player)
   round.guesses[own] = { player, ok }
   if (ok) finish(room, own)
@@ -279,6 +286,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
     notice: room.notice,
     rejected: room.notice ? room.rejected ?? null : null,
     used: room.used ?? [[], []],
+    guessed: room.guessed ?? [[], []],
     result: room.phase === "done" ? room.result ?? { winner: room.score[0] > room.score[1] ? 0 : 1, resigned: false } : null,
     watchers,
     now,

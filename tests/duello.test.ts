@@ -34,6 +34,8 @@ const DATA: DuelloData = {
     3: [[14, 10]],
     4: [[12, 10]],
     5: [[12, 10]],
+    6: [[15, 10]],
+    7: [[15, 20]],
   },
 }
 const shared = (a: number, b: number) => duelloShared(DATA, a, b)
@@ -174,6 +176,26 @@ describe("düello", () => {
     expect(room.round?.number).toBe(2)
   })
 
+  it("lets each player write a footballer once per match", () => {
+    const room = started()
+    duelloPick(room, A, 1, 0, shared)
+    duelloPick(room, B, 2, 0, shared)
+    expect(duelloGuess(room, A, 13, 0)).toBe(true)
+    expect(duelloGuess(room, B, 11, 0)).toBe(true)
+    expect(room.round?.number).toBe(2)
+    duelloPick(room, A, 2, 0, shared)
+    duelloPick(room, B, 1, 0, shared)
+    // 13 is A's again, so it is refused and A keeps the guess; B may still write 13.
+    expect(duelloGuess(room, A, 13, 0)).toBe(false)
+    expect(room.round?.guesses[0]).toBeNull()
+    expect(duelloView(room, A, online, 0, 0).guessed).toEqual([[13], [11]])
+    expect(duelloGuess(room, B, 13, 0)).toBe(true)
+    expect(duelloGuess(room, A, 10, 0)).toBe(true)
+    expect(room.score).toEqual([1, 0])
+    duelloReady(room, A, true)
+    expect(duelloView(room, A, online, 0, 0).guessed).toEqual([[13, 10], [11, 13]])
+  })
+
   it("skips the round when both miss or time runs out", () => {
     const both = guessing()
     duelloGuess(both, A, 13, 0)
@@ -192,10 +214,10 @@ describe("düello", () => {
 
   it("ends at three wins and restarts when both are ready again", () => {
     const room = started()
-    for (const [a, b] of [[1, 2], [4, 5], [2, 1]]) {
+    for (const [a, b, player] of [[1, 2, 10], [4, 5, 12], [6, 7, 15]]) {
       duelloPick(room, A, a, 0, shared)
       duelloPick(room, B, b, 0, shared)
-      duelloGuess(room, A, 12, 0)
+      duelloGuess(room, A, player, 0)
     }
     expect(room.phase).toBe("done")
     expect(room.score).toEqual([3, 0])
