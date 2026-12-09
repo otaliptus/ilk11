@@ -75,7 +75,7 @@ export type PlayerOption = { id: number; name: string; hint: string; duplicate: 
 
 type IndexedPlayer = PlayerOption & { key: string; words: string[] }
 
-export type SearchSource = "players" | "coaches" | "teams" | "avrupa-players" | "avrupa-teams"
+export type SearchSource = "players" | "coaches" | "teams" | "duello-players" | "avrupa-players" | "avrupa-teams"
 
 const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
 

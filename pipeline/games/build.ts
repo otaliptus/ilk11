@@ -137,11 +137,10 @@ writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
 
-// Düello: every club's players with their Süper Lig appearances for it. Players who
-// played from 2000/01 on count with their whole career (Ersen Martin: Beşiktaş 1999/00).
+// Düello: every club's players with their Süper Lig appearances for it, every season in the data (1985/86 on).
 const duelloApps = new Map<number, Map<number, number>>()
 for (const stint of allSeasons.stints) {
-  if (!data.byPlayer.has(stint.player) || !teamIds.has(stint.club)) continue
+  if (!teamIds.has(stint.club)) continue
   const players = duelloApps.get(stint.club) ?? new Map<number, number>()
   players.set(stint.player, (players.get(stint.player) ?? 0) + stint.apps)
   duelloApps.set(stint.club, players)
@@ -150,6 +149,14 @@ const duello: DuelloData = { clubs: {} }
 for (const [club, players] of duelloApps) duello.clubs[club] = [...players]
 for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
+// Düello's own search list: its players come from every season, the other games' from 2000/01 on.
+const duelloIds = new Set([...duelloApps.values()].flatMap((players) => [...players.keys()]))
+const duelloIndex: PlayerIndexRow[] = [...allSeasons.byPlayer]
+  .filter(([id]) => duelloIds.has(id))
+  .map(([id, stints]): PlayerIndexRow => [id, allSeasons.players.get(id)?.name ?? String(id), playerHint(allSeasons, stints)])
+  .sort((a, b) => a[1].localeCompare(b[1], "tr"))
+writeJson(path.join(PUBLIC, "games", "duello-players.json"), duelloIndex)
+console.log(`[games] duello players: ${duelloIndex.length}`)
 
 // Düello Avrupa: 100 European clubs. Turkish clubs and players keep their Süper Lig names.
 const europe = loadEurope()

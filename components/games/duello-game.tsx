@@ -38,13 +38,13 @@ const RULES = [
   "Maç sırasında pes eden kaybeder.",
 ]
 const POOL_RULE: Record<DuelloMode, string> = {
-  superlig: "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+  superlig: "1985/86'dan beri Süper Lig'de oynamış tüm oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
   avrupa:
     "2000/01 sonrası bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 }
 const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa" }
 const SOURCES = {
-  superlig: { players: "players", teams: "teams" },
+  superlig: { players: "duello-players", teams: "teams" },
   avrupa: { players: "avrupa-players", teams: "avrupa-teams" },
 } as const
 // Süper Lig links stay as they were; Avrupa adds the mode.

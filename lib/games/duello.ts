@@ -297,7 +297,7 @@ export type DuelloClientMessage =
 
 export type DuelloServerMessage = { t: "state"; view: DuelloView } | { t: "error"; text: string }
 
-// Compact data file: club id → [player id, apps] for players from 2000/01 onwards.
+// Compact data file: club id → [player id, apps], every season in the data.
 export type DuelloData = { clubs: Record<string, [number, number][]> }
 
 export function duelloShared(data: DuelloData, a: number, b: number): number[] {
