@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { ClubCrest } from "@/components/games/club-crest"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
@@ -67,14 +68,14 @@ export function KesisimGame() {
           <div className="grid grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,1fr))] gap-1.5">
             <div />
             {puzzle.cols.map((club) => (
-              <div key={club.id} className="flex items-end justify-center text-center text-[11px] sm:text-sm font-bold text-sky-200 px-0.5 pb-1 leading-tight break-words">
-                {club.name}
+              <div key={club.id} className="flex items-end justify-center px-0.5 pb-1" aria-label={club.name}>
+                <ClubCrest id={club.id} name={club.name} />
               </div>
             ))}
             {puzzle.rows.map((rowClub, row) => (
               <div key={rowClub.id} className="contents">
-                <div className="flex items-center justify-end text-right text-[11px] sm:text-sm font-bold text-sky-200 pr-1 leading-tight break-words">
-                  {rowClub.name}
+                <div className="flex items-center justify-center pr-1" aria-label={rowClub.name}>
+                  <ClubCrest id={rowClub.id} name={rowClub.name} />
                 </div>
                 {puzzle.cols.map((colClub, col) => {
                   const index = row * 3 + col
@@ -117,8 +118,13 @@ export function KesisimGame() {
 
           {!finished && selected !== null && (
             <div className="flex flex-col gap-1">
-              <p className="text-xs text-slate-400 text-center">
-                {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
+              <p className="flex items-center justify-center gap-2 text-slate-300">
+                <ClubCrest id={puzzle.rows[Math.floor(selected / 3)].id} name={puzzle.rows[Math.floor(selected / 3)].name} className="h-6 w-6" />
+                <span aria-hidden="true">×</span>
+                <ClubCrest id={puzzle.cols[selected % 3].id} name={puzzle.cols[selected % 3].name} className="h-6 w-6" />
+                <span className="sr-only">
+                  {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
+                </span>
               </p>
               <PlayerSearch onSelect={guess} hints="years" autoFocus />
             </div>
@@ -141,8 +147,16 @@ export function KesisimGame() {
           {finished && selected === null && <p className="text-sm text-slate-400 text-center">Oyuncuları görmek için bir kutu seç.</p>}
           {finished && selected !== null && (
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 flex flex-col gap-2">
-              <p className="text-xs text-slate-400 text-center">
-                {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name} · {puzzle.answers[selected].length} oyuncu
+              <p className="flex items-center justify-center gap-2">
+                <ClubCrest id={puzzle.rows[Math.floor(selected / 3)].id} name={puzzle.rows[Math.floor(selected / 3)].name} className="h-6 w-6" />
+                <span aria-hidden="true" className="text-slate-400">
+                  ×
+                </span>
+                <ClubCrest id={puzzle.cols[selected % 3].id} name={puzzle.cols[selected % 3].name} className="h-6 w-6" />
+                <span className="text-slate-300 text-sm">· {puzzle.answers[selected].length} oyuncu</span>
+                <span className="sr-only">
+                  {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
+                </span>
               </p>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-1 max-h-60 overflow-y-auto text-sm">
                 {puzzle.answers[selected]
