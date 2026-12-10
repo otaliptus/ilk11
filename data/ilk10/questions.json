@@ -8923,8 +8923,8 @@
   },
   {
     "id": "verified-seasonal-topscorers-2025-26",
-    "shortLabel": "2025-26 Süper Lig Gol Krallığı — devam eden sezon (toplam gol)",
-    "prompt": "2025-26 Süper Lig Gol Krallığı — devam eden sezon (toplam gol)",
+    "shortLabel": "2025-26 Süper Lig Gol Krallığı (toplam gol)",
+    "prompt": "2025-26 Süper Lig Gol Krallığı (toplam gol)",
     "entityType": "player",
     "category": "season-stats",
     "sourceLabel": "Research verified",
