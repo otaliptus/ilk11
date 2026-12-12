@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { GameLeaderboard } from "@/components/games/game-leaderboard"
 import { getTurkeyDateKey } from "@/lib/date"
+import { preloadPlayerIndex } from "@/lib/games/client"
 import { markBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
@@ -29,7 +30,12 @@ const iconButton =
 export function GameShell({ game, number, rules, finished, error, loading, wide, children }: Props) {
   const [showRules, setShowRules] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
-  const title = NEW_GAMES[game].title
+  const meta = NEW_GAMES[game]
+  const title = meta.title
+
+  useEffect(() => {
+    if (!meta.off) preloadPlayerIndex(meta.searchSource ?? null)
+  }, [meta.off, meta.searchSource])
 
   useEffect(() => {
     if (finished) markBoardFinished(game, getTurkeyDateKey())

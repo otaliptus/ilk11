@@ -7,7 +7,7 @@ import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { PlayerSearch } from "@/components/games/player-search"
-import { copyText, usePlayerIndex } from "@/lib/games/client"
+import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
@@ -380,6 +380,11 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const mode = view ? duelloMode(view.mode) : null
   const names = useNames(mode)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    preloadPlayerIndex(SOURCES[linkMode].players)
+    preloadPlayerIndex(SOURCES[linkMode].teams)
+  }, [linkMode])
 
   useEffect(() => {
     if (mode) onMode(mode)

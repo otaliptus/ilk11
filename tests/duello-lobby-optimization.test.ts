@@ -46,7 +46,7 @@ type MockStorage = {
   map: Map<string, unknown>
   putCount: number
   alarm: number | null
-  get: <T>(key: string) => Promise<T | undefined>
+  get: <T>(keyOrKeys: string | string[]) => Promise<T | Map<string, T> | undefined>
   put: (keyOrEntries: string | Record<string, unknown>, value?: unknown) => Promise<void>
   delete: (key: string) => Promise<boolean>
   deleteAll: () => Promise<void>
@@ -60,8 +60,15 @@ function createMockStorage(initial?: Record<string, unknown>): MockStorage {
     map,
     putCount: 0,
     alarm: null,
-    async get<T>(key: string) {
-      const value = map.get(key)
+    async get<T>(keyOrKeys: string | string[]) {
+      if (Array.isArray(keyOrKeys)) {
+        const result = new Map<string, T>()
+        for (const key of keyOrKeys) {
+          if (map.has(key)) result.set(key, structuredClone(map.get(key)) as T)
+        }
+        return result
+      }
+      const value = map.get(keyOrKeys)
       return value === undefined ? undefined : (structuredClone(value) as T)
     },
     async put(keyOrEntries: string | Record<string, unknown>, value?: unknown) {

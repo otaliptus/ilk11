@@ -1,0 +1,597 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  DUELLO_PICK_SECONDS,
+  type DuelloData,
+  type DuelloRoom as RoomState,
+  type DuelloServerMessage,
+  duelloPick,
+  duelloReady,
+  duelloRoom,
+  duelloShared,
+  duelloSit,
+} from "@/lib/games/duello"
+
+const TOKEN_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+const TOKEN_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
+const SAMPLE_DATA: DuelloData = {
+  clubs: {
+    1: [[10, 50], [12, 30]],
+    2: [[10, 20], [12, 100]],
+    3: [[14, 10]],
+  },
+}
+
+type Deferred<T> = {
+  promise: Promise<T>
+  resolve: (value: T) => void
+  reject: (reason?: unknown) => void
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+class MockWebSocket {
+  readyState = 1
+  attachment: unknown = null
+  sent: DuelloServerMessage[] = []
+  closed = false
+
+  send(data: string) {
+    this.sent.push(JSON.parse(data) as DuelloServerMessage)
+  }
+
+  close() {
+    this.closed = true
+    this.readyState = 3
+  }
+
+  serializeAttachment(value: unknown) {
+    this.attachment = value
+  }
+
+  deserializeAttachment() {
+    return this.attachment
+  }
+}
+
+class MockStorage {
+  private store = new Map<string, unknown>()
+  alarm: number | null = null
+  getCalls: Array<string | string[]> = []
+  putCalls: Array<Record<string, unknown>> = []
+  alarmCalls: Array<{ type: "set" | "delete"; value?: number }> = []
+  inFlight = 0
+  maxConcurrent = 0
+  putAndAlarmOverlapped = false
+  private putInFlight = 0
+  private alarmInFlight = 0
+  private delayOps = false
+
+  constructor(initial?: Record<string, unknown>) {
+    if (initial) {
+      for (const [k, v] of Object.entries(initial)) this.store.set(k, structuredClone(v))
+    }
+  }
+
+  setDelayOps(enabled: boolean) {
+    this.delayOps = enabled
+  }
+
+  resetStats() {
+    this.getCalls = []
+    this.putCalls = []
+    this.alarmCalls = []
+    this.inFlight = 0
+    this.maxConcurrent = 0
+    this.putAndAlarmOverlapped = false
+    this.putInFlight = 0
+    this.alarmInFlight = 0
+  }
+
+  peek<T>(key: string): T | undefined {
+    return this.store.get(key) as T | undefined
+  }
+
+  private async track<T>(kind: "get" | "put" | "alarm", fn: () => T): Promise<T> {
+    this.inFlight += 1
+    if (this.inFlight > this.maxConcurrent) this.maxConcurrent = this.inFlight
+    if (kind === "put") this.putInFlight += 1
+    if (kind === "alarm") this.alarmInFlight += 1
+    if (this.putInFlight > 0 && this.alarmInFlight > 0) this.putAndAlarmOverlapped = true
+    try {
+      if (this.delayOps) {
+        await new Promise((r) => setTimeout(r, 10))
+      } else {
+        await Promise.resolve()
+      }
+      return fn()
+    } finally {
+      if (kind === "put") this.putInFlight -= 1
+      if (kind === "alarm") this.alarmInFlight -= 1
+      this.inFlight -= 1
+    }
+  }
+
+  async get<T = unknown>(keyOrKeys: string | string[]): Promise<T | Map<string, T> | undefined> {
+    this.getCalls.push(Array.isArray(keyOrKeys) ? [...keyOrKeys] : keyOrKeys)
+    return this.track("get", () => {
+      if (Array.isArray(keyOrKeys)) {
+        const result = new Map<string, T>()
+        for (const key of keyOrKeys) {
+          if (this.store.has(key)) result.set(key, structuredClone(this.store.get(key)) as T)
+        }
+        return result
+      }
+      return this.store.has(keyOrKeys) ? (structuredClone(this.store.get(keyOrKeys)) as T) : undefined
+    })
+  }
+
+  async put(keyOrEntries: string | Record<string, unknown>, value?: unknown): Promise<void> {
+    const entries = typeof keyOrEntries === "string" ? { [keyOrEntries]: value } : keyOrEntries
+    this.putCalls.push(structuredClone(entries))
+    await this.track("put", () => {
+      for (const [k, v] of Object.entries(entries)) {
+        this.store.set(k, structuredClone(v))
+      }
+    })
+  }
+
+  async setAlarm(time: number): Promise<void> {
+    this.alarmCalls.push({ type: "set", value: time })
+    await this.track("alarm", () => {
+      this.alarm = time
+    })
+  }
+
+  async deleteAlarm(): Promise<void> {
+    this.alarmCalls.push({ type: "delete" })
+    await this.track("alarm", () => {
+      this.alarm = null
+    })
+  }
+
+  async deleteAll(): Promise<void> {
+    await this.track("put", () => {
+      this.store.clear()
+      this.alarm = null
+    })
+  }
+}
+
+class MockDurableObjectState {
+  storage: MockStorage
+  private sockets: MockWebSocket[] = []
+  waitUntilPromises: Promise<unknown>[] = []
+  ready: Promise<void> = Promise.resolve()
+
+  constructor(storage: MockStorage) {
+    this.storage = storage
+  }
+
+  blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T> {
+    const p = fn()
+    this.ready = p.then(() => undefined)
+    return p
+  }
+
+  acceptWebSocket(ws: MockWebSocket) {
+    this.sockets.push(ws)
+  }
+
+  getWebSockets(): MockWebSocket[] {
+    return this.sockets
+  }
+
+  waitUntil(promise: Promise<unknown>) {
+    this.waitUntilPromises.push(promise)
+  }
+}
+
+interface DuelloRoomInstance {
+  fetch(request: Request): Promise<Response & { webSocket?: MockWebSocket }>
+  webSocketMessage(ws: MockWebSocket, raw: string | ArrayBuffer): Promise<void>
+  webSocketClose(ws: MockWebSocket): Promise<void>
+  alarm(): Promise<void>
+}
+
+interface DuelloRoomConstructor {
+  new (ctx: MockDurableObjectState, env: { LOBBY: unknown }): DuelloRoomInstance
+}
+
+let DuelloRoomCtor: DuelloRoomConstructor
+
+async function loadWorkerClass(): Promise<DuelloRoomConstructor> {
+  if (!DuelloRoomCtor) {
+    const workerModulePath = "../workers/duello/index"
+    const mod = (await import(workerModulePath)) as { DuelloRoom: DuelloRoomConstructor }
+    DuelloRoomCtor = mod.DuelloRoom
+  }
+  return DuelloRoomCtor
+}
+
+function makeLobbyEnv() {
+  return {
+    LOBBY: {
+      idFromName: () => "lobby-id",
+      get: () => ({
+        fetch: () => Promise.resolve(new Response("ok")),
+      }),
+    },
+  }
+}
+
+function wsUpgradeRequest(url: string): Request {
+  return new Request(url, { headers: { Upgrade: "websocket" } })
+}
+
+function jsonResponse(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  })
+}
+
+const OriginalResponse = globalThis.Response
+
+let createdPairs: Array<[MockWebSocket, MockWebSocket]> = []
+
+beforeEach(async () => {
+  createdPairs = []
+  await loadWorkerClass()
+
+  class MockWebSocketPair {
+    0: MockWebSocket
+    1: MockWebSocket
+    constructor() {
+      const client = new MockWebSocket()
+      const server = new MockWebSocket()
+      this[0] = client
+      this[1] = server
+      createdPairs.push([client, server])
+    }
+  }
+
+  vi.stubGlobal("WebSocketPair", MockWebSocketPair)
+
+  const ResponseProxy = new Proxy(OriginalResponse, {
+    construct(target, args: [BodyInit | null | undefined, (ResponseInit & { webSocket?: MockWebSocket })?]) {
+      const [body, init] = args
+      if (init?.status === 101) {
+        return {
+          status: 101,
+          ok: false,
+          webSocket: init.webSocket,
+          headers: new Headers(),
+        } as unknown as Response
+      }
+      return new target(body, init)
+    },
+  })
+  vi.stubGlobal("Response", ResponseProxy)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+async function connectPlayer(
+  room: DuelloRoomInstance,
+  origin: string,
+  code: string,
+  token: string,
+  mod?: string
+): Promise<MockWebSocket> {
+  const query = mod ? `oda=${code}&mod=${mod}` : `oda=${code}`
+  const res = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?${query}`))
+  expect(res.status).toBe(101)
+  const serverWs = createdPairs[createdPairs.length - 1][1]
+  await room.webSocketMessage(serverWs, JSON.stringify({ t: "hello", token }))
+  return serverWs
+}
+
+describe("DuelloRoom worker optimizations and concurrency", () => {
+  it("batches cold-start storage reads into a single ctx.storage.get call", async () => {
+    const savedRoom = duelloRoom()
+    savedRoom.mode = "avrupa"
+    const storage = new MockStorage({
+      room: savedRoom,
+      origin: "https://cold-start.example",
+      code: "ABCDEF",
+      reported: JSON.stringify({ code: "ABCDEF", listing: null }),
+    })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    expect(storage.getCalls).toHaveLength(1)
+    expect(storage.getCalls[0]).toEqual(["room", "origin", "code", "reported"])
+
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(jsonResponse(SAMPLE_DATA))))
+    storage.resetStats()
+    await room.fetch(wsUpgradeRequest("https://cold-start.example/api/duello?oda=ABCDEF&mod=avrupa"))
+    await Promise.all(ctx.waitUntilPromises)
+
+    // Since room, origin, code, and reported were restored from the batched read, no dirty keys need to be written.
+    expect(storage.putCalls).toHaveLength(0)
+  })
+
+  it("coalesces fetch writes into one storage.put, runs in parallel with schedule, and pre-warms without cache busting", async () => {
+    const fetchDeferred = deferred<Response>()
+    const fetchSpy = vi.fn(() => fetchDeferred.promise)
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const storage = new MockStorage()
+    storage.setDelayOps(true)
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+    storage.resetStats()
+
+    const origin = "https://upgrade-batch.example"
+    const res = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=avrupa`))
+
+    // Upgrade completes with 101 without waiting for the background pre-warm fetch to finish.
+    expect(res.status).toBe(101)
+    const statePuts = storage.putCalls.filter((call) => !("reported" in call))
+    expect(statePuts).toHaveLength(1)
+    expect(statePuts[0]).toMatchObject({
+      origin,
+      code: "ABCDEF",
+      room: expect.objectContaining({ mode: "avrupa" }),
+    })
+    expect(storage.putAndAlarmOverlapped).toBe(true)
+    expect(storage.maxConcurrent).toBeGreaterThanOrEqual(2)
+
+    // Pre-warm uses edge-cacheable URL without ?t= cache busting.
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa.json`)
+    expect(ctx.waitUntilPromises).toHaveLength(2)
+
+    fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
+    await Promise.all(ctx.waitUntilPromises)
+
+    // Second visitor joining the initialized room writes 0 storage keys.
+    storage.resetStats()
+    const res2 = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=avrupa`))
+    expect(res2.status).toBe(101)
+    expect(storage.putCalls).toHaveLength(0)
+  })
+
+  it("parallelizes storage.put and schedule inside save()", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(jsonResponse(SAMPLE_DATA))))
+
+    const storage = new MockStorage()
+    storage.setDelayOps(true)
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const origin = "https://save-parallel.example"
+    const wsA = await connectPlayer(room, origin, "ABCDEF", TOKEN_A, "superlig")
+    await Promise.all(ctx.waitUntilPromises)
+
+    storage.resetStats()
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "sit", name: "Ali" }))
+
+    const roomPuts = storage.putCalls.filter((call) => "room" in call)
+    expect(roomPuts).toHaveLength(1)
+    expect(storage.alarmCalls).toHaveLength(1)
+    expect(storage.putAndAlarmOverlapped).toBe(true)
+    expect(storage.maxConcurrent).toBeGreaterThanOrEqual(2)
+  })
+
+  it("pre-warms on ready transition to pick and swallows pre-warm rejections silently", async () => {
+    // 1. Pre-warm rejection during fetch() does not break upgrade.
+    const origin1 = "https://prewarm-fail-fetch.example"
+    const fetchSpy = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("network down"))
+      .mockResolvedValue(jsonResponse(SAMPLE_DATA))
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const storage1 = new MockStorage()
+    const ctx1 = new MockDurableObjectState(storage1)
+    const room1 = new DuelloRoomCtor(ctx1, makeLobbyEnv())
+    await ctx1.ready
+
+    const res = await room1.fetch(wsUpgradeRequest(`${origin1}/api/duello?oda=ABCDEF&mod=superlig`))
+    expect(res.status).toBe(101)
+    await expect(Promise.all(ctx1.waitUntilPromises)).resolves.toBeDefined()
+
+    // 2. Cold isolate woken from hibernation pre-warms when duelloReady transitions phase to "pick".
+    const origin2 = "https://prewarm-ready-pick.example"
+    const lobbyRoom = duelloRoom()
+    lobbyRoom.mode = "superlig"
+    const online = new Set([TOKEN_A, TOKEN_B])
+    duelloSit(lobbyRoom, TOKEN_A, "Ali", online)
+    duelloSit(lobbyRoom, TOKEN_B, "Berk", online)
+    duelloReady(lobbyRoom, TOKEN_A, true)
+
+    const readyFetchDeferred = deferred<Response>()
+    const readyFetchSpy = vi.fn(() => readyFetchDeferred.promise)
+    vi.stubGlobal("fetch", readyFetchSpy)
+
+    const storage2 = new MockStorage({ room: lobbyRoom, origin: origin2, code: "ABCDEF" })
+    const ctx2 = new MockDurableObjectState(storage2)
+    const room2 = new DuelloRoomCtor(ctx2, makeLobbyEnv())
+    await ctx2.ready
+
+    // Attach already-connected sockets directly (simulating Durable Object hibernation wakeup).
+    const wsA = new MockWebSocket()
+    wsA.serializeAttachment({ token: TOKEN_A, modes: true })
+    const wsB = new MockWebSocket()
+    wsB.serializeAttachment({ token: TOKEN_B, modes: true })
+    ctx2.acceptWebSocket(wsA)
+    ctx2.acceptWebSocket(wsB)
+
+    // Ready transition should complete immediately without awaiting the slow pre-warm fetch.
+    await room2.webSocketMessage(wsB, JSON.stringify({ t: "ready", on: true }))
+    expect(readyFetchSpy).toHaveBeenCalledTimes(1)
+    expect(readyFetchSpy).toHaveBeenCalledWith(`${origin2}/data/games/duello.json`)
+    expect(storage2.peek<RoomState>("room")?.phase).toBe("pick")
+
+    // Rejecting the background pre-warm must not throw or send an error to clients.
+    readyFetchDeferred.reject(new Error("transient edge failure"))
+    await expect(Promise.all(ctx2.waitUntilPromises)).resolves.toBeDefined()
+    expect(wsB.sent.some((m) => m.t === "error")).toBe(false)
+  })
+
+  it("validates team integer and awaits loadData before duelloTick so failed fetches never mutate state", async () => {
+    const origin = "https://pick-failure.example"
+    const initialRoom = duelloRoom()
+    initialRoom.mode = "superlig"
+    const online = new Set([TOKEN_A, TOKEN_B])
+    duelloSit(initialRoom, TOKEN_A, "Ali", online)
+    duelloSit(initialRoom, TOKEN_B, "Berk", online)
+    duelloReady(initialRoom, TOKEN_A, true)
+    duelloReady(initialRoom, TOKEN_B, true)
+    // Player A picked at t = 1_000 -> deadline is 31_000.
+    duelloPick(initialRoom, TOKEN_A, 1, 1_000, (a, b) => duelloShared(SAMPLE_DATA, a, b))
+    expect(initialRoom.round?.deadline).toBe(1_000 + DUELLO_PICK_SECONDS * 1000)
+
+    const fetchSpy = vi.fn(() => Promise.resolve(new Response("boom", { status: 500 })))
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const storage = new MockStorage({ room: initialRoom, origin, code: "ABCDEF" })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const wsA = new MockWebSocket()
+    wsA.serializeAttachment({ token: TOKEN_A, modes: true })
+    const wsB = new MockWebSocket()
+    wsB.serializeAttachment({ token: TOKEN_B, modes: true })
+    ctx.acceptWebSocket(wsA)
+    ctx.acceptWebSocket(wsB)
+
+    // Invalid non-integer team must not trigger loadData.
+    vi.spyOn(Date, "now").mockReturnValue(2_000)
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 1.5 }))
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // Now advance past the 30s pick deadline and send a valid pick while loadData fails.
+    vi.spyOn(Date, "now").mockReturnValue(40_000)
+    storage.resetStats()
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 2 }))
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(wsB.sent[wsB.sent.length - 1]).toEqual({ t: "error", text: "Bir hata oldu, tekrar dene" })
+    expect(storage.putCalls).toHaveLength(0)
+
+    // Verify in-memory room was NOT mutated by duelloTick (still round 1, score [0, 0]).
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "hello", token: TOKEN_B }))
+    const lastMsg = wsB.sent[wsB.sent.length - 1]
+    expect(lastMsg.t).toBe("state")
+    if (lastMsg.t === "state") {
+      expect(lastMsg.view.phase).toBe("pick")
+      expect(lastMsg.view.score).toEqual([0, 0])
+      expect(lastMsg.view.round?.number).toBe(1)
+    }
+  })
+
+  it("handles concurrent resign arriving while a cold pick awaits loadData without state corruption", async () => {
+    const origin = "https://race-resign.example"
+    const initialRoom = duelloRoom()
+    initialRoom.mode = "superlig"
+    const online = new Set([TOKEN_A, TOKEN_B])
+    duelloSit(initialRoom, TOKEN_A, "Ali", online)
+    duelloSit(initialRoom, TOKEN_B, "Berk", online)
+    duelloReady(initialRoom, TOKEN_A, true)
+    duelloReady(initialRoom, TOKEN_B, true)
+
+    const fetchDeferred = deferred<Response>()
+    vi.stubGlobal("fetch", vi.fn(() => fetchDeferred.promise))
+
+    const storage = new MockStorage({ room: initialRoom, origin, code: "ABCDEF" })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const wsA = new MockWebSocket()
+    wsA.serializeAttachment({ token: TOKEN_A, modes: true })
+    const wsB = new MockWebSocket()
+    wsB.serializeAttachment({ token: TOKEN_B, modes: true })
+    ctx.acceptWebSocket(wsA)
+    ctx.acceptWebSocket(wsB)
+    storage.resetStats()
+
+    // Player A starts a pick on a cold cache (suspends on await loadData).
+    const pickPromise = room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 1 }))
+
+    // While loadData is in-flight, Player B resigns.
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "resign" }))
+    expect(storage.peek<RoomState>("room")?.phase).toBe("done")
+    expect(storage.peek<RoomState>("room")?.result).toEqual({ winner: 0, resigned: true })
+    const putsAfterResign = storage.putCalls.length
+
+    // Now resolve loadData; Player A's pick resumes after the match is already done.
+    fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
+    await pickPromise
+
+    expect(storage.putCalls.length).toBe(putsAfterResign)
+    expect(storage.peek<RoomState>("room")?.phase).toBe("done")
+    expect(storage.peek<RoomState>("room")?.result).toEqual({ winner: 0, resigned: true })
+    expect(storage.peek<RoomState>("room")?.round).toBeNull()
+  })
+
+  it("handles concurrent alarm timeout arriving while a cold pick awaits loadData without interleaving", async () => {
+    const origin = "https://race-alarm.example"
+    const initialRoom = duelloRoom()
+    initialRoom.mode = "superlig"
+    const online = new Set([TOKEN_A, TOKEN_B])
+    duelloSit(initialRoom, TOKEN_A, "Ali", online)
+    duelloSit(initialRoom, TOKEN_B, "Berk", online)
+    duelloReady(initialRoom, TOKEN_A, true)
+    duelloReady(initialRoom, TOKEN_B, true)
+    duelloPick(initialRoom, TOKEN_A, 1, 1_000, (a, b) => duelloShared(SAMPLE_DATA, a, b))
+
+    const fetchDeferred = deferred<Response>()
+    vi.stubGlobal("fetch", vi.fn(() => fetchDeferred.promise))
+
+    const storage = new MockStorage({ room: initialRoom, origin, code: "ABCDEF" })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const wsA = new MockWebSocket()
+    wsA.serializeAttachment({ token: TOKEN_A, modes: true })
+    const wsB = new MockWebSocket()
+    wsB.serializeAttachment({ token: TOKEN_B, modes: true })
+    ctx.acceptWebSocket(wsA)
+    ctx.acceptWebSocket(wsB)
+    storage.resetStats()
+
+    // Current time is past round 1 deadline (31_000).
+    vi.spyOn(Date, "now").mockReturnValue(35_000)
+
+    // Player B sends a pick on a cold cache: suspends on loadData BEFORE duelloTick runs.
+    const pickPromise = room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 2 }))
+
+    // While loadData is in-flight, the round 1 deadline alarm fires.
+    await room.alarm()
+    const afterAlarm = storage.peek<RoomState>("room")
+    expect(afterAlarm?.score).toEqual([1, 0])
+    expect(afterAlarm?.last?.reason).toBe("pick")
+    expect(afterAlarm?.round?.number).toBe(2)
+
+    // Now resolve loadData: Player B's pick resumes cleanly in round 2 with no double-tick or lost score.
+    fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
+    await pickPromise
+
+    const finalRoom = storage.peek<RoomState>("room")
+    expect(finalRoom?.score).toEqual([1, 0])
+    expect(finalRoom?.last?.reason).toBe("pick")
+    expect(finalRoom?.round?.number).toBe(2)
+    expect(finalRoom?.round?.teams).toEqual([null, 2])
+    expect(finalRoom?.phase).toBe("pick")
+  })
+})

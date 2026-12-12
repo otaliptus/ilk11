@@ -51,7 +51,7 @@ function loadData(origin: string, mode: DuelloMode): Promise<DuelloData> {
   const cached = dataCache.get(mode)
   if (cached && cached.origin === origin) return cached.data
   const file = DUELLO_DATA[mode]
-  const data = fetch(`${origin}/data/games/${file}?t=${Date.now()}`).then((res) => {
+  const data = fetch(`${origin}/data/games/${file}`).then((res) => {
     if (!res.ok) throw new Error(`${file} ${res.status}`)
     return res.json() as Promise<DuelloData>
   })
@@ -77,10 +77,11 @@ export class DuelloRoom {
     private env: Env
   ) {
     ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<Room>("room")) ?? duelloRoom()
-      this.origin = (await ctx.storage.get<string>("origin")) ?? ""
-      this.code = (await ctx.storage.get<string>("code")) ?? ""
-      this.reported = (await ctx.storage.get<string>("reported")) ?? ""
+      const stored = await ctx.storage.get(["room", "origin", "code", "reported"])
+      this.room = (stored.get("room") as Room | undefined) ?? duelloRoom()
+      this.origin = (stored.get("origin") as string | undefined) ?? ""
+      this.code = (stored.get("code") as string | undefined) ?? ""
+      this.reported = (stored.get("reported") as string | undefined) ?? ""
     })
   }
 
@@ -89,17 +90,22 @@ export class DuelloRoom {
     const code = url.searchParams.get("oda") ?? ""
     if (!DUELLO_CODE.test(code)) return new Response("Not found", { status: 404 })
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket gerekli", { status: 426 })
+    const updates: Record<string, unknown> = {}
     if (this.origin !== url.origin || this.code !== code) {
       this.origin = url.origin
       this.code = code
-      await this.ctx.storage.put({ origin: this.origin, code })
+      updates.origin = this.origin
+      updates.code = code
     }
-    if (duelloSetMode(this.room, url.searchParams.get("mod"))) await this.ctx.storage.put("room", this.room)
+    if (duelloSetMode(this.room, url.searchParams.get("mod"))) updates.room = this.room
+    this.prewarm()
     const pair = new WebSocketPair()
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
     server.serializeAttachment({ token: null, modes: url.searchParams.has("mod") } satisfies Attachment)
-    await this.schedule()
+    const pending: Promise<unknown>[] = [this.schedule()]
+    if (Object.keys(updates).length > 0) pending.push(this.ctx.storage.put(updates))
+    await Promise.all(pending)
     this.broadcast()
     return new Response(null, { status: 101, webSocket: client })
   }
@@ -121,6 +127,15 @@ export class DuelloRoom {
     }
     const token = attachment?.token
     if (!token) return
+    let data: DuelloData | null = null
+    if (message.t === "pick" && Number.isInteger(message.team)) {
+      try {
+        data = await loadData(this.origin, this.room.mode ?? "superlig")
+      } catch {
+        this.send(ws, { t: "error", text: "Bir hata oldu, tekrar dene" })
+        return
+      }
+    }
     const now = Date.now()
     const ticked = duelloTick(this.room, now)
     let changed = false
@@ -135,6 +150,7 @@ export class DuelloRoom {
           break
         case "ready":
           changed = duelloReady(this.room, token, message.on === true)
+          if (changed && this.room.phase === "pick") this.prewarm()
           break
         case "quit":
           changed = duelloQuit(this.room, token)
@@ -143,10 +159,8 @@ export class DuelloRoom {
           changed = duelloResign(this.room, token)
           break
         case "pick": {
-          if (!Number.isInteger(message.team)) break
-          const data = await loadData(this.origin, this.room.mode ?? "superlig")
-          if (!data.clubs[message.team]) break
-          changed = duelloPick(this.room, token, message.team, Date.now(), (a, b) => duelloShared(data, a, b))
+          if (!data || !data.clubs[message.team]) break
+          changed = duelloPick(this.room, token, message.team, now, (a, b) => duelloShared(data, a, b))
           break
         }
         case "guess":
@@ -211,9 +225,14 @@ export class DuelloRoom {
     return tokens
   }
 
+  private prewarm() {
+    if (!this.origin) return
+    const work = loadData(this.origin, this.room.mode ?? "superlig").catch(() => {})
+    this.ctx.waitUntil(work)
+  }
+
   private async save() {
-    await this.ctx.storage.put("room", this.room)
-    await this.schedule()
+    await Promise.all([this.ctx.storage.put("room", this.room), this.schedule()])
   }
 
   // The next deadline, or a cleanup once everyone has left.

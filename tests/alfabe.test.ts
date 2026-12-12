@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   ALFABE_SECONDS,
   type AlfabeState,
+  alfabeDisableTimer,
   alfabeFilled,
   alfabeFinished,
   alfabeGuess,
@@ -121,6 +122,69 @@ describe("alfabe", () => {
     expect(alfabeFilled(full)).toBe(10)
     expect(alfabeFinished(full, T0 + 2000)).toBe(true)
     expect(alfabeShareText(full, 1, "u").split("\n")[2]).toBe("🟩".repeat(10))
+  })
+
+  it("supports untimed mode from start without expiring on time", () => {
+    const entry = puzzle()
+    const untimed = alfabeStart(alfabeInitialState(), T0, { untimed: true })
+    expect(untimed.untimed).toBe(true)
+    expect(alfabeStart(untimed, T0 + 5000)).toBe(untimed)
+
+    const wayLater = T0 + ALFABE_SECONDS * 1000 * 10
+    expect(alfabeFinished(untimed, wayLater)).toBe(false)
+    const outcome = guess(entry, untimed, 0, 1, "Ali Arslan", wayLater)
+    expect(outcome.result).toBe("correct")
+    expect(alfabeFilled(outcome.state)).toBe(1)
+    expect(alfabeShareText(outcome.state, 4, "https://x/alfabe")).toBe(
+      ["Alfabe #4 (Süresiz)", "1/10", "🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜", "https://x/alfabe"].join("\n")
+    )
+
+    const stopped = alfabeStop(outcome.state, wayLater + 1000)
+    expect(alfabeFinished(stopped, wayLater + 1000)).toBe(true)
+    expect(guess(entry, stopped, 1, 2, "Burak B", wayLater + 2000).result).toBe("over")
+
+    const full = LETTERS.reduce(
+      (state, letter, index) => guess(entry, state, index, index + 1, `X ${letter}`, wayLater + index * 1000).state,
+      untimed
+    )
+    expect(alfabeFilled(full)).toBe(10)
+    expect(alfabeFinished(full, wayLater + 20_000)).toBe(true)
+  })
+
+  it("allows disabling the timer mid-round but ignores pre-start or already-finished rounds", () => {
+    const entry = puzzle()
+    expect(alfabeDisableTimer(alfabeInitialState(), T0)).toEqual(alfabeInitialState())
+
+    const timed = started()
+    const switched = alfabeDisableTimer(timed, T0 + 30_000)
+    expect(switched.untimed).toBe(true)
+    expect(alfabeDisableTimer(switched, T0 + 40_000)).toBe(switched)
+
+    const afterDeadline = T0 + ALFABE_SECONDS * 1000 + 60_000
+    expect(alfabeFinished(switched, afterDeadline)).toBe(false)
+    expect(guess(entry, switched, 0, 1, "Ali Arslan", afterDeadline).result).toBe("correct")
+    expect(alfabeShareText(switched, 7, "u").split("\n")[0]).toBe("Alfabe #7 (Süresiz)")
+
+    // Once a timed round has already expired, disabling the timer cannot reopen it.
+    const expiredAt = T0 + ALFABE_SECONDS * 1000
+    expect(alfabeDisableTimer(timed, expiredAt)).toBe(timed)
+    expect(alfabeFinished(alfabeDisableTimer(timed, expiredAt), expiredAt)).toBe(true)
+
+    // Already stopped or completed rounds ignore disableTimer.
+    const stopped = alfabeStop(timed, T0 + 10_000)
+    expect(alfabeDisableTimer(stopped, T0 + 11_000)).toBe(stopped)
+  })
+
+  it("treats legacy saved states without untimed as timed rounds", () => {
+    const legacy: AlfabeState = {
+      cells: Array.from({ length: 10 }, () => null),
+      wrong: 0,
+      stopped: false,
+      startedAt: T0,
+    }
+    expect(alfabeFinished(legacy, T0 + ALFABE_SECONDS * 1000 - 1)).toBe(false)
+    expect(alfabeFinished(legacy, T0 + ALFABE_SECONDS * 1000)).toBe(true)
+    expect(alfabeShareText(legacy, 9, "u").split("\n")[0]).toBe("Alfabe #9")
   })
 })
 

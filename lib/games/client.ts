@@ -108,6 +108,11 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
   return promise
 }
 
+export function preloadPlayerIndex(source: SearchSource | null) {
+  if (!source) return
+  void loadIndex(source).catch(() => {})
+}
+
 // null waits: nothing is loaded until the source is known.
 export function usePlayerIndex(source: SearchSource | null = "players") {
   const [players, setPlayers] = useState<IndexedPlayer[] | null>(null)
