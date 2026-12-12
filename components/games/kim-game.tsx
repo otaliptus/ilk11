@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -72,14 +73,26 @@ function usePlayers() {
   return { players, error }
 }
 
+const CELL_STATUS: Record<"hit" | "near" | "miss", StatusKind> = {
+  hit: "correct",
+  near: "near",
+  miss: "absent",
+}
+
 function Cell({ tone, title, children }: { tone: "hit" | "near" | "miss"; title?: string; children: ReactNode }) {
-  const colors = { hit: "bg-emerald-600/70", near: "bg-amber-500/60", miss: "bg-slate-700/60" }
+  const colors = {
+    hit: "bg-emerald-600/70 border border-solid border-emerald-300/80",
+    near: "bg-amber-500/60 border border-dashed border-amber-200/90",
+    miss: "bg-slate-700/60 border border-solid border-slate-500/70",
+  }
+  const status = CELL_STATUS[tone]
   return (
     <div
       title={title}
-      className={`flex min-h-[2.25rem] items-center justify-center rounded-lg px-1 text-xs font-bold leading-tight ${colors[tone]}`}
+      className={`relative flex min-h-[2.75rem] min-w-0 items-center justify-center overflow-hidden rounded-lg px-1 pt-2.5 pb-1 text-xs font-bold leading-tight ${colors[tone]}`}
     >
       {children}
+      <StatusIndicator status={status} variant="corner" size="xxs" />
     </div>
   )
 }
@@ -155,7 +168,20 @@ export function KimGame() {
       {puzzle && (
         <>
           {finished ? (
-            <div className={`rounded-xl px-4 py-3 text-center ${kimSolved(puzzle, state) ? "bg-emerald-600/70" : "bg-red-700/60"}`}>
+            <div
+              className={`rounded-xl border px-4 py-3 text-center ${
+                kimSolved(puzzle, state)
+                  ? "bg-emerald-600/70 border-solid border-emerald-300/80"
+                  : "bg-red-700/60 border-dashed border-red-300/80"
+              }`}
+            >
+              <div className="mb-1 flex justify-center">
+                <StatusIndicator
+                  status={kimSolved(puzzle, state) ? "correct" : "wrong"}
+                  label={kimSolved(puzzle, state) ? "Kazandın" : "Kaybettin"}
+                  variant="pill"
+                />
+              </div>
               <div className="text-lg font-bold">{puzzle.name}</div>
               <div className="text-xs text-white/85">{kimLine(puzzle)}</div>
             </div>

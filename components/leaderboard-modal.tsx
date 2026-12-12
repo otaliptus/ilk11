@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { Trophy } from "lucide-react"
 import { fetchLeaderboard } from "@/lib/leaderboard"
 import { markBoardFinished } from "@/lib/games/leaderboard"
@@ -111,79 +112,77 @@ export function LeaderboardModal({
         </DialogHeader>
 
         {/* Game switcher */}
-        <div className="flex gap-1 w-full">
-          <button
+        <FilterGroup label="Oyun filtresi" className="flex gap-1">
+          <FilterButton
+            selected={selectedGame === "ilk11"}
             onClick={() => setSelectedGame("ilk11")}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              selectedGame === "ilk11"
-                ? "bg-sky-600 text-white"
-                : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-            }`}
+            activeClassName="bg-sky-600 text-white"
+            inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+            className="flex-1 py-1.5"
           >
             İlk 11
-          </button>
-          <button
+          </FilterButton>
+          <FilterButton
+            selected={selectedGame === "ilk10"}
             onClick={() => setSelectedGame("ilk10")}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              selectedGame === "ilk10"
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-            }`}
+            activeClassName="bg-emerald-600 text-white"
+            inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+            className="flex-1 py-1.5"
           >
             İlk 10
-          </button>
-        </div>
+          </FilterButton>
+        </FilterGroup>
 
         {/* Day selector */}
-        <div className="grid grid-cols-7 gap-1 w-full py-1">
+        <FilterGroup label="Tarih filtresi" className="grid grid-cols-7 gap-1 py-1">
           {dates.map((date) => {
             const { dayName, dayNumber, monthLabel } = formatDateForDisplay(date)
             const isSelected = date === selectedDate
             const isToday = date === today
             return (
-              <button
+              <FilterButton
                 key={date}
+                selected={isSelected}
+                showCheck={false}
                 onClick={() => setSelectedDate(date)}
-                className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  isSelected
-                    ? "bg-emerald-600 text-white"
-                    : isToday
-                      ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
-                      : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
-                }`}
+                activeClassName="bg-emerald-600 text-white"
+                inactiveClassName={
+                  isToday
+                    ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
+                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                }
+                className="flex-col gap-0 py-1.5 pb-2"
               >
                 <span className="text-[10px] leading-none">{dayName}</span>
                 <span className="text-sm leading-tight">{dayNumber}</span>
                 <span className="text-[9px] leading-none uppercase">{monthLabel}</span>
-              </button>
+              </FilterButton>
             )
           })}
-        </div>
+        </FilterGroup>
 
         {/* ilk11 difficulty toggle (only when showing ilk11) */}
         {selectedGame === "ilk11" && (
-          <div className="flex gap-1 w-full">
-            <button
+          <FilterGroup label="Zorluk filtresi" className="flex gap-1">
+            <FilterButton
+              selected={selectedDifficulty === "easy"}
               onClick={() => setSelectedDifficulty("easy")}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                selectedDifficulty === "easy"
-                  ? "bg-emerald-600 text-white"
-                  : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-              }`}
+              activeClassName="bg-emerald-600 text-white"
+              inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+              className="flex-1 py-1.5"
             >
               Kolay
-            </button>
-            <button
+            </FilterButton>
+            <FilterButton
+              selected={selectedDifficulty === "hard"}
               onClick={() => setSelectedDifficulty("hard")}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                selectedDifficulty === "hard"
-                  ? "bg-red-600 text-white"
-                  : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-              }`}
+              activeClassName="bg-red-600 text-white"
+              inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+              className="flex-1 py-1.5"
             >
               Zor
-            </button>
-          </div>
+            </FilterButton>
+          </FilterGroup>
         )}
 
         {/* Match / question subtitle */}

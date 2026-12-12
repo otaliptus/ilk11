@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Trophy } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { formatDateForDisplay, getLastNDates } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
 import { NEW_GAMES, formatScore } from "@/lib/games/meta"
@@ -44,29 +45,31 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
           </div>
         </DialogHeader>
 
-        <div className="grid grid-cols-7 gap-1 w-full py-1">
+        <FilterGroup label="Tarih filtresi" className="grid grid-cols-7 gap-1 py-1">
           {dates.map((date) => {
             const { dayName, dayNumber, monthLabel } = formatDateForDisplay(date)
             const selected = date === selectedDate
             return (
-              <button
+              <FilterButton
                 key={date}
+                selected={selected}
+                showCheck={false}
                 onClick={() => setSelectedDate(date)}
-                className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  selected
-                    ? "bg-emerald-600 text-white"
-                    : date === today
-                      ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
-                      : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
-                }`}
+                activeClassName="bg-emerald-600 text-white"
+                inactiveClassName={
+                  date === today
+                    ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
+                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                }
+                className="flex-col gap-0 py-1.5 pb-2"
               >
                 <span className="text-[10px] leading-none">{dayName}</span>
                 <span className="text-sm leading-tight">{dayNumber}</span>
                 <span className="text-[9px] leading-none uppercase">{monthLabel}</span>
-              </button>
+              </FilterButton>
             )
           })}
-        </div>
+        </FilterGroup>
 
         <div className="w-full overflow-y-auto flex-1 min-h-0 mt-1">
           {loading && (

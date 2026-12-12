@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { getDisplayBoxes, normalizePlayerName } from "@/lib/utils"
+import { StatusIndicator } from "@/components/ui/status-indicator"
 
 interface WordleGridProps {
   word: string
@@ -140,18 +141,26 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
               return (
                 <div
                   key={colIndex}
-                  className={`flex items-center justify-center rounded-lg font-bold transition-all duration-200 shadow-md ${letterSizeClass} ${
-                    status === "empty" 
-                      ? "bg-slate-700/80 border-2 border-slate-600/50" 
-                      : status === "absent" 
-                        ? "bg-slate-600 border-2 border-slate-500/50 text-slate-300" 
-                        : status === "present" 
-                          ? "bg-amber-500 border-2 border-amber-400 text-white shadow-amber-500/30" 
-                          : "bg-emerald-500 border-2 border-emerald-400 text-white shadow-emerald-500/30"
+                  className={`relative flex items-center justify-center rounded-lg font-bold transition-all duration-200 shadow-md ${letterSizeClass} ${
+                    status === "empty"
+                      ? "bg-slate-700/80 border-2 border-solid border-slate-600/50"
+                      : status === "absent"
+                        ? "bg-slate-600 border-2 border-solid border-slate-400/70 text-slate-200"
+                        : status === "present"
+                          ? "bg-amber-500 border-2 border-dashed border-amber-200 text-white shadow-amber-500/30"
+                          : "bg-emerald-500 border-2 border-solid border-emerald-300 text-white shadow-emerald-500/30"
                   } ${letter ? 'animate-pop' : ''}`}
                   style={cellStyle}
                 >
                   {letter}
+                  {status !== "empty" && (
+                    <StatusIndicator
+                      status={status}
+                      variant="corner"
+                      size={denseGrid ? "xxs" : "xs"}
+                      hideGlyph={boxCount > 22}
+                    />
+                  )}
                 </div>
               )
             })}
