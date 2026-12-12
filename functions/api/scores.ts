@@ -1,3 +1,5 @@
+import { readJsonBody } from "./_lib/readJsonBody"
+
 interface Env {
   DB: D1Database
 }
@@ -57,13 +59,6 @@ function validateIntInRange(value: unknown, min: number, max: number): number | 
 
 function validateGameKey(value: unknown): GameKey | null {
   return value === "ilk10" || value === "ilk11" ? value : null
-}
-
-function getRequestSize(request: Request): number | null {
-  const raw = request.headers.get("content-length")
-  if (!raw) return null
-  const parsed = Number(raw)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
 }
 
 // ---- ilk11 ----
@@ -293,17 +288,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return jsonError("D1 binding 'DB' not configured. Bind it in Cloudflare Pages → Settings → Functions → D1.", 500)
   }
 
-  const requestSize = getRequestSize(context.request)
-  if (requestSize !== null && requestSize > MAX_REQUEST_BYTES) {
-    return jsonError("İstek çok büyük", 413)
+  const parsed = await readJsonBody(context.request, MAX_REQUEST_BYTES)
+  if (!parsed.ok) {
+    return parsed.reason === "too_large"
+      ? jsonError("İstek çok büyük", 413)
+      : jsonError("Geçersiz istek içeriği", 400)
   }
-
-  let body: Record<string, unknown>
-  try {
-    body = (await context.request.json()) as Record<string, unknown>
-  } catch {
-    return jsonError("Geçersiz istek içeriği", 400)
-  }
+  const body = parsed.body
 
   const game = validateGameKey(body.game)
   if (!game) return jsonError("Oyun 'ilk10' veya 'ilk11' olmalı", 400)
