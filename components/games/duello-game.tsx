@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HomeLink } from "@/components/ui/home-link"
 import { Input } from "@/components/ui/input"
+import { PageShell } from "@/components/ui/page-shell"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
@@ -189,43 +190,45 @@ export function DuelloGame() {
   const [showRules, setShowRules] = useState(false)
 
   return (
-    <main className="min-h-screen gradient-dark text-white flex flex-col">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
-        <HomeLink />
-        <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">Düello</h1>
-        <Button
-          variant="outline"
-          size="icon"
-          className="glass border-white/20 text-white hover:bg-white/10 hover:border-white/30 transition-all duration-200 shadow-lg h-9 w-9"
-          onClick={() => setShowRules(true)}
-          aria-label="Kurallar"
-        >
-          <Info className="h-4 w-4" />
-        </Button>
-      </header>
-
-      <div className="flex-1 w-full max-w-md mx-auto px-3 py-4 flex flex-col gap-4">
-        {code ? (
-          <Room code={code} linkMode={linkMode} onMode={setMode} />
-        ) : (
-          <Start invalid={raw !== null} mode={mode} onMode={setMode} />
-        )}
-      </div>
-
-      <Dialog open={showRules} onOpenChange={setShowRules}>
-        <DialogContent className="font-mono sm:max-w-md glass rounded-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-white text-lg">Düello</DialogTitle>
-          </DialogHeader>
-          <ul className="flex flex-col gap-2 text-sm text-slate-200 list-disc pl-5">
-            {[...RULES, POOL_RULE[mode]].map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
-          {mode === "avrupa" && <p className="text-xs text-slate-400">Kadro verisi: FootballSquads.com</p>}
-        </DialogContent>
-      </Dialog>
-    </main>
+    <PageShell
+      header={
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
+          <HomeLink />
+          <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">Düello</h1>
+          <Button
+            variant="outline"
+            size="icon"
+            className="glass border-white/20 text-white hover:bg-white/10 hover:border-white/30 transition-all duration-200 shadow-lg h-9 w-9"
+            onClick={() => setShowRules(true)}
+            aria-label="Kurallar"
+          >
+            <Info className="h-4 w-4" />
+          </Button>
+        </header>
+      }
+      mainClassName="w-full max-w-md mx-auto px-3 py-4 gap-4"
+      dialogs={
+        <Dialog open={showRules} onOpenChange={setShowRules}>
+          <DialogContent className="font-mono sm:max-w-md glass rounded-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-white text-lg">Düello</DialogTitle>
+            </DialogHeader>
+            <ul className="flex flex-col gap-2 text-sm text-slate-200 list-disc pl-5">
+              {[...RULES, POOL_RULE[mode]].map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ul>
+            {mode === "avrupa" && <p className="text-xs text-slate-400">Kadro verisi: FootballSquads.com</p>}
+          </DialogContent>
+        </Dialog>
+      }
+    >
+      {code ? (
+        <Room code={code} linkMode={linkMode} onMode={setMode} />
+      ) : (
+        <Start invalid={raw !== null} mode={mode} onMode={setMode} />
+      )}
+    </PageShell>
   )
 }
 

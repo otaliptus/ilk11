@@ -157,7 +157,7 @@ export function Ilk10QuestionReviewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111315] text-slate-100">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#111315] text-slate-100 focus:outline-none">
       <div className="border-b border-white/10 bg-[#17191c]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
