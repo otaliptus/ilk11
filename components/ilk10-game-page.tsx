@@ -30,6 +30,7 @@ import {
 } from "@/lib/ilk10"
 import {
   type Ilk10DailyPayload,
+  type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
   buildEntityAutocompletePool,
@@ -38,6 +39,7 @@ import {
   getExactMatchingSuggestions,
   getExactUniqueSuggestionEntityId,
   getMatchingAnswerIndexesBySuggestion,
+  getScheduledEntityType,
   getSuggestionMatchRank,
   getSuggestionResolvedEntityId,
   resolveGuessToAnswerValue,
@@ -55,6 +57,8 @@ const ADMIN_STORAGE_PREFIX = "staging-admin:"
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const autocompletePromises = new Map<Ilk10EntityType, Promise<IndexedAutocompleteSuggestion[]>>()
+let entityTypesCache: Ilk10EntityTypeSchedule | null = null
+let entityTypesPromise: Promise<Ilk10EntityTypeSchedule | null> | null = null
 
 function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAutocompleteSuggestion[]> {
   let promise = autocompletePromises.get(entityType)
@@ -75,6 +79,45 @@ function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAuto
     autocompletePromises.set(entityType, promise)
   }
   return promise
+}
+
+function preloadIlk10Autocomplete(entityType: Ilk10EntityType): void {
+  void loadIlk10Autocomplete(entityType).catch(() => {})
+}
+
+function loadIlk10EntityTypes(): Promise<Ilk10EntityTypeSchedule | null> {
+  if (entityTypesCache) {
+    return Promise.resolve(entityTypesCache)
+  }
+
+  if (!entityTypesPromise) {
+    entityTypesPromise = fetch(`/data/ilk10/entity-types.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => {
+        if (!res.ok) return null
+        return res.json() as Promise<Ilk10EntityTypeSchedule>
+      })
+      .then((schedule) => {
+        if (
+          !schedule ||
+          typeof schedule.defaultEntityType !== "string" ||
+          typeof schedule.firstDateKey !== "string" ||
+          typeof schedule.lastDateKey !== "string" ||
+          !schedule.byDate ||
+          typeof schedule.byDate !== "object"
+        ) {
+          entityTypesPromise = null
+          return null
+        }
+        entityTypesCache = schedule
+        return schedule
+      })
+      .catch(() => {
+        entityTypesPromise = null
+        return null
+      })
+  }
+
+  return entityTypesPromise
 }
 
 async function fetchIlk10Daily(dateKey: string): Promise<Ilk10DailyPayload> {
@@ -437,6 +480,22 @@ export function Ilk10GamePage({
     setScanRow(-1)
     scanDataRef.current = null
     setBoardFx(null)
+
+    const knownEntityType = entityTypesCache
+      ? getScheduledEntityType(entityTypesCache, targetDateKey)
+      : null
+    if (knownEntityType) {
+      preloadIlk10Autocomplete(knownEntityType)
+    } else {
+      preloadIlk10Autocomplete("player")
+      void loadIlk10EntityTypes().then((schedule) => {
+        if (cancelled || !schedule) return
+        const scheduledEntityType = getScheduledEntityType(schedule, targetDateKey)
+        if (scheduledEntityType && scheduledEntityType !== "player") {
+          preloadIlk10Autocomplete(scheduledEntityType)
+        }
+      })
+    }
 
     fetchIlk10Daily(targetDateKey)
       .then((payload) => {

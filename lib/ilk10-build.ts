@@ -12,6 +12,7 @@ import {
 import {
   type AutocompleteSuggestion,
   type Ilk10DailyPayload,
+  type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
   getExactAnswerTerms,
@@ -240,6 +241,8 @@ export function buildIlk10StaticData(
     throw new Error(`Invalid ilk10 date range: ${startDateKey}..${endDateKey}`)
   }
 
+  const defaultEntityType: Ilk10EntityType = "player"
+  const entityTypeByDate: Record<string, Ilk10EntityType> = {}
   let dailyCount = 0
   for (let day = startDayIndex; day <= endDayIndex; day += 1) {
     const dateKey = dayIndexToDateKey(day)
@@ -258,9 +261,25 @@ export function buildIlk10StaticData(
       question: pick.question,
     }
 
+    if (pick.question.entityType !== defaultEntityType) {
+      entityTypeByDate[dateKey] = pick.question.entityType
+    }
+
     fs.writeFileSync(path.join(dailyDir, `${dateKey}.json`), JSON.stringify(payload), "utf8")
     dailyCount += 1
   }
+
+  const entityTypeSchedule: Ilk10EntityTypeSchedule = {
+    defaultEntityType,
+    firstDateKey: startDateKey,
+    lastDateKey: endDateKey,
+    byDate: entityTypeByDate,
+  }
+  fs.writeFileSync(
+    path.join(outDir, "entity-types.json"),
+    JSON.stringify(entityTypeSchedule),
+    "utf8"
+  )
 
   const autocompleteCounts = {} as Record<Ilk10EntityType, number>
   for (const entityType of ILK10_ENTITY_TYPES) {

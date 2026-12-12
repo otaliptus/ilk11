@@ -7,6 +7,26 @@ export type Ilk10DailyPayload = {
   question: Ilk10Question
 }
 
+export type Ilk10EntityTypeSchedule = {
+  defaultEntityType: Ilk10EntityType
+  firstDateKey: string
+  lastDateKey: string
+  byDate: Record<string, Ilk10EntityType>
+}
+
+export function getScheduledEntityType(
+  schedule: Ilk10EntityTypeSchedule,
+  dateKey: string
+): Ilk10EntityType | null {
+  if (Object.prototype.hasOwnProperty.call(schedule.byDate, dateKey)) {
+    return schedule.byDate[dateKey]
+  }
+  if (dateKey >= schedule.firstDateKey && dateKey <= schedule.lastDateKey) {
+    return schedule.defaultEntityType
+  }
+  return null
+}
+
 export type TrimmedAutocompleteEntry = {
   id: string
   label: string
@@ -53,7 +73,21 @@ export function trimAutocompleteSuggestion(
     entry.labelWithMeta = suggestion.labelWithMeta
   }
 
-  const trimmedAliases = uniqueTerms(suggestion.aliases.filter((alias) => alias !== suggestion.label))
+  const normalizedLabel = normalizeIlk10Answer(suggestion.label)
+  const labelTokens = new Set(getSearchTokens(suggestion.label))
+  const seenNormalizedAliases = new Set<string>()
+  const trimmedAliases: string[] = []
+
+  for (const alias of uniqueTerms(suggestion.aliases)) {
+    const normalizedAlias = normalizeIlk10Answer(alias)
+    if (!normalizedAlias) continue
+    if (normalizedAlias === normalizedLabel) continue
+    if (labelTokens.has(normalizedAlias)) continue
+    if (seenNormalizedAliases.has(normalizedAlias)) continue
+    seenNormalizedAliases.add(normalizedAlias)
+    trimmedAliases.push(alias)
+  }
+
   if (trimmedAliases.length > 0) {
     entry.aliases = trimmedAliases
   }
