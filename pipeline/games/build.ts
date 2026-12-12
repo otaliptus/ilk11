@@ -33,7 +33,7 @@ import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kari
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
-import { kimCheck, kimContext, kimPlayers } from "./kim"
+import { kimCheck, kimContext, kimPlayers, kimPlayerShards } from "./kim"
 import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
@@ -214,8 +214,18 @@ emit("kim", kimSchedule, (entry, dateKey) => {
   return entry
 })
 const kimFile = kimPlayers(kim)
+// Existing tabs and cached client bundles still request the original URL.
 writeJson(path.join(PUBLIC, "games", "kim-players.json"), kimFile)
-console.log(`[games] kim players: ${Object.keys(kimFile.players).length}`)
+const kimShards = kimPlayerShards(kimFile)
+const kimPlayersDir = path.join(PUBLIC, "games", "kim-players")
+fs.rmSync(kimPlayersDir, { recursive: true, force: true })
+writeJson(path.join(kimPlayersDir, "meta.json"), kimShards.meta)
+let kimPlayerCount = 0
+for (const [bucket, entries] of Object.entries(kimShards.shards)) {
+  kimPlayerCount += Object.keys(entries).length
+  writeJson(path.join(kimPlayersDir, `${bucket}.json`), entries)
+}
+console.log(`[games] kim players: ${kimPlayerCount} in ${Object.keys(kimShards.shards).length} shards`)
 
 const alfabe = alfabeContext(data, allSeasons)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {

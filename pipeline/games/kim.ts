@@ -1,6 +1,14 @@
 import { eraClubName } from "@/lib/games/club-names"
 import { flagCode } from "@/lib/games/flags"
-import { KIM_FIRST_SEASON, KIM_LAST_SEASON, type KimPlayers, kimGroup } from "@/lib/games/kim"
+import {
+  KIM_FIRST_SEASON,
+  KIM_LAST_SEASON,
+  KIM_PLAYER_SHARDS,
+  type KimPlayerMeta,
+  type KimPlayers,
+  kimGroup,
+  kimPlayerShard,
+} from "@/lib/games/kim"
 import { seededRandom } from "@/lib/games/rng"
 import type { KimPuzzle } from "@/lib/games/types"
 import { type Dataset, clubName } from "./dataset"
@@ -173,4 +181,19 @@ export function kimPlayers(context: KimContext): KimPlayers {
     players[player] = [stats.first, stats.goals, stats.apps, natIndex.get(country)!, kimGroup(info?.pos), stats.last, ...stats.clubs]
   }
   return { nats, players }
+}
+
+// Partition every player in the search index into KIM_PLAYER_SHARDS deterministic ID-modulo shards.
+export function kimPlayerShards({ nats, players }: KimPlayers): {
+  meta: KimPlayerMeta
+  shards: Record<number, Record<string, number[]>>
+} {
+  const shards: Record<number, Record<string, number[]>> = {}
+  for (let bucket = 0; bucket < KIM_PLAYER_SHARDS; bucket += 1) {
+    shards[bucket] = {}
+  }
+  for (const [id, row] of Object.entries(players)) {
+    shards[kimPlayerShard(Number(id))][id] = row
+  }
+  return { meta: { nats }, shards }
 }

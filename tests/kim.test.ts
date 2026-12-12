@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { loadKimPlayersForIds, resetKimPlayerCache } from "@/components/games/kim-game"
 import {
   KIM_DATA_FROM,
   KIM_GROUPS,
   KIM_LAST_SEASON,
+  KIM_PLAYER_SHARDS,
   type KimPlayers,
   kimFinished,
   kimGroup,
@@ -10,6 +12,7 @@ import {
   kimInitialState,
   kimLine,
   kimMarks,
+  kimPlayerShard,
   kimRow,
   kimScore,
   kimSeasonLabel,
@@ -18,7 +21,7 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import type { KimPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
-import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayers } from "@/pipeline/games/kim"
+import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayerShards, kimPlayers } from "@/pipeline/games/kim"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const puzzle: KimPuzzle = {
@@ -232,5 +235,131 @@ describe("kim schedule", () => {
       // Old clients read the last season as a club id, so no club id may look like a season.
       for (const club of row.clubs) expect(club >= KIM_DATA_FROM && club <= KIM_LAST_SEASON + 1, `${id} ${club}`).toBe(false)
     }
+  })
+
+  it("shards all players into 32 deterministic buckets under 20 kB that round-trip identically", () => {
+    expect(KIM_PLAYER_SHARDS).toBe(32)
+    expect(kimPlayerShard(0)).toBe(0)
+    expect(kimPlayerShard(32)).toBe(0)
+    expect(kimPlayerShard(-33)).toBe(1)
+
+    const sharded = kimPlayerShards(file)
+    expect(sharded.meta.nats).toEqual(file.nats)
+    expect(Buffer.byteLength(JSON.stringify(sharded.meta), "utf8")).toBeLessThan(20_000)
+
+    const bucketKeys = Object.keys(sharded.shards)
+      .map(Number)
+      .sort((a, b) => a - b)
+    expect(bucketKeys).toEqual(Array.from({ length: KIM_PLAYER_SHARDS }, (_, i) => i))
+
+    let totalEntries = 0
+    for (const bucket of bucketKeys) {
+      const shard = sharded.shards[bucket]
+      const bytes = Buffer.byteLength(JSON.stringify(shard), "utf8")
+      expect(bytes, `shard ${bucket} size`).toBeLessThan(20_000)
+      totalEntries += Object.keys(shard).length
+      for (const id of Object.keys(shard)) {
+        expect(kimPlayerShard(Number(id)), id).toBe(bucket)
+      }
+    }
+    expect(totalEntries).toBe(Object.keys(file.players).length)
+
+    for (const id of Object.keys(file.players)) {
+      const playerId = Number(id)
+      const bucket = kimPlayerShard(playerId)
+      const fromShard = kimRow({ nats: sharded.meta.nats, players: sharded.shards[bucket] }, playerId)
+      expect(fromShard, id).toEqual(kimRow(file, playerId))
+    }
+  })
+})
+
+describe("kim lazy shard loader", () => {
+  const originalFetch = globalThis.fetch
+
+  afterEach(() => {
+    resetKimPlayerCache()
+    globalThis.fetch = originalFetch
+  })
+
+  it("loads only meta.json and the unique required shard buckets when restoring saved guesses", async () => {
+    resetKimPlayerCache()
+    const fetchedUrls: string[] = []
+    globalThis.fetch = vi.fn().mockImplementation((input: string | URL) => {
+      const url = String(input)
+      fetchedUrls.push(url)
+      if (url.includes("/kim-players/meta.json")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ nats: players.nats }),
+        })
+      }
+      const match = url.match(/\/kim-players\/(\d+)\.json/)
+      if (match) {
+        const bucket = Number(match[1])
+        const entries: Record<string, number[]> = {}
+        for (const [id, row] of Object.entries(players.players)) {
+          if (kimPlayerShard(Number(id)) === bucket) entries[id] = row
+        }
+        if (bucket === 2) entries[34] = players.players[2]
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(entries),
+        })
+      }
+      return Promise.resolve({ ok: false, status: 404 })
+    }) as unknown as typeof fetch
+
+    // Saved guesses: player 2 (bucket 2), player 34 (bucket 2), player 3 (bucket 3)
+    const loaded = await loadKimPlayersForIds([2, 34, 3])
+    expect(fetchedUrls.map((u) => u.split("?")[0])).toEqual([
+      "/data/games/kim-players/meta.json",
+      "/data/games/kim-players/2.json",
+      "/data/games/kim-players/3.json",
+    ])
+    expect(kimRow(loaded, 2)).toEqual(kimRow(players, 2))
+    expect(kimRow(loaded, 34)).toEqual(kimRow(players, 2))
+    expect(kimRow(loaded, 3)).toEqual(kimRow(players, 3))
+
+    // Subsequent call for already-cached shard performs 0 additional fetches
+    const countBefore = fetchedUrls.length
+    await loadKimPlayersForIds([2])
+    expect(fetchedUrls.length).toBe(countBefore)
+  })
+
+  it("deduplicates concurrent fetches for the same shard and retries after a failed fetch", async () => {
+    resetKimPlayerCache()
+    let failNext = true
+    let shardRequests = 0
+    globalThis.fetch = vi.fn().mockImplementation((input: string | URL) => {
+      const url = String(input)
+      if (url.includes("/kim-players/meta.json")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ nats: players.nats }),
+        })
+      }
+      if (url.includes("/kim-players/1.json")) {
+        shardRequests += 1
+        if (failNext) {
+          return Promise.resolve({ ok: false, status: 503 })
+        }
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ 1: players.players[1] }),
+        })
+      }
+      return Promise.resolve({ ok: false, status: 404 })
+    }) as unknown as typeof fetch
+
+    // First attempt fails
+    await expect(loadKimPlayersForIds([1])).rejects.toThrow("503")
+    expect(shardRequests).toBe(1)
+
+    // Retry succeeds and deduplicates concurrent requests
+    failNext = false
+    const [a, b] = await Promise.all([loadKimPlayersForIds([1]), loadKimPlayersForIds([1])])
+    expect(shardRequests).toBe(2)
+    expect(kimRow(a, 1)).toEqual(kimRow(players, 1))
+    expect(kimRow(b, 1)).toEqual(kimRow(players, 1))
   })
 })

@@ -601,7 +601,7 @@ describe("StatusMessage and useAnnounce integration across views", () => {
     mockFetchGameLeaderboard.mockReset()
     ;(globalThis as Record<string, unknown>).WebSocket = FakeWebSocket
     ;(globalThis as Record<string, unknown>).fetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("kim-players.json")) {
+      if (url.includes("kim-players/meta.json")) {
         return Promise.resolve({
           ok: true,
           json: () =>
@@ -610,10 +610,24 @@ describe("StatusMessage and useAnnounce integration across views", () => {
                 ["Brezilya", "br"],
                 ["Türkiye", "tr"],
               ],
-              players: {
-                100: [2004, 136, 241, 0, 2, 2012, 2],
-                101: [2008, 50, 120, 1, 3, 2015, 1],
-              },
+            }),
+        })
+      }
+      if (url.includes("kim-players/4.json")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              100: [2004, 136, 241, 0, 2, 2012, 2],
+            }),
+        })
+      }
+      if (url.includes("kim-players/5.json")) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              101: [2008, 50, 120, 1, 3, 2015, 1],
             }),
         })
       }
@@ -707,7 +721,9 @@ describe("StatusMessage and useAnnounce integration across views", () => {
   })
 
   it("KimGame mounts StatusMessage, re-announces repeated duplicates, and announces tries and win outcome", async () => {
-    const { KimGame } = await import("@/components/games/kim-game")
+    const { KimGame, resetKimPlayerCache } = await import("@/components/games/kim-game")
+    resetKimPlayerCache()
+    const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>
     root = createRoot(container as unknown as Element)
     await act(async () => {
       root!.render(React.createElement(KimGame))
@@ -715,12 +731,20 @@ describe("StatusMessage and useAnnounce integration across views", () => {
       await Promise.resolve()
     })
 
+    // Fresh visit renders immediately with 0 kim-players requests
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("kim-players"))).toHaveLength(0)
+
     const alertRegion = () => container.findAll((el) => el.tagName === "P" && el.getAttribute("role") === "alert")[0]
     expect(alertRegion()).toBeDefined()
     expect(alertRegion().className).toBe("sr-only")
 
-    // Wrong guess -> polite remaining tries
-    act(() => lastPlayerSelect!({ id: 101, name: "Yanlış Oyuncu", hint: "", duplicate: false }))
+    // Wrong guess -> fetches meta.json + shard 5 (101 % 32) and announces polite remaining tries
+    await act(async () => {
+      lastPlayerSelect!({ id: 101, name: "Yanlış Oyuncu", hint: "", duplicate: false })
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
     expect(announceCalls.at(-1)).toEqual({
       message: "Yanlış Oyuncu eklendi. Kalan hak: 7.",
       politeness: "polite",
@@ -736,10 +760,81 @@ describe("StatusMessage and useAnnounce integration across views", () => {
     act(() => lastPlayerSelect!({ id: 101, name: "Yanlış Oyuncu", hint: "", duplicate: false }))
     expect(announceCalls.at(-1)).toEqual({ message: "Bu oyuncuyu zaten denedin.", politeness: "assertive" })
 
-    // Winning guess -> polite win announcement
-    act(() => lastPlayerSelect!({ id: 100, name: "Alex de Souza", hint: "", duplicate: false }))
+    // Winning guess -> fetches shard 4 (100 % 32) and announces polite win outcome
+    await act(async () => {
+      lastPlayerSelect!({ id: 100, name: "Alex de Souza", hint: "", duplicate: false })
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
     expect(announceCalls.at(-1)?.politeness).toBe("polite")
     expect(announceCalls.at(-1)?.message).toContain("Kazandın. Alex de Souza.")
+  })
+
+  it("prevents a second selection from overtaking a pending Kim guess", async () => {
+    const { KimGame, resetKimPlayerCache } = await import("@/components/games/kim-game")
+    resetKimPlayerCache()
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+
+    const fetchMock = vi.mocked(globalThis.fetch)
+    const original = fetchMock.getMockImplementation()!
+    let release!: () => void
+    const blocked = new Promise<void>((resolve) => { release = resolve })
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).includes("kim-players/5.json")) await blocked
+      return original(url, init)
+    })
+    act(() => {
+      lastPlayerSelect!({ id: 101, name: "İlk Oyuncu", hint: "", duplicate: false })
+      lastPlayerSelect!({ id: 100, name: "Alex de Souza", hint: "", duplicate: false })
+    })
+    expect(container.textContent).toContain("İlk Oyuncu için bilgiler yükleniyor")
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("kim-players/4.json"))).toBe(false)
+    expect(localStorage.getItem("kim:2026-12-11:100")).toBeNull()
+
+    await act(async () => release())
+    expect(JSON.parse(localStorage.getItem("kim:2026-12-11:100")!).guesses).toEqual([
+      { player: 101, name: "İlk Oyuncu" },
+    ])
+    expect(announceCalls.at(-1)?.message).toContain("Kalan hak: 7.")
+  })
+
+  it("retries Kim guesses and saved games after download failures without losing attempts", async () => {
+    const { KimGame, resetKimPlayerCache } = await import("@/components/games/kim-game")
+    resetKimPlayerCache()
+    const key = "kim:2026-12-11:100"
+    const retry = () => container.findAll((el) => el.tagName === "BUTTON" && el.textContent === "Tekrar dene")[0]
+    const fetchMock = vi.mocked(globalThis.fetch)
+    const original = fetchMock.getMockImplementation()!
+    let failShard = true
+    fetchMock.mockImplementation(async (url, init) => {
+      if (failShard && String(url).includes("kim-players/5.json")) {
+        failShard = false
+        return { ok: false, status: 503 } as Response
+      }
+      return original(url, init)
+    })
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+    await act(async () => lastPlayerSelect!({ id: 101, name: "İlk Oyuncu", hint: "", duplicate: false }))
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(container.textContent).toContain("Tahmin hakkın korunuyor")
+    await act(async () => retry().click())
+    const saved = localStorage.getItem(key)!
+    expect(JSON.parse(saved).guesses).toEqual([{ player: 101, name: "İlk Oyuncu" }])
+
+    act(() => root!.unmount())
+    resetKimPlayerCache()
+    failShard = true
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+    expect(container.textContent).toContain("Önceki tahminlerin yüklenemedi")
+    expect(localStorage.getItem(key)).toBe(saved)
+    await act(async () => retry().click())
+    expect(container.textContent).toContain("İlk Oyuncu")
+    expect(container.textContent).toContain("Kalan hak: 7")
+    expect(localStorage.getItem(key)).toBe(saved)
   })
 
   it("KariyerGame, HocaGame, KopruGame, and HedefGame mount StatusMessage and announce outcomes and repeated errors", async () => {
