@@ -183,12 +183,26 @@ describe("kesisim", () => {
     expect(kesisimGuess(grid, restored, 1, { id: 200, name: "A" }).result).toBe("correct")
   })
 
-  it("ends after nine guesses", () => {
+  it("allows twelve guesses for nine squares, including after loading a nine-guess game", () => {
     let state = kesisimInitialState()
     for (let index = 0; index < 9; index += 1) state = kesisimGuess(grid, state, index, { id: 999 + index, name: "X" }).state
+    expect(kesisimFinished({ cells: state.cells, used: 9 })).toBe(false)
+    for (let index = 9; index < 12; index += 1) {
+      expect(kesisimFinished(state)).toBe(false)
+      state = kesisimGuess(grid, state, 0, { id: 999 + index, name: "X" }).state
+    }
     expect(kesisimFinished(state)).toBe(true)
     expect(kesisimGuess(grid, state, 0, { id: 100, name: "A" }).result).toBe("over")
     expect(kesisimShareText(state, 3, "u").split("\n")[1]).toBe("0/9")
+  })
+
+  it.each([0, 3])("finishes as soon as all nine squares are filled after %i misses", (misses) => {
+    let state = kesisimInitialState()
+    for (let i = 0; i < misses; i++) state = kesisimGuess(grid, state, 0, { id: 300 + i, name: "X" }).state
+    for (let i = 0; i < 9; i++) state = kesisimGuess(grid, state, i, { id: 100 + i, name: "A" }).state
+    expect(kesisimFinished(state)).toBe(true)
+    expect(state.used).toBe(9 + misses)
+    expect(kesisimShareText(state, 1, "u")).toContain("9/9")
   })
 
   it("gives up with the filled squares as the score", () => {

@@ -1,6 +1,7 @@
 import type { KesisimPuzzle } from "@/lib/games/types"
 
-export const KESISIM_GUESSES = 9
+export const KESISIM_GUESSES = 12
+export const KESISIM_TARGET = 9
 
 export type KesisimCell = { player: number; name: string } | null
 
@@ -14,7 +15,7 @@ export type KesisimState = {
 export type KesisimResult = "correct" | "wrong" | "duplicate" | "filled" | "over"
 
 export function kesisimInitialState(): KesisimState {
-  return { cells: Array.from({ length: 9 }, () => null), used: 0 }
+  return { cells: Array.from({ length: KESISIM_TARGET }, () => null), used: 0 }
 }
 
 export function kesisimPuzzleId(puzzle: KesisimPuzzle): string {
@@ -26,7 +27,7 @@ export function kesisimFilled(state: KesisimState): number {
 }
 
 export function kesisimFinished(state: KesisimState): boolean {
-  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === 9 || Boolean(state.done)
+  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === KESISIM_TARGET || Boolean(state.done)
 }
 
 export function kesisimGiveUp(state: KesisimState): KesisimState {
@@ -59,5 +60,5 @@ export function kesisimShareText(state: KesisimState, number: number, url: strin
   const rows = [0, 1, 2].map((row) =>
     [0, 1, 2].map((col) => (state.cells[row * 3 + col] ? "🟩" : "⬜")).join("")
   )
-  return [`Kesişim #${number}`, `${kesisimFilled(state)}/9`, ...rows, url].join("\n")
+  return [`Kesişim #${number}`, `${kesisimFilled(state)}/${KESISIM_TARGET}`, ...rows, url].join("\n")
 }
