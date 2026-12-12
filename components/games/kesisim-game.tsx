@@ -184,7 +184,7 @@ export function KesisimGame() {
                                 <span className="text-[10px] sm:text-[11px] text-slate-300 leading-tight break-words">
                                   {samplePlayer}
                                 </span>
-                                <span className="text-[10px] text-slate-500">{answers.length} oyuncu</span>
+                                <span className="text-[10px] text-muted-foreground">{answers.length} oyuncu</span>
                               </span>
                             ) : null}
                           </button>

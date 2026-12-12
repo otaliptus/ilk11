@@ -107,8 +107,8 @@ function Cell({
   children: ReactNode
 }) {
   const colors = {
-    hit: "bg-emerald-600/70 border border-solid border-emerald-300/80",
-    near: "bg-amber-500/60 border border-dashed border-amber-200/90",
+    hit: "bg-emerald-700/80 border border-solid border-emerald-300/80",
+    near: "bg-amber-700/80 border border-dashed border-amber-200/90",
     miss: "bg-slate-700/60 border border-solid border-slate-500/70",
   }
   const status = CELL_STATUS[tone]
@@ -180,7 +180,7 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
           className="rounded-b-xl border-x border-b border-white/10 bg-slate-900/75 px-2 pt-0.5 pb-2"
         >
           <Cell tone={clubsTone} srStatus={mark.clubs.length > 0 || mark.correct ? TONE_LABELS[clubsTone] : undefined}>
-            <span className="mr-1.5 shrink-0 font-normal text-white/70">Ortak kulüp</span>
+            <span className="mr-1.5 shrink-0 font-normal text-white">Ortak kulüp</span>
             {mark.clubs.length > 0 ? (
               mark.clubs.map((club) => club.name).join(", ")
             ) : (
@@ -236,7 +236,7 @@ export function KimGame() {
             <div
               className={`rounded-xl border px-4 py-3 text-center ${
                 kimSolved(puzzle, state)
-                  ? "bg-emerald-600/70 border-solid border-emerald-300/80"
+                  ? "bg-emerald-700/80 border-solid border-emerald-300/80"
                   : "bg-red-700/60 border-dashed border-red-300/80"
               }`}
             >

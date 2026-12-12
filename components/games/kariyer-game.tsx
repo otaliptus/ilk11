@@ -78,7 +78,7 @@ export function KariyerGame() {
                     </>
                   ) : (
                     <>
-                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-500">
+                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-muted-foreground">
                         {item.gap.from}–{item.gap.to}
                       </span>
                       <span className="flex-1 text-sm italic text-slate-400">{item.gap.reason}</span>

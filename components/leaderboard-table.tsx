@@ -145,7 +145,7 @@ export function LeaderboardTable({
             </TableCell>
             <TableCell className="px-2 py-2 text-right text-sm whitespace-nowrap last:rounded-r-lg">
               {hideScores ? (
-                <span className="text-slate-500">
+                <span className="text-muted-foreground">
                   <span aria-hidden="true">•••</span>
                   <span className="sr-only">Gizli skor</span>
                 </span>

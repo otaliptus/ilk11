@@ -185,7 +185,7 @@ export function Ilk10QuestionReviewPage() {
 
           <div className="flex flex-col gap-2 md:flex-row">
             <label className="flex min-w-0 flex-1 items-center gap-2 rounded border border-white/10 bg-black/20 px-3 py-2">
-              <Search className="h-4 w-4 text-slate-500" />
+              <Search className="h-4 w-4 text-muted-foreground" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -194,7 +194,7 @@ export function Ilk10QuestionReviewPage() {
               />
             </label>
             <label className="flex items-center gap-2 rounded border border-white/10 bg-black/20 px-3 py-2">
-              <SlidersHorizontal className="h-4 w-4 text-slate-500" />
+              <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
               <select
                 value={sourceFilter}
                 onChange={(event) => setSourceFilter(event.target.value)}
@@ -246,7 +246,7 @@ export function Ilk10QuestionReviewPage() {
               {warningCount} flagged
             </span>
           </div>
-          <span className="text-xs text-slate-500">Changes are local until you copy or export JSON.</span>
+          <span className="text-xs text-muted-foreground">Changes are local until you copy or export JSON.</span>
         </div>
         <div className="space-y-2">
           {filteredQuestions.map((question) => {
@@ -286,7 +286,7 @@ export function Ilk10QuestionReviewPage() {
                         type="button"
                         onClick={() => updateStatus(question.id, option)}
                         className={`px-2 py-2 text-center text-xs font-bold uppercase ${
-                          status === option ? statusClass(option) : "text-slate-500 hover:bg-white/5"
+                          status === option ? statusClass(option) : "text-muted-foreground hover:bg-white/5"
                         }`}
                       >
                         {option}
@@ -312,10 +312,10 @@ export function Ilk10QuestionReviewPage() {
                       <span className="text-slate-600">{question.entityType}</span>
                       <span className="text-slate-600">{question.category}</span>
                     </div>
-                    <div className="break-words text-slate-500">{question.sourceLabel}</div>
+                    <div className="break-words text-muted-foreground">{question.sourceLabel}</div>
                   </div>
                   {question.note ? (
-                    <div className="rounded border border-white/10 bg-black/10 px-2 py-2 text-slate-500">
+                    <div className="rounded border border-white/10 bg-black/10 px-2 py-2 text-muted-foreground">
                       {question.note}
                     </div>
                   ) : null}
