@@ -14,11 +14,11 @@ type Props = {
   dateKey: string
   score: number
   shareText: string
-  shareButtonRef?: Ref<HTMLButtonElement>
   leaderboardDisabledMessage?: string
+  shareButtonRef?: Ref<HTMLButtonElement>
 }
 
-export function ResultPanel({ game, dateKey, score, shareText, shareButtonRef, leaderboardDisabledMessage }: Props) {
+export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage, shareButtonRef }: Props) {
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -62,7 +62,7 @@ export function ResultPanel({ game, dateKey, score, shareText, shareButtonRef, l
       <pre className="whitespace-pre-wrap break-words text-sm text-center text-white/90 bg-slate-800/50 p-3 rounded-xl border border-white/10 font-mono">
         {shareText}
       </pre>
-      <Button ref={shareButtonRef} onClick={copy} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+      <Button ref={shareButtonRef} onClick={copy} className="rounded-xl">
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
@@ -84,7 +84,7 @@ export function ResultPanel({ game, dateKey, score, shareText, shareButtonRef, l
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Rumuz"
               maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 border-white/10 rounded-lg px-3 py-1.5 text-base"
+              className="flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5"
             />
             <Button
               onClick={submit}

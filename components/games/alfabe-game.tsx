@@ -41,6 +41,39 @@ function message(result: AlfabeResult, letter: string, club: string): string | n
   return null
 }
 
+function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolean }) {
+  const untimed = Boolean(state.untimed)
+  const [left, setLeft] = useState(() => alfabeSecondsLeft(state, Date.now()))
+
+  useEffect(() => {
+    if (untimed) return
+    const sync = () => {
+      const next = alfabeSecondsLeft(state, Date.now())
+      setLeft((prev) => (prev === next ? prev : next))
+      return next
+    }
+    const current = sync()
+    if (!state.startedAt || finished || current === 0) return
+    const timer = setInterval(() => {
+      if (sync() === 0) clearInterval(timer)
+    }, 250)
+    return () => clearInterval(timer)
+  }, [state, finished, untimed])
+
+  return (
+    <span>
+      Süre:{" "}
+      {untimed ? (
+        <span className="font-mono font-bold text-white">Süresiz</span>
+      ) : (
+        <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
+          {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+        </span>
+      )}
+    </span>
+  )
+}
+
 export function AlfabeGame() {
   const { daily, error } = useDailyPuzzle("alfabe")
   const storageKey = daily ? `alfabe:${daily.dateKey}:${alfabePuzzleId(daily.puzzle)}` : null
@@ -52,18 +85,24 @@ export function AlfabeGame() {
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
   const restoreFocus = useFocusReturn()
 
-  const [now, setNow] = useState(() => Date.now())
+  const [expiredAt, setExpiredAt] = useState<number | null>(null)
   const puzzle = daily?.puzzle
   const started = Boolean(state.startedAt)
   const untimed = Boolean(state.untimed)
-  const finished = ready && alfabeFinished(state, now)
-  const left = alfabeSecondsLeft(state, now)
+  const expired = Boolean(state.startedAt && !untimed && expiredAt === state.startedAt)
+  const finished = ready && (expired || alfabeFinished(state, Date.now()))
 
   useEffect(() => {
-    if (!started || finished || untimed) return
-    const timer = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(timer)
-  }, [started, finished, untimed])
+    if (!ready || !state.startedAt || finished || untimed) return
+    const startedAt = state.startedAt
+    const remaining = startedAt + ALFABE_SECONDS * 1000 - Date.now()
+    if (remaining <= 0) {
+      setExpiredAt(startedAt)
+      return
+    }
+    const timer = setTimeout(() => setExpiredAt(startedAt), remaining)
+    return () => clearTimeout(timer)
+  }, [ready, state.startedAt, finished, untimed])
 
   useEffect(() => {
     if (finished && selected !== null) {
@@ -98,9 +137,7 @@ export function AlfabeGame() {
   }
 
   const disableTimer = () => {
-    const current = Date.now()
-    setNow(current)
-    setState(alfabeDisableTimer(state, current))
+    setState(alfabeDisableTimer(state, Date.now()))
   }
 
   return (
@@ -124,12 +161,11 @@ export function AlfabeGame() {
                 </span>
               </label>
               <Button
+                variant="warning"
                 onClick={() => {
-                  const start = Date.now()
-                  setNow(start)
-                  setState(alfabeStart(state, start, { untimed: untimedChoice }))
+                  setState(alfabeStart(state, Date.now(), { untimed: untimedChoice }))
                 }}
-                className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
+                className="h-14 text-lg font-bold rounded-xl"
               >
                 {untimedChoice ? "Başla · Süresiz" : `Başla · ${ALFABE_SECONDS} saniye`}
               </Button>
@@ -141,16 +177,7 @@ export function AlfabeGame() {
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2 text-sm text-slate-300">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span>
-                      Süre:{" "}
-                      {untimed ? (
-                        <span className="font-mono font-bold text-white">Süresiz</span>
-                      ) : (
-                        <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
-                          {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-                        </span>
-                      )}
-                    </span>
+                    <AlfabeTimer state={state} finished={finished} />
                     {!finished && !untimed && (
                       <Button
                         type="button"
