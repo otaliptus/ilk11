@@ -38,6 +38,33 @@ function message(result: AlfabeResult, letter: string, club: string): string | n
   return null
 }
 
+function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolean }) {
+  const [left, setLeft] = useState(() => alfabeSecondsLeft(state, Date.now()))
+
+  useEffect(() => {
+    const sync = () => {
+      const next = alfabeSecondsLeft(state, Date.now())
+      setLeft((prev) => (prev === next ? prev : next))
+      return next
+    }
+    const current = sync()
+    if (!state.startedAt || finished || current === 0) return
+    const timer = setInterval(() => {
+      if (sync() === 0) clearInterval(timer)
+    }, 250)
+    return () => clearInterval(timer)
+  }, [state, finished])
+
+  return (
+    <span>
+      Süre:{" "}
+      <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
+        {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+      </span>
+    </span>
+  )
+}
+
 export function AlfabeGame() {
   const { daily, error } = useDailyPuzzle("alfabe")
   const storageKey = daily ? `alfabe:${daily.dateKey}:${alfabePuzzleId(daily.puzzle)}` : null
@@ -45,17 +72,23 @@ export function AlfabeGame() {
   const [selected, setSelected] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const [now, setNow] = useState(() => Date.now())
+  const [expiredAt, setExpiredAt] = useState<number | null>(null)
   const puzzle = daily?.puzzle
   const started = Boolean(state.startedAt)
-  const finished = ready && alfabeFinished(state, now)
-  const left = alfabeSecondsLeft(state, now)
+  const expired = Boolean(state.startedAt && expiredAt === state.startedAt)
+  const finished = ready && (expired || alfabeFinished(state, Date.now()))
 
   useEffect(() => {
-    if (!started || finished) return
-    const timer = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(timer)
-  }, [started, finished])
+    if (!ready || !state.startedAt || finished) return
+    const startedAt = state.startedAt
+    const remaining = startedAt + ALFABE_SECONDS * 1000 - Date.now()
+    if (remaining <= 0) {
+      setExpiredAt(startedAt)
+      return
+    }
+    const timer = setTimeout(() => setExpiredAt(startedAt), remaining)
+    return () => clearTimeout(timer)
+  }, [ready, state.startedAt, finished])
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
@@ -78,9 +111,7 @@ export function AlfabeGame() {
           {!started && !finished ? (
             <Button
               onClick={() => {
-                const start = Date.now()
-                setNow(start)
-                setState(alfabeStart(state, start))
+                setState(alfabeStart(state, Date.now()))
               }}
               className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
             >
@@ -91,12 +122,7 @@ export function AlfabeGame() {
               <div className="text-center text-xl font-extrabold">{puzzle.club.name}</div>
 
               <div className="flex items-center justify-between text-sm text-slate-300">
-                <span>
-                  Süre:{" "}
-                  <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
-                    {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-                  </span>
-                </span>
+                <AlfabeTimer state={state} finished={finished} />
                 <span>
                   Skor:{" "}
                   <span className="font-bold text-emerald-300">
