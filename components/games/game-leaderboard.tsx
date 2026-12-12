@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { memo, useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
 import { type LeaderboardRow, LeaderboardTable } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { formatDateForDisplay, getLastNDates } from "@/lib/date"
+import { formatDateForDisplay, getLastNDates, getTurkeyDateKey } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
 import { NEW_GAMES, formatScore } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
@@ -16,14 +16,30 @@ type Props = {
   finished: boolean
 }
 
-export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
-  const dates = getLastNDates(7)
-  const today = dates[0]
+export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
+  const [today, setToday] = useState(() => getTurkeyDateKey())
   const [selectedDate, setSelectedDate] = useState(today)
   const [rankings, setRankings] = useState<GameLeaderboardEntry[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const hideScores = selectedDate === today && !finished
+
+  const dateItems = useMemo(() => {
+    if (!open) return []
+    return getLastNDates(7).map((date) => ({
+      date,
+      ...formatDateForDisplay(date),
+    }))
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const currentToday = dateItems[0]?.date ?? getTurkeyDateKey()
+    if (currentToday !== today) {
+      setToday(currentToday)
+      setSelectedDate((prev) => (prev === today ? currentToday : prev))
+    }
+  }, [open, dateItems, today])
 
   useEffect(() => {
     if (!open) return
@@ -46,8 +62,11 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
     [game, rankings]
   )
 
-  const selectedDateDisplay = formatDateForDisplay(selectedDate)
-  const tableCaption = `${NEW_GAMES[game].title} ${selectedDateDisplay.dayNumber} ${selectedDateDisplay.monthLabel} skor tablosu`
+  const tableCaption = useMemo(() => {
+    if (!open) return ""
+    const item = dateItems.find((entry) => entry.date === selectedDate) ?? formatDateForDisplay(selectedDate)
+    return `${NEW_GAMES[game].title} ${item.dayNumber} ${item.monthLabel} skor tablosu`
+  }, [game, open, dateItems, selectedDate])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,8 +79,7 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
         </DialogHeader>
 
         <div className="grid grid-cols-7 gap-1 w-full py-1">
-          {dates.map((date) => {
-            const { dayName, dayNumber, monthLabel } = formatDateForDisplay(date)
+          {dateItems.map(({ date, dayName, dayNumber, monthLabel }) => {
             const selected = date === selectedDate
             return (
               <button
@@ -102,4 +120,4 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
       </DialogContent>
     </Dialog>
   )
-}
+})

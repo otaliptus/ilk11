@@ -134,15 +134,29 @@ function useRoom(code: string | null, mode: DuelloMode) {
   return { view, connected, error, send, offset }
 }
 
-function useSecondsLeft(deadline: number | null | undefined, offset: { current: number }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!deadline) return
-    const id = setInterval(() => setNow(Date.now()), 200)
-    return () => clearInterval(id)
-  }, [deadline])
+function secondsLeftAt(deadline: number | null | undefined, offset: number, now: number): number | null {
   if (!deadline) return null
-  return Math.max(0, (deadline - (now + offset.current)) / 1000)
+  return Math.max(0, Math.ceil((deadline - (now + offset)) / 1000))
+}
+
+function useSecondsLeft(deadline: number | null | undefined, offset: { current: number }) {
+  const [left, setLeft] = useState<number | null>(() => secondsLeftAt(deadline, offset.current, Date.now()))
+
+  useEffect(() => {
+    const sync = () => {
+      const next = secondsLeftAt(deadline, offset.current, Date.now())
+      setLeft((prev) => (prev === next ? prev : next))
+      return next
+    }
+    const current = sync()
+    if (!deadline || current === 0) return
+    const id = setInterval(() => {
+      if (sync() === 0) clearInterval(id)
+    }, 200)
+    return () => clearInterval(id)
+  }, [deadline, offset])
+
+  return left
 }
 
 function useNames(mode: DuelloMode | null) {
@@ -537,7 +551,16 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
   )
 }
 
-function Countdown({ left, total }: { left: number; total: number }) {
+function Countdown({
+  deadline,
+  offset,
+  total,
+}: {
+  deadline: number | null | undefined
+  offset: { current: number }
+  total: number
+}) {
+  const left = useSecondsLeft(deadline, offset) ?? 0
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-2 rounded-full bg-slate-700/60 overflow-hidden">
@@ -546,14 +569,13 @@ function Countdown({ left, total }: { left: number; total: number }) {
           style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
         />
       </div>
-      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{Math.ceil(left)}</span>
+      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{left}</span>
     </div>
   )
 }
 
 function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
-  const left = useSecondsLeft(round.deadline, offset)
   const mine = view.you === null ? null : round.teams[view.you]
 
   return (
@@ -589,16 +611,26 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
           Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
         </p>
       )}
-      {left !== null && <Countdown left={left} total={DUELLO_PICK_SECONDS} />}
+      {round.deadline !== null && <Countdown deadline={round.deadline} offset={offset} total={DUELLO_PICK_SECONDS} />}
     </div>
   )
 }
 
 function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
-  const left = useSecondsLeft(round.deadline, offset) ?? 0
+  const deadline = round.deadline
+  const [expiredDeadline, setExpiredDeadline] = useState<number | null>(null)
+  const expired = !deadline || expiredDeadline === deadline || deadline <= Date.now() + offset.current
   const mine = view.you === null ? null : round.guesses[view.you]
   const mode = duelloMode(view.mode)
+
+  useEffect(() => {
+    if (!deadline) return
+    const remaining = deadline - (Date.now() + offset.current)
+    if (remaining <= 0) return
+    const id = setTimeout(() => setExpiredDeadline(deadline), remaining)
+    return () => clearTimeout(id)
+  }, [deadline, offset])
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
@@ -608,7 +640,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
         <span className="text-slate-500 font-bold">×</span>
         <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
       </div>
-      <Countdown left={left} total={DUELLO_GUESS_SECONDS} />
+      <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />
       {view.you !== null &&
         (mine ? (
           <p className="text-center text-sm text-red-400">
@@ -620,7 +652,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
             hints={mode === "avrupa" ? "full" : "years"}
             autoFocus
             exclude={view.guessed?.[view.you]}
-            disabled={left <= 0}
+            disabled={expired}
             placeholder="İki takımda da oynayan oyuncu"
             onSelect={(player) => send({ t: "guess", player: player.id })}
           />
