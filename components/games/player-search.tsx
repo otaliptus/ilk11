@@ -2,7 +2,7 @@
 
 import { type MutableRefObject, type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Combobox } from "@/components/ui/combobox"
-import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
+import { excludePlayersById, type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
 import { searchKey } from "@/lib/games/normalize"
 import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 
@@ -58,7 +58,7 @@ export function PlayerSearch({
   const pool = useMemo(() => {
     if (!players || !excluded) return players
     const skip = new Set(excluded.split(",").map(Number))
-    return players.filter((player) => !skip.has(player.id))
+    return excludePlayersById(players, skip)
   }, [players, excluded])
   // A common first name can have dozens of matches. The combobox renders long lists in batches.
   const showAllMatches = source === "players" || source === "duello-players" || source === "avrupa-players"
