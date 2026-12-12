@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { NicknameInput } from "@/components/ui/nickname-input"
 import { StatusMessage } from "@/components/ui/status-message"
 import { FormField } from "@/components/ui/form-field"
 import { CheckCircle2, Send } from "lucide-react"
@@ -103,9 +103,8 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
           <FormField label="Rumuz" error={error}>
             {(fieldProps) => (
               <div className="flex gap-2">
-                <Input
+                <NicknameInput
                   {...fieldProps}
-                  type="text"
                   value={nickname}
                   onChange={(e) => {
                     setNickname(e.target.value)

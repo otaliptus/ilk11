@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HomeLink } from "@/components/ui/home-link"
 import { Input } from "@/components/ui/input"
+import { NicknameInput } from "@/components/ui/nickname-input"
 import { PageShell } from "@/components/ui/page-shell"
 import { StatusMessage } from "@/components/ui/status-message"
 import { StatusIndicator } from "@/components/ui/status-indicator"
@@ -257,7 +258,7 @@ const inputInvalid = "px-4 py-3 border-red-500 focus-visible:ring-red-400"
 const primary = "w-full h-11 rounded-xl font-bold disabled:opacity-50"
 const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-input text-white"
 
-function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
+export function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
   const [name, setName] = useState("")
   const [join, setJoin] = useState("")
@@ -323,7 +324,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
         </div>
         <FormField label="Adın" error={nameError}>
           {(fieldProps) => (
-            <Input
+            <NicknameInput
               {...fieldProps}
               value={name}
               onChange={(event) => {
@@ -624,7 +625,7 @@ export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) 
   )
 }
 
-function Lobby({ view, send }: { view: DuelloView; send: Send }) {
+export function Lobby({ view, send }: { view: DuelloView; send: Send }) {
   const [name, setName] = useState("")
   const [nameError, setNameError] = useState<string | null>(null)
   useEffect(() => setName(getStoredNickname() ?? ""), [])
@@ -663,7 +664,7 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <FormField label="Adın" error={nameError}>
         {(fieldProps) => (
-          <Input
+          <NicknameInput
             {...fieldProps}
             value={name}
             onChange={(event) => {

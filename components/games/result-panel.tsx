@@ -3,7 +3,7 @@
 import { type Ref, useEffect, useState } from "react"
 import { CheckCircle2, Copy, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { NicknameInput } from "@/components/ui/nickname-input"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
@@ -89,9 +89,8 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
           <FormField label="Rumuz" error={error}>
             {(fieldProps) => (
               <div className="flex gap-2">
-                <Input
+                <NicknameInput
                   {...fieldProps}
-                  type="text"
                   value={nickname}
                   onChange={(event) => {
                     setNickname(event.target.value)
