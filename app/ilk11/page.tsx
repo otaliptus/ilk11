@@ -16,6 +16,7 @@ import {
   getGameForDifficulty,
 } from "@/lib/ilk11"
 import { getTurkeyDateKey } from "@/lib/date"
+import { buildIlk11PageHeading } from "@/lib/ilk11-a11y"
 import { ILK10_PATH } from "@/lib/routes"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
@@ -132,6 +133,7 @@ export default function Home() {
   if (error) {
     return (
       <main className="min-h-screen gradient-dark text-white p-2 sm:p-4">
+        <h1 className="sr-only">{buildIlk11PageHeading()}</h1>
         <div className="container mx-auto flex flex-col items-center justify-center h-[calc(100vh-1rem)] sm:h-[calc(100vh-2rem)]">
           <div className="glass rounded-2xl p-6 text-center">
             <p className="text-red-400 font-medium">Oyun yüklenemedi: {error}</p>
@@ -153,6 +155,7 @@ export default function Home() {
         />
       ) : (
         <div className="h-full w-full min-h-0 flex-1 flex items-center justify-center">
+          <h1 className="sr-only">{buildIlk11PageHeading(gameData)}</h1>
           {showLoading && (
             <div className="glass rounded-2xl p-6 text-center">
               <div className="animate-pulse flex flex-col items-center gap-3">

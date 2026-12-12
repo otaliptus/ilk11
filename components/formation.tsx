@@ -302,31 +302,6 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
       {/* Subtle grass texture overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/10 m-[1%] rounded" />
     </div>
-    {/* Players Grid */}
-    <div 
-      className="relative z-10 grid h-full gap-2 sm:gap-3" 
-      style={{ 
-        gridTemplateRows: rowWeights.map((weight) => `${weight}fr`).join(" "),
-      }}
-    >
-      {rowOrder.map((rowIndex) => {
-        const rowPlayers = orientRowPlayers(getPlayersByRow(rowIndex, players))
-        return (
-          <div key={rowIndex} className="flex items-center justify-around px-2 sm:px-4">
-            {rowPlayers.map(player => (
-              <PlayerCard
-                key={player.id}
-                player={player}
-                state={getPlayerState(player)}
-                onClick={() => setSelectedPlayer(player)}
-                team={team}
-              />
-            ))}
-          </div>
-        )
-      })}
-    </div>
-    <>
     {/* Info + Leaderboard Buttons - Left */}
     <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-50 flex gap-1.5">
       <Button
@@ -361,7 +336,31 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         <Share2 className="h-4 w-4" />
       </Button>
     </div>
-  </>
+
+    {/* Players Grid */}
+    <div 
+      className="relative z-10 grid h-full gap-2 sm:gap-3" 
+      style={{ 
+        gridTemplateRows: rowWeights.map((weight) => `${weight}fr`).join(" "),
+      }}
+    >
+      {rowOrder.map((rowIndex) => {
+        const rowPlayers = orientRowPlayers(getPlayersByRow(rowIndex, players))
+        return (
+          <div key={rowIndex} className="flex items-center justify-around px-2 sm:px-4">
+            {rowPlayers.map(player => (
+              <PlayerCard
+                key={player.id}
+                player={player}
+                state={getPlayerState(player)}
+                onClick={() => setSelectedPlayer(player)}
+                team={team}
+              />
+            ))}
+          </div>
+        )
+      })}
+    </div>
 
     <Dialog open={showModal} onOpenChange={(open) => !open && handleCloseInfoModal()}>
       <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center">

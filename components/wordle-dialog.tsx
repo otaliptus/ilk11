@@ -6,6 +6,7 @@ import { WordleKeyboard } from "@/components/wordle-keyboard"
 import { WordleGrid } from "@/components/wordle-grid"
 import type { PlayerData, PlayerState } from "@/types/game"
 import { normalizePlayerName, normalizeKeyInput } from "@/lib/utils"
+import { shouldIgnoreWordleKeyDown } from "@/lib/ilk11-a11y"
 
 interface WordleDialogProps {
   player: PlayerData | null
@@ -105,6 +106,7 @@ export function WordleDialog({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!open || !player || isGameOver || isCelebrating) return
+      if (shouldIgnoreWordleKeyDown(e)) return
   
       if (e.key === "Enter") {
         if (currentGuess.length === normalizedName.length) {

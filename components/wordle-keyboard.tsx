@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { normalizePlayerName } from "@/lib/utils"
+import { buildWordleKeyLabel, type WordleLetterStatus } from "@/lib/ilk11-a11y"
 
 interface WordleKeyboardProps {
   word: string
@@ -24,10 +25,10 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
   const rowStyle = { columnGap: keyGap } as CSSProperties
   const keyStyle = { height: keyHeight, fontSize: keyFont } as CSSProperties
   
-  const getKeyStatus = (key: string) => {
+  const getKeyStatus = (key: string): WordleLetterStatus => {
     if (key === "Enter" || key === "Backspace") return "default"
 
-    let bestStatus = "default"
+    let bestStatus: WordleLetterStatus = "default"
     const keyUpperCase = key.toUpperCase()
 
     // Count occurrences of each letter in the normalized target word
@@ -93,6 +94,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
                 select-none touch-manipulation
                 transition-colors duration-100
                 active:brightness-125 active:scale-[0.93]
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                 ${
                   status === "default" 
                     ? "bg-slate-500/90 hover:bg-slate-400 text-white border border-slate-400/50" 
@@ -106,8 +108,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
               style={keyStyle}
               onClick={() => onKeyPress(key)}
               type="button"
-              tabIndex={-1}
-              aria-label={key === "Backspace" ? "Delete" : key === "Enter" ? "Submit guess" : `Letter ${key}`}
+              aria-label={buildWordleKeyLabel(key, status)}
             >
               {key === "Backspace" ? "⌫" : key}
             </button>
