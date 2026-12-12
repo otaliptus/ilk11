@@ -1,4 +1,4 @@
-import { normalizeIlk10Answer } from "@/lib/ilk10"
+import { getIlk10Candidates, normalizeIlk10Answer } from "@/lib/ilk10"
 import type { Ilk10Answer, Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
 
 export type Ilk10DailyPayload = {
@@ -180,7 +180,8 @@ export function getExactAnswerTerms(answer: Ilk10Answer): string[] {
 }
 
 export function getSuggestionResolvedEntityId(suggestion: IndexedAutocompleteSuggestion): string | undefined {
-  return suggestion.resolvedEntityId ?? suggestion.id
+  // Generated row keys can point at a different person after a data correction.
+  return suggestion.resolvedEntityId ?? (suggestion.id.startsWith("answer:") ? undefined : suggestion.id)
 }
 
 export function getExactSuggestionTerms(suggestion: IndexedAutocompleteSuggestion): string[] {
@@ -566,28 +567,19 @@ export function getMatchingAnswerIndexesBySuggestion(
   }
 
   return questionAnswers.flatMap((answer, index) =>
-    getExactAnswerTerms(answer).some((candidate) => getExactSuggestionTerms(suggestion).includes(candidate))
+    (!suggestionEntityId || !answer.entityId) &&
+      getExactAnswerTerms(answer).some((candidate) => getExactSuggestionTerms(suggestion).includes(candidate))
       ? [index]
       : []
   )
 }
 
-export function resolveGuessToAnswerValue(questionAnswers: Ilk10Answer[], rawGuess: string): string {
-  const normalizedGuess = normalizeIlk10Answer(rawGuess)
-  if (!normalizedGuess) {
-    return rawGuess
+export function resolveIlk10Suggestion(candidates: Ilk10Answer[], suggestion: IndexedAutocompleteSuggestion) {
+  const matches = getMatchingAnswerIndexesBySuggestion(candidates, suggestion)
+  return {
+    guess: matches.length === 1 ? candidates[matches[0]].value : suggestion.label,
+    entityId: getSuggestionResolvedEntityId(suggestion),
   }
-
-  const directMatchingAnswerIndexes = questionAnswers.flatMap((answer, index) =>
-    [answer.value, ...(answer.aliases ?? [])]
-      .map((candidate) => normalizeIlk10Answer(candidate))
-      .includes(normalizedGuess)
-      ? [index]
-      : []
-  )
-  return directMatchingAnswerIndexes.length === 1
-    ? questionAnswers[directMatchingAnswerIndexes[0]].value
-    : rawGuess
 }
 
 export function buildEntityAutocompletePool(
@@ -610,7 +602,7 @@ export function buildEntityAutocompletePool(
     }
   }
 
-  const syntheticSuggestions = question.answers
+  const syntheticSuggestions = getIlk10Candidates(question.answers)
     .map((answer, index) => {
       const normalizedValue = normalizeIlk10Answer(answer.value)
       if (!normalizedValue || normalizedBaseLabels.has(normalizedValue)) {

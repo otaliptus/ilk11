@@ -4,7 +4,30 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureDir, writeJson } from "../lib/io.mjs";
-import { fetchHtml, parseTmTable, TM as BASE_URL } from "../../scripts/ilk10/utils.mjs";
+import { load } from "cheerio";
+import { throughTenth } from "../../pipeline/ilk10/ranking.mjs";
+
+const BASE_URL = "https://www.transfermarkt.com";
+
+async function fetchHtml(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  return response.text();
+}
+
+function parseTmTable(html) {
+  const $ = load(html);
+  return $("table.items").first().find("> tbody > tr").get().flatMap((element) => {
+    const row = $(element);
+    const profile = row.find('a[href*="/profil/spieler/"]').filter((_, el) => $(el).text().trim()).first();
+    if (!profile.length) return [];
+    return [{
+      name: normalizeText(profile.text()),
+      profileHref: profile.attr("href"),
+      cells: row.children("td").get().map((cell) => normalizeText($(cell).text())),
+    }];
+  });
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
@@ -70,8 +93,8 @@ const LEADERBOARD_CONFIG = [
   {
     key: "assists",
     label: "Assists",
-    path: "scorerliste",
-    statFromCells: (cells) => numericFromText(cells.at(-2)),
+    path: "assistliste",
+    statFromCells: (cells) => numericFromText(cells.at(-1)),
   },
 ];
 
@@ -83,25 +106,14 @@ function buildSeasonUrl(config, startYear, page = null) {
 async function fetchLeaderboard(config, startYear, delayMs) {
   const firstUrl = buildSeasonUrl(config, startYear);
   await sleep(delayMs);
-  const { status: firstStatus, html: firstHtml } = await fetchHtml(firstUrl, 0);
-  if (firstStatus !== 200) {
-    throw new Error(`HTTP ${firstStatus} for ${firstUrl}`);
-  }
+  const firstHtml = await fetchHtml(firstUrl);
   const pageCount = extractPaginationCount(firstHtml);
   const allEntries = [];
 
   for (let page = 1; page <= pageCount; page += 1) {
     const url = buildSeasonUrl(config, startYear, page);
     if (page > 1) await sleep(delayMs);
-    const html =
-      page === 1
-        ? firstHtml
-        : await fetchHtml(url, 0).then((response) => {
-            if (response.status !== 200) {
-              throw new Error(`HTTP ${response.status} for ${url}`);
-            }
-            return response.html;
-          });
+    const html = page === 1 ? firstHtml : await fetchHtml(url);
 
     for (const row of parseTmTable(html)) {
       const statValue = config.statFromCells(row.cells);
@@ -136,7 +148,7 @@ async function fetchLeaderboard(config, startYear, delayMs) {
     pageCount,
     entryCount: deduped.length,
     entries: deduped,
-    topTenEntries: deduped.slice(0, 10),
+    topTenEntries: throughTenth(deduped, (entry) => entry.statValue),
     pageTitle: extractTitle(firstHtml),
   };
 }
@@ -148,7 +160,7 @@ async function main() {
   const limitRaw = getOption("--limit", null);
   const fromSeasonStart = Number(getOption("--from-season", "2001")) || 2001;
   const toSeasonStart = Number(getOption("--to-season", "2021")) || 2021;
-  const delayMs = Number(getOption("--delay-ms", "150")) || 0;
+  const delayMs = Number(getOption("--delay-ms", "2500")) || 0;
 
   const targetSeasonStarts = (() => {
     const all = getSeasonStarts(fromSeasonStart, toSeasonStart);

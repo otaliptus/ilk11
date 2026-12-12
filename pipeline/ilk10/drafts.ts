@@ -1,6 +1,6 @@
 // Adds Transfermarkt-derived İlk10 questions to data/ilk10/questions.json as drafts.
-// Existing questions are left untouched. A list is skipped on a tie at 10th place, an answer
-// missing from the autocomplete registry, or 8+ answers shared with another question.
+// Existing questions are left untouched. Include everyone tied at tenth, skipping lists
+// with missing autocomplete entries or 8+ answers shared with another question.
 // Usage: npx tsx pipeline/ilk10/drafts.ts
 
 import fs from "node:fs"
