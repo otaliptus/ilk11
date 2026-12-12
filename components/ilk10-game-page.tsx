@@ -891,7 +891,7 @@ export function Ilk10GamePage({
                 type="date"
                 value={adminDateValue}
                 onChange={(event) => onForcedDateChange?.(event.target.value)}
-                className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-sm text-white outline-none focus:border-amber-400/50"
+                className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-base text-white outline-none focus:border-amber-400/50"
               />
               <Button
                 type="button"
