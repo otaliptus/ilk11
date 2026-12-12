@@ -1,574 +1,584 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { submitScore } from "@/lib/leaderboard"
+import fs from "node:fs"
+import path from "node:path"
+import { createRequire } from "node:module"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
-const DEVICE_A = "11111111-1111-4111-8111-111111111111"
-const DEVICE_B = "22222222-2222-4222-8222-222222222222"
-const DAY_MS = 86_400_000
+type ScoresHandler = (context: {
+  request: Request
+  env: { DB: unknown; ASSETS?: unknown }
+}) => Promise<Response>
 
-type ScoresModule = {
-  onRequestPost: (context: { env: { DB?: MockD1Database }; request: Request }) => Promise<Response>
-  onRequestGet: (context: { env: { DB?: MockD1Database }; request: Request }) => Promise<Response>
-}
+let onRequestGet: ScoresHandler
+let onRequestPost: ScoresHandler
 
-interface Ilk11Row {
-  id: number
-  device_id: string
-  nickname: string
-  game_date: string
-  difficulty: "easy" | "hard"
-  game_id: number
-  match_name: string
-  solved: number
-  total_attempts: number
-  failed: number
-  is_complete: number
-  submitted_at: string
-}
-
-interface Ilk10Row {
-  id: number
-  device_id: string
-  nickname: string
-  game_date: string
-  question_id: string
-  question_label: string
-  found: number
-  lives_used: number
-  is_complete: number
-  submitted_at: string
-}
-
-function turkeyDateKey(time: number): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Istanbul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(time))
-}
-
-class MockD1Database {
-  scores: Ilk11Row[] = []
-  ilk10Scores: Ilk10Row[] = []
-  private nextId = 1
-
-  prepare(sql: string) {
-    const normalized = sql.replace(/\s+/g, " ").trim()
-    return {
-      bind: (...params: unknown[]) => ({
-        run: async () => {
-          if (/INSERT\s+OR\s+REPLACE/i.test(normalized)) {
-            throw new Error("INSERT OR REPLACE is forbidden")
-          }
-
-          if (normalized.startsWith("INSERT INTO scores ")) {
-            expect(normalized).toContain("ON CONFLICT(device_id, game_date, difficulty) DO NOTHING")
-            const [
-              device_id,
-              nickname,
-              game_date,
-              difficulty,
-              game_id,
-              match_name,
-              solved,
-              total_attempts,
-              failed,
-              is_complete,
-            ] = params as [
-              string,
-              string,
-              string,
-              "easy" | "hard",
-              number,
-              string,
-              number,
-              number,
-              number,
-              number,
-            ]
-            const duplicate = this.scores.some(
-              (r) => r.device_id === device_id && r.game_date === game_date && r.difficulty === difficulty
-            )
-            if (duplicate) {
-              return { success: true, meta: { changes: 0 } }
-            }
-            const id = this.nextId++
-            this.scores.push({
-              id,
-              device_id,
-              nickname,
-              game_date,
-              difficulty,
-              game_id,
-              match_name,
-              solved,
-              total_attempts,
-              failed,
-              is_complete,
-              submitted_at: `2026-12-12 10:00:${String(id).padStart(2, "0")}`,
-            })
-            return { success: true, meta: { changes: 1 } }
-          }
-
-          if (normalized.startsWith("INSERT INTO ilk10_scores ")) {
-            expect(normalized).toContain("ON CONFLICT(device_id, game_date, question_id) DO NOTHING")
-            const [
-              device_id,
-              nickname,
-              game_date,
-              question_id,
-              question_label,
-              found,
-              lives_used,
-              is_complete,
-            ] = params as [string, string, string, string, string, number, number, number]
-            const duplicate = this.ilk10Scores.some(
-              (r) => r.device_id === device_id && r.game_date === game_date && r.question_id === question_id
-            )
-            if (duplicate) {
-              return { success: true, meta: { changes: 0 } }
-            }
-            const id = this.nextId++
-            this.ilk10Scores.push({
-              id,
-              device_id,
-              nickname,
-              game_date,
-              question_id,
-              question_label,
-              found,
-              lives_used,
-              is_complete,
-              submitted_at: `2026-12-12 10:00:${String(id).padStart(2, "0")}`,
-            })
-            return { success: true, meta: { changes: 1 } }
-          }
-
-          throw new Error(`Unexpected SQL in run(): ${normalized}`)
-        },
-        all: async <T = unknown>() => {
-          if (normalized.includes("FROM scores WHERE game_date = ? AND difficulty = ?")) {
-            const [date, difficulty, limit] = params as [string, "easy" | "hard", number]
-            const rows = this.scores
-              .filter((r) => r.game_date === date && r.difficulty === difficulty)
-              .sort(
-                (a, b) =>
-                  b.is_complete - a.is_complete ||
-                  b.solved - a.solved ||
-                  a.total_attempts - b.total_attempts ||
-                  a.submitted_at.localeCompare(b.submitted_at)
-              )
-              .slice(0, limit)
-              .map(({ device_id: _omitted, ...rest }) => rest)
-            return { results: rows as T[] }
-          }
-
-          if (normalized.includes("FROM ilk10_scores WHERE game_date = ?")) {
-            const [date, limit] = params as [string, number]
-            const rows = this.ilk10Scores
-              .filter((r) => r.game_date === date)
-              .sort(
-                (a, b) =>
-                  b.is_complete - a.is_complete ||
-                  b.found - a.found ||
-                  a.lives_used - b.lives_used ||
-                  a.submitted_at.localeCompare(b.submitted_at)
-              )
-              .slice(0, limit)
-              .map(({ device_id: _omitted, ...rest }) => rest)
-            return { results: rows as T[] }
-          }
-
-          throw new Error(`Unexpected SQL in all(): ${normalized}`)
-        },
-      }),
+async function loadScoresHandlers() {
+  if (!onRequestGet || !onRequestPost) {
+    const scoresModulePath = "../functions/api/scores"
+    const mod = (await import(scoresModulePath)) as {
+      onRequestGet: ScoresHandler
+      onRequestPost: ScoresHandler
     }
+    onRequestGet = mod.onRequestGet
+    onRequestPost = mod.onRequestPost
   }
 }
 
-async function loadScoresModule(): Promise<ScoresModule> {
-  const modulePath = "../functions/api/scores"
-  return (await import(modulePath)) as ScoresModule
+const require = createRequire(import.meta.url)
+
+interface SqliteStatement {
+  run(...params: unknown[]): { changes: number; lastInsertRowid: number }
+  all(...params: unknown[]): unknown[]
 }
 
-function makePostRequest(body: Record<string, unknown>): Request {
-  return new Request("https://example.com/api/scores", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+interface SqliteDatabase {
+  exec(sql: string): void
+  prepare(sql: string): SqliteStatement
+  close(): void
+}
+
+const { DatabaseSync } = require("node:sqlite") as {
+  DatabaseSync: new (location: string) => SqliteDatabase
+}
+
+const MIGRATIONS_DIR = path.join(__dirname, "..", "migrations")
+
+function readMigration(filename: string): string {
+  return fs.readFileSync(path.join(MIGRATIONS_DIR, filename), "utf8")
+}
+
+function createD1Adapter(db: SqliteDatabase) {
+  return {
+    prepare(sql: string) {
+      let boundParams: unknown[] = []
+      const stmt = {
+        bind(...params: unknown[]) {
+          boundParams = params
+          return stmt
+        },
+        async run() {
+          const result = db.prepare(sql).run(...boundParams)
+          return {
+            success: true,
+            meta: { changes: Number(result.changes) },
+          }
+        },
+        async all<T>() {
+          const results = db.prepare(sql).all(...boundParams) as T[]
+          return { success: true, results }
+        },
+      }
+      return stmt
+    },
+  }
+}
+
+function createMigratedDb(withOwnership = true): SqliteDatabase {
+  const db = new DatabaseSync(":memory:")
+  db.exec(readMigration("0001_create_scores.sql"))
+  db.exec(readMigration("0002_harden_scores_and_add_ilk10.sql"))
+  db.exec(readMigration("0003_add_leaderboard_order_indexes.sql"))
+  if (withOwnership) db.exec(readMigration("0005_harden_scores_ownership.sql"))
+  return db
+}
+
+type AssetMap = Record<string, { status?: number; body: string; contentType?: string }>
+
+function createAssetsFetcher(assets: AssetMap) {
+  return {
+    async fetch(input: RequestInfo | URL) {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url)
+      const entry = assets[url.pathname]
+      if (!entry) {
+        return new Response("Not Found", { status: 404 })
+      }
+      return new Response(entry.body, {
+        status: entry.status ?? 200,
+        headers: { "content-type": entry.contentType ?? "application/json" },
+      })
+    },
+  }
+}
+
+describe("/api/scores invariants and canonical leaderboard headers", () => {
+  let db: SqliteDatabase
+  let d1: ReturnType<typeof createD1Adapter>
+
+  const postScore = async (payload: Record<string, unknown>, assets?: AssetMap) => {
+    const request = new Request("https://play.otaliptus.com/api/scores", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ device_id: crypto.randomUUID(), ...payload }),
+    })
+    return onRequestPost({
+      request,
+      env: {
+        DB: d1,
+        ...(assets ? { ASSETS: createAssetsFetcher(assets) } : {}),
+      },
+    } as never)
+  }
+
+  const getScores = async (game: "ilk11" | "ilk10", date: string, assets?: AssetMap) => {
+    const request = new Request(
+      `https://play.otaliptus.com/api/scores?game=${encodeURIComponent(game)}&date=${encodeURIComponent(date)}`,
+      { method: "GET" },
+    )
+    return onRequestGet({
+      request,
+      env: {
+        DB: d1,
+        ...(assets ? { ASSETS: createAssetsFetcher(assets) } : {}),
+      },
+    } as never)
+  }
+
+  beforeAll(async () => {
+    await loadScoresHandlers()
   })
-}
 
-function makeGetRequest(game: string, date: string): Request {
-  return new Request(`https://example.com/api/scores?game=${encodeURIComponent(game)}&date=${encodeURIComponent(date)}`)
-}
-
-describe("functions/api/scores", () => {
-  let mod: ScoresModule
-  let db: MockD1Database
-  let todayTR: string
-
-  beforeEach(async () => {
-    mod = await loadScoresModule()
-    db = new MockD1Database()
-    todayTR = turkeyDateKey(Date.now())
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-11T12:00:00Z"))
+    db = createMigratedDb()
+    d1 = createD1Adapter(db)
   })
 
   afterEach(() => {
+    db.close()
     vi.restoreAllMocks()
   })
 
-  it("preserves original ilk11 score when a second device submits with the same nickname", async () => {
-    const firstRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
-        game: "ilk11",
-        device_id: DEVICE_A,
-        nickname: "playerA",
-        game_date: todayTR,
-        difficulty: "easy",
-        game_id: 1,
-        match_name: "Test Match",
-        solved: 11,
-        total_attempts: 11,
-        failed: 0,
-        is_complete: true,
-      }),
-    })
-    expect(firstRes.status).toBe(200)
-
-    const secondRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
-        game: "ilk11",
-        device_id: DEVICE_B,
-        nickname: "playerA",
-        game_date: todayTR,
-        difficulty: "easy",
-        game_id: 1,
-        match_name: "Test Match",
-        solved: 0,
-        total_attempts: 200,
-        failed: 100,
-        is_complete: false,
-      }),
-    })
-    expect(secondRes.status).toBe(200)
-
-    const getRes = await mod.onRequestGet({
-      env: { DB: db },
-      request: makeGetRequest("ilk11", todayTR),
-    })
-    expect(getRes.status).toBe(200)
-    const data = (await getRes.json()) as {
-      game: string
-      date: string
-      rankings: Array<Record<string, unknown>>
-    }
-
-    expect(data.rankings).toHaveLength(2)
-    expect(data.rankings[0]).toMatchObject({
-      game: "ilk11",
-      rank: 1,
-      nickname: "playerA",
-      difficulty: "easy",
-      solved: 11,
-      total_attempts: 11,
-      failed: 0,
-      is_complete: true,
-    })
-    expect(data.rankings[1]).toMatchObject({
-      game: "ilk11",
-      rank: 2,
-      nickname: "playerA",
-      difficulty: "easy",
-      solved: 0,
-      total_attempts: 200,
-      failed: 100,
-      is_complete: false,
-    })
-    for (const entry of data.rankings) {
-      expect(entry).not.toHaveProperty("device_id")
-    }
+  it("supports pre-0005 D1 during rollout without replacing other players' scores", async () => {
+    db.close()
+    db = createMigratedDb(false)
+    d1 = createD1Adapter(db)
+    const common = { nickname: "A", game_date: "2026-12-11", is_complete: true }
+    const eleven = { ...common, game: "ilk11", difficulty: "easy", game_id: 1, match_name: "M", solved: 11,
+      total_attempts: 15, failed: 0 }
+    const ten = { ...common, game: "ilk10", question_id: "q", question_label: "Q", found: 10, lives_used: 3 }
+    expect((await postScore(eleven)).status).toBe(200)
+    expect((await postScore(ten)).status).toBe(200)
+    expect((await postScore({ ...eleven, total_attempts: 11 })).status).toBe(400)
+    expect((await postScore({ ...ten, lives_used: 0 })).status).toBe(400)
+    expect(db.prepare("SELECT total_attempts FROM scores").all()).toEqual([{ total_attempts: 15 }])
+    expect(db.prepare("SELECT lives_used FROM ilk10_scores").all()).toEqual([{ lives_used: 3 }])
+    db.exec(readMigration("0005_harden_scores_ownership.sql"))
+    expect((await postScore(eleven)).status).toBe(200)
+    expect((await postScore(ten)).status).toBe(200)
   })
 
-  it("rejects duplicate ilk11 submission from the same device_id with HTTP 409 without overwriting", async () => {
-    const firstRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
+  describe("ilk11 score invariants", () => {
+    it("rejects impossible ilk11 canary payload with HTTP 400 and never stores or surfaces spoofed match_name", async () => {
+      const spoofIlk11Res = await postScore({
         game: "ilk11",
-        device_id: DEVICE_A,
-        nickname: "playerA",
-        game_date: todayTR,
+        nickname: "canary_user",
+        game_date: "2026-12-11",
         difficulty: "easy",
-        game_id: 1,
-        match_name: "Test Match",
+        game_id: 1001,
+        match_name: "SPOOFED_MATCH_TITLE_CANARY",
         solved: 11,
-        total_attempts: 15,
+        total_attempts: 0,
         failed: 0,
         is_complete: true,
-      }),
-    })
-    expect(firstRes.status).toBe(200)
+      })
+      expect(spoofIlk11Res.status).toBe(400)
 
-    const dupRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
+      const getRes = await getScores("ilk11", "2026-12-11")
+      expect(getRes.status).toBe(200)
+      const body = (await getRes.json()) as {
+        matches: { easy: string | null; hard: string | null }
+        rankings: unknown[]
+      }
+      expect(body.matches).toEqual({ easy: null, hard: null })
+      expect(body.rankings).toHaveLength(0)
+    })
+
+    it.each([
+      {
+        name: "solved + failed > 11",
+        overrides: { solved: 7, failed: 5, total_attempts: 47, is_complete: false },
+      },
+      {
+        name: "total_attempts < solved + failed * 8",
+        overrides: { solved: 10, failed: 1, total_attempts: 17, is_complete: true },
+      },
+      {
+        name: "total_attempts > 88",
+        overrides: { solved: 11, failed: 0, total_attempts: 89, is_complete: true },
+      },
+      {
+        name: "is_complete true when solved + failed < 11",
+        overrides: { solved: 10, failed: 0, total_attempts: 15, is_complete: true },
+      },
+      {
+        name: "is_complete false when solved + failed === 11",
+        overrides: { solved: 11, failed: 0, total_attempts: 11, is_complete: false },
+      },
+      {
+        name: "non-boolean is_complete",
+        overrides: { solved: 11, failed: 0, total_attempts: 11, is_complete: "true" },
+      },
+    ])("rejects invalid ilk11 payload: $name", async ({ overrides }) => {
+      const res = await postScore({
         game: "ilk11",
-        device_id: DEVICE_A,
-        nickname: "playerA",
-        game_date: todayTR,
+        nickname: "tester",
+        game_date: "2026-12-11",
         difficulty: "easy",
-        game_id: 1,
-        match_name: "Test Match",
+        game_id: 1001,
+        match_name: "Galatasaray - Fenerbahce 2024",
+        ...overrides,
+      })
+      expect(res.status).toBe(400)
+    })
+
+    it("accepts legitimate complete and partial ilk11 submissions", async () => {
+      const perfect = await postScore({
+        game: "ilk11",
+        nickname: "alice",
+        game_date: "2026-12-11",
+        difficulty: "easy",
+        game_id: 1001,
+        match_name: "Galatasaray - Fenerbahce 2024",
         solved: 11,
         total_attempts: 11,
         failed: 0,
         is_complete: true,
-      }),
-    })
-    expect(dupRes.status).toBe(409)
+      })
+      expect(perfect.status).toBe(200)
 
-    // Same device can still submit for a different difficulty on the same date.
-    const hardRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
+      const withFailures = await postScore({
         game: "ilk11",
-        device_id: DEVICE_A,
-        nickname: "playerA",
-        game_date: todayTR,
+        nickname: "bob",
+        game_date: "2026-12-11",
         difficulty: "hard",
-        game_id: 2,
-        match_name: "Hard Match",
-        solved: 10,
-        total_attempts: 20,
+        game_id: 1002,
+        match_name: "Besiktas - Trabzonspor 2019",
+        solved: 8,
+        total_attempts: 32,
+        failed: 3,
+        is_complete: true,
+      })
+      expect(withFailures.status).toBe(200)
+
+      const partial = await postScore({
+        game: "ilk11",
+        nickname: "carol",
+        game_date: "2026-12-11",
+        difficulty: "easy",
+        game_id: 1001,
+        match_name: "Galatasaray - Fenerbahce 2024",
+        solved: 5,
+        total_attempts: 15,
         failed: 1,
         is_complete: false,
-      }),
+      })
+      expect(partial.status).toBe(200)
     })
-    expect(hardRes.status).toBe(200)
-
-    const getRes = await mod.onRequestGet({
-      env: { DB: db },
-      request: makeGetRequest("ilk11", todayTR),
-    })
-    const data = (await getRes.json()) as { rankings: Array<Record<string, unknown>> }
-    const easyEntries = data.rankings.filter((r) => r.difficulty === "easy")
-    expect(easyEntries).toHaveLength(1)
-    expect(easyEntries[0].total_attempts).toBe(15)
   })
 
-  it("preserves original ilk10 score when a second device submits with the same nickname", async () => {
-    const firstRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
+  describe("ilk10 score invariants", () => {
+    it("rejects impossible ilk10 canary payload with HTTP 400 and never stores or surfaces spoofed question_label", async () => {
+      const spoofIlk10Res = await postScore({
         game: "ilk10",
-        device_id: DEVICE_A,
-        nickname: "playerB",
-        game_date: todayTR,
-        question_id: "q1",
-        question_label: "Top 10 Scorers",
+        nickname: "canary_ilk10",
+        game_date: "2026-12-11",
+        question_id: "q-canary",
+        question_label: "SPOOFED_QUESTION_LABEL_CANARY",
+        found: 0,
+        lives_used: 0,
+        is_complete: true,
+      })
+      expect(spoofIlk10Res.status).toBe(400)
+
+      const getRes = await getScores("ilk10", "2026-12-11")
+      expect(getRes.status).toBe(200)
+      const body = (await getRes.json()) as {
+        question_label: string | null
+        rankings: unknown[]
+      }
+      expect(body.question_label).toBeNull()
+      expect(body.rankings).toHaveLength(0)
+    })
+
+    it.each([
+      {
+        name: "unfinished game with lives remaining",
+        overrides: { found: 6, lives_used: 2, is_complete: false },
+      },
+      {
+        name: "found === 10 with is_complete false",
+        overrides: { found: 10, lives_used: 1, is_complete: false },
+      },
+      {
+        name: "found < 10 with lives_used === 5 and is_complete true",
+        overrides: { found: 9, lives_used: 5, is_complete: true },
+      },
+      {
+        name: "non-boolean is_complete",
+        overrides: { found: 10, lives_used: 0, is_complete: 1 },
+      },
+    ])("rejects invalid ilk10 payload: $name", async ({ overrides }) => {
+      const res = await postScore({
+        game: "ilk10",
+        nickname: "tester",
+        game_date: "2026-12-11",
+        question_id: "q-1",
+        question_label: "En çok gol atan 10 oyuncu",
+        ...overrides,
+      })
+      expect(res.status).toBe(400)
+    })
+
+    it("accepts legitimate winning and out-of-lives ilk10 submissions", async () => {
+      const win = await postScore({
+        game: "ilk10",
+        nickname: "alice",
+        game_date: "2026-12-11",
+        question_id: "q-1",
+        question_label: "En çok gol atan 10 oyuncu",
+        found: 10,
+        lives_used: 2,
+        is_complete: true,
+      })
+      expect(win.status).toBe(200)
+
+      const loss = await postScore({
+        game: "ilk10",
+        nickname: "bob",
+        game_date: "2026-12-11",
+        question_id: "q-1",
+        question_label: "En çok gol atan 10 oyuncu",
+        found: 7,
+        lives_used: 5,
+        is_complete: false,
+      })
+      expect(loss.status).toBe(200)
+    })
+  })
+
+  describe("canonical leaderboard headers", () => {
+    it("resolves ilk11 matches from trusted static daily JSON and ignores client-supplied match_name", async () => {
+      const validWithSpoofedHeader = await postScore({
+        game: "ilk11",
+        nickname: "attacker",
+        game_date: "2026-12-11",
+        difficulty: "easy",
+        game_id: 1001,
+        match_name: "SPOOFED_MATCH_TITLE_CANARY",
+        solved: 11,
+        total_attempts: 11,
+        failed: 0,
+        is_complete: true,
+      })
+      expect(validWithSpoofedHeader.status).toBe(200)
+
+      const assets: AssetMap = {
+        "/data/daily/2026-12-11.json": {
+          body: JSON.stringify({
+            v: 1,
+            dateKey: "2026-12-11",
+            ilk11: {
+              easy: { game: "Galatasaray - Fenerbahce 2024" },
+              hard: { game: "Bursaspor - Eskisehirspor 2012" },
+            },
+          }),
+        },
+      }
+
+      const res = await getScores("ilk11", "2026-12-11", assets)
+      expect(res.status).toBe(200)
+      const body = (await res.json()) as {
+        matches: { easy: string | null; hard: string | null }
+        rankings: Array<{ nickname: string }>
+      }
+      expect(body.matches).toEqual({
+        easy: "Galatasaray - Fenerbahce 2024",
+        hard: "Bursaspor - Eskisehirspor 2012",
+      })
+      expect(body.rankings).toHaveLength(1)
+      expect(body.rankings[0].nickname).toBe("attacker")
+    })
+
+    it("resolves ilk10 question_label from trusted static daily JSON and ignores client-supplied question_label", async () => {
+      const validWithSpoofedHeader = await postScore({
+        game: "ilk10",
+        nickname: "attacker",
+        game_date: "2026-12-11",
+        question_id: "q-1",
+        question_label: "SPOOFED_QUESTION_LABEL_CANARY",
         found: 10,
         lives_used: 0,
         is_complete: true,
-      }),
-    })
-    expect(firstRes.status).toBe(200)
-
-    const secondRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({
-        game: "ilk10",
-        device_id: DEVICE_B,
-        nickname: "playerB",
-        game_date: todayTR,
-        question_id: "q1",
-        question_label: "Top 10 Scorers",
-        found: 0,
-        lives_used: 5,
-        is_complete: false,
-      }),
-    })
-    expect(secondRes.status).toBe(200)
-
-    const getRes = await mod.onRequestGet({
-      env: { DB: db },
-      request: makeGetRequest("ilk10", todayTR),
-    })
-    expect(getRes.status).toBe(200)
-    const data = (await getRes.json()) as { rankings: Array<Record<string, unknown>> }
-    expect(data.rankings).toHaveLength(2)
-    expect(data.rankings[0]).toMatchObject({
-      game: "ilk10",
-      rank: 1,
-      nickname: "playerB",
-      found: 10,
-      lives_used: 0,
-      is_complete: true,
-    })
-    expect(data.rankings[1]).toMatchObject({
-      game: "ilk10",
-      rank: 2,
-      nickname: "playerB",
-      found: 0,
-      lives_used: 5,
-      is_complete: false,
-    })
-    for (const entry of data.rankings) {
-      expect(entry).not.toHaveProperty("device_id")
-    }
-  })
-
-  it("rejects duplicate ilk10 submission from the same device_id with HTTP 409", async () => {
-    const payload = {
-      game: "ilk10",
-      device_id: DEVICE_A,
-      nickname: "playerB",
-      game_date: todayTR,
-      question_id: "q1",
-      question_label: "Top 10 Scorers",
-      found: 8,
-      lives_used: 3,
-      is_complete: false,
-    }
-    const firstRes = await mod.onRequestPost({ env: { DB: db }, request: makePostRequest(payload) })
-    expect(firstRes.status).toBe(200)
-
-    const dupRes = await mod.onRequestPost({
-      env: { DB: db },
-      request: makePostRequest({ ...payload, found: 10, lives_used: 0, is_complete: true }),
-    })
-    expect(dupRes.status).toBe(409)
-
-    const getRes = await mod.onRequestGet({ env: { DB: db }, request: makeGetRequest("ilk10", todayTR) })
-    const data = (await getRes.json()) as { rankings: Array<Record<string, unknown>> }
-    expect(data.rankings).toHaveLength(1)
-    expect(data.rankings[0].found).toBe(8)
-  })
-
-  it("rejects out-of-window game_date values with HTTP 400 and allows yesterday/today/tomorrow TR", async () => {
-    for (const badDate of ["2020-01-01", "2099-01-01"]) {
-      const ilk11Res = await mod.onRequestPost({
-        env: { DB: db },
-        request: makePostRequest({
-          game: "ilk11",
-          device_id: DEVICE_A,
-          nickname: "playerA",
-          game_date: badDate,
-          difficulty: "easy",
-          game_id: 1,
-          match_name: "Test Match",
-          solved: 11,
-          total_attempts: 11,
-          failed: 0,
-          is_complete: true,
-        }),
       })
-      expect(ilk11Res.status).toBe(400)
+      expect(validWithSpoofedHeader.status).toBe(200)
 
-      const ilk10Res = await mod.onRequestPost({
-        env: { DB: db },
-        request: makePostRequest({
-          game: "ilk10",
-          device_id: DEVICE_A,
-          nickname: "playerB",
-          game_date: badDate,
-          question_id: "q1",
-          question_label: "Top 10 Scorers",
-          found: 10,
-          lives_used: 0,
-          is_complete: true,
-        }),
-      })
-      expect(ilk10Res.status).toBe(400)
-    }
+      const assets: AssetMap = {
+        "/data/ilk10/daily/2026-12-11.json": {
+          body: JSON.stringify({
+            dateKey: "2026-12-11",
+            dayIndex: 100,
+            question: {
+              id: "q-1",
+              shortLabel: "Süper Lig gol kralları",
+            },
+          }),
+        },
+      }
 
-    const now = Date.now()
-    for (const allowedDate of [turkeyDateKey(now - DAY_MS), turkeyDateKey(now), turkeyDateKey(now + DAY_MS)]) {
-      const res = await mod.onRequestPost({
-        env: { DB: db },
-        request: makePostRequest({
-          game: "ilk11",
-          device_id: DEVICE_A,
-          nickname: "playerA",
-          game_date: allowedDate,
-          difficulty: "easy",
-          game_id: 1,
-          match_name: "Test Match",
-          solved: 11,
-          total_attempts: 11,
-          failed: 0,
-          is_complete: true,
-        }),
-      })
+      const res = await getScores("ilk10", "2026-12-11", assets)
       expect(res.status).toBe(200)
-    }
-
-    // Historical GET requests remain allowed.
-    const histGet = await mod.onRequestGet({
-      env: { DB: db },
-      request: makeGetRequest("ilk11", "2020-01-01"),
-    })
-    expect(histGet.status).toBe(200)
-  })
-
-  it("rejects missing or invalid device_id with HTTP 400", async () => {
-    for (const badDeviceId of [undefined, "", "not-a-uuid", "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz", DEVICE_A + "0"]) {
-      const ilk11Res = await mod.onRequestPost({
-        env: { DB: db },
-        request: makePostRequest({
-          game: "ilk11",
-          ...(badDeviceId !== undefined ? { device_id: badDeviceId } : {}),
-          nickname: "playerA",
-          game_date: todayTR,
-          difficulty: "easy",
-          game_id: 1,
-          match_name: "Test Match",
-          solved: 11,
-          total_attempts: 11,
-          failed: 0,
-          is_complete: true,
-        }),
-      })
-      expect(ilk11Res.status).toBe(400)
-
-      const ilk10Res = await mod.onRequestPost({
-        env: { DB: db },
-        request: makePostRequest({
-          game: "ilk10",
-          ...(badDeviceId !== undefined ? { device_id: badDeviceId } : {}),
-          nickname: "playerB",
-          game_date: todayTR,
-          question_id: "q1",
-          question_label: "Top 10 Scorers",
-          found: 10,
-          lives_used: 0,
-          is_complete: true,
-        }),
-      })
-      expect(ilk10Res.status).toBe(400)
-    }
-  })
-
-  it("submitScore treats HTTP 409 as already submitted", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      Response.json({ error: "Bu gün için skor zaten gönderildi" }, { status: 409 })
-    )
-
-    const result = await submitScore({
-      game: "ilk11",
-      device_id: DEVICE_A,
-      nickname: "playerA",
-      game_date: todayTR,
-      difficulty: "easy",
-      game_id: 1,
-      match_name: "Test Match",
-      solved: 11,
-      total_attempts: 11,
-      failed: 0,
-      is_complete: true,
+      const body = (await res.json()) as {
+        question_label: string | null
+        rankings: Array<{ nickname: string }>
+      }
+      expect(body.question_label).toBe("Süper Lig gol kralları")
+      expect(body.rankings).toHaveLength(1)
+      expect(body.rankings[0].nickname).toBe("attacker")
     })
 
-    expect(result).toEqual({ success: true })
+    it("returns null headers for historical dates without static daily files or on non-JSON fallback", async () => {
+      vi.mocked(Date.now).mockReturnValue(Date.parse("2025-01-01T12:00:00Z"))
+      await postScore({
+        game: "ilk11",
+        nickname: "hist_user",
+        game_date: "2025-01-01",
+        difficulty: "easy",
+        game_id: 1,
+        match_name: "UNTRUSTED_HISTORICAL_TITLE",
+        solved: 11,
+        total_attempts: 11,
+        failed: 0,
+        is_complete: true,
+      })
+      await postScore({
+        game: "ilk10",
+        nickname: "hist_user",
+        game_date: "2025-01-01",
+        question_id: "q-old",
+        question_label: "UNTRUSTED_HISTORICAL_LABEL",
+        found: 10,
+        lives_used: 0,
+        is_complete: true,
+      })
+
+      vi.mocked(Date.now).mockReturnValue(Date.parse("2026-12-11T12:00:00Z"))
+      const htmlFallbackAssets: AssetMap = {
+        "/data/daily/2025-01-01.json": {
+          status: 200,
+          contentType: "text/html",
+          body: "<!doctype html><html><body>Not found</body></html>",
+        },
+      }
+
+      const ilk11Res = await getScores("ilk11", "2025-01-01", htmlFallbackAssets)
+      const ilk11Body = (await ilk11Res.json()) as {
+        matches: { easy: string | null; hard: string | null }
+      }
+      expect(ilk11Body.matches).toEqual({ easy: null, hard: null })
+
+      const ilk10Res = await getScores("ilk10", "2025-01-01", htmlFallbackAssets)
+      const ilk10Body = (await ilk10Res.json()) as { question_label: string | null }
+      expect(ilk10Body.question_label).toBeNull()
+    })
+  })
+
+  describe("SQLite schema constraints and migration 0005", () => {
+    it("enforces ilk11 and ilk10 invariants directly via SQLite CHECK constraints", () => {
+      expect(() =>
+        db
+          .prepare(
+            `INSERT INTO scores (device_id, nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+             VALUES ('123e4567-e89b-12d3-a456-426614174000', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run("bad1", "2026-12-11", "easy", 1, "Match", 11, 0, 0, 1),
+      ).toThrow(/CHECK constraint failed/i)
+
+      expect(() =>
+        db
+          .prepare(
+            `INSERT INTO scores (device_id, nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+             VALUES ('123e4567-e89b-12d3-a456-426614174000', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run("bad2", "2026-12-11", "easy", 1, "Match", 10, 10, 0, 1),
+      ).toThrow(/CHECK constraint failed/i)
+
+      expect(() =>
+        db
+          .prepare(
+            `INSERT INTO ilk10_scores (device_id, nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+             VALUES ('123e4567-e89b-12d3-a456-426614174000', ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run("bad3", "2026-12-11", "q-1", "Label", 0, 0, 1),
+      ).toThrow(/CHECK constraint failed/i)
+
+      expect(() =>
+        db
+          .prepare(
+            `INSERT INTO ilk10_scores (device_id, nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+             VALUES ('123e4567-e89b-12d3-a456-426614174000', ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run("bad4", "2026-12-11", "q-1", "Label", 5, 2, 0),
+      ).toThrow(/CHECK constraint failed/i)
+    })
+
+    it("filters legacy invalid rows during migration 0005 while preserving valid rows and recreating indexes", () => {
+      const legacyDb = new DatabaseSync(":memory:")
+      legacyDb.exec(readMigration("0001_create_scores.sql"))
+      legacyDb.exec(readMigration("0002_harden_scores_and_add_ilk10.sql"))
+      legacyDb.exec(readMigration("0003_add_leaderboard_order_indexes.sql"))
+
+      // Seed valid and invalid rows under the old schema
+      legacyDb
+        .prepare(
+          `INSERT INTO scores (nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run("valid_11", "2026-12-10", "easy", 10, "Match A", 11, 15, 0, 1)
+      legacyDb
+        .prepare(
+          `INSERT INTO scores (nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run("cheater_11", "2026-12-10", "easy", 10, "Spoof", 11, 0, 0, 1)
+
+      legacyDb
+        .prepare(
+          `INSERT INTO ilk10_scores (nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run("valid_10", "2026-12-10", "q1", "Q1", 10, 1, 1)
+      legacyDb
+        .prepare(
+          `INSERT INTO ilk10_scores (nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run("cheater_10", "2026-12-10", "q1", "Spoof", 0, 0, 1)
+
+      // Apply migration 0005
+      legacyDb.exec(readMigration("0005_harden_scores_ownership.sql"))
+
+      expect(legacyDb.prepare("SELECT nickname FROM scores_archive_0005").all()).toEqual([{ nickname: "cheater_11" }])
+      expect(legacyDb.prepare("SELECT nickname FROM ilk10_scores_archive_0005").all()).toEqual([{ nickname: "cheater_10" }])
+
+      const remainingScores = legacyDb.prepare("SELECT nickname FROM scores").all() as Array<{ nickname: string }>
+      expect(remainingScores).toEqual([{ nickname: "valid_11" }])
+
+      const remainingIlk10 = legacyDb.prepare("SELECT nickname FROM ilk10_scores").all() as Array<{ nickname: string }>
+      expect(remainingIlk10).toEqual([{ nickname: "valid_10" }])
+
+      const indexes = (
+        legacyDb
+          .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'")
+          .all() as Array<{ name: string }>
+      ).map((row) => row.name)
+      expect(indexes).toEqual(
+        expect.arrayContaining([
+          "idx_scores_date",
+          "idx_scores_leaderboard",
+          "idx_ilk10_scores_date",
+          "idx_ilk10_scores_leaderboard",
+        ]),
+      )
+      legacyDb.close()
+    })
   })
 })

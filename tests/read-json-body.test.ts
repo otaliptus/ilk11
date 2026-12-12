@@ -80,13 +80,14 @@ function makeValidScoresPayload(extraPadding = 0): Record<string, unknown> {
   const base: Record<string, unknown> = {
     game: "ilk11",
     nickname: "Şampiyon",
-    game_date: "2026-12-12",
+    device_id: "123e4567-e89b-12d3-a456-426614174000",
+    game_date: turkeyDateKey(Date.now()),
     difficulty: "easy",
     game_id: 1,
     match_name: "Galatasaray - Fenerbahçe",
     solved: 11,
     total_attempts: 15,
-    failed: 4,
+    failed: 0,
     is_complete: true,
   }
   if (extraPadding > 0) {
@@ -458,7 +459,10 @@ describe("HTTP/1.1 Transfer-Encoding: chunked integration", () => {
       }
     })
 
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject)
+      server.listen(0, "127.0.0.1", resolve)
+    })
     const address = server.address()
     const port = typeof address === "object" && address ? address.port : 0
 

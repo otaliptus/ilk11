@@ -76,12 +76,15 @@ Leaderboard storage is D1:
 
 The API returns a bounded leaderboard (`100` rows per table view; İlk11 is `100` per difficulty). This protects D1 reads and keeps response size predictable.
 
-Apply migrations in order:
+Run only pending migrations in order. Deploy the new Pages handlers before applying 0005 and take a D1 backup first. Until 0005 runs, submissions still use the nickname key and duplicate nicknames are rejected. Migration 0005 switches to device IDs, retains valid historical scores and moves excluded rows to `scores_archive_0005` and `ilk10_scores_archive_0005`. Older Pages handlers cannot write the new schema.
+
+Use Node 24 for the test suite, which runs the migration against in-memory SQLite.
 
 ```bash
 npm run db:migrate:0002
 npm run db:migrate:0003
 npm run db:migrate:0004
+npm run db:migrate:0005
 ```
 
 For local D1:
@@ -90,6 +93,7 @@ For local D1:
 npm run db:migrate:0002:local
 npm run db:migrate:0003:local
 npm run db:migrate:0004:local
+npm run db:migrate:0005:local
 ```
 
 ## Deploy Flow
