@@ -12,6 +12,7 @@ import {
   markAsSubmitted,
 } from "@/lib/leaderboard"
 import { getTurkeyDateKey } from "@/lib/date"
+import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 import type { Ilk10ScoreSubmission, Ilk11ScoreSubmission } from "@/types/leaderboard"
 
 type Ilk11Props = {
@@ -107,11 +108,11 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
               }}
               onFocus={(e) => {
                 const target = e.target
-                setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 300)
+                setTimeout(() => scrollIntoViewRespectingMotion(target, { block: "center" }), 300)
               }}
               placeholder="Rumuz"
               maxLength={20}
-              className={`flex-1 min-w-0 bg-slate-800/60 border rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 transition-all ${
+              className={`flex-1 min-w-0 bg-slate-800/60 border rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 transition-all ${
                 error
                   ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/50"
                   : "border-white/10 focus:border-emerald-400 focus:ring-emerald-400/50"
@@ -124,7 +125,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
               size="sm"
             >
               {submitting ? (
-                <span className="animate-pulse">...</span>
+                <span className="animate-pulse motion-reduce:animate-none">...</span>
               ) : (
                 <>
                   <Send className="h-3.5 w-3.5 mr-1" />

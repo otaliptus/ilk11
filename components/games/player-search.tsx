@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Combobox } from "@/components/ui/combobox"
 import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
+import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 
 type Props = {
   onSelect: (player: PlayerOption) => void
@@ -62,7 +63,7 @@ export function PlayerSearch({
       placeholder={players ? placeholder : error ?? "Yükleniyor..."}
       onFocus={(event) => {
         const target = event.target
-        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 300)
+        setTimeout(() => scrollIntoViewRespectingMotion(target, { block: "start" }), 300)
       }}
       inputClassName="scroll-mt-20"
       renderOption={(player) => (

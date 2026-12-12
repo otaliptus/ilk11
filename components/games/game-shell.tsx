@@ -1,12 +1,13 @@
 "use client"
 
 import { type ReactNode, useEffect, useState } from "react"
-import Link from "next/link"
 import { BarChart3, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { HomeLink } from "@/components/ui/home-link"
 import { GameLeaderboard } from "@/components/games/game-leaderboard"
 import { getTurkeyDateKey } from "@/lib/date"
+import { preloadPlayerIndex } from "@/lib/games/client"
 import { markBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES } from "@/lib/games/meta"
 import type { NewGameKey } from "@/lib/games/types"
@@ -29,7 +30,12 @@ const iconButton =
 export function GameShell({ game, number, rules, finished, error, loading, wide, children }: Props) {
   const [showRules, setShowRules] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
-  const title = NEW_GAMES[game].title
+  const meta = NEW_GAMES[game]
+  const title = meta.title
+
+  useEffect(() => {
+    if (!meta.off) preloadPlayerIndex(meta.searchSource ?? null)
+  }, [meta.off, meta.searchSource])
 
   useEffect(() => {
     if (finished) markBoardFinished(game, getTurkeyDateKey())
@@ -38,16 +44,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
   return (
     <main className="min-h-screen gradient-dark text-white flex flex-col">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-xs text-slate-200 hover:text-white transition-colors"
-          aria-label="Ana sayfaya dön"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Ana Sayfa
-        </Link>
+        <HomeLink />
         <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">
           {title}
           {number ? <span className="text-slate-400 font-bold"> #{number}</span> : null}
@@ -75,7 +72,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
           <div className="glass rounded-2xl p-6 text-center text-red-400 font-medium">{error}</div>
         ) : loading ? (
           <div className="glass rounded-2xl p-6 text-center">
-            <p className="text-slate-300 animate-pulse">Yükleniyor...</p>
+            <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p>
           </div>
         ) : (
           children

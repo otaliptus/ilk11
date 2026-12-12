@@ -22,13 +22,12 @@ import type {
   KimPuzzle,
   KopruPuzzle,
   NewGameKey,
-  PlayerIndexRow,
 } from "@/lib/games/types"
 import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { avrupaDuello, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
-import { clubName, loadDataset, playerHint } from "./dataset"
+import { clubName, loadDataset, playerIndex } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext } from "./hedef"
@@ -152,10 +151,7 @@ for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id}
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
 // Düello's own search list: its players come from every season, the other games' from 2000/01 on.
 const duelloIds = new Set([...duelloApps.values()].flatMap((players) => [...players.keys()]))
-const duelloIndex: PlayerIndexRow[] = [...allSeasons.byPlayer]
-  .filter(([id]) => duelloIds.has(id))
-  .map(([id, stints]): PlayerIndexRow => [id, allSeasons.players.get(id)?.name ?? String(id), playerHint(allSeasons, stints)])
-  .sort((a, b) => a[1].localeCompare(b[1], "tr"))
+const duelloIndex = playerIndex(allSeasons, duelloIds)
 writeJson(path.join(PUBLIC, "games", "duello-players.json"), duelloIndex)
 console.log(`[games] duello players: ${duelloIndex.length}`)
 
@@ -219,9 +215,7 @@ emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   return alfabeFresh(alfabe, entry)
 })
 
-const index: PlayerIndexRow[] = [...data.byPlayer]
-  .map(([id, stints]): PlayerIndexRow => [id, data.players.get(id)?.name ?? String(id), playerHint(data, stints)])
-  .sort((a, b) => a[1].localeCompare(b[1], "tr"))
+const index = playerIndex(data)
 writeJson(path.join(PUBLIC, "games", "players.json"), index)
 console.log(`[games] players: ${index.length}`)
 
