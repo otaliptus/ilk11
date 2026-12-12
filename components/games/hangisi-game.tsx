@@ -118,7 +118,7 @@ export function HangisiGame() {
                 ))}
               </div>
               {showing !== null && (
-                <Button onClick={() => setShowing(null)} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+                <Button onClick={() => setShowing(null)} className="rounded-xl">
                   {finished ? "Sonuç" : "Sonraki"}
                 </Button>
               )}

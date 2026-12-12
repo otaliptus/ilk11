@@ -83,7 +83,7 @@ export function KacGame() {
 
               {showing === null ? (
                 <form onSubmit={submit} className="flex gap-2">
-                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-slate-800/70 px-3 focus-within:border-sky-400/60">
+                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-input bg-slate-800/70 px-3 focus-within:border-sky-300">
                     <input
                       type="text"
                       inputMode="numeric"
@@ -94,14 +94,15 @@ export function KacGame() {
                       onChange={(event) => setValue(event.target.value.replace(/\D/g, "").slice(0, 4))}
                       placeholder="Tahmin"
                       aria-label="Tahmin"
-                      className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-500 focus:outline-none"
+                      className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-400 focus:outline-none"
                     />
                     <span className="flex-shrink-0 text-sm text-slate-400">{question.unit}</span>
                   </label>
                   <Button
                     type="submit"
+                    variant="sky"
                     disabled={value === ""}
-                    className="h-auto bg-sky-600 hover:bg-sky-500 text-white rounded-xl px-5 disabled:opacity-50"
+                    className="h-auto rounded-xl px-5 disabled:opacity-50"
                   >
                     Tahmin
                   </Button>
@@ -119,7 +120,7 @@ export function KacGame() {
                       Tahminin: {state.guesses[showing]} · {KAC_MARKS[marks[showing]]} +{marks[showing]}
                     </div>
                   </div>
-                  <Button autoFocus onClick={() => setShowing(null)} className="bg-sky-600 hover:bg-sky-500 text-white rounded-xl">
+                  <Button autoFocus variant="sky" onClick={() => setShowing(null)} className="rounded-xl">
                     {finished ? "Sonuç" : "Sonraki"}
                   </Button>
                 </>

@@ -157,7 +157,7 @@ export function LeaderboardModal({
           <FilterButton
             selected={selectedGame === "ilk11"}
             onClick={() => setSelectedGame("ilk11")}
-            activeClassName="bg-sky-600 text-white"
+            activeClassName="bg-sky-700 text-white"
             inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
             className="flex-1 py-1.5"
           >
@@ -166,7 +166,7 @@ export function LeaderboardModal({
           <FilterButton
             selected={selectedGame === "ilk10"}
             onClick={() => setSelectedGame("ilk10")}
-            activeClassName="bg-emerald-600 text-white"
+            activeClassName="bg-emerald-700 text-white"
             inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
             className="flex-1 py-1.5"
           >
@@ -186,7 +186,7 @@ export function LeaderboardModal({
                 selected={isSelected}
                 showCheck={false}
                 onClick={() => setSelectedDate(date)}
-                activeClassName="bg-emerald-600 text-white"
+                activeClassName="bg-emerald-700 text-white"
                 inactiveClassName={
                   isToday
                     ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
@@ -208,7 +208,7 @@ export function LeaderboardModal({
             <FilterButton
               selected={selectedDifficulty === "easy"}
               onClick={() => setSelectedDifficulty("easy")}
-              activeClassName="bg-emerald-600 text-white"
+              activeClassName="bg-emerald-700 text-white"
               inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
               className="flex-1 py-1.5"
             >
@@ -217,7 +217,7 @@ export function LeaderboardModal({
             <FilterButton
               selected={selectedDifficulty === "hard"}
               onClick={() => setSelectedDifficulty("hard")}
-              activeClassName="bg-red-600 text-white"
+              activeClassName="bg-red-700 text-white"
               inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
               className="flex-1 py-1.5"
             >

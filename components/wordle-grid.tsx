@@ -1,5 +1,12 @@
-import type { CSSProperties } from "react"
+"use client"
+
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { getDisplayBoxes, normalizePlayerName } from "@/lib/utils"
+import {
+  buildWordleRowAnnouncement,
+  buildWordleTileLabel,
+  getWordleLetterStatus,
+} from "@/lib/ilk11-a11y"
 import { StatusIndicator } from "@/components/ui/status-indicator"
 
 interface WordleGridProps {
@@ -14,6 +21,20 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
   const rows = Array(maxGuesses).fill(null)
   const displayBoxes = getDisplayBoxes(word)
   const normalizedWord = normalizePlayerName(word)
+  const prevGuessesLengthRef = useRef(guesses.length)
+  const [liveAnnouncement, setLiveAnnouncement] = useState("")
+
+  useEffect(() => {
+    if (guesses.length > prevGuessesLengthRef.current) {
+      const latestIndex = guesses.length - 1
+      const latestGuess = guesses[latestIndex]
+      setLiveAnnouncement(buildWordleRowAnnouncement(word, latestGuess, latestIndex + 1))
+    } else if (guesses.length < prevGuessesLengthRef.current) {
+      setLiveAnnouncement("")
+    }
+    prevGuessesLengthRef.current = guesses.length
+  }, [guesses, word])
+
   const boxCount = displayBoxes.length
   const denseGrid = boxCount > 18
   const gapPx = boxCount > 26 ? 2 : boxCount > 20 ? 3 : boxCount > 14 ? 4 : 5
@@ -57,54 +78,11 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
     height: "var(--cell)",
   } as CSSProperties
 
-  const getLetterStatus = (guess: string, position: number) => {
-    const letter = guess[position]
-    if (!letter) return "empty"
-
-    // First mark all correct letters
-    const correctPositions = new Set<number>()
-    const letterCounts = new Map<string, number>()
-    
-    // Count occurrences of each letter in the target word
-    for (const char of normalizedWord) {
-      letterCounts.set(char, (letterCounts.get(char) || 0) + 1)
-    }
-
-    // First pass: mark correct positions
-    for (let i = 0; i < guess.length; i++) {
-      if (guess[i] === normalizedWord[i]) {
-        correctPositions.add(i)
-        const currentCount = letterCounts.get(guess[i]) || 0
-        letterCounts.set(guess[i], currentCount - 1)
-      }
-    }
-
-    // If this position is correct, return immediately
-    if (correctPositions.has(position)) {
-      return "correct"
-    }
-
-    // Second pass: check for present letters
-    const remainingCount = letterCounts.get(letter) || 0
-    if (remainingCount > 0) {
-      let yellowsUsed = 0
-      for (let i = 0; i < position; i++) {
-        if (guess[i] === letter && !correctPositions.has(i)) {
-          yellowsUsed++
-        }
-      }
-
-      if (yellowsUsed < remainingCount) {
-        letterCounts.set(letter, remainingCount - 1)
-        return "present"
-      }
-    }
-
-    return "absent"
-  }
-
   return (
     <div style={{ containerType: 'inline-size' } as CSSProperties}>
+    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {liveAnnouncement}
+    </div>
     <div className="grid" style={gridStyle}>
       {rows.map((_, rowIndex) => {
         const isCurrentRow = rowIndex === guesses.length
@@ -112,7 +90,13 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
         const shouldShowStatus = !isCurrentRow && guesses[rowIndex] !== undefined
 
         return (
-          <div key={rowIndex} className="mx-auto grid w-fit justify-center" style={rowStyle}>
+          <div
+            key={rowIndex}
+            role="group"
+            aria-label={`Tahmin ${rowIndex + 1}`}
+            className="mx-auto grid w-fit justify-center"
+            style={rowStyle}
+          >
             {displayBoxes.map((box, colIndex) => {
               if (box.isSpecial) {
                 // Space separator: narrower gap, no border/background
@@ -135,20 +119,22 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
                 .length
               const letter = guess?.[colIndex - normalizedGuessIndex] ?? ""
               const status = shouldShowStatus ? 
-                getLetterStatus(guess, colIndex - normalizedGuessIndex) : 
+                getWordleLetterStatus(normalizedWord, guess, colIndex - normalizedGuessIndex) :
                 "empty"
 
               return (
                 <div
                   key={colIndex}
+                  role="img"
+                  aria-label={buildWordleTileLabel(letter, status)}
                   className={`relative flex items-center justify-center rounded-lg font-bold transition-all duration-200 shadow-md ${letterSizeClass} ${
                     status === "empty"
                       ? "bg-slate-700/80 border-2 border-solid border-slate-600/50"
                       : status === "absent"
                         ? "bg-slate-600 border-2 border-solid border-slate-400/70 text-slate-200"
                         : status === "present"
-                          ? "bg-amber-500 border-2 border-dashed border-amber-200 text-white shadow-amber-500/30"
-                          : "bg-emerald-500 border-2 border-solid border-emerald-300 text-white shadow-emerald-500/30"
+                          ? "bg-amber-700 border-2 border-dashed border-amber-200 text-white shadow-amber-700/30"
+                          : "bg-emerald-700 border-2 border-solid border-emerald-300 text-white shadow-emerald-700/30"
                   } ${letter ? 'animate-pop' : ''}`}
                   style={cellStyle}
                 >

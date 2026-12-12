@@ -929,7 +929,7 @@ export function Ilk10GamePage({
                   className={
                     index < remainingLives
                       ? "h-6 w-6 fill-red-500 text-red-500"
-                      : "h-6 w-6 text-slate-600"
+                      : "h-6 w-6 text-slate-400"
                   }
                 />
               ))}
@@ -947,7 +947,7 @@ export function Ilk10GamePage({
                 {finished && (
                   <Button
                     onClick={() => setShowSummary(true)}
-                    className="flex-1 bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
+                    className="flex-1 bg-emerald-700 hover:bg-emerald-800 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
                     size="sm"
                   >
                     <Share2 className="h-4 w-4 mr-2" />
@@ -1115,7 +1115,7 @@ export function Ilk10GamePage({
             <Button
               onClick={() => submitGuess()}
               disabled={interactionLocked}
-              className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 text-base font-bold text-white border border-emerald-400/30 active:scale-[0.97]"
+              className="h-12 rounded-xl px-6 text-base font-bold border border-emerald-400/30 active:scale-[0.97]"
             >
               Tahmin
             </Button>
@@ -1221,7 +1221,7 @@ export function Ilk10GamePage({
 
             <Button
               onClick={copyShareText}
-              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-11 border border-emerald-400/30"
+              className="rounded-xl font-bold h-11 border border-emerald-400/30"
             >
               <Copy className="h-4 w-4 mr-2" />
               {shareCopied ? "Kopyalandı" : "Paylaş"}
