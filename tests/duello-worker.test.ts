@@ -378,6 +378,35 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(storage.putCalls).toHaveLength(0)
   })
 
+  it("keeps the original host network on a live listing after disconnect and hibernation", async () => {
+    const storage = new MockStorage({ room: { ...duelloRoom(), mode: "avrupa" }, code: "ABCDEF" })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+    const host = new MockWebSocket()
+    host.serializeAttachment({ token: TOKEN_A, modes: true, clientIp: "host-network" })
+    const guest = new MockWebSocket()
+    guest.serializeAttachment({ token: TOKEN_B, modes: true, clientIp: "guest-network" })
+    ctx.acceptWebSocket(host)
+    ctx.acceptWebSocket(guest)
+    await room.webSocketMessage(host, JSON.stringify({ t: "sit", name: "Ali" }))
+    await room.webSocketMessage(guest, JSON.stringify({ t: "sit", name: "Berk" }))
+    await room.webSocketMessage(host, JSON.stringify({ t: "ready", on: true }))
+    await room.webSocketClose(host)
+    await Promise.all(ctx.waitUntilPromises)
+
+    const wake = new MockDurableObjectState(storage)
+    wake.acceptWebSocket(guest)
+    const resumed = new DuelloRoomCtor(wake, makeLobbyEnv())
+    await wake.ready
+    await resumed.webSocketMessage(guest, JSON.stringify({ t: "ready", on: true }))
+    await Promise.all(wake.waitUntilPromises)
+    expect(JSON.parse(storage.peek<string>("reported")!)).toMatchObject({
+      listing: { live: true }, ownerToken: TOKEN_A, clientIp: "host-network",
+    })
+    expect(JSON.stringify(guest.sent)).not.toContain("host-network")
+  })
+
   it("parallelizes storage.put and schedule inside save()", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(jsonResponse(SAMPLE_DATA))))
 

@@ -256,7 +256,7 @@ export class DuelloRoom {
       switch (message.t) {
         case "sit":
           if (this.room.mode === "avrupa" && !attachment?.modes) break
-          changed = duelloSit(this.room, token, message.name, this.online())
+          changed = duelloSit(this.room, token, message.name, this.online(), attachment.clientIp ?? undefined)
           break
         case "stand":
           changed = duelloStand(this.room, token)
@@ -395,6 +395,10 @@ export class DuelloRoom {
       ? this.room.seats.find((seat) => seat && online.has(seat.token))
       : this.room.seats[0]
     if (!host) return undefined
+    // A ready host can disconnect before the other seat starts the match.
+    // The seat survives hibernation and is replaced when another player sits.
+    if (host.clientIpHash) return { token: host.token, ip: host.clientIpHash }
+    // Rooms already in progress before seat metadata was stored.
     let ip: string | undefined
     for (const ws of sockets) {
       const attachment = ws.deserializeAttachment() as Attachment | null

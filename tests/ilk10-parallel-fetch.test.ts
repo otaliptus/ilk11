@@ -163,7 +163,7 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
         return Promise.resolve(jsonResponse(schedule))
       }
       if (url.startsWith("/data/ilk10/autocomplete/player-")) {
-        return Promise.resolve(jsonResponse([{ id: "player:1", label: "Hakan Sukur" }]))
+        return Promise.resolve(jsonResponse([["player:1", "Hakan Sukur"]]))
       }
       if (url.startsWith("/data/ilk10/autocomplete/coach.json")) {
         return Promise.resolve(jsonResponse([{ id: "coach:1", label: "Fatih Terim" }]))
@@ -196,6 +196,15 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
     flushEffects()
     await flushMicrotasks()
 
+    const playerRequests = () => fetchMock.mock.calls.filter(([url]) => String(url).includes("autocomplete/player-"))
+    expect(playerRequests()).toHaveLength(4)
+    // A failed decode clears the promise and would fetch all four parts again.
+    renderToStaticMarkup(
+      React.createElement(Ilk10GamePage, { adminMode: true, forcedDateKey: "2026-04-16" })
+    )
+    flushEffects()
+    await flushMicrotasks()
+    expect(playerRequests()).toHaveLength(4)
     fetchMock.mockClear()
 
     // Switching to a coach date immediately fetches daily + coach autocomplete in parallel
