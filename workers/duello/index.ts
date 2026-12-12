@@ -5,6 +5,7 @@
 import {
   DUELLO_CODE,
   DUELLO_DATA,
+  DUELLO_LIST_TTL_MS,
   type DuelloClientMessage,
   type DuelloData,
   type DuelloListing,
@@ -28,8 +29,21 @@ import {
 } from "../../lib/games/duello"
 
 const IDLE_MS = 12 * 60 * 60 * 1000
+const LOBBY_FLUSH_MS = 3000
 const MAX_MESSAGE = 512
 const TOKEN = /^[a-f0-9-]{36}$/
+
+function sameListing(a: DuelloListing, b: Omit<DuelloListing, "at">): boolean {
+  return (
+    a.mode === b.mode &&
+    a.live === b.live &&
+    a.watchers === b.watchers &&
+    a.names[0] === b.names[0] &&
+    a.names[1] === b.names[1] &&
+    a.score[0] === b.score[0] &&
+    a.score[1] === b.score[1]
+  )
+}
 
 const dataCache = new Map<DuelloMode, { origin: string; data: Promise<DuelloData> }>()
 
@@ -66,6 +80,7 @@ export class DuelloRoom {
       this.room = (await ctx.storage.get<Room>("room")) ?? duelloRoom()
       this.origin = (await ctx.storage.get<string>("origin")) ?? ""
       this.code = (await ctx.storage.get<string>("code")) ?? ""
+      this.reported = (await ctx.storage.get<string>("reported")) ?? ""
     })
   }
 
@@ -169,6 +184,7 @@ export class DuelloRoom {
       this.room = duelloRoom()
       this.origin = ""
       this.code = ""
+      this.reported = ""
     }
   }
 
@@ -230,9 +246,23 @@ export class DuelloRoom {
     if (body === this.reported) return
     this.reported = body
     const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName("lobby"))
-    lobby.fetch("https://lobby/update", { method: "POST", body }).catch(() => {
-      this.reported = ""
-    })
+    const work = lobby
+      .fetch("https://lobby/update", { method: "POST", body })
+      .then((res) => {
+        if (res.ok) {
+          if (this.reported === body) return this.ctx.storage.put("reported", body)
+        } else if (this.reported === body) {
+          this.reported = ""
+          return this.ctx.storage.delete("reported")
+        }
+      })
+      .catch(() => {
+        if (this.reported === body) {
+          this.reported = ""
+          return this.ctx.storage.delete("reported").catch(() => {})
+        }
+      })
+    this.ctx.waitUntil?.(work)
   }
 
   private send(ws: WebSocket, message: DuelloServerMessage) {
@@ -244,8 +274,16 @@ export class DuelloRoom {
   }
 }
 
+type CachedList = { body: string; expiresAt: number }
+
 export class DuelloLobby {
   private rooms = new Map<string, DuelloListing>()
+  private dirty = false
+  private flushScheduled = false
+  private listCache: { avrupa: CachedList | null; superlig: CachedList | null } = {
+    avrupa: null,
+    superlig: null,
+  }
 
   constructor(
     private ctx: DurableObjectState,
@@ -260,18 +298,79 @@ export class DuelloLobby {
     const url = new URL(request.url)
     const now = Date.now()
     if (request.method === "GET" && url.pathname === "/list") {
-      const list = duelloList([...this.rooms.values()], now, url.searchParams.has("avrupa"))
-      return Response.json(list, { headers: { "Cache-Control": "no-store" } })
+      return this.getListResponse(now, url.searchParams.has("avrupa"))
     }
     if (request.method !== "POST" || url.pathname !== "/update") return new Response("Not found", { status: 404 })
     const { code, listing } = (await request.json()) as { code: string; listing: Omit<DuelloListing, "at"> | null }
     if (!DUELLO_CODE.test(code)) return new Response("Bad code", { status: 400 })
-    if (listing) this.rooms.set(code, { ...listing, code, at: now })
-    else this.rooms.delete(code)
+    const prev = this.rooms.get(code)
+    if (listing) {
+      if (prev && now - prev.at < DUELLO_LIST_TTL_MS && sameListing(prev, listing)) return new Response("ok")
+      this.rooms.set(code, { ...listing, code, at: now })
+    } else {
+      if (!prev) return new Response("ok")
+      this.rooms.delete(code)
+    }
     const fresh = duelloList([...this.rooms.values()], now)
     this.rooms = new Map([...fresh.open, ...fresh.live].map((room) => [room.code, room]))
-    await this.ctx.storage.put("rooms", [...this.rooms.values()])
+    this.invalidateCache()
+    this.dirty = true
+    if (!this.flushScheduled) {
+      this.flushScheduled = true
+      try {
+        await this.ctx.storage.setAlarm(now + LOBBY_FLUSH_MS)
+      } catch (err) {
+        this.flushScheduled = false
+        throw err
+      }
+    }
     return new Response("ok")
+  }
+
+  async alarm() {
+    this.flushScheduled = false
+    if (!this.dirty) return
+    const now = Date.now()
+    const fresh = duelloList([...this.rooms.values()], now)
+    const next = [...fresh.open, ...fresh.live]
+    if (next.length !== this.rooms.size) {
+      this.rooms = new Map(next.map((room) => [room.code, room]))
+      this.invalidateCache()
+    }
+    this.dirty = false
+    try {
+      await this.ctx.storage.put("rooms", next)
+    } catch (err) {
+      this.dirty = true
+      throw err
+    }
+  }
+
+  private invalidateCache() {
+    this.listCache.avrupa = null
+    this.listCache.superlig = null
+  }
+
+  private getListResponse(now: number, avrupa: boolean): Response {
+    const key = avrupa ? "avrupa" : "superlig"
+    const cached = this.listCache[key]
+    if (cached && now < cached.expiresAt) {
+      return new Response(cached.body, {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      })
+    }
+    const all = [...this.rooms.values()]
+    const body = JSON.stringify(duelloList(all, now, avrupa))
+    let expiresAt = Number.POSITIVE_INFINITY
+    for (const room of all) {
+      if (!avrupa && (room.mode ?? "superlig") !== "superlig") continue
+      const roomExpiresAt = room.at + DUELLO_LIST_TTL_MS
+      if (roomExpiresAt > now && roomExpiresAt < expiresAt) expiresAt = roomExpiresAt
+    }
+    this.listCache[key] = { body, expiresAt }
+    return new Response(body, {
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    })
   }
 }
 
