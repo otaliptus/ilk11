@@ -36,7 +36,7 @@ function read<T>(file: string): T {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8")) as T
 }
 
-// Kesişim, Kariyer and Hangisi use 2000/01 onwards; İlk10 drafts pass 0 to use every season.
+// Default window for choosing daily puzzles. Pass 0 for player search, valid answers and career totals.
 export const GAMES_FROM = 2000
 
 export function loadDataset(from = GAMES_FROM): Dataset {
@@ -65,7 +65,7 @@ export function loadDataset(from = GAMES_FROM): Dataset {
       age: age ?? null,
     })
   )
-    .filter((stint) => stint.season >= from)
+    .filter((stint) => stint.season >= from && stint.apps > 0)
   const byPlayer = new Map<number, Stint[]>()
   for (const stint of stints) {
     const list = byPlayer.get(stint.player) ?? []

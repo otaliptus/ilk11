@@ -36,13 +36,13 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
   "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır.",
+  "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
   "9 hakkın var. Yanlış tahmin de bir hak harcar.",
   "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
 ]
 
 const MESSAGES: Record<string, string> = {
-  wrong: "Bu oyuncu iki takımda da oynamadı.",
+  wrong: "1985/86'dan bu yana her iki takımda da en az bir Süper Lig maçı gerekiyor.",
   duplicate: "Bu oyuncuyu zaten kullandın.",
 }
 

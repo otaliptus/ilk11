@@ -4,7 +4,7 @@ import path from "node:path"
 import type { DuelloClubRow, DuelloData } from "@/lib/games/duello"
 import { foldName, searchKey } from "@/lib/games/normalize"
 import type { PlayerIndexRow } from "@/lib/games/types"
-import { seasonLabel } from "./dataset"
+import { type Dataset, seasonLabel } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
 
 export type EuropeClub = { name: string; tm: string; aliases: string[] }
@@ -28,6 +28,31 @@ export function loadEurope(dir = DIR): Europe {
     players: read<Europe["players"]>("players.json"),
     stints: read<{ rows: Europe["stints"] }>("stints.json").rows,
   }
+}
+
+// Both sources use Transfermarkt IDs. League appearances are a lower bound for all competitions.
+// Fill missing club-seasons before applying the Avrupa eligibility window, including earlier spells.
+export function withSuperligAppearances(europe: Europe, league: Dataset): Europe {
+  const players = { ...europe.players }
+  const stints = [...europe.stints]
+  const slots = new Map<string, number>()
+  stints.forEach(([player, season, club], index) => {
+    if (season !== null && league.clubs.has(club)) slots.set(`${player}:${season}:${club}`, index)
+  })
+  for (const { player, season, club, apps } of league.stints) {
+    if (!europe.clubs[club] || apps < 1) continue
+    const key = `${player}:${season}:${club}`
+    const index = slots.get(key)
+    if (index === undefined) {
+      slots.set(key, stints.length)
+      stints.push([player, season, club, apps])
+    } else if ((stints[index][3] ?? 0) < apps) {
+      stints[index] = [player, season, club, apps]
+    }
+    const info = league.players.get(player)
+    if (info) players[player] ??= info
+  }
+  return { clubs: europe.clubs, players, stints }
 }
 
 function pool(europe: Europe) {

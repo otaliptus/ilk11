@@ -49,7 +49,7 @@ const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
   "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, Süper Lig'de oynadığı takım sayısı, golü ve maçı gösterilir.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
-  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır. Son sezon, takım sayısı, gol ve maçlar 2025/26 sonuna kadardır, veriler 1985/86'dan başlar.",
+  "1985/86'dan bu yana Süper Lig maçına çıkmış herkesi tahmin edebilirsin. Son sezon, takım sayısı, gol ve maç toplamları 2025/26 sonuna kadardır.",
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
 ]
 
@@ -221,7 +221,7 @@ export function KimGuessCard({ name, row, mark }: { name: string; row: KimRow; m
           srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.last]}
           spanClass="col-span-3"
         >
-          {renderNumber(kimSeasonLabel(row.last), mark.last)}
+          {renderNumber(kimSeasonLabel(row.last, "last"), mark.last)}
         </MobileStatTile>
         <MobileStatTile
           label="Takım sayısı"
@@ -322,7 +322,7 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
           </Cell>
         </TableCell>
         {numberCell(kimSeasonLabel(row.first), mark.first)}
-        {numberCell(kimSeasonLabel(row.last), mark.last)}
+        {numberCell(kimSeasonLabel(row.last, "last"), mark.last)}
         {numberCell(String(row.clubs.length), mark.teams)}
         {numberCell(String(row.goals), mark.goals)}
         {numberCell(String(row.apps), mark.apps)}

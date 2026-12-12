@@ -25,16 +25,16 @@ import type {
 } from "@/lib/games/types"
 import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
-import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
+import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope, withSuperligAppearances } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, playerIndex } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
-import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "./generate"
-import { hedefCheck, hedefContext } from "./hedef"
+import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "./generate"
+import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
 import { kimCheck, kimContext, kimPlayers } from "./kim"
-import { kopruCheck, kopruGraph, kopruSquads } from "./kopru"
+import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
 const MIN_DAYS_AHEAD = 30
@@ -45,7 +45,7 @@ const today = getTurkeyDateKey(new Date())
 const firstDate = addDays(today, -2)
 const data = loadDataset()
 const allSeasons = loadDataset(0)
-const members = clubMembers(data, allSeasons)
+const members = clubMembers(allSeasons)
 const errors: string[] = []
 
 function writeJson(file: string, value: unknown) {
@@ -87,20 +87,21 @@ emit("kesisim", load<KesisimEntry>("kesisim"), (entry, dateKey) => {
 emit("kariyer", load<KariyerPuzzle>("kariyer"), (entry, dateKey) => {
   if (!data.players.has(entry.player)) errors.push(`kariyer ${dateKey}: unknown player ${entry.player}`)
   if (dateKey >= today && !entry.gaps) errors.push(`kariyer ${dateKey}: no gaps; run npm run games:kariyer-gaps`)
-  return entry
+  return kariyerFresh(allSeasons, entry)
 })
 
 emit("hangisi", load<HangisiPuzzle>("hangisi"), (entry, dateKey) => {
-  entry.rounds.forEach((round, index) => {
+  const puzzle = hangisiFresh(allSeasons, entry)
+  puzzle.rounds.forEach((round, index) => {
     if (round.a.value === round.b.value) errors.push(`hangisi ${dateKey}: round ${index} is a tie`)
     if (round.a.player === round.b.player) errors.push(`hangisi ${dateKey}: round ${index} repeats a player`)
   })
-  return entry
+  return puzzle
 })
 
 const coaches = coachIndex(data, readCoaches(), today)
 const coachIds = new Set(coaches.map(([id]) => id))
-const teams = teamIndex(data)
+const teams = teamIndex(allSeasons)
 const teamIds = new Set(teams.map(([id]) => id))
 
 emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
@@ -137,26 +138,18 @@ writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
 writeJson(path.join(PUBLIC, "games", "teams.json"), teams)
 console.log(`[games] coaches: ${coaches.length}, teams: ${teams.length}`)
 
-// Düello: every club's players with their Süper Lig appearances for it, every season in the data (1985/86 on).
-const duelloApps = new Map<number, Map<number, number>>()
-for (const stint of allSeasons.stints) {
-  if (!teamIds.has(stint.club)) continue
-  const players = duelloApps.get(stint.club) ?? new Map<number, number>()
-  players.set(stint.player, (players.get(stint.player) ?? 0) + stint.apps)
-  duelloApps.set(stint.club, players)
-}
 const duello: DuelloData = { clubs: {} }
-for (const [club, players] of duelloApps) duello.clubs[club] = [...players]
+for (const [club, players] of members) duello.clubs[club] = [...players]
 for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
-// Düello's own search list: its players come from every season, the other games' from 2000/01 on.
-const duelloIds = new Set([...duelloApps.values()].flatMap((players) => [...players.keys()]))
-const duelloIndex = playerIndex(allSeasons, duelloIds)
-writeJson(path.join(PUBLIC, "games", "duello-players.json"), duelloIndex)
-console.log(`[games] duello players: ${duelloIndex.length}`)
+// Both pickers use the same players and namesake hints.
+const index = playerIndex(allSeasons)
+writeJson(path.join(PUBLIC, "games", "players.json"), index)
+writeJson(path.join(PUBLIC, "games", "duello-players.json"), index)
+console.log(`[games] players: ${index.length}`)
 
 // Düello Avrupa: 100 European clubs. Turkish clubs and players keep their Süper Lig names.
-const europe = loadEurope()
+const europe = withSuperligAppearances(loadEurope(), allSeasons)
 const superligClubs = new Map([...data.clubs].map(([id, club]) => [id, club.name]))
 const superligPlayers = new Map([...data.players].map(([id, player]) => [id, player.name]))
 const avrupaClubShards = avrupaDuelloShards(europe, superligPlayers)
@@ -182,15 +175,15 @@ console.log(
   `[games] duello avrupa: ${Object.keys(avrupaClubShards).length} club shards, ${avrupaIndex.length} players in ${Object.keys(avrupaSearchShards).length} letter shards`
 )
 
-const squads = kopruSquads(data)
+const squads = kopruSquads(allSeasons)
 const teammates = kopruGraph(squads)
 emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
-  const error = kopruCheck(teammates, entry)
+  const puzzle = kopruFresh(allSeasons, teammates, entry)
+  const error = kopruCheck(teammates, puzzle)
   if (error) errors.push(`kopru ${dateKey}: ${error}`)
-  return entry
+  return puzzle
 })
-// Links in the game: players from 2000/01 on, with their whole career. The puzzle route above uses 2000/01 on.
-writeJson(path.join(PUBLIC, "games", "squads.json"), kopruSquads(data, allSeasons))
+writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
 console.log(`[games] squads: ${squads.squads.length}`)
 
 const fazlalik = fazlalikContext(data, allSeasons)
@@ -202,7 +195,7 @@ emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
 const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
   for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
-  return entry
+  return hedefFresh(hedef, entry)
 })
 
 // Upcoming clues must still have one answer in the data.
@@ -229,10 +222,6 @@ emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
   return alfabeFresh(alfabe, entry)
 })
-
-const index = playerIndex(data)
-writeJson(path.join(PUBLIC, "games", "players.json"), index)
-console.log(`[games] players: ${index.length}`)
 
 fs.rmSync(path.join(PUBLIC, "home"), { recursive: true, force: true })
 for (let offset = 0; offset < HOME_DAYS; offset += 1) {

@@ -1,7 +1,7 @@
 import { HEDEF_FIRST_SEASON, HEDEF_LAST_SEASON, HEDEF_PICKS, HEDEF_STATS } from "@/lib/games/hedef"
 import { seededRandom } from "@/lib/games/rng"
 import type { HedefPlayer, HedefPuzzle, HedefStat } from "@/lib/games/types"
-import { type Dataset, clubName } from "./dataset"
+import { type Dataset, GAMES_FROM, clubName } from "./dataset"
 import { addDays, dayNumber } from "./schedule-file"
 
 // Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor and Başakşehir, plus clubs with HEDEF_MIN_SEASONS seasons.
@@ -18,7 +18,7 @@ export const HEDEF_MIN_COMBOS = 12
 export const HEDEF_PAIR_GAP_DAYS = 14
 export const HEDEF_CLUB_GAP_DAYS = 4
 export const HEDEF_TARGET_GAP_DAYS = 365
-// Recognisable: apps or goals for the club, and no stint there before 2000/01.
+// Use a modern subset to guarantee enough familiar solutions. All players can score.
 export const HEDEF_KNOWN = { big: { apps: 100, goals: 25 }, other: { apps: 80, goals: 20 } }
 const TOP = 10
 const YEAR = 365
@@ -28,7 +28,7 @@ const collator = new Intl.Collator("tr")
 export type HedefTable = {
   club: number
   stat: HedefStat
-  // Every player above 0, also those who were at the club before 2000/01.
+  // Every player above 0 in the recorded seasons.
   values: Map<number, number>
   // Recognisable players above 0, highest first.
   known: Array<[number, number]>
@@ -51,7 +51,7 @@ export function hedefStats(club: number): HedefStat[] {
 export function hedefClubs(data: Dataset): number[] {
   const seasons = new Map<number, Set<number>>()
   for (const stint of data.stints) {
-    if (stint.season < HEDEF_FIRST_SEASON || stint.season > HEDEF_LAST_SEASON) continue
+    if (stint.season < GAMES_FROM || stint.season > HEDEF_LAST_SEASON) continue
     seasons.set(stint.club, (seasons.get(stint.club) ?? new Set()).add(stint.season))
   }
   const long = [...seasons].filter(([, set]) => set.size >= HEDEF_MIN_SEASONS).map(([club]) => club)
@@ -61,7 +61,7 @@ export function hedefClubs(data: Dataset): number[] {
 export function hedefTotals(data: Dataset, club: number): Record<HedefStat, Map<number, number>> {
   const totals = { goals: new Map<number, number>(), apps: new Map<number, number>(), assists: new Map<number, number>() }
   for (const stint of data.stints) {
-    if (stint.club !== club || stint.season < HEDEF_FIRST_SEASON || stint.season > HEDEF_LAST_SEASON) continue
+    if (stint.club !== club || stint.apps < 1 || stint.season < HEDEF_FIRST_SEASON || stint.season > HEDEF_LAST_SEASON) continue
     for (const stat of HEDEF_STATS) totals[stat].set(stint.player, (totals[stat].get(stint.player) ?? 0) + stint[stat])
   }
   for (const stat of HEDEF_STATS) {
@@ -100,14 +100,14 @@ export function hedefProblems(table: HedefTable, target: number): string[] {
   return problems
 }
 
-// everyone: the dataset with all seasons, to find players who were at the club before 2000/01.
+// Select targets from the same modern players as the frozen schedule. Score picks over the entire history.
 export function hedefContext(data: Dataset, everyone: Dataset): HedefContext {
   const tables: HedefTable[] = []
   for (const club of hedefClubs(data)) {
     const earlier = new Set(
-      everyone.stints.filter((stint) => stint.club === club && stint.season < HEDEF_FIRST_SEASON).map((stint) => stint.player)
+      everyone.stints.filter((stint) => stint.club === club && stint.season < GAMES_FROM).map((stint) => stint.player)
     )
-    const totals = hedefTotals(data, club)
+    const totals = hedefTotals(everyone, club)
     const known = (player: number) =>
       !earlier.has(player) && hedefKnown(club, totals.apps.get(player) ?? 0, totals.goals.get(player) ?? 0)
     for (const stat of hedefStats(club)) {
@@ -155,14 +155,23 @@ function bestCombo(context: HedefContext, table: HedefTable, target: number, com
   return combos.reduce((best, combo) => (score(combo) > score(best) ? combo : best))
 }
 
+function scores(context: HedefContext, table: HedefTable) {
+  return { values: Object.fromEntries(table.values), top: hedefTop(context, table) }
+}
+
+// Preserve the scheduled target and example solution, including for schedules written with the old window.
+export function hedefFresh(context: HedefContext, puzzle: HedefPuzzle): HedefPuzzle {
+  const table = context.tables.find((entry) => entry.club === puzzle.club.id && entry.stat === puzzle.stat)
+  if (!table) throw new Error(`Unknown Hedef table for ${puzzle.club.name} ${puzzle.stat}`)
+  return { ...puzzle, ...scores(context, table) }
+}
+
 export function hedefPuzzle(context: HedefContext, table: HedefTable, target: number): HedefPuzzle {
-  const values = Object.fromEntries([...table.values].sort((a, b) => a[0] - b[0]))
   return {
     club: { id: table.club, name: clubName(context.data, table.club) },
     stat: table.stat,
     target,
-    values,
-    top: hedefTop(context, table),
+    ...scores(context, table),
     combo: bestCombo(context, table, target, hedefCombos(table.known, target)).map((id) => player(context, table, id)),
   }
 }
@@ -172,10 +181,14 @@ export function hedefCheck(context: HedefContext, puzzle: HedefPuzzle): string[]
   const table = context.tables.find((entry) => entry.club === puzzle.club.id && entry.stat === puzzle.stat)
   if (!table) return [`${puzzle.club.id} ${puzzle.stat} has no valid targets`]
   const problems = hedefProblems(table, puzzle.target)
-  const fresh = hedefPuzzle(context, table, puzzle.target)
-  if (puzzle.club.name !== fresh.club.name) problems.push(`club name ${puzzle.club.name} is not ${fresh.club.name}`)
-  if (JSON.stringify(puzzle.values) !== JSON.stringify(fresh.values)) problems.push("values do not match the data")
-  if (JSON.stringify(puzzle.top) !== JSON.stringify(fresh.top)) problems.push("top 10 does not match the data")
+  const name = clubName(context.data, table.club)
+  if (puzzle.club.name !== name) problems.push(`club name ${puzzle.club.name} is not ${name}`)
+  // Older schedules froze both values and top 10 from 2000/01. Validate the pair against the same window.
+  const snapshot = JSON.stringify(puzzle.values) === JSON.stringify(Object.fromEntries(table.values))
+    ? table
+    : { ...table, values: hedefTotals(context.data, table.club)[table.stat] }
+  if (JSON.stringify(puzzle.values) !== JSON.stringify(Object.fromEntries(snapshot.values))) problems.push("values do not match the data")
+  if (JSON.stringify(puzzle.top) !== JSON.stringify(hedefTop(context, snapshot))) problems.push("top 10 does not match the data")
   const ids = puzzle.combo.map((entry) => entry.id)
   const known = new Map(table.known)
   if (ids.length < 1 || ids.length > HEDEF_PICKS || new Set(ids).size !== ids.length) problems.push("combo needs 1-3 players")

@@ -19,7 +19,6 @@ import type { AlfabePuzzle } from "@/lib/games/types"
 import {
   ALFABE_BIG_CLUBS,
   ALFABE_CLUB_GAP_DAYS,
-  ALFABE_KNOWN_UNTIL,
   ALFABE_TOP_CLUBS,
   alfabeCheck,
   alfabeContext,
@@ -190,7 +189,8 @@ describe("alfabe", () => {
 
 describe("alfabe schedule", () => {
   const data = loadDataset()
-  const context = alfabeContext(data)
+  const everyone = loadDataset(0)
+  const context = alfabeContext(data, everyone)
   const schedule = readSchedule<AlfabePuzzle>("alfabe")!
   const days = Object.entries(schedule.days)
 
@@ -213,15 +213,34 @@ describe("alfabe schedule", () => {
     }
   })
 
-  it("lists every player who played for the club in a completed season", () => {
-    const done = new Set(data.stints.filter((stint) => stint.season <= ALFABE_KNOWN_UNTIL && stint.apps > 0).map((stint) => `${stint.club}:${stint.player}`))
-    for (const [dateKey, entry] of days.filter((_, index) => index % 10 === 0)) {
-      const fresh = alfabeFresh(context, entry)
-      entry.letters.forEach((letter, index) => {
-        const missing = fresh.letters[index].ids.filter((id) => done.has(`${entry.club.id}:${id}`) && !letter.ids.includes(id))
-        expect([dateKey, letter.letter, missing]).toEqual([dateKey, letter.letter, []])
-      })
+  it("accepts every matching name from every recorded season on the scheduled boards", () => {
+    const eligible = new Map<string, Set<number>>()
+    for (const { club, player, apps } of everyone.stints) {
+      if (apps < 1) continue
+      for (const letter of nameLetters(everyone.players.get(player)!.name)) {
+        const key = `${club}:${letter}`
+        if (!eligible.has(key)) eligible.set(key, new Set())
+        eligible.get(key)!.add(player)
+      }
     }
+    for (const [dateKey, entry] of days) {
+      const fresh = alfabeFresh(context, entry)
+      for (const { letter, ids } of fresh.letters) {
+        expect(new Set(ids), `${dateKey} ${letter}`).toEqual(eligible.get(`${entry.club.id}:${letter}`))
+      }
+    }
+  })
+
+  it("accepts Şenol Güneş for Trabzonspor by given name or surname, once per board", () => {
+    const puzzle = alfabeFresh(context, schedule.days["2026-12-12"])
+    const player = { id: 114619, name: "Şenol Güneş" }
+    expect(puzzle.club.id).toBe(449)
+    const s = puzzle.letters.findIndex(({ letter }) => letter === "S")
+    const g = puzzle.letters.findIndex(({ letter }) => letter === "G")
+    const first = alfabeGuess(puzzle, started(), s, player, T0 + 1)
+    expect(first.result).toBe("correct")
+    expect(alfabeGuess(puzzle, started(), g, player, T0 + 1).result).toBe("correct")
+    expect(alfabeGuess(puzzle, first.state, g, player, T0 + 2).result).toBe("duplicate")
   })
 
   it("never repeats a club within 7 days or a club with the same letters", () => {
@@ -242,7 +261,7 @@ describe("alfabe schedule", () => {
   })
 
   it("adds players who played for the club after the puzzle was made", () => {
-    const [, entry] = days[0]
+    const entry = alfabeFresh(context, days[0][1])
     const trimmed = { ...entry, letters: entry.letters.map((letter) => ({ ...letter, ids: letter.ids.slice(1) })) }
     expect(alfabeCheck(context, trimmed)).toEqual([])
     expect(alfabeFresh(context, trimmed).letters.map((letter) => letter.ids)).toEqual(entry.letters.map((letter) => letter.ids))

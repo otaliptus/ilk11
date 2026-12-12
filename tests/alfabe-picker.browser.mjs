@@ -60,7 +60,7 @@ try {
 
   await input.fill("gokhan s")
   await page.getByRole("option", { name: "Gökhan Sakar" }).tap()
-  const notice = page.getByText(/Bu oyuncu Test formasıyla/)
+  const notice = page.getByText(/bu oyuncunun Test formasıyla/)
   await notice.waitFor()
   await input.fill("gök")
   await notice.waitFor({ state: "hidden" })

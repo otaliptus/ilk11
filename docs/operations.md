@@ -34,7 +34,7 @@ Other local scraper/backfill helpers stay ignored unless they become part of the
 
 ## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Fazlalık, Kaç, Hedef, Bulmaca, Kim, Alfabe)
 
-Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Puzzles use 2000/01 onwards; İlk10 drafts use every season. Answers players type (Kesişim, Köprü links, Alfabe, Kim guesses, Düello) accept the whole Süper Lig career of anyone who played from 2000/01 on. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
+Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Daily puzzle selection generally starts in 2000/01. Player search and club matching use every recorded Süper Lig appearance from 1985/86, including players who retired before 2000. A contract alone does not count. Köprü requires 10 or more appearances per player for the same club in the same season. Köprü links, Hedef totals and Kim stats run through 2025/26. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
 
 ```bash
 npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache
@@ -43,7 +43,7 @@ npm run games:schedule -- --until 2028-06-30                   # append days to 
 npm run games:kariyer-gaps                                     # label career gaps for new Kariyer days
 ```
 
-`data/schedule/*.json` is append-only: existing days are never regenerated. Kariyer, Hangisi and Bulmaca days store the full puzzle; Kesişim days store the clubs and the answers are computed at build time. Kariyer gaps (yurt dışı, alt lig, sakat, emekli) come from Transfermarkt transfer and injury histories; the build fails for a day from today on without them.
+`data/schedule/*.json` is append-only: existing days are never regenerated. Kesişim stores the clubs. The build computes the intersections and refreshes Alfabe answers, earlier Kariyer spells, Hangisi career totals, shortest Köprü examples and Hedef values and rankings from the full dataset. It preserves the scheduled players, clubs, season questions and targets. Hedef also checks older snapshots against the original 2000/01 window. Kariyer gap labels come from Transfermarkt transfer and injury histories. Newly restored gaps without a documented reason are labelled “Süper Lig maçı yok”. The build requires a gaps list for today and later days.
 
 `npm run build` runs `games:build`, which writes `public/data/games/` and `public/data/home/`. It fails when a schedule has fewer than 30 days left.
 
@@ -119,9 +119,9 @@ Then deploy the three Pages outputs:
 
 ## Düello
 
-Live two-player rooms run in a separate Worker, `workers/duello`: Durable Object `DuelloRoom`, one per room code, and `DuelloLobby`, one list of open and live rooms that rooms report to. The `play` Pages project binds them as `DUELLO` and `DUELLO_LOBBY` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets and `/api/duello?liste=1` to them. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 2000/01 onwards) from the site, so data updates need no Worker deploy.
+Live two-player rooms run in a separate Worker, `workers/duello`: Durable Object `DuelloRoom`, one per room code, and `DuelloLobby`, one list of open and live rooms that rooms report to. The `play` Pages project binds them as `DUELLO` and `DUELLO_LOBBY` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets and `/api/duello?liste=1` to them. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 1985/86 onwards) from the site, so data updates need no Worker deploy.
 
-A room is Süper Lig or Avrupa (100 European clubs), set by the first visitor's link (`&mod=avrupa`). The Avrupa Worker reads the two selected clubs from `/data/games/duello-avrupa/<clubId>.json`. Player searches load an initial-letter index and a two-letter index for matches inside a name. The Worker sends the display names for revealed guesses and previous answers.
+A room is Süper Lig or Avrupa (100 European clubs), set by the first visitor's link (`&mod=avrupa`). Avrupa keeps its 1992/93 eligibility rule. For clubs in both datasets, each player’s recorded league appearances fill gaps in the all-competitions data by club and season. The build takes the higher count for each season to avoid counting the same match twice. The Avrupa Worker reads the two selected clubs from `/data/games/duello-avrupa/<clubId>.json`. Player searches load an initial-letter index and a two-letter index for matches inside a name. The Worker sends the display names for revealed guesses and previous answers.
 
 Deploy Pages before upgrading the Worker. Keep `duello-avrupa.json` and `avrupa-players.json` available while older Workers, open rooms and cached clients still use them. The updated client only requests the full Avrupa index if a visible name is missing from an older room. To refresh Avrupa data (pages cached in `pipeline/.cache/tm-europe`, one request every 6–8 s; a full fetch takes about 7 hours, and Transfermarkt blocks faster clients):
 

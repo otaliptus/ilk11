@@ -26,9 +26,9 @@ import {
 import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
-  "Süper Lig kariyerinden oyuncuyu bul.",
+  "1985/86'dan itibaren kaydedilen Süper Lig maçlarına bakarak oyuncuyu bul.",
   "Her yanlış tahminde yeni bir ipucu açılır: önce sıradaki kulüp, sonra mevki ve uyruk.",
-  "Süper Lig dışındaki yıllar yurt dışı, alt lig, sakat veya emekli olarak yazılır.",
+  "Süper Lig maçına çıkmadığı sezonların nedeni biliniyorsa gösterilir.",
   `${KARIYER_GUESSES} hakkın var.`,
 ]
 

@@ -116,6 +116,7 @@ describe("kim logic", () => {
     expect(kimRow(players, 9)).toBeNull()
     expect(kimSeasonLabel(2000)).toBe("2000/01")
     expect(kimSeasonLabel(1985)).toBe("≤1985/86")
+    expect(kimSeasonLabel(1985, "last")).toBe("1985/86")
     expect(kimSeasonLabel(2009)).toBe("2009/10")
     expect(kimLine(puzzle)).toBe("Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol")
   })
@@ -205,7 +206,7 @@ describe("kim schedule", () => {
   })
 
   it("ships every search index player with the answer's values", () => {
-    expect(Object.keys(file.players).map(Number).sort((a, b) => a - b)).toEqual([...data.byPlayer.keys()].sort((a, b) => a - b))
+    expect(Object.keys(file.players).map(Number).sort((a, b) => a - b)).toEqual([...everyone.byPlayer.keys()].sort((a, b) => a - b))
     for (const [dateKey, entry] of days) {
       const row = kimRow(file, entry.player)!
       expect([row.first, row.last, row.goals, row.apps, row.nat, row.group, row.clubs], dateKey).toEqual([
@@ -227,7 +228,7 @@ describe("kim schedule", () => {
       const done = all.filter((stint) => stint.season <= KIM_LAST_SEASON)
       const last = done.length > 0 ? Math.max(...done.map((stint) => stint.season)) : Math.min(...all.map((stint) => stint.season))
       expect([row.last, row.clubs.length], id).toEqual([last, new Set(done.map((stint) => stint.club)).size])
-      expect(row.last >= row.first && row.last > KIM_DATA_FROM, id).toBe(true)
+      expect(row.last >= row.first && row.last >= KIM_DATA_FROM, id).toBe(true)
       // Old clients read the last season as a club id, so no club id may look like a season.
       for (const club of row.clubs) expect(club >= KIM_DATA_FROM && club <= KIM_LAST_SEASON + 1, `${id} ${club}`).toBe(false)
     }

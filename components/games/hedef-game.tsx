@@ -30,8 +30,8 @@ import type { HedefPlayer } from "@/lib/games/types"
 
 const RULES = [
   `En fazla ${HEDEF_PICKS} oyuncu seç. Her seçim, oyuncunun o kulüpteki toplamını gösterir.`,
-  "Toplamlar 2000/01–2025/26 Süper Lig sezonlarından sayılır.",
-  "Kulüpte oynamamış oyuncu 0 sayar, hak yine gider.",
+  "Toplamlar 1985/86 ile 2025/26 arasındaki Süper Lig maçlarını kapsar. Daha eski sezonlar dahil değildir.",
+  "Bu dönemde kulüp formasıyla Süper Lig maçına çıkmayan oyuncu 0 getirir ve bir hak harcar.",
   "Hedefi aşmak serbest. Puan hedefe yakınlığa göre: tam isabet 100, her %1 sapma 1 puan.",
   "Hedefe ulaşınca ya da geçince oyun biter. İstediğin an durabilirsin.",
 ]
@@ -108,7 +108,7 @@ export function HedefGame() {
         <>
           <div className="text-center">
             <div className="text-xl font-extrabold">{puzzle.club.name}</div>
-            <div className="text-sm text-slate-300">{HEDEF_STAT_LABELS[puzzle.stat]}</div>
+            <div className="text-sm text-slate-300">{HEDEF_STAT_LABELS[puzzle.stat]} · 1985/86–2025/26</div>
             <div className="mt-1 font-mono text-3xl font-extrabold text-cyan-300">Hedef {puzzle.target}</div>
           </div>
 

@@ -11,6 +11,7 @@ import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } fro
 import { isFocusableElement, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KOPRU_GUESSES,
+  KOPRU_MIN_APPS,
   type KopruSquads,
   type KopruState,
   type KopruTeams,
@@ -40,7 +41,7 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
-  "Takım arkadaşı: aynı sezon aynı kulüpte, ikisi de en az 10 Süper Lig maçına çıkmış oyuncular. 2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, 2025/26'ya kadar kariyerlerinin tamamı sayılır.",
+  `Takım arkadaşı sayılmaları için iki oyuncunun da 1985/86–2025/26 arasında aynı sezonda aynı takımda en az ${KOPRU_MIN_APPS} Süper Lig maçına çıkması gerekir.`,
   "Tahmin zincirdeki herhangi bir oyuncuyla oynamışsa zincire eklenir ve hak harcamaz. Ortadaki bir oyuncuya bağlanırsa ondan sonrakiler yedeğe döner.",
   "Kimseyle oynamamışsa yedeğe gider ve bir hak harcar.",
   "Yedekteki oyuncuya dokunursan zincire eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",
@@ -205,7 +206,7 @@ export function KopruGame() {
       outcome.result === "duplicate"
         ? "Bu oyuncu zaten kullanıldı."
         : outcome.result === "bench"
-          ? `${player.name} zincirdeki kimseyle oynamadı, yedeğe alındı.`
+          ? `${player.name} yedeğe alındı. Aynı takımda ve aynı sezonda iki oyuncunun da en az ${KOPRU_MIN_APPS} maçı olmalı.`
           : null
     setState(outcome.state)
     if (nextMessage && nextMessage === message) {
@@ -233,7 +234,7 @@ export function KopruGame() {
         })
       }
     }
-    const nextMessage = next ? null : `${name} zincirdeki kimseyle oynamadı.`
+    const nextMessage = next ? null : `${name} için aynı takımda ve aynı sezonda ${KOPRU_MIN_APPS} maç şartını karşılayan bir bağlantı yok.`
     if (nextMessage && nextMessage === message) {
       announce(nextMessage, "assertive")
     }

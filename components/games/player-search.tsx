@@ -9,7 +9,6 @@ import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 type Props = {
   onSelect: (player: PlayerOption) => void
   onQueryChange?: () => void
-  showAllMatches?: boolean
   source?: SearchSource
   // "years" shows a career span for duplicate names, plus position when spans coincide.
   hints?: "full" | "years"
@@ -32,7 +31,6 @@ function matchStatus(count: number, value: string, open: boolean) {
 export function PlayerSearch({
   onSelect,
   onQueryChange,
-  showAllMatches = false,
   source = "players",
   hints = "full",
   disabled,
@@ -43,7 +41,7 @@ export function PlayerSearch({
   inputRef,
 }: Props) {
   const [query, setQuery] = useState("")
-  const { players, error, ready = Boolean(players) } = usePlayerIndex(source, query)
+  const { players, error, loading, ready = Boolean(players) } = usePlayerIndex(source, query)
   const internalInputRef = useRef<HTMLInputElement | null>(null)
   const mergedInputRef = useCallback(
     (node: HTMLInputElement | null) => {
@@ -62,6 +60,8 @@ export function PlayerSearch({
     const skip = new Set(excluded.split(",").map(Number))
     return players.filter((player) => !skip.has(player.id))
   }, [players, excluded])
+  // A common first name can have dozens of matches. The combobox renders long lists in batches.
+  const showAllMatches = source === "players" || source === "duello-players" || source === "avrupa-players"
   const results = useSearch(pool, query, showAllMatches ? Infinity : undefined)
 
   // Focus once the input can take it: it is disabled until the list is ready.
@@ -95,7 +95,9 @@ export function PlayerSearch({
       placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
       showStatus={showAllMatches || !!error}
-      getStatusMessage={error ? () => error : !ready ? () => "Liste yükleniyor..." : showAllMatches ? matchStatus : undefined}
+      getStatusMessage={
+        error ? () => error : loading || !ready ? () => "Liste yükleniyor..." : showAllMatches ? matchStatus : undefined
+      }
       onFocus={(event) => {
         if (showAllMatches) return
         const target = event.target

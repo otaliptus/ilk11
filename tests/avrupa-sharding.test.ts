@@ -2,13 +2,13 @@ import { performance } from "node:perf_hooks"
 import { describe, expect, it } from "vitest"
 import { buildPlayerIndex, combinePlayerShards, playerShardKey, searchPlayers } from "@/lib/games/client"
 import { duelloShared, duelloSharedRosters } from "@/lib/games/duello"
-import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, loadEurope } from "@/pipeline/games/avrupa"
+import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, loadEurope, withSuperligAppearances } from "@/pipeline/games/avrupa"
 import { searchKey } from "@/lib/games/normalize"
 import { loadDataset } from "@/pipeline/games/dataset"
 
 describe("avrupa sharded player index and per-club shards", () => {
-  const europe = loadEurope()
-  const dataset = loadDataset()
+  const dataset = loadDataset(0)
+  const europe = withSuperligAppearances(loadEurope(), dataset)
   const superligPlayers = new Map([...dataset.players].map(([id, player]) => [id, player.name]))
   const allRows = avrupaPlayers(europe, superligPlayers)
   const playerShards = avrupaPlayerShards(allRows)
@@ -16,6 +16,26 @@ describe("avrupa sharded player index and per-club shards", () => {
   const shardedIndexes = Object.fromEntries(
     Object.entries(playerShards).map(([letter, rows]) => [letter, buildPlayerIndex(rows, { presorted: true })])
   )
+
+  it("fills Turkish league appearances without counting a season twice or changing the 1992/93 rule", () => {
+    const data = avrupaDuello(europe)
+    expect(duelloShared(data, 141, 36)).toContain(90976) // Tanju Çolak, including his earlier Galatasaray spell
+    expect(new Map(data.clubs[114]).get(6904)).toBeGreaterThanOrEqual(229) // Sergen Yalçın
+    expect(allRows.some(([id]) => id === 114619)).toBe(false) // Şenol Güneş retired before this mode's window
+    const countsBySeason = (data: typeof europe) => {
+      const rows = data.stints.filter(([, year, club]) => year !== null && dataset.clubs.has(club))
+      const counts = new Map(rows.map(([id, year, club, apps]) => [`${id}:${year}:${club}`, apps]))
+      expect(counts.size).toBe(rows.length)
+      return counts
+    }
+    const counts = countsBySeason(loadEurope())
+    const combined = countsBySeason(europe)
+    for (const { player, season, club, apps } of dataset.stints) {
+      if (!europe.clubs[club]) continue
+      const slot = `${player}:${season}:${club}`
+      expect(combined.get(slot), slot).toBe(Math.max(counts.get(slot) ?? 0, apps))
+    }
+  })
 
   it("keeps every Avrupa player shard under 250 kB and omits trailing empty hints", () => {
     const letters = Object.keys(playerShards).sort()

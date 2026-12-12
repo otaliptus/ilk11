@@ -25,7 +25,7 @@ import type { HangisiRound } from "@/lib/games/types"
 
 const RULES = [
   "Her turda iki oyuncudan sayısı daha fazla olanı seç.",
-  "Toplamlar 2000/01 sezonundan bu yana oynanan Süper Lig maçlarını kapsar.",
+  "Kariyer toplamları 1985/86'dan itibaren oynanan Süper Lig maçlarını kapsar. Sezon belirtilmişse yalnızca o sezon sayılır.",
   "10 tur var.",
 ]
 

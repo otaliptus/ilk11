@@ -100,7 +100,7 @@ export type BulmacaWord = {
 export type BulmacaPuzzle = { rows: number; cols: number; words: BulmacaWord[] }
 
 
-// Süper Lig 2000/01–2025/26. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
+// Süper Lig 1985/86–2025/26. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
 export type KimPuzzle = {
   player: number
   name: string
@@ -116,7 +116,7 @@ export type KimPuzzle = {
 
 export type AlfabeLetter = {
   letter: string
-  // Every player with a Süper Lig app for the club whose surname starts with letter.
+  // Every player with a Süper Lig app for the club with a matching name initial.
   ids: number[]
   // Up to 3 with 30+ apps or 10+ goals for the club, most apps first.
   examples: KopruPlayer[]

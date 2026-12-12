@@ -262,7 +262,9 @@ export function usePlayerIndex(source: SearchSource | null = "players", query?: 
 
   if (sharded) {
     const active = loadedShard?.key === cacheKey ? loadedShard.rows : []
-    return { players: active, error: cacheKey ? error : null, ready: true }
+    // Let the player keep typing while the shard for the new query arrives.
+    const loading = Boolean(cacheKey && loadedShard?.key !== cacheKey && !error)
+    return { players: active, error: cacheKey ? error : null, ready: true, loading }
   }
 
   return { players, error, ready: Boolean(players) }

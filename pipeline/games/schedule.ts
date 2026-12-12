@@ -64,14 +64,14 @@ extend<KesisimEntry>("kesisim", (dateKey, schedule) => {
   return generateKesisim(data, dateKey, recent)
 })
 
-const candidates = kariyerCandidates(data, current)
+const candidates = kariyerCandidates(data, current, allSeasons)
 console.log(`[schedule] kariyer candidates: ${candidates.length}`)
 extend<KariyerPuzzle>("kariyer", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).map((entry) => entry.player))
-  return generateKariyer(data, dateKey, candidates, used)
+  return generateKariyer(allSeasons, dateKey, candidates, used)
 })
 
-const pools = hangisiPools(data, current)
+const pools = hangisiPools(allSeasons, current)
 extend<HangisiPuzzle>("hangisi", (dateKey) => ({ rounds: generateHangisi(data, dateKey, pools) }))
 
 const hoca = hocaCandidates(data, readCoaches(), readLineups(), today)
@@ -108,6 +108,6 @@ const kim = kimContext(data, allSeasons)
 console.log(`[schedule] kim pool: ${kim.pool.length}`)
 extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedule.days))
 
-const alfabe = alfabeContext(data)
+const alfabe = alfabeContext(data, allSeasons)
 console.log(`[schedule] alfabe clubs: ${alfabe.tables.length}`)
 extend<AlfabePuzzle>("alfabe", (dateKey, schedule) => generateAlfabe(alfabe, dateKey, schedule.start, schedule.days))
