@@ -693,6 +693,49 @@ describe("StatusMessage and useAnnounce integration across views", () => {
     expect(container.findAll((el) => el.getAttribute("role") === "alert" && el.textContent.includes("Sunucu hatası")).length).toBe(1)
   })
 
+  it("KesisimGame highlights just the latest miss and announces it without a visible alert", async () => {
+    const { KesisimGame } = await import("@/components/games/kesisim-game")
+    root = createRoot(container as unknown as Element)
+    act(() => root!.render(React.createElement(KesisimGame)))
+    const cells = container.findAll((el) => el.hasAttribute("data-cell"))
+    const highlighted = () => cells.filter((cell) => cell.className.includes("bg-yellow-")).map((cell) => cell.getAttribute("data-cell"))
+    const miss = () => act(() => lastPlayerSelect!({ id: 99, name: "Oyuncu 99", hint: "", duplicate: false }))
+
+    act(() => cells[0].click())
+    miss()
+    expect(highlighted()).toEqual(["0"])
+    expect(cells[0].getAttribute("aria-label")).toContain("yanlış tahmin")
+    expect(cells[0].findAll((el) => el.tagName === "SVG")).toHaveLength(1)
+    expect(container.findAll((el) => el.tagName === "P" && el.getAttribute("role") === "alert")[0].textContent).toBe("")
+    expect(announceCalls.at(-1)).toEqual({ message: "Yanlış tahmin: Oyuncu 99. Kalan hak: 8.", politeness: "assertive" })
+
+    act(() => { vi.advanceTimersByTime(900) })
+    act(() => cells[4].click())
+    expect(highlighted()).toEqual([])
+    miss()
+    act(() => { vi.advanceTimersByTime(700) })
+    expect(highlighted()).toEqual(["4"])
+    act(() => { vi.advanceTimersByTime(800) })
+    expect(highlighted()).toEqual([])
+    expect(cells[4].getAttribute("aria-label")).toContain("boş")
+    expect(container.textContent).toContain("Kalan hak: 7")
+  })
+
+  it("KesisimGame reveals the final cell's answers after a ninth-guess miss", async () => {
+    const { KesisimGame } = await import("@/components/games/kesisim-game")
+    localStorage.setItem("kesisim:2026-12-11:1-2-3-4-5-6", JSON.stringify({ cells: Array(9).fill(null), used: 8 }))
+    root = createRoot(container as unknown as Element)
+    act(() => root!.render(React.createElement(KesisimGame)))
+    const cell = container.findAll((el) => el.getAttribute("data-cell") === "8")[0]
+    act(() => cell.click())
+    act(() => lastPlayerSelect!({ id: 99, name: "Oyuncu 99", hint: "", duplicate: false }))
+    expect(cell.className).toContain("bg-yellow-")
+    expect(container.textContent).toContain("Kalan hak: 0")
+    act(() => { vi.advanceTimersByTime(1500) })
+    expect(cell.className).not.toContain("bg-yellow-")
+    expect(cell.textContent).toContain("1 oyuncu")
+  })
+
   it("KesisimGame mounts StatusMessage and re-announces repeated identical duplicate errors", async () => {
     const { KesisimGame } = await import("@/components/games/kesisim-game")
     root = createRoot(container as unknown as Element)
