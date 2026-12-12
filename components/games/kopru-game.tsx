@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
+import { isFocusableElement, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KOPRU_GUESSES,
   type KopruSquads,
@@ -188,6 +189,10 @@ export function KopruGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && teams && ready && kopruFinished(puzzle, state, teams))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && teams && ready), finished)
+  const restoreFocus = useFocusReturn()
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const benchRefs = useRef<Map<number, HTMLButtonElement | null>>(new Map())
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || !teams) return
@@ -204,8 +209,23 @@ export function KopruGame() {
 
   const fromBench = (player: number, name: string) => {
     if (!puzzle || !teams) return
+    const currentBench = kopruBench(puzzle, state, teams)
+    const currentIndex = currentBench.findIndex((entry) => entry.player === player)
     const next = kopruFromBench(puzzle, state, teams, player)
-    if (next) setState(next)
+    if (next) {
+      setState(next)
+      if (!kopruFinished(puzzle, next, teams)) {
+        const remainingBench = kopruBench(puzzle, next, teams)
+        const nextBenchPlayer =
+          remainingBench.length > 0
+            ? remainingBench[Math.min(Math.max(currentIndex, 0), remainingBench.length - 1)]?.player
+            : null
+        restoreFocus(() => {
+          const nextButton = nextBenchPlayer != null ? benchRefs.current.get(nextBenchPlayer) : null
+          return isFocusableElement(nextButton) ? nextButton : searchInputRef.current
+        })
+      }
+    }
     setMessage(next ? null : `${name} zincirdeki kimseyle oynamadı.`)
   }
 
@@ -213,6 +233,10 @@ export function KopruGame() {
     if (!puzzle || !teams) return
     setState(kopruToBench(puzzle, state, teams, player))
     setMessage(null)
+    restoreFocus(() => {
+      const benchButton = benchRefs.current.get(player)
+      return isFocusableElement(benchButton) ? benchButton : searchInputRef.current
+    })
   }
 
   return (
@@ -254,7 +278,9 @@ export function KopruGame() {
             )}
           </div>
 
-          {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && <PlayerSearch onSelect={guess} hints="years" />}
+          {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && (
+            <PlayerSearch onSelect={guess} hints="years" inputRef={searchInputRef} />
+          )}
           {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
           {kopruBench(puzzle, state, teams).length > 0 && (
@@ -264,6 +290,10 @@ export function KopruGame() {
                 {kopruBench(puzzle, state, teams).map((entry) => (
                   <button
                     key={entry.player}
+                    ref={(el) => {
+                      if (el) benchRefs.current.set(entry.player, el)
+                      else benchRefs.current.delete(entry.player)
+                    }}
                     type="button"
                     disabled={finished}
                     onClick={() => fromBench(entry.player, entry.name)}
@@ -290,6 +320,7 @@ export function KopruGame() {
                 dateKey={daily.dateKey}
                 score={kopruScore(puzzle, state, teams)}
                 shareText={kopruShareText(puzzle, state, teams, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kopru.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}

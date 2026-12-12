@@ -17,6 +17,7 @@ import {
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   KIM_GROUPS,
   KIM_GUESSES,
@@ -355,6 +356,7 @@ export function KimGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kimFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && players && ready), finished)
   const rows =
     puzzle && players
       ? state.guesses.flatMap((guess) => {
@@ -483,6 +485,7 @@ export function KimGame() {
                 daily.number,
                 `${SHARE_ORIGIN}${NEW_GAMES.kim.path}`
               )}
+              shareButtonRef={resultShareRef}
             />
           )}
         </>

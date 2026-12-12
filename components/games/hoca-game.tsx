@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   HOCA_CLUES,
   HOCA_GREY_KIT,
@@ -128,6 +129,7 @@ export function HocaGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hocaFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
   const open = puzzle ? hocaClues(puzzle, state) : 0
   const kit = puzzle && finished ? HOCA_KITS[puzzle.team.id] ?? DEFAULT_TEAM_CONFIG : HOCA_GREY_KIT
 
@@ -215,6 +217,7 @@ export function HocaGame() {
               dateKey={daily.dateKey}
               score={hocaScore(puzzle, state)}
               shareText={hocaShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hoca.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
         </>
