@@ -321,6 +321,15 @@ describe("search index prefetch", () => {
     expect(avrupaUrls.some((url) => url.includes("avrupa-players"))).toBe(false)
   })
 
+  it("keeps all matches in Turkish order when an older player export is unsorted", async () => {
+    globalThis.fetch = vi.fn(async () => jsonResponse([
+      [1, "Gökhan Süzen"], [2, "Gökhan Sakar"], [3, "Gökhan Sazdağı"],
+    ])) as unknown as typeof fetch
+    const { loadIndex, searchPlayers } = await import("@/lib/games/client")
+    const pool = await loadIndex("players")
+    expect(searchPlayers(pool, "gokhan s").map((player) => player.id)).toEqual([2, 3, 1])
+  })
+
   it("lazily fetches and deduplicates Avrupa player shards with cache eviction on error", async () => {
     let resolveShard!: (res: Response) => void
     const fetchMock = vi

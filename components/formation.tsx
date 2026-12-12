@@ -296,7 +296,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
     <div className="absolute inset-0 z-0 overflow-hidden rounded-xl pointer-events-none">
       {/* Pitch Background - clipped to boundary */}
       <div className="absolute inset-0 gradient-pitch m-[1%] rounded" />
-      
+
       {/* Pitch Markings */}
       <div className="absolute inset-0">
         <svg
@@ -307,7 +307,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         >
           {/* Pitch boundary line */}
           <rect x="1.5" y="1.5" width="97" height="157" rx="2" ry="2" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-          
+
           {/* Center line and circle */}
           <line x1="1.5" y1="80" x2="98.5" y2="80" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
           <circle cx="50" cy="80" r="10" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />

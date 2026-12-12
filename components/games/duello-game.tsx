@@ -14,7 +14,7 @@ import { MeterBar } from "@/components/ui/meter-bar"
 import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
-import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
+import { copyText, loadIndex, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import { getCountdownAnnouncement } from "@/lib/games/countdown-announce"
 import {
   DUELLO_CODE,
@@ -168,7 +168,24 @@ function useSecondsLeft(deadline: number | null | undefined, offset: { current: 
   return left
 }
 
-function useNames(mode: DuelloMode | null, viewPlayerNames?: Record<number, string>) {
+function useNames(mode: DuelloMode | null, view: DuelloView | null) {
+  const viewPlayerNames = view?.playerNames
+  // Pre-shard Workers and in-progress rooms may still send only player IDs.
+  // Fetch the legacy index only when one of those names is actually visible.
+  const [legacy, setLegacy] = useState<Map<number, string> | null>(null)
+  const missing = mode === "avrupa" && (
+    view?.round?.guesses.some((g) => g && !viewPlayerNames?.[g.player]) ||
+    view?.last?.guesses.some((g) => g && !viewPlayerNames?.[g.player]) ||
+    view?.last?.answers.some((id) => !viewPlayerNames?.[id])
+  )
+  useEffect(() => {
+    if (!missing || legacy) return
+    let cancelled = false
+    loadIndex("avrupa-players").then((rows) => {
+      if (!cancelled) setLegacy(new Map(rows.map(({ id, name }) => [id, name])))
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [missing, legacy])
   const { players } = usePlayerIndex(mode === "superlig" ? SOURCES.superlig.players : null)
   const { players: teams } = usePlayerIndex(mode && SOURCES[mode].teams)
   const playerNames = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
@@ -179,7 +196,7 @@ function useNames(mode: DuelloMode | null, viewPlayerNames?: Record<number, stri
     return names
   }, [teams])
   return {
-    player: (id: number) => viewPlayerNames?.[id] ?? playerNames.get(id) ?? "…",
+    player: (id: number) => (mode === "avrupa" ? viewPlayerNames?.[id] ?? legacy?.get(id) : playerNames.get(id)) ?? "…",
     team: (id: number | null) => (id === null ? "?" : (teamNames.get(id) ?? "…")),
   }
 }
@@ -420,7 +437,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const { view, connected, error, send, offset } = useRoom(code, linkMode)
   // A Worker from before modes sends none: Süper Lig.
   const mode = view ? duelloMode(view.mode) : null
-  const names = useNames(mode, view?.playerNames)
+  const names = useNames(mode, view)
   const [copied, setCopied] = useState(false)
   const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 

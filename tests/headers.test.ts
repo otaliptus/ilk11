@@ -84,7 +84,7 @@ describe("public/_headers", () => {
     const duelloPaths = Object.values(DUELLO_DATA).map((file) => `/data/games/${file}`)
     expect(duelloPaths).toEqual(["/data/games/duello.json", "/data/games/duello-avrupa/*"])
 
-    for (const duelloPath of duelloPaths) {
+    for (const duelloPath of [...duelloPaths, "/data/games/duello-avrupa.json"]) {
       const overrideIndex = rules.findIndex((rule) => rule.path === duelloPath)
       expect(overrideIndex).toBeGreaterThan(dataIndex)
       expect(rules[overrideIndex].directives).toEqual([

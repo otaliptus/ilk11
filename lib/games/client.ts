@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { getTurkeyDateKey } from "@/lib/date"
-import { foldName } from "@/lib/games/normalize"
+import { foldName, searchKey } from "@/lib/games/normalize"
 import type { DailyPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
@@ -144,7 +144,7 @@ const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
 const shardPromises = new Map<string, Promise<IndexedPlayer[]>>()
 const shardCache = new Map<string, IndexedPlayer[]>()
 
-function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
+export function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
   let promise = indexPromises.get(source)
   if (!promise) {
     promise = fetch(`/data/games/${source}.json?v=${encodeURIComponent(BUILD_ID)}`)
@@ -152,7 +152,12 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
         if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
         return res.json() as Promise<PlayerIndexRow[]>
       })
-      .then((rows) => buildPlayerIndex(rows, { presorted: true }))
+      .then((rows) => {
+        // Older exports and clients with different locale rules can disagree
+        // on ordering. The rank cutoff needs a sorted pool to stay stable.
+        const presorted = rows.every((row, i) => !i || turkishCollator.compare(rows[i - 1][1], row[1]) <= 0)
+        return buildPlayerIndex(rows, { presorted })
+      })
       .catch((err) => {
         indexPromises.delete(source)
         throw err
@@ -192,13 +197,27 @@ export function preloadPlayerIndex(source: SearchSource | null) {
   void loadIndex(source).catch(() => {})
 }
 
+// The two sets are disjoint by construction. Restore the original tie order
+// before applying the rank cutoff in searchPlayers.
+export function combinePlayerShards(prefix: IndexedPlayer[], infix: IndexedPlayer[]): IndexedPlayer[] {
+  if (!infix.length) return prefix
+  const result: IndexedPlayer[] = []
+  let i = 0
+  let j = 0
+  while (i < prefix.length && j < infix.length) {
+    result.push(compareByName(prefix[i], infix[j]) <= 0 ? prefix[i++] : infix[j++])
+  }
+  return result.concat(prefix.slice(i), infix.slice(j))
+}
+
 // null waits: nothing is loaded until the source is known.
 // For sharded sources (e.g. avrupa-players), shards load lazily on the first typed character.
 export function usePlayerIndex(source: SearchSource | null = "players", query?: string) {
   const sharded = isShardedSource(source)
   const shardKey = sharded ? playerShardKey(query ?? "") : null
-  const cacheKey = sharded && shardKey ? `${source}:${shardKey}` : null
-  const cachedShard = cacheKey ? shardCache.get(cacheKey) ?? null : null
+  const pair = sharded ? searchKey(query ?? "").slice(0, 2).toLowerCase() : ""
+  const infixKey = /^[a-z]{2}$/.test(pair) ? pair : null
+  const cacheKey = infixKey ?? shardKey
 
   const [players, setPlayers] = useState<IndexedPlayer[] | null>(null)
   const [loadedShard, setLoadedShard] = useState<{ key: string; rows: IndexedPlayer[] } | null>(null)
@@ -207,6 +226,8 @@ export function usePlayerIndex(source: SearchSource | null = "players", query?: 
   useEffect(() => {
     if (!source || sharded) return
     let cancelled = false
+    setError(null)
+    setPlayers(null)
     loadIndex(source)
       .then((rows) => {
         if (!cancelled) setPlayers(rows)
@@ -221,10 +242,13 @@ export function usePlayerIndex(source: SearchSource | null = "players", query?: 
 
   useEffect(() => {
     if (!sharded || !source || !shardKey || !cacheKey) return
-    if (shardCache.has(cacheKey)) return
     let cancelled = false
     setError(null)
-    loadPlayerShard(source, shardKey)
+    const prefix = loadPlayerShard(source, shardKey)
+    const result = infixKey
+      ? Promise.all([prefix, loadPlayerShard(source, infixKey)]).then(([a, b]) => combinePlayerShards(a, b))
+      : prefix
+    result
       .then((rows) => {
         if (!cancelled) setLoadedShard({ key: cacheKey, rows })
       })
@@ -234,13 +258,11 @@ export function usePlayerIndex(source: SearchSource | null = "players", query?: 
     return () => {
       cancelled = true
     }
-  }, [sharded, source, shardKey, cacheKey])
+  }, [sharded, source, shardKey, infixKey, cacheKey])
 
   if (sharded) {
-    const active = cacheKey
-      ? cachedShard ?? (loadedShard?.key === cacheKey ? loadedShard.rows : [])
-      : []
-    return { players: active, error, ready: true }
+    const active = loadedShard?.key === cacheKey ? loadedShard.rows : []
+    return { players: active, error: cacheKey ? error : null, ready: true }
   }
 
   return { players, error, ready: Boolean(players) }

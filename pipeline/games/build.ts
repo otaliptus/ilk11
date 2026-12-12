@@ -25,7 +25,7 @@ import type {
 } from "@/lib/games/types"
 import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
-import { avrupaDuelloShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
+import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, playerIndex } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
@@ -163,16 +163,18 @@ const avrupaClubShards = avrupaDuelloShards(europe, superligPlayers)
 for (const id of Object.keys(europe.clubs)) if (!avrupaClubShards[id]) errors.push(`duello avrupa: club ${id} has no players`)
 const avrupaIndex = avrupaPlayers(europe, superligPlayers)
 const avrupaSearchShards = avrupaPlayerShards(avrupaIndex)
+const avrupaInfix = avrupaInfixShards(avrupaIndex)
 const avrupaDuelloDir = path.join(PUBLIC, "games", DUELLO_AVRUPA_DIR)
 const avrupaPlayersDir = path.join(PUBLIC, "games", "avrupa-players")
-fs.rmSync(path.join(PUBLIC, "games", "duello-avrupa.json"), { force: true })
-fs.rmSync(path.join(PUBLIC, "games", "avrupa-players.json"), { force: true })
+// Keep old clients and the independently deployed Worker working during rollout.
+writeJson(path.join(PUBLIC, "games", "duello-avrupa.json"), avrupaDuello(europe))
+writeJson(path.join(PUBLIC, "games", "avrupa-players.json"), avrupaIndex)
 fs.rmSync(avrupaDuelloDir, { recursive: true, force: true })
 fs.rmSync(avrupaPlayersDir, { recursive: true, force: true })
 for (const [clubId, rows] of Object.entries(avrupaClubShards)) {
   writeJson(path.join(avrupaDuelloDir, `${clubId}.json`), rows)
 }
-for (const [letter, rows] of Object.entries(avrupaSearchShards)) {
+for (const [letter, rows] of Object.entries({ ...avrupaSearchShards, ...avrupaInfix })) {
   writeJson(path.join(avrupaPlayersDir, `${letter}.json`), rows)
 }
 writeJson(path.join(PUBLIC, "games", "avrupa-teams.json"), avrupaTeams(europe, superligClubs))

@@ -108,6 +108,27 @@ export function avrupaPlayerShards(rows: PlayerIndexRow[]): Record<string, Playe
   return shards
 }
 
+// A word-initial shard covers every prefix and multi-word match. For interior
+// matches (e.g. "onal" in Ronaldo), fetch only rows missing from that shard.
+// Keep compact rows in the same display order as the initial-letter shards.
+export function avrupaInfixShards(rows: PlayerIndexRow[]): Record<string, PlayerIndexRow[]> {
+  const shards: Record<string, PlayerIndexRow[]> = {}
+  const alphabet = "abcdefghijklmnopqrstuvwxyz"
+  for (const a of alphabet) for (const b of alphabet) shards[a + b] = []
+  for (const [id, name, hint, alias] of rows) {
+    const words = foldName(alias ?? name).toLowerCase().split(" ")
+    const initials = new Set(words.map((word) => word[0]))
+    const key = words.join("")
+    const pairs = new Set<string>()
+    for (let i = 0; i + 1 < key.length; i++) {
+      if (!initials.has(key[i])) pairs.add(key.slice(i, i + 2))
+    }
+    const row: PlayerIndexRow = alias ? [id, name, hint ?? "", alias] : hint ? [id, name, hint] : [id, name]
+    for (const pair of pairs) shards[pair]?.push(row)
+  }
+  return shards
+}
+
 // Club rows: the display name, plus rows found by the Transfermarkt name and aliases.
 // `names` gives the Süper Lig mode's name for the Turkish clubs.
 export function avrupaTeams(europe: Europe, names: Map<number, string>): PlayerIndexRow[] {

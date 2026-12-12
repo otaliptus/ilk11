@@ -45,7 +45,7 @@ export function LivesIndicator({
                   "h-4 w-4 transition-colors",
                   active
                     ? "fill-rose-500 text-rose-500 drop-shadow-[0_0_6px_rgba(244,63,94,0.45)]"
-                    : "text-slate-500"
+                    : "text-slate-400"
                 )}
               />
               {!active && (

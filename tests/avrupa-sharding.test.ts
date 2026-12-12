@@ -1,8 +1,9 @@
 import { performance } from "node:perf_hooks"
 import { describe, expect, it } from "vitest"
-import { buildPlayerIndex, playerShardKey, searchPlayers } from "@/lib/games/client"
+import { buildPlayerIndex, combinePlayerShards, playerShardKey, searchPlayers } from "@/lib/games/client"
 import { duelloShared, duelloSharedRosters } from "@/lib/games/duello"
-import { avrupaDuello, avrupaDuelloShards, avrupaPlayerShards, avrupaPlayers, loadEurope } from "@/pipeline/games/avrupa"
+import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, loadEurope } from "@/pipeline/games/avrupa"
+import { searchKey } from "@/lib/games/normalize"
 import { loadDataset } from "@/pipeline/games/dataset"
 
 describe("avrupa sharded player index and per-club shards", () => {
@@ -72,8 +73,15 @@ describe("avrupa sharded player index and per-club shards", () => {
       expect(shardResult, `query "${query}"`).toEqual(fullResult)
     }
 
-    // Sparse surname queries match every word-prefix hit from the full dataset in exact order with identical hints.
-    const sparseSurnameQueries = [
+  })
+
+  it("keeps substring, multi-word and sparse results identical to the full player pool", () => {
+    const infix = avrupaInfixShards(allRows)
+    for (const rows of Object.values(infix)) {
+      expect(Buffer.byteLength(JSON.stringify(rows))).toBeLessThan(250 * 1024)
+    }
+    const queries = [
+      "onal", "essi", "ükü", "h şü", "zid", "o nal", "naldo", "mess", "içar",
       "messi",
       "sukur",
       "şükür",
@@ -95,17 +103,11 @@ describe("avrupa sharded player index and per-club shards", () => {
       "overmars",
     ]
 
-    for (const query of sparseSurnameQueries) {
-      const key = playerShardKey(query)
-      expect(key).not.toBeNull()
-      const shardResult = searchPlayers(shardedIndexes[key!], query, 8)
-      const fullWordPrefix = searchPlayers(
-        fullIndex.filter((p) => p.words.some((w) => w.startsWith(key!.toUpperCase()))),
-        query,
-        8
-      )
-      expect(shardResult, `sparse query "${query}"`).toEqual(fullWordPrefix)
-      expect(shardResult.length, `sparse query "${query}" non-empty`).toBeGreaterThan(0)
+    for (const query of queries) {
+      const prefix = shardedIndexes[playerShardKey(query)!]
+      const pair = searchKey(query).slice(0, 2).toLowerCase()
+      const pool = combinePlayerShards(prefix, buildPlayerIndex(infix[pair], { presorted: true }))
+      expect(searchPlayers(pool, query, 8), query).toEqual(searchPlayers(fullIndex, query, 8))
     }
   })
 
@@ -126,17 +128,21 @@ describe("avrupa sharded player index and per-club shards", () => {
     buildPlayerIndex(allRows)
     buildPlayerIndex(playerShards.m, { presorted: true })
 
-    const t0 = performance.now()
-    buildPlayerIndex(allRows)
-    const fullMs = performance.now() - t0
-
-    // Measure average across representative shards (a, h, m, r, s)
+    // Compare medians so that a single garbage collection or scheduler pause
+    // in the parallel test suite cannot dominate either measurement.
     const sampleLetters = ["a", "h", "m", "r", "s"]
-    const t1 = performance.now()
-    for (const letter of sampleLetters) buildPlayerIndex(playerShards[letter], { presorted: true })
-    const avgShardMs = (performance.now() - t1) / sampleLetters.length
-
-    expect(avgShardMs).toBeLessThan(fullMs * 0.2)
+    const fullTimes: number[] = []
+    const shardTimes: number[] = []
+    for (let i = 0; i < 7; i++) {
+      const t0 = performance.now()
+      buildPlayerIndex(allRows)
+      const t1 = performance.now()
+      fullTimes.push(t1 - t0)
+      for (const letter of sampleLetters) buildPlayerIndex(playerShards[letter], { presorted: true })
+      shardTimes.push((performance.now() - t1) / sampleLetters.length)
+    }
+    const median = (times: number[]) => times.sort((a, b) => a - b)[Math.floor(times.length / 2)]
+    expect(median(shardTimes)).toBeLessThan(median(fullTimes) * 0.2)
   })
 
   it("emits 100 per-club Avrupa shards under 250 kB with identical shared-player ordering and resolved names", () => {

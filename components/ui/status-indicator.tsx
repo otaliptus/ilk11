@@ -89,6 +89,7 @@ export const STATUS_META: Record<StatusKind, StatusMeta> = {
     icon: Check,
     borderClass: "border-solid border-emerald-300",
     pillClass: "bg-emerald-950/70 border-solid border-emerald-300/80 text-emerald-100",
+    surfaceClass: "bg-emerald-700 border-solid border-emerald-300 text-white",
     glyphClass: "text-emerald-100",
   },
   loss: {
@@ -96,6 +97,7 @@ export const STATUS_META: Record<StatusKind, StatusMeta> = {
     icon: X,
     borderClass: "border-dashed border-red-300/80",
     pillClass: "bg-red-950/70 border-dashed border-red-300/80 text-red-100",
+    surfaceClass: "bg-red-700 border-dashed border-red-300/80 text-white",
     glyphClass: "text-red-100",
   },
   overflow: {
@@ -103,6 +105,7 @@ export const STATUS_META: Record<StatusKind, StatusMeta> = {
     icon: AlertTriangle,
     borderClass: "border-dashed border-amber-300/80",
     pillClass: "bg-amber-950/70 border-dashed border-amber-300/80 text-amber-100",
+    surfaceClass: "bg-amber-700 border-dashed border-amber-300/80 text-white",
     glyphClass: "text-amber-200",
   },
   urgent: {
@@ -110,6 +113,7 @@ export const STATUS_META: Record<StatusKind, StatusMeta> = {
     icon: AlertTriangle,
     borderClass: "border-dashed border-red-300/80",
     pillClass: "bg-red-950/70 border-dashed border-red-300/80 text-red-100",
+    surfaceClass: "bg-red-700 border-dashed border-red-300/80 text-white",
     glyphClass: "text-red-200",
   },
 }

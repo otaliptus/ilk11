@@ -90,8 +90,8 @@ export function PlayerSearch({
       inputRef={mergedInputRef}
       placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
-      showStatus={showAllMatches}
-      getStatusMessage={showAllMatches ? matchStatus : undefined}
+      showStatus={showAllMatches || !!error}
+      getStatusMessage={error ? () => error : showAllMatches ? matchStatus : undefined}
       onFocus={(event) => {
         if (showAllMatches) return
         const target = event.target
