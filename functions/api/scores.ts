@@ -32,9 +32,24 @@ type GameKey = "ilk10" | "ilk11"
 
 const MAX_REQUEST_BYTES = 8_192
 const LEADERBOARD_LIMIT = 100
+const DAY_MS = 86_400_000
 
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status })
+}
+
+function turkeyDateKey(time: number): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(time))
+}
+
+function validateDeviceId(value: unknown): string | null {
+  if (typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value)) return null
+  return value
 }
 
 function validateNickname(value: unknown): string | null {
@@ -46,7 +61,9 @@ function validateNickname(value: unknown): string | null {
 
 function validateGameDate(value: unknown): string | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
-  return value
+  const now = Date.now()
+  const allowedDates = [turkeyDateKey(now - DAY_MS), turkeyDateKey(now), turkeyDateKey(now + DAY_MS)]
+  return allowedDates.includes(value) ? value : null
 }
 
 function validateIntInRange(value: unknown, min: number, max: number): number | null {
@@ -69,6 +86,9 @@ function getRequestSize(request: Request): number | null {
 // ---- ilk11 ----
 
 async function handleIlk11Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+  const deviceId = validateDeviceId(body.device_id)
+  if (!deviceId) return jsonError("Geçersiz cihaz", 400)
+
   const nickname = validateNickname(body.nickname)
   if (!nickname) return jsonError("Rumuz 1-20 karakter olmalı", 400)
 
@@ -97,11 +117,13 @@ async function handleIlk11Post(context: { env: Env }, body: Record<string, unkno
 
   const isComplete = Boolean(body.is_complete)
 
-  await context.env.DB.prepare(`
-    INSERT OR REPLACE INTO scores
-      (nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  const result = await context.env.DB.prepare(`
+    INSERT INTO scores
+      (device_id, nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(device_id, game_date, difficulty) DO NOTHING
   `).bind(
+    deviceId,
     nickname,
     gameDate,
     difficulty,
@@ -112,6 +134,8 @@ async function handleIlk11Post(context: { env: Env }, body: Record<string, unkno
     failed,
     isComplete ? 1 : 0,
   ).run()
+
+  if (!result.meta.changes) return jsonError("Bu gün için skor zaten gönderildi", 409)
 
   return Response.json({ success: true })
 }
@@ -190,6 +214,9 @@ async function handleIlk11Get(context: { env: Env }, date: string): Promise<Resp
 // ---- ilk10 ----
 
 async function handleIlk10Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+  const deviceId = validateDeviceId(body.device_id)
+  if (!deviceId) return jsonError("Geçersiz cihaz", 400)
+
   const nickname = validateNickname(body.nickname)
   if (!nickname) return jsonError("Rumuz 1-20 karakter olmalı", 400)
 
@@ -214,11 +241,13 @@ async function handleIlk10Post(context: { env: Env }, body: Record<string, unkno
 
   const isComplete = Boolean(body.is_complete)
 
-  await context.env.DB.prepare(`
-    INSERT OR REPLACE INTO ilk10_scores
-      (nickname, game_date, question_id, question_label, found, lives_used, is_complete)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+  const result = await context.env.DB.prepare(`
+    INSERT INTO ilk10_scores
+      (device_id, nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(device_id, game_date, question_id) DO NOTHING
   `).bind(
+    deviceId,
     nickname,
     gameDate,
     questionIdRaw,
@@ -227,6 +256,8 @@ async function handleIlk10Post(context: { env: Env }, body: Record<string, unkno
     livesUsed,
     isComplete ? 1 : 0,
   ).run()
+
+  if (!result.meta.changes) return jsonError("Bu gün için skor zaten gönderildi", 409)
 
   return Response.json({ success: true })
 }

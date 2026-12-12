@@ -4,6 +4,7 @@ export type GameKey = "ilk10" | "ilk11"
 
 export interface Ilk11ScoreSubmission {
   game: "ilk11"
+  device_id: string
   nickname: string
   game_date: string
   difficulty: "easy" | "hard"
@@ -30,6 +31,7 @@ export interface Ilk11LeaderboardEntry {
 
 export interface Ilk10ScoreSubmission {
   game: "ilk10"
+  device_id: string
   nickname: string
   game_date: string
   question_id: string
