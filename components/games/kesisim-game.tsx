@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
 import { StatusGlyph } from "@/components/ui/status-indicator"
 import { GameShell } from "@/components/games/game-shell"
@@ -41,10 +41,8 @@ const RULES = [
   "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
 ]
 
-const MESSAGES: Record<string, string> = {
-  wrong: "1985/86'dan bu yana her iki takımda da en az bir Süper Lig maçı gerekiyor.",
-  duplicate: "Bu oyuncuyu zaten kullandın.",
-}
+const WRONG_CELL_MS = 1500
+const DUPLICATE_MESSAGE = "Bu oyuncuyu zaten kullandın."
 
 export function KesisimCellAnswersPanel({
   headingId,
@@ -104,7 +102,8 @@ export function KesisimGame() {
   const { state, setState, ready } = useStoredState<KesisimState>(storageKey, kesisimInitialState)
   const [selected, setSelected] = useState<number | null>(null)
   const [activeCell, setActiveCell] = useState<number>(0)
-  const [message, setMessage] = useState<string | null>(null)
+  const [duplicate, setDuplicate] = useState(false)
+  const [wrongCell, setWrongCell] = useState<number | null>(null)
   const announce = useAnnounce()
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([])
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
@@ -114,6 +113,12 @@ export function KesisimGame() {
 
   const puzzle = daily?.puzzle
   const finished = ready && kesisimFinished(state)
+
+  useEffect(() => {
+    if (wrongCell === null) return
+    const timeout = setTimeout(() => setWrongCell(null), WRONG_CELL_MS)
+    return () => clearTimeout(timeout)
+  }, [wrongCell])
 
   const isCellFocusable = useCallback(
     (index: number) => finished || !state.cells[index],
@@ -135,12 +140,15 @@ export function KesisimGame() {
     if (!puzzle || selected === null) return
     const currentCell = selected
     const outcome = kesisimGuess(puzzle, state, currentCell, player)
-    const nextMessage = MESSAGES[outcome.result] ?? null
     setState(outcome.state)
-    if (nextMessage && nextMessage === message) {
-      announce(nextMessage, "assertive")
+    setDuplicate(outcome.result === "duplicate")
+    if (outcome.result === "duplicate" && duplicate) {
+      announce(DUPLICATE_MESSAGE, "assertive")
     }
-    setMessage(nextMessage)
+    if (outcome.result === "wrong") {
+      setWrongCell(currentCell)
+      announce(`Yanlış tahmin: ${player.name}. Kalan hak: ${KESISIM_GUESSES - outcome.state.used}.`, "assertive")
+    }
     if (outcome.result === "correct" || outcome.result === "wrong") {
       setSelected(null)
       if (kesisimFinished(outcome.state)) {
@@ -206,11 +214,14 @@ export function KesisimGame() {
                       const answers = puzzle.answers[index]
                       const isSelected = selected === index
                       const samplePlayer = names.get(answers[0]) ?? ""
-                      const cellLabel = cell
-                        ? `${rowClub.name} ve ${colClub.name}, doğru tahmin: ${cell.name}`
-                        : finished
-                          ? `${rowClub.name} ve ${colClub.name}, ${samplePlayer ? `${samplePlayer}, ` : ""}${answers.length} oyuncu`
-                          : `${rowClub.name} ve ${colClub.name}, boş`
+                      const isWrong = wrongCell === index
+                      const cellStatus = isWrong
+                        ? "yanlış tahmin"
+                        : cell
+                          ? `doğru tahmin: ${cell.name}`
+                          : finished
+                            ? `${samplePlayer ? `${samplePlayer}, ` : ""}${answers.length} oyuncu`
+                            : "boş"
                       return (
                         <TableCell key={colClub.id} className="p-0 align-middle">
                           <button
@@ -222,25 +233,30 @@ export function KesisimGame() {
                             tabIndex={!finished && Boolean(cell) ? -1 : getTabIndex(index)}
                             disabled={!finished && Boolean(cell)}
                             aria-pressed={isSelected}
-                            aria-label={cellLabel}
+                            aria-label={`${rowClub.name} ve ${colClub.name}, ${cellStatus}`}
                             onFocus={() => setActiveCell(index)}
                             onClick={() => {
                               setActiveCell(index)
                               setSelected(isSelected ? null : index)
-                              setMessage(null)
+                              setDuplicate(false)
+                              setWrongCell(null)
                             }}
-                            className={`relative aspect-square w-full rounded-xl border-2 p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 active:scale-[0.97] ${
-                              cell
-                                ? `bg-emerald-800 ${isSelected ? "border-dashed border-sky-200" : "border-emerald-300"}`
-                                : isSelected
-                                  ? "bg-sky-800 border-dashed border-sky-200"
-                                  : "bg-slate-800 border-slate-400 hover:bg-slate-700"
+                            className={`relative aspect-square w-full rounded-xl border-2 p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 active:scale-[0.97] ${
+                              isWrong
+                                ? "bg-yellow-300 border-yellow-100"
+                                : cell
+                                  ? `bg-emerald-800 ${isSelected ? "border-dashed border-sky-200" : "border-emerald-300"}`
+                                  : isSelected
+                                    ? "bg-sky-800 border-dashed border-sky-200"
+                                    : "bg-slate-800 border-slate-400 hover:bg-slate-700"
                             }`}
                           >
                             {(cell || isSelected) && (
                               <StatusGlyph status={cell ? "correct" : "selected"} size="xs" className="absolute right-1 top-1 text-white" />
                             )}
-                            {cell ? (
+                            {isWrong ? (
+                              <StatusGlyph status="wrong" className="h-6 w-6 text-slate-950 sm:h-7 sm:w-7" />
+                            ) : cell ? (
                               <span className="text-[11px] sm:text-xs font-bold leading-tight break-words">{cell.name}</span>
                             ) : finished ? (
                               <span className="flex flex-col gap-0.5">
@@ -275,13 +291,14 @@ export function KesisimGame() {
           )}
           {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}
           <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
-            {!finished ? message : null}
+            {!finished && duplicate ? DUPLICATE_MESSAGE : null}
           </StatusMessage>
 
           {!finished && state.used > 0 && (
             <Button
               onClick={() => {
                 setState(kesisimGiveUp(state))
+                setWrongCell(null)
                 setSelected(null)
                 restoreFocus(() => resultShareRef.current)
               }}
