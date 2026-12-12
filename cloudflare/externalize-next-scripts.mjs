@@ -4,7 +4,14 @@
 import { createHash } from "node:crypto"
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { load } from "cheerio"
+import { parse } from "parse5"
+
+function collectInlineScripts(node, scripts) {
+  if (node.tagName === "script" && !node.attrs.some((attr) => attr.name === "src")) {
+    scripts.push(node.sourceCodeLocation)
+  }
+  for (const child of node.childNodes ?? []) collectInlineScripts(child, scripts)
+}
 
 const root = path.resolve("out")
 const folder = "_next/static/bootstrap"
@@ -13,11 +20,11 @@ const files = (await readdir(root, { recursive: true })).filter((file) => file.e
 for (const file of files) {
   const page = path.join(root, file)
   const html = await readFile(page, "utf8")
-  const $ = load(html, { sourceCodeLocationInfo: true })
-  const scripts = $("script:not([src])").toArray()
+  const scripts = []
+  collectInlineScripts(parse(html, { sourceCodeLocationInfo: true }), scripts)
   if (!scripts.length) continue
-  const lines = scripts.map((node) => {
-    const code = $(node).text()
+  const lines = scripts.map(({ startTag, endTag }) => {
+    const code = html.slice(startTag.endOffset, endTag.startOffset)
     if (!/^(?:\(self\.__next_f=|self\.__next_f\.push\()/.test(code)) {
       throw new Error(`Unexpected inline script in ${file}. Check the Next.js export format.`)
     }
@@ -29,7 +36,7 @@ for (const file of files) {
   await writeFile(path.join(root, url), source)
   let output = html
   for (let i = scripts.length - 1; i >= 0; i--) {
-    const { startOffset, endOffset } = scripts[i].sourceCodeLocation
+    const { startOffset, endOffset } = scripts[i]
     const replacement = i === scripts.length - 1 ? `<script src="/${url}"></script>` : ""
     output = output.slice(0, startOffset) + replacement + output.slice(endOffset)
   }
