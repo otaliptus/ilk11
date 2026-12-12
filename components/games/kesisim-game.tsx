@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
@@ -43,7 +43,59 @@ const MESSAGES: Record<string, string> = {
   duplicate: "Bu oyuncuyu zaten kullandın.",
 }
 
+export function KesisimCellAnswersPanel({
+  headingId,
+  rowClub,
+  colClub,
+  answers,
+  names,
+  selectedPlayerId,
+}: {
+  headingId?: string
+  rowClub: { id: number; name: string }
+  colClub: { id: number; name: string }
+  answers: number[]
+  names: Map<number, string>
+  selectedPlayerId?: number
+}) {
+  const fallbackHeadingId = useId()
+  const resolvedHeadingId = headingId ?? fallbackHeadingId
+
+  return (
+    <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 flex flex-col gap-2">
+      <p id={resolvedHeadingId} className="flex items-center justify-center gap-2">
+        <ClubCrest id={rowClub.id} name={rowClub.name} className="h-6 w-6" />
+        <span aria-hidden="true" className="text-slate-400">
+          ×
+        </span>
+        <ClubCrest id={colClub.id} name={colClub.name} className="h-6 w-6" />
+        <span className="text-slate-300 text-sm">· {answers.length} oyuncu</span>
+        <span className="sr-only">
+          {rowClub.name} × {colClub.name}
+        </span>
+      </p>
+      <div role="region" tabIndex={0} aria-labelledby={resolvedHeadingId} className="max-h-60 overflow-y-auto rounded-lg">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+          {answers
+            .map((id) => ({ id, name: names.get(id) ?? "" }))
+            .filter((player) => player.name)
+            .sort((a, b) => a.name.localeCompare(b.name, "tr"))
+            .map((player) => (
+              <li
+                key={player.id}
+                className={selectedPlayerId === player.id ? "font-bold text-emerald-300" : "text-slate-200"}
+              >
+                {player.name}
+              </li>
+            ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export function KesisimGame() {
+  const cellAnswersHeadingId = useId()
   const { daily, error } = useDailyPuzzle("kesisim")
   const storageKey = daily ? `kesisim:${daily.dateKey}:${kesisimPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KesisimState>(storageKey, kesisimInitialState)
@@ -228,33 +280,14 @@ export function KesisimGame() {
 
           {finished && selected === null && <p className="text-sm text-slate-400 text-center">Oyuncuları görmek için bir kutu seç.</p>}
           {finished && selected !== null && (
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-3 flex flex-col gap-2">
-              <p className="flex items-center justify-center gap-2">
-                <ClubCrest id={puzzle.rows[Math.floor(selected / 3)].id} name={puzzle.rows[Math.floor(selected / 3)].name} className="h-6 w-6" />
-                <span aria-hidden="true" className="text-slate-400">
-                  ×
-                </span>
-                <ClubCrest id={puzzle.cols[selected % 3].id} name={puzzle.cols[selected % 3].name} className="h-6 w-6" />
-                <span className="text-slate-300 text-sm">· {puzzle.answers[selected].length} oyuncu</span>
-                <span className="sr-only">
-                  {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
-                </span>
-              </p>
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 max-h-60 overflow-y-auto text-sm">
-                {puzzle.answers[selected]
-                  .map((id) => ({ id, name: names.get(id) ?? "" }))
-                  .filter((player) => player.name)
-                  .sort((a, b) => a.name.localeCompare(b.name, "tr"))
-                  .map((player) => (
-                    <li
-                      key={player.id}
-                      className={state.cells[selected]?.player === player.id ? "font-bold text-emerald-300" : "text-slate-200"}
-                    >
-                      {player.name}
-                    </li>
-                  ))}
-              </ul>
-            </div>
+            <KesisimCellAnswersPanel
+              headingId={cellAnswersHeadingId}
+              rowClub={puzzle.rows[Math.floor(selected / 3)]}
+              colClub={puzzle.cols[selected % 3]}
+              answers={puzzle.answers[selected]}
+              names={names}
+              selectedPlayerId={state.cells[selected]?.player}
+            />
           )}
 
           {finished && daily && (

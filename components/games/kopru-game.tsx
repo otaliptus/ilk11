@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
@@ -72,7 +72,8 @@ function useTeams() {
 
 // Players top to bottom with the club-season that links each to the one above; open leaves a gap before the last.
 // Every shortest route, the puzzle's own first.
-function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+export function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+  const headingId = useId()
   const { players } = usePlayerIndex("players")
   const names = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   const routes = useMemo(() => {
@@ -85,19 +86,23 @@ function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }
   if (!routes.length) return null
   return (
     <div className="glass rounded-2xl px-4 py-3">
-      <div className="mb-1 text-xs text-slate-400">En kısa yollar ({routes.length})</div>
-      <ul className="max-h-80 overflow-y-auto divide-y divide-white/5">
-        {routes.map((route) => {
-          const chain = [puzzle.a.id, ...route, puzzle.b.id]
-          const links = chain.slice(1).map((id, index) => kopruLink(teams, chain[index], id))
-          return (
-            <li key={route.join("-")} className="py-2">
-              <div className="text-sm font-bold text-white">{route.map((id) => names.get(id) ?? "…").join(" → ")}</div>
-              <div className="text-[11px] text-slate-400">{links.map((link) => (link ? kopruLinkLabel(link) : "")).join(" · ")}</div>
-            </li>
-          )
-        })}
-      </ul>
+      <div id={headingId} className="mb-1 text-xs text-slate-400">
+        En kısa yollar ({routes.length})
+      </div>
+      <div role="region" tabIndex={0} aria-labelledby={headingId} className="max-h-80 overflow-y-auto rounded-lg">
+        <ul className="divide-y divide-white/5">
+          {routes.map((route) => {
+            const chain = [puzzle.a.id, ...route, puzzle.b.id]
+            const links = chain.slice(1).map((id, index) => kopruLink(teams, chain[index], id))
+            return (
+              <li key={route.join("-")} className="py-2">
+                <div className="text-sm font-bold text-white">{route.map((id) => names.get(id) ?? "…").join(" → ")}</div>
+                <div className="text-[11px] text-slate-400">{links.map((link) => (link ? kopruLinkLabel(link) : "")).join(" · ")}</div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </div>
   )
 }
