@@ -12,6 +12,7 @@ import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
+import { getCountdownAnnouncement } from "@/lib/games/countdown-announce"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
@@ -622,6 +623,28 @@ function Countdown({
   total: number
 }) {
   const left = useSecondsLeft(deadline, offset) ?? 0
+  const announce = useAnnounce()
+  const prevLeftRef = useRef<number | null>(null)
+  const prevDeadlineRef = useRef<number | null | undefined>(deadline)
+
+  useEffect(() => {
+    if (!deadline) {
+      prevLeftRef.current = null
+      prevDeadlineRef.current = deadline
+      return
+    }
+    if (prevDeadlineRef.current !== deadline) {
+      prevLeftRef.current = null
+      prevDeadlineRef.current = deadline
+    }
+    const prevLeft = prevLeftRef.current
+    prevLeftRef.current = left
+    const next = getCountdownAnnouncement(prevLeft, left)
+    if (next) {
+      announce(next.message, next.politeness)
+    }
+  }, [deadline, left, announce])
+
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-2 rounded-full bg-slate-700/60 overflow-hidden">

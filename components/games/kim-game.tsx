@@ -5,6 +5,8 @@ import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import {
   Table,
   TableBody,
@@ -202,6 +204,7 @@ export function KimGame() {
   const storageKey = daily ? `kim:${daily.dateKey}:${kimPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KimState>(storageKey, kimInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kimFinished(puzzle, state))
@@ -216,8 +219,21 @@ export function KimGame() {
   const guess = (player: PlayerOption) => {
     if (!puzzle || !players || !kimRow(players, player.id)) return
     const outcome = kimGuess(puzzle, state, { player: player.id, name: player.name })
+    const nextMessage = outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null
     setState(outcome.state)
-    setMessage(outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
+    if (outcome.result !== "duplicate") {
+      if (kimFinished(puzzle, outcome.state)) {
+        const prefix = kimSolved(puzzle, outcome.state) ? "Kazandın" : "Kaybettin"
+        announce(`${prefix}. ${puzzle.name}. ${kimLine(puzzle)}`, "polite")
+      } else {
+        const remaining = KIM_GUESSES - outcome.state.guesses.length
+        announce(`${player.name} eklendi. Kalan hak: ${remaining}.`, "polite")
+      }
+    }
   }
 
   return (
@@ -258,7 +274,9 @@ export function KimGame() {
               <PlayerSearch onSelect={guess} hints="years" />
             </>
           )}
-          {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           <Table className="table-fixed border-separate border-spacing-0">
             <TableCaption className="sr-only">Kim tahmin tablosu</TableCaption>
@@ -308,6 +326,7 @@ export function KimGame() {
               onClick={() => {
                 setState(kimGiveUp(state))
                 setMessage(null)
+                announce(`Kaybettin. ${puzzle.name}. ${kimLine(puzzle)}`, "polite")
               }}
               className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
             >

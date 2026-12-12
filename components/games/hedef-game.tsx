@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
@@ -50,21 +52,48 @@ export function HedefGame() {
   const storageKey = daily ? `hedef:${daily.dateKey}:${hedefPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HedefState>(storageKey, hedefInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hedefFinished(puzzle, state))
 
+  const formatFinishAnnouncement = (nextState: HedefState) => {
+    if (!puzzle) return ""
+    const nextTotal = hedefTotal(puzzle, nextState)
+    const nextOver = hedefOver(puzzle, nextState)
+    const nextScore = hedefScore(puzzle, nextState)
+    return nextTotal === puzzle.target
+      ? `Tam isabet. Toplam ${nextTotal} / ${puzzle.target}. ${nextScore} puan.`
+      : `${Math.abs(nextTotal - puzzle.target)} ${nextOver ? "fazla" : "eksik"}. Toplam ${nextTotal} / ${puzzle.target}. ${nextScore} puan.`
+  }
+
   const pick = (player: PlayerOption) => {
     if (!puzzle) return
     const outcome = hedefPick(puzzle, state, { player: player.id, name: player.name })
+    const nextMessage = outcome.result === "duplicate" ? "Bu oyuncu zaten seçildi." : null
     setState(outcome.state)
-    setMessage(outcome.result === "duplicate" ? "Bu oyuncu zaten seçildi." : null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
+    if (outcome.result !== "duplicate") {
+      if (hedefFinished(puzzle, outcome.state)) {
+        announce(formatFinishAnnouncement(outcome.state), "polite")
+      } else {
+        const value = hedefValue(puzzle, player.id)
+        const nextTotal = hedefTotal(puzzle, outcome.state)
+        const remaining = HEDEF_PICKS - outcome.state.picks.length
+        announce(`${player.name}: ${value}. Toplam ${nextTotal} / ${puzzle.target}. Kalan hak: ${remaining}.`, "polite")
+      }
+    }
   }
 
   const stop = () => {
     if (!puzzle) return
+    const nextState = hedefStop(puzzle, state)
     setMessage(null)
-    setState(hedefStop(puzzle, state))
+    setState(nextState)
+    announce(formatFinishAnnouncement(nextState), "polite")
   }
 
   const total = puzzle ? hedefTotal(puzzle, state) : 0
@@ -114,7 +143,9 @@ export function HedefGame() {
           {!finished && (
             <>
               <PlayerSearch onSelect={pick} hints="years" />
-              {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+              <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+                {message}
+              </StatusMessage>
               {state.picks.length > 0 && (
                 <Button onClick={stop} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
                   Dur

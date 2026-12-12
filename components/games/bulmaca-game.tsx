@@ -3,6 +3,7 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
+import { useAnnounce } from "@/components/live-announcer"
 import {
   InteractiveGrid,
   InteractiveGridCell,
@@ -184,12 +185,46 @@ export function BulmacaGame() {
   const storageKey = daily ? `bulmaca:${daily.dateKey}:${bulmacaPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<BulmacaState>(storageKey, bulmacaInitialState)
   const [cursor, setCursor] = useState<Cursor | null>(null)
+  const announce = useAnnounce()
+  const prevScoreRef = useRef<number | null>(null)
+  const prevWordKeyRef = useRef<string | null>(null)
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && bulmacaFinished(puzzle, state))
   const cells = useMemo(() => (puzzle ? bulmacaCells(puzzle) : new Map()), [puzzle])
   const numbers = useMemo(() => (puzzle ? bulmacaNumbers(puzzle) : []), [puzzle])
   const current = cursor ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
+  const score = bulmacaScore(state)
+  const activeWordKey = !finished && current ? `${current.index}:${current.dir}` : null
+
+  useEffect(() => {
+    if (!puzzle || !ready) return
+
+    const prevScore = prevScoreRef.current
+    const prevWordKey = prevWordKeyRef.current
+    prevScoreRef.current = score
+    if (activeWordKey !== null) {
+      prevWordKeyRef.current = activeWordKey
+    }
+
+    const parts: string[] = []
+    if (prevScore !== null && score > prevScore) {
+      parts.push(
+        finished
+          ? `Bulmaca tamamlandı. Skor: ${score}/${puzzle.words.length}.`
+          : `Kelime çözüldü. Skor: ${score}/${puzzle.words.length}.`
+      )
+    }
+
+    if (!finished && current && activeWordKey !== null && prevWordKey !== null && activeWordKey !== prevWordKey) {
+      const dirLabel = current.dir === "across" ? "soldan sağa" : "yukarıdan aşağı"
+      parts.push(`${numbers[current.index]} ${dirLabel}: ${puzzle.words[current.index].clue}`)
+    }
+
+    if (parts.length > 0) {
+      announce(parts.join(" "), "polite")
+    }
+  }, [puzzle, ready, score, finished, current, activeWordKey, numbers, announce])
 
   const isCellFocusable = useCallback(
     (cell: number) => !finished && cells.has(cell),
