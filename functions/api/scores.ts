@@ -1,3 +1,5 @@
+import { readJsonBody } from "./_lib/readJsonBody"
+
 interface Env {
   DB: D1Database
 }
@@ -57,13 +59,6 @@ function validateIntInRange(value: unknown, min: number, max: number): number | 
 
 function validateGameKey(value: unknown): GameKey | null {
   return value === "ilk10" || value === "ilk11" ? value : null
-}
-
-function getRequestSize(request: Request): number | null {
-  const raw = request.headers.get("content-length")
-  if (!raw) return null
-  const parsed = Number(raw)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
 }
 
 // ---- ilk11 ----
@@ -294,21 +289,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return jsonError("Sunucu yapılandırma hatası", 500)
   }
 
-  const requestSize = getRequestSize(context.request)
-  if (requestSize !== null && requestSize > MAX_REQUEST_BYTES) {
-    return jsonError("İstek çok büyük", 413)
+  const parsed = await readJsonBody(context.request, MAX_REQUEST_BYTES)
+  if (!parsed.ok) {
+    return parsed.reason === "too_large"
+      ? jsonError("İstek çok büyük", 413)
+      : jsonError("Geçersiz istek içeriği", 400)
   }
-
-  let parsed: unknown
-  try {
-    parsed = await context.request.json()
-  } catch {
-    return jsonError("Geçersiz istek içeriği", 400)
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return jsonError("Geçersiz istek içeriği", 400)
-  }
-  const body = parsed as Record<string, unknown>
+  const body = parsed.body
 
   const game = validateGameKey(body.game)
   if (!game) return jsonError("Oyun 'ilk10' veya 'ilk11' olmalı", 400)

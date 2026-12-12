@@ -1,3 +1,5 @@
+import { readJsonBody } from "./_lib/readJsonBody"
+
 interface Env {
   DB: D1Database
 }
@@ -25,18 +27,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
     console.error("D1 binding 'DB' not configured")
     return jsonError("Sunucu yapılandırma hatası", 500)
   }
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_REQUEST_BYTES) return jsonError("İstek çok büyük", 413)
 
-  let parsed: unknown
-  try {
-    parsed = await request.json()
-  } catch {
-    return jsonError("Geçersiz istek", 400)
+  const parsed = await readJsonBody(request, MAX_REQUEST_BYTES)
+  if (!parsed.ok) {
+    return parsed.reason === "too_large"
+      ? jsonError("İstek çok büyük", 413)
+      : jsonError("Geçersiz istek", 400)
   }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return jsonError("Geçersiz istek", 400)
-  }
-  const body = parsed as Record<string, unknown>
+  const body = parsed.body
 
   const game = typeof body.game === "string" && body.game in GAMES ? body.game : null
   if (!game) return jsonError("Geçersiz oyun", 400)
