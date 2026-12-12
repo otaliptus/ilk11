@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { PlayerIndexRow } from "@/lib/games/types"
+import { positionLabel } from "./labels"
 
 export type Stint = {
   player: number
@@ -118,7 +119,22 @@ export function playerIndex(data: Dataset, ids?: Set<number>): PlayerIndexRow[] 
     .map(([id, stints]) => ({ id, name: data.players.get(id)?.name ?? String(id), stints }))
   const counts = new Map<string, number>()
   for (const row of rows) counts.set(row.name, (counts.get(row.name) ?? 0) + 1)
-  return rows
-    .map(({ id, name, stints }): PlayerIndexRow => [id, name, (counts.get(name) ?? 0) > 1 ? careerSpan(stints) : ""])
-    .sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
+  const namesakes = new Map<string, PlayerIndexRow[]>()
+  const index = rows.map(({ id, name, stints }): PlayerIndexRow => {
+    if (counts.get(name) === 1) return [id, name, ""]
+    const span = careerSpan(stints)
+    const row: PlayerIndexRow = [id, name, span]
+    const key = `${name}:${span}`
+    namesakes.set(key, [...(namesakes.get(key) ?? []), row])
+    return row
+  })
+  // Two players can share both the same name and season. Avoid hinting at the answer club.
+  for (const group of namesakes.values()) {
+    if (group.length < 2) continue
+    for (const row of group) {
+      const position = data.players.get(row[0])?.pos
+      if (position) row[2] += ` (${positionLabel(position)})`
+    }
+  }
+  return index.sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
 }

@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Combobox } from "@/components/ui/combobox"
 import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
+import { searchKey } from "@/lib/games/normalize"
 import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 
 type Props = {
   onSelect: (player: PlayerOption) => void
+  onQueryChange?: () => void
+  showAllMatches?: boolean
   source?: SearchSource
-  // "years" shows only the season span, and only for duplicate names.
+  // "years" shows a career span for duplicate names, plus position when spans coincide.
   hints?: "full" | "years"
   disabled?: boolean
   autoFocus?: boolean
@@ -18,8 +21,17 @@ type Props = {
   exclude?: number[]
 }
 
+function matchStatus(count: number, value: string, open: boolean) {
+  if (!value.trim()) return ""
+  if (searchKey(value).length < 2) return "En az 2 harf yaz."
+  if (!count) return "Sonuç bulunamadı."
+  return open ? `${count} sonuç` : ""
+}
+
 export function PlayerSearch({
   onSelect,
+  onQueryChange,
+  showAllMatches = false,
   source = "players",
   hints = "full",
   disabled,
@@ -37,7 +49,7 @@ export function PlayerSearch({
     const skip = new Set(excluded.split(",").map(Number))
     return players.filter((player) => !skip.has(player.id))
   }, [players, excluded])
-  const results = useSearch(pool, query)
+  const results = useSearch(pool, query, showAllMatches ? Infinity : undefined)
 
   // Focus once the input can take it: it is disabled until the list has loaded.
   const enabled = Boolean(players) && !disabled
@@ -54,14 +66,21 @@ export function PlayerSearch({
     <Combobox
       label={label ?? placeholder}
       value={query}
-      onValueChange={setQuery}
+      onValueChange={(value) => {
+        setQuery(value)
+        onQueryChange?.()
+      }}
       options={results}
       getOptionKey={(player) => player.id}
       onSelect={choose}
       disabled={disabled || !players}
       inputRef={inputRef}
       placeholder={players ? placeholder : error ?? "Yükleniyor..."}
+      fitViewport={showAllMatches}
+      showStatus={showAllMatches}
+      getStatusMessage={showAllMatches ? matchStatus : undefined}
       onFocus={(event) => {
+        if (showAllMatches) return
         const target = event.target
         setTimeout(() => scrollIntoViewRespectingMotion(target, { block: "start" }), 300)
       }}
