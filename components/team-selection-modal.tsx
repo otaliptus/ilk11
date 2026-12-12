@@ -33,7 +33,7 @@ export function DifficultySelection({ onSelect, descriptions }: DifficultySelect
           <div className="relative">
             <Image
               src="/new_ball.svg"
-              alt="İlk 11"
+              alt=""
               width={56}
               height={56}
               className="h-14 w-14 rounded-lg drop-shadow-[0_0_12px_rgba(33,168,156,0.35)]"
@@ -60,7 +60,7 @@ export function DifficultySelection({ onSelect, descriptions }: DifficultySelect
             onClick={() => onSelect("easy")}
             className="flex-1 group relative py-5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600/70 border border-emerald-400/30 hover:border-emerald-400/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
           >
-            <span className="text-lg leading-none">🟢</span>
+            <span aria-hidden="true" className="text-lg leading-none">🟢</span>
             <span className="text-base font-bold tracking-wide">Kolay</span>
             <span className="text-[11px] font-normal text-emerald-100">Büyük kulüpler</span>
           </button>
@@ -69,7 +69,7 @@ export function DifficultySelection({ onSelect, descriptions }: DifficultySelect
             onClick={() => onSelect("hard")}
             className="flex-1 group relative py-5 rounded-xl bg-red-700/50 hover:bg-red-600/60 border border-red-500/30 hover:border-red-500/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
           >
-            <span className="text-lg leading-none">🔴</span>
+            <span aria-hidden="true" className="text-lg leading-none">🔴</span>
             <span className="text-base font-bold tracking-wide">Zor</span>
             <span className="text-[11px] font-normal text-red-100">Diğer takımlar</span>
           </button>

@@ -71,14 +71,14 @@ export function KariyerGame() {
     <GameShell game="kariyer" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && (
         <>
-          <div className="glass rounded-2xl overflow-hidden">
+          <ol aria-label="Kariyer ipuçları" className="glass rounded-2xl overflow-hidden">
             {[
               ...puzzle.rows.map((row, index) => ({ from: row.from, row, index })),
               ...(puzzle.gaps ?? []).map((gap) => ({ from: gap.from, gap })),
             ]
               .sort((a, b) => a.from - b.from)
               .map((item, position) => (
-                <div
+                <li
                   key={"row" in item ? `${item.from}-${item.row.club}` : `gap-${item.from}`}
                   className={`flex items-center gap-3 px-3 py-2.5 ${position > 0 ? "border-t border-white/5" : ""}`}
                 >
@@ -95,7 +95,7 @@ export function KariyerGame() {
                           </span>
                         </>
                       ) : (
-                        <span className="flex-1 h-4 rounded bg-slate-700/60" />
+                        <span className="flex-1 h-4 rounded bg-slate-700/60"><span className="sr-only">İpucu henüz açılmadı</span></span>
                       )}
                     </>
                   ) : (
@@ -106,9 +106,9 @@ export function KariyerGame() {
                       <span className="flex-1 text-sm italic text-slate-400">{item.gap.reason}</span>
                     </>
                   )}
-                </div>
+                </li>
               ))}
-          </div>
+          </ol>
 
           <div className="grid grid-cols-2 gap-2 text-sm">
             <div className="glass-light rounded-xl px-3 py-2">
@@ -139,7 +139,7 @@ export function KariyerGame() {
           </StatusMessage>
 
           {state.guesses.length > 0 && (
-            <ul className="flex flex-col gap-1">
+            <ul aria-label="Tahminler" className="flex flex-col gap-1">
               {state.guesses.map((entry) => (
                 <li
                   key={entry.player}
@@ -147,7 +147,8 @@ export function KariyerGame() {
                     entry.player === puzzle.player ? "bg-emerald-600/40 text-emerald-100" : "bg-red-900/30 text-red-200"
                   }`}
                 >
-                  {entry.player === puzzle.player ? "✓" : "✗"} {entry.name}
+                  <span aria-hidden="true">{entry.player === puzzle.player ? "✓" : "✗"}</span>
+                  <span className="sr-only">{entry.player === puzzle.player ? "Doğru" : "Yanlış"}</span> {entry.name}
                 </li>
               ))}
             </ul>

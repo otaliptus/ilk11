@@ -22,7 +22,8 @@ export function duelloMode(raw: unknown): DuelloMode {
 }
 
 export type SeatIndex = 0 | 1
-export type DuelloSeat = { token: string; name: string; ready: boolean }
+// Private seat data stays with the room. Only DuelloSeatView goes to players.
+export type DuelloSeat = { token: string; name: string; ready: boolean; clientIpHash?: string }
 export type DuelloGuess = { player: number; ok: boolean; name?: string }
 export type DuelloRound = {
   number: number
@@ -119,17 +120,20 @@ function newRound(number: number): DuelloRound {
 }
 
 // Lobby only. A seat whose holder is offline can be taken.
-export function duelloSit(room: DuelloRoom, token: string, rawName: unknown, online: Set<string>): boolean {
+export function duelloSit(
+  room: DuelloRoom, token: string, rawName: unknown, online: Set<string>, clientIpHash?: string
+): boolean {
   const name = duelloName(rawName)
   if (!name || room.phase !== "lobby") return false
   const own = seatOf(room, token)
   if (own !== null) {
+    if (room.seats[own]?.name === name) return false
     room.seats[own] = { ...room.seats[own]!, name }
     return true
   }
   const free = room.seats.findIndex((seat) => !seat || !online.has(seat.token))
   if (free < 0) return false
-  room.seats[free] = { token, name, ready: false }
+  room.seats[free] = { token, name, ready: false, ...(clientIpHash ? { clientIpHash } : {}) }
   return true
 }
 
@@ -144,6 +148,7 @@ export function duelloStand(room: DuelloRoom, token: string): boolean {
 export function duelloReady(room: DuelloRoom, token: string, ready: boolean): boolean {
   const own = seatOf(room, token)
   if (own === null || (room.phase !== "lobby" && room.phase !== "done")) return false
+  if (room.seats[own]?.ready === ready) return false
   room.seats[own] = { ...room.seats[own]!, ready }
   const [a, b] = room.seats
   if (a?.ready && b?.ready) {
@@ -448,7 +453,7 @@ export function startRoomListPolling(
     url?: string
   }
 ): () => void {
-  const doc = options?.doc ?? (typeof document !== "undefined" ? document : undefined)
+  const doc = options?.doc ?? (globalThis as { document?: RoomListPollingTarget }).document
   if (!doc) return () => {}
   const fetchImpl = options?.fetchImpl ?? fetch
   const intervalMs = options?.intervalMs ?? DUELLO_LIST_POLL_MS

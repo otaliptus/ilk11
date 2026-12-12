@@ -52,6 +52,7 @@ function FormationShareCopyButton({
 export function Formation({ formation, players, game, team, gameId, gameDate, difficulty }: FormationProps) {
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerData | null>(null)
   const [playerStates, setPlayerStates] = useState<Record<number, PlayerState>>({});
+  const infoButton = useRef<HTMLButtonElement>(null)
   const [showModal, setShowModal] = useState(true);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionShown, setCompletionShown] = useState(false);
@@ -339,10 +340,11 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         variant="outline"
         size="icon"
         className="glass border-white/20 text-white hover:bg-white/10 hover:border-white/30 transition-all duration-200 shadow-lg"
+        ref={infoButton}
         onClick={() => setShowModal(true)}
         aria-label="Maç bilgisi"
       >
-        <Info className="h-4 w-4" />
+        <Info aria-hidden="true" className="h-4 w-4" />
       </Button>
       <Button
         variant="outline"
@@ -351,7 +353,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         onClick={() => setShowLeaderboard(true)}
         aria-label="Skor tablosu"
       >
-        <BarChart3 className="h-4 w-4" />
+        <BarChart3 aria-hidden="true" className="h-4 w-4" />
       </Button>
     </div>
 
@@ -364,7 +366,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         onClick={() => setShowCopyModal(true)}
         aria-label="Sonuçları paylaş"
       >
-        <Share2 className="h-4 w-4" />
+        <Share2 aria-hidden="true" className="h-4 w-4" />
       </Button>
     </div>
 
@@ -394,9 +396,9 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
     </div>
 
     <Dialog open={showModal} onOpenChange={(open) => !open && handleCloseInfoModal()}>
-      <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center">
+      <DialogContent fallbackFocusRef={infoButton} className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center">
         <div className="pb-2">
-          <Trophy className="h-10 w-10 text-emerald-400 mx-auto drop-shadow-lg" />
+          <Trophy aria-hidden="true" className="h-10 w-10 text-emerald-400 mx-auto drop-shadow-lg" />
           <div className="text-center mt-3">
             <div className="flex items-center justify-center gap-2 mb-1">
               <DialogTitle className="text-2xl font-extrabold text-white tracking-tight">{team}</DialogTitle>
@@ -512,7 +514,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
             }}
             className="rounded-xl transition-all duration-200 shadow-lg"
           >
-            <Share2 className="h-4 w-4 mr-2" />
+            <Share2 aria-hidden="true" className="h-4 w-4 mr-2" />
             Sonuçları Paylaş
           </Button>
           <LeaderboardSubmit

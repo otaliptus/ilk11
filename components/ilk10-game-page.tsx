@@ -35,6 +35,9 @@ import {
   type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
+  type PlayerEntry,
+  PLAYER_PARTS,
+  expandPlayer,
   buildEntityAutocompletePool,
   buildExactTermSuggestionMap,
   decodeTrimmedAutocomplete,
@@ -62,18 +65,42 @@ const autocompletePromises = new Map<Ilk10EntityType, Promise<IndexedAutocomplet
 let entityTypesCache: Ilk10EntityTypeSchedule | null = null
 let entityTypesPromise: Promise<Ilk10EntityTypeSchedule | null> | null = null
 
+async function fetchAutocompleteRows<T>(file: string): Promise<T[]> {
+  const response = await fetch(`/data/ilk10/autocomplete/${file}.json?v=${encodeURIComponent(BUILD_ID)}`)
+  if (!response.ok) throw new Error(`Liste yüklenemedi (${response.status})`)
+  const entries = await response.json()
+  if (!Array.isArray(entries) || !entries.length) throw new Error("Liste yüklenemedi")
+  return entries
+}
+
+async function loadPlayerPool(): Promise<IndexedAutocompleteSuggestion[]> {
+  // Preserve build order even when the requests finish out of order. Publish
+  // only the complete pool so the suggestions never depend on network timing.
+  const parts = await Promise.all(Array.from({ length: PLAYER_PARTS }, (_, i) =>
+    fetchAutocompleteRows<PlayerEntry>(`player-${i}`)
+  ))
+  const pool: IndexedAutocompleteSuggestion[] = []
+  let start = performance.now()
+  for (const rows of parts) {
+    for (let i = 0; i < rows.length; i += 256) {
+      pool.push(...decodeTrimmedAutocomplete(rows.slice(i, i + 256).map(expandPlayer), "player"))
+      if (performance.now() - start >= 6) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0))
+        start = performance.now()
+      }
+    }
+  }
+  return pool
+}
+
 function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAutocompleteSuggestion[]> {
   let promise = autocompletePromises.get(entityType)
   if (!promise) {
-    promise = fetch(`/data/ilk10/autocomplete/${entityType}.json?v=${encodeURIComponent(BUILD_ID)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
-        return res.json() as Promise<TrimmedAutocompleteEntry[]>
-      })
-      .then((entries) => {
-        if (!Array.isArray(entries) || !entries.length) throw new Error("Liste yüklenemedi")
-        return decodeTrimmedAutocomplete(entries, entityType)
-      })
+    const request = entityType === "player"
+      ? loadPlayerPool()
+      : fetchAutocompleteRows<TrimmedAutocompleteEntry>(entityType)
+          .then((entries) => decodeTrimmedAutocomplete(entries, entityType))
+    promise = request
       .catch((err) => {
         autocompletePromises.delete(entityType)
         throw err
@@ -352,7 +379,7 @@ function Ilk10ShareCopyButton({
       onClick={handleClick}
       className="rounded-xl font-bold h-11 border border-emerald-400/30"
     >
-      <Copy className="h-4 w-4 mr-2" />
+      <Copy aria-hidden="true" className="h-4 w-4 mr-2" />
       {shareCopied ? "Kopyalandı" : "Paylaş"}
     </Button>
   )
@@ -403,6 +430,8 @@ export function Ilk10GamePage({
     null
   )
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const summaryRef = useRef<HTMLButtonElement | null>(null)
+  const returnToGuess = useRef(false)
   const boardFxTimeoutRef = useRef<number | null>(null)
   const feedbackRafRef = useRef<number | null>(null)
 
@@ -448,7 +477,6 @@ export function Ilk10GamePage({
         setBoardFx({ kind: "success", key: Date.now(), answerIndex: matchRow })
         boardFxTimeoutRef.current = window.setTimeout(() => {
           setBoardFx(null)
-          inputRef.current?.focus()
         }, 600)
       }, 400)
       return () => { if (scanTimerRef.current) window.clearTimeout(scanTimerRef.current) }
@@ -465,7 +493,6 @@ export function Ilk10GamePage({
         setBoardFx({ kind: "error", key: Date.now() })
         boardFxTimeoutRef.current = window.setTimeout(() => {
           setBoardFx(null)
-          inputRef.current?.focus()
         }, 450)
       } else {
         setScanRow(nextRow)
@@ -486,10 +513,9 @@ export function Ilk10GamePage({
     const knownEntityType = entityTypesCache
       ? getScheduledEntityType(entityTypesCache, targetDateKey)
       : null
-    if (knownEntityType) {
+    if (knownEntityType && knownEntityType !== "player") {
       preloadIlk10Autocomplete(knownEntityType)
-    } else {
-      preloadIlk10Autocomplete("player")
+    } else if (!knownEntityType) {
       void loadIlk10EntityTypes().then((schedule) => {
         if (cancelled || !schedule) return
         const scheduledEntityType = getScheduledEntityType(schedule, targetDateKey)
@@ -502,6 +528,7 @@ export function Ilk10GamePage({
     fetchIlk10Daily(targetDateKey)
       .then((payload) => {
         if (cancelled) return
+        preloadIlk10Autocomplete(payload.question.entityType)
         setDailyPick(payload)
         setDailyError(null)
       })
@@ -564,7 +591,7 @@ export function Ilk10GamePage({
   }, [dailyPick, dailyQuestion, dailyStorageKey, storagePrefix])
 
   useEffect(() => {
-    if (activePool && !isHydratingState) inputRef.current?.focus()
+    if (activePool && !isHydratingState && document.activeElement === document.body) inputRef.current?.focus()
   }, [activePool, isHydratingState])
 
   useEffect(() => {
@@ -615,9 +642,16 @@ export function Ilk10GamePage({
 
   useEffect(() => {
     if (finished) {
+      returnToGuess.current = false
       setShowSummary(true)
     }
   }, [finished])
+
+  useEffect(() => {
+    if (interactionLocked || !returnToGuess.current) return
+    returnToGuess.current = false
+    if (document.activeElement === document.body) inputRef.current?.focus()
+  }, [interactionLocked])
 
   const foundSet = useMemo(() => new Set(gameState.foundIndexes), [gameState.foundIndexes])
   const wrongGuesses = useMemo(
@@ -692,6 +726,7 @@ export function Ilk10GamePage({
       const matchRow =
         outcome.status === "correct" ? (outcome.guessEvent!.answerIndex ?? -1) : -1
       scanDataRef.current = { matchRow, outcome }
+      returnToGuess.current = true
       setScanRow(9) // start from bottom
       return
     }
@@ -837,16 +872,17 @@ export function Ilk10GamePage({
                   className="flex-1 bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white rounded-xl text-sm sm:flex-none"
                   size="sm"
                 >
-                  <Trophy className="h-4 w-4 mr-2 text-emerald-400" />
+                  <Trophy aria-hidden="true" className="h-4 w-4 mr-2 text-emerald-400" />
                   Skor Tablosu
                 </Button>
                 {finished && (
                   <Button
+                    ref={summaryRef}
                     onClick={() => setShowSummary(true)}
                     className="flex-1 bg-emerald-700 hover:bg-emerald-800 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
                     size="sm"
                   >
-                    <Share2 className="h-4 w-4 mr-2" />
+                    <Share2 aria-hidden="true" className="h-4 w-4 mr-2" />
                     Paylaş
                   </Button>
                 )}
@@ -864,7 +900,7 @@ export function Ilk10GamePage({
           {/* Summary dialog */}
           {dailyPick && dailyQuestion && (
             <Dialog open={showSummary} onOpenChange={setShowSummary}>
-              <DialogContent className="glass border-white/10 text-white sm:max-w-sm">
+              <DialogContent fallbackFocusRef={summaryRef} className="glass border-white/10 text-white sm:max-w-sm">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-extrabold font-mono text-center">
                     {solved ? "Çözüldü!" : "Oyun bitti"}
@@ -931,22 +967,25 @@ export function Ilk10GamePage({
 
         {/* Wrong guesses */}
         {wrongGuesses.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 justify-center mb-2">
+          <ul aria-label="Yanlış tahminler" className="flex flex-wrap gap-1.5 justify-center mb-2">
             {wrongGuesses.map((wrongGuess) => (
-              <span
+              <li
                 key={wrongGuess}
                 className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-1 text-sm text-red-300 line-through"
               >
                 {wrongGuess}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
+        <StatusMessage className="sr-only">
+          {!dailyError && !dailyQuestion ? "Günün sorusu yükleniyor..." : dailyQuestion?.prompt}
+        </StatusMessage>
         {/* Answer slots */}
         {dailyError ? (
           <div className="glass rounded-2xl p-6 text-center flex flex-col items-center gap-3">
-            <p className="text-sm text-red-300">{dailyError}</p>
+            <p role="alert" className="text-sm text-red-300">{dailyError}</p>
             <Button
               type="button"
               onClick={() => setDailyRetryCount((count) => count + 1)}
@@ -956,7 +995,7 @@ export function Ilk10GamePage({
             </Button>
           </div>
         ) : !dailyQuestion ? (
-          <div className="glass rounded-2xl p-6 text-center text-sm text-slate-300">
+          <div aria-hidden="true" className="glass rounded-2xl p-6 text-center text-sm text-slate-300">
             Günün sorusu yükleniyor...
           </div>
         ) : (
@@ -987,7 +1026,7 @@ export function Ilk10GamePage({
               } else if (revealed) {
                 slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
-                slotColor = "bg-slate-900/40 border-white/5 text-muted-foreground"
+                slotColor = "bg-slate-900 border-slate-400 text-slate-200"
               }
 
               return (
@@ -999,14 +1038,14 @@ export function Ilk10GamePage({
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-sm font-bold transition-colors duration-150 ${
                       isScanHit
-                        ? "bg-emerald-600/40 text-white"
+                        ? "bg-emerald-800 text-white"
                       : isScanTarget
-                          ? "bg-yellow-500/30 text-yellow-100"
+                          ? "bg-amber-950 text-amber-100"
                           : missedReveal
-                            ? "bg-yellow-500/30 text-yellow-100"
+                            ? "bg-amber-950 text-amber-100"
                           : revealed
                             ? "bg-black/25 text-emerald-100"
-                            : "bg-slate-800/60 text-muted-foreground"
+                            : "bg-slate-800 text-slate-100"
                     }`}
                   >
                     {index + 1}
@@ -1016,7 +1055,7 @@ export function Ilk10GamePage({
                       ? found
                         ? getRevealedAnswerLabel(answer, index)
                         : (answer.displayValue ?? answer.value)
-                      : "• • •"}
+                      : <><span aria-hidden="true">• • •</span><span className="sr-only">Boş</span></>}
                   </span>
                   {found && (
                     <StatusIndicator

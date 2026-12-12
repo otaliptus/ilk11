@@ -166,7 +166,7 @@ export function HocaGame() {
         <>
           <Pitch puzzle={puzzle} kit={kit} numbers={open > 0} />
 
-          <ol className="glass rounded-2xl overflow-hidden text-sm">
+          <ol aria-label="Takım ipuçları" className="glass rounded-2xl overflow-hidden text-sm">
             {HOCA_CLUES.map((label, index) => {
               if (index === 0 && open > 0) {
                 return (
@@ -185,7 +185,7 @@ export function HocaGame() {
                       {detail && <span className="block text-xs text-slate-300">{detail}</span>}
                     </span>
                   ) : (
-                    <span className="flex-1 h-4 rounded bg-slate-700/60" />
+                    <span className="flex-1 h-4 rounded bg-slate-700/60"><span className="sr-only">İpucu henüz açılmadı</span></span>
                   )}
                 </li>
               )
@@ -210,7 +210,7 @@ export function HocaGame() {
           </StatusMessage>
 
           {state.guesses.length > 0 && (
-            <ul className="flex flex-col gap-1">
+            <ul aria-label="Tahminler" className="flex flex-col gap-1">
               {state.guesses.map((entry) => (
                 <li
                   key={entry.id}
@@ -218,7 +218,8 @@ export function HocaGame() {
                     entry.id === puzzle.team.id ? "bg-emerald-600/40 text-emerald-100" : "bg-red-900/30 text-red-200"
                   }`}
                 >
-                  {entry.id === puzzle.team.id ? "✓" : "✗"} {entry.name}
+                  <span aria-hidden="true">{entry.id === puzzle.team.id ? "✓" : "✗"}</span>
+                  <span className="sr-only">{entry.id === puzzle.team.id ? "Doğru" : "Yanlış"}</span> {entry.name}
                 </li>
               ))}
             </ul>

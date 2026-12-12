@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { StatusMessage } from "@/components/ui/status-message"
 import {
   Table,
   TableBody,
@@ -101,15 +102,45 @@ export function Ilk10ScoreCell({
   )
 }
 
-export function LeaderboardTable({
-  caption,
-  rows,
-  hideScores,
-}: {
+type LeaderboardTableProps = {
   caption: string
   rows: LeaderboardRow[]
   hideScores: boolean
-}) {
+}
+
+export function LeaderboardResults({
+  loading,
+  error,
+  ...table
+}: LeaderboardTableProps & { loading: boolean; error: string | null }) {
+  const count = table.rows.length
+  const ready = !loading && !error
+  return (
+    <div
+      className="w-full overflow-y-auto flex-1 min-h-0 mt-1 rounded-md"
+      role="region"
+      aria-label={table.caption}
+      tabIndex={ready && count ? 0 : undefined}
+    >
+      {loading && (
+        <div aria-hidden="true" className="space-y-2 p-2">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
+          ))}
+        </div>
+      )}
+      <StatusMessage variant="alert" className="text-center py-8 text-sm text-red-400">
+        {!loading ? error : null}
+      </StatusMessage>
+      <StatusMessage className={ready && !count ? "text-center py-8 text-sm text-slate-400" : "sr-only"}>
+        {loading ? "Skorlar yükleniyor." : error ? null : count ? `${count} skor yüklendi.` : "Henüz skor yok"}
+      </StatusMessage>
+      {ready && count > 0 && <LeaderboardTable {...table} />}
+    </div>
+  )
+}
+
+export function LeaderboardTable({ caption, rows, hideScores }: LeaderboardTableProps) {
   return (
     <Table className="table-fixed border-collapse">
       <TableCaption className="sr-only">{caption}</TableCaption>

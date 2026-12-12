@@ -532,7 +532,7 @@ async function createDuelloHarness() {
     options?: { mod?: "superlig" | "avrupa"; ip?: string; spoofedClientIp?: string }
   ) {
     const query = options?.mod ? `oda=${code}&mod=${options.mod}` : `oda=${code}`
-    const headers: Record<string, string> = { Upgrade: "websocket" }
+    const headers: Record<string, string> = { Origin: "https://play.example.test", Upgrade: "websocket" }
     if (options?.ip) headers["CF-Connecting-IP"] = options.ip
     if (options?.spoofedClientIp) headers["X-Duello-Client-Ip"] = options.spoofedClientIp
     const res = await onRequestGet({
@@ -705,6 +705,16 @@ describe("düello lobby flood protection", () => {
     expect(keptNatCodes).toEqual([natCodes[5], natCodes[4], natCodes[3], natCodes[2]])
   })
 
+  it("requires a matching browser origin for room upgrades", async () => {
+    const { env, onRequestGet } = await createDuelloHarness()
+    for (const origin of [null, "https://other.example.test"]) {
+      const headers = new Headers({ Upgrade: "websocket" })
+      if (origin) headers.set("Origin", origin)
+      const request = new Request("https://play.example.test/api/duello?oda=ABCDEF", { headers })
+      expect((await onRequestGet({ env, request })).status).toBe(403)
+    }
+  })
+
   it("rate limits rapid WebSocket upgrades per IP at the edge with 429 and recovers after the window", async () => {
     vi.useFakeTimers()
     vi.setSystemTime(400_000)
@@ -717,7 +727,7 @@ describe("düello lobby flood protection", () => {
       const res = await onRequestGet({
         env,
         request: new Request(`https://play.example.test/api/duello?oda=${code}`, {
-          headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+          headers: { Origin: "https://play.example.test", Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
         }),
       })
       expect(res.status).toBe(101)
@@ -726,7 +736,7 @@ describe("düello lobby flood protection", () => {
     const blocked = await onRequestGet({
       env,
       request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 99)}`, {
-        headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+        headers: { Origin: "https://play.example.test", Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
       }),
     })
     expect(blocked.status).toBe(429)
@@ -737,7 +747,7 @@ describe("düello lobby flood protection", () => {
     const otherIp = await onRequestGet({
       env,
       request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 98)}`, {
-        headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.251" },
+        headers: { Origin: "https://play.example.test", Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.251" },
       }),
     })
     expect(otherIp.status).toBe(101)
@@ -747,10 +757,30 @@ describe("düello lobby flood protection", () => {
     const recovered = await onRequestGet({
       env,
       request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 97)}`, {
-        headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+        headers: { Origin: "https://play.example.test", Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
       }),
     })
     expect(recovered.status).toBe(101)
+  })
+
+  it("keeps the owner's latest live listing independently of their waiting room", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(500_000)
+    const { lobby, lobbyStorage } = await createDuelloHarness()
+    const register = (code: string, live: boolean) => lobby.fetch(
+      new Request("https://lobby/update", {
+        method: "POST",
+        body: JSON.stringify({
+          code, ownerToken: "host", clientIp: "network",
+          listing: { code, mode: "superlig", live, names: ["Ali", live ? "Berk" : null], score: [0, 0], watchers: 0 },
+        }),
+      })
+    )
+    const updates = [register("AAAAAA", false), register("BBBBBB", true), register("CCCCCC", true)]
+    await vi.advanceTimersByTimeAsync(3500)
+    await Promise.all(updates)
+    const persisted = lobbyStorage.map.get("rooms") as DuelloListing[]
+    expect(persisted.map((r) => r.code).sort()).toEqual(["AAAAAA", "CCCCCC"])
   })
 
   it("enforces the high storage safety ceiling by evicting oldest-idle open rooms first", async () => {

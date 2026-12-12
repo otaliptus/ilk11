@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
 import { StatusIndicator, type StatusKind, getStatusLabel } from "@/components/ui/status-indicator"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import { useAnnounce } from "@/components/live-announcer"
 import { Input } from "@/components/ui/input"
 import { FormField } from "@/components/ui/form-field"
@@ -51,6 +52,7 @@ export function KacGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kacFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished && showing === null)
   const marks = puzzle ? kacMarks(puzzle, state) : []
   const current = showing ?? state.guesses.length
   const question = puzzle?.questions[current]
@@ -192,6 +194,7 @@ export function KacGame() {
                 ))}
               </ul>
               <ResultPanel
+                shareButtonRef={resultShareRef}
                 game="kac"
                 dateKey={daily.dateKey}
                 score={kacScore(puzzle, state)}

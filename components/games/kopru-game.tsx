@@ -29,7 +29,6 @@ import {
   kopruScore,
   kopruRoutes,
   kopruShareText,
-  kopruShortest,
   kopruSolved,
   kopruTeams,
   kopruToBench,
@@ -75,17 +74,17 @@ function useTeams() {
 
 // Players top to bottom with the club-season that links each to the one above; open leaves a gap before the last.
 // Every shortest route, the puzzle's own first.
-export function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+export function AllRoutes({ puzzle, teams, paths }: { puzzle: KopruPuzzle; teams: KopruTeams; paths?: number[][] }) {
   const headingId = useId()
   const { players } = usePlayerIndex("players")
   const names = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   const routes = useMemo(() => {
     const own = puzzle.route.map((player) => player.id).join("-")
     const name = (route: number[]) => route.map((id) => names.get(id) ?? "").join(" ")
-    return kopruRoutes(teams, puzzle.a.id, puzzle.b.id).sort(
+    return [...(paths ?? kopruRoutes(teams, puzzle.a.id, puzzle.b.id))].sort(
       (x, y) => Number(y.join("-") === own) - Number(x.join("-") === own) || name(x).localeCompare(name(y), "tr")
     )
-  }, [puzzle, teams, names])
+  }, [puzzle, teams, names, paths])
   if (!routes.length) return null
   return (
     <div className="glass rounded-2xl px-4 py-3">
@@ -191,6 +190,8 @@ export function KopruGame() {
   const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
+  const paths = useMemo(() => puzzle && teams ? kopruRoutes(teams, puzzle.a.id, puzzle.b.id) : [], [puzzle, teams])
+  const shortest = paths[0]?.length ?? puzzle?.route.length
   const finished = Boolean(puzzle && teams && ready && kopruFinished(puzzle, state, teams))
   const resultShareRef = useCompletionFocus(Boolean(puzzle && teams && ready), finished)
   const restoreFocus = useFocusReturn()
@@ -279,7 +280,7 @@ export function KopruGame() {
 
           <div className="flex justify-between text-sm text-slate-300">
             <span>
-              En kısa: <span className="font-bold text-white">{kopruShortest(puzzle, teams)} ara oyuncu</span>
+              En kısa: <span className="font-bold text-white">{shortest} ara oyuncu</span>
             </span>
             {!finished && (
               <span>
@@ -326,12 +327,12 @@ export function KopruGame() {
 
           {finished && (
             <>
-              <AllRoutes puzzle={puzzle} teams={teams} />
+              <AllRoutes puzzle={puzzle} teams={teams} paths={paths} />
               <ResultPanel
                 game="kopru"
                 dateKey={daily.dateKey}
                 score={kopruScore(puzzle, state, teams)}
-                shareText={kopruShareText(puzzle, state, teams, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kopru.path}`)}
+                shareText={kopruShareText(puzzle, state, teams, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kopru.path}`, shortest)}
                 shareButtonRef={resultShareRef}
               />
             </>

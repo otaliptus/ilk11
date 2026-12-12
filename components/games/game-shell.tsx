@@ -46,7 +46,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
   return (
     <PageShell
       header={
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
+        <header className="game-toolbar sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
           <HomeLink />
           <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">
             {title}
@@ -54,7 +54,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
           </h1>
           <div className="flex gap-1.5">
             <Button variant="outline" size="icon" className={iconButton} onClick={() => setShowRules(true)} aria-label="Kurallar">
-              <Info className="h-4 w-4" />
+              <Info aria-hidden="true" className="h-4 w-4" />
             </Button>
             <Button
               variant="outline"
@@ -63,7 +63,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
               onClick={() => setShowLeaderboard(true)}
               aria-label="Skor tablosu"
             >
-              <BarChart3 className="h-4 w-4" />
+              <BarChart3 aria-hidden="true" className="h-4 w-4" />
             </Button>
           </div>
         </header>

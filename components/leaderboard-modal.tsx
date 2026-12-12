@@ -5,11 +5,10 @@ import {
   Ilk10ScoreCell,
   Ilk11ScoreCell,
   type LeaderboardRow,
-  LeaderboardTable,
+  LeaderboardResults,
 } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
-import { StatusMessage } from "@/components/ui/status-message"
 import { Trophy } from "lucide-react"
 import { fetchLeaderboard } from "@/lib/leaderboard"
 import { markBoardFinished } from "@/lib/games/leaderboard"
@@ -59,12 +58,20 @@ export function LeaderboardModal({
 
   useEffect(() => {
     if (!open) return
+    let cancelled = false
     setLoading(true)
     setError(null)
     fetchLeaderboard(selectedGame, selectedDate)
-      .then(setData)
-      .catch((e) => setError(e instanceof Error ? e.message : "Yükleme hatası"))
-      .finally(() => setLoading(false))
+      .then((res) => {
+        if (!cancelled) setData(res)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Yükleme hatası")
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [open, selectedDate, selectedGame])
 
   const today = dates[0]
@@ -148,7 +155,7 @@ export function LeaderboardModal({
       <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center min-h-[60vh] max-h-[85vh]">
         <DialogHeader className="w-full">
           <div className="flex items-center justify-center gap-2">
-            <Trophy className="h-6 w-6 text-emerald-400" />
+            <Trophy aria-hidden="true" className="h-6 w-6 text-emerald-400" />
             <DialogTitle className="text-white text-lg">Skor Tablosu</DialogTitle>
           </div>
         </DialogHeader>
@@ -240,27 +247,7 @@ export function LeaderboardModal({
         )}
 
         {/* Rankings */}
-        <div className="w-full overflow-y-auto flex-1 min-h-0 mt-1">
-          {loading && (
-            <div className="space-y-2 p-2">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
-              ))}
-            </div>
-          )}
-
-          <StatusMessage variant="alert" className="text-center py-8 text-sm text-red-400">
-            {!loading ? error : null}
-          </StatusMessage>
-
-          <StatusMessage variant="status" className="text-center py-8 text-sm text-slate-400">
-            {!loading && !error && rows.length === 0 ? "Henüz skor yok" : null}
-          </StatusMessage>
-
-          {!loading && !error && rows.length > 0 && (
-            <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hideScores} />
-          )}
-        </div>
+        <LeaderboardResults caption={tableCaption} rows={rows} hideScores={hideScores} loading={loading} error={error} />
       </DialogContent>
     </Dialog>
   )

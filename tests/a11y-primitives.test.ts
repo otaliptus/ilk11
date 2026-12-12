@@ -104,12 +104,15 @@ describe("WordleGrid and WordleKeyboard", () => {
     const html = renderToStaticMarkup(
       React.createElement(WordleGrid, {
         word: "ABCDEFGHIJKLMNOPQRSTUVWX",
-        guesses: ["ABCDEFGHIJKLMNOPQRSTUVWY"],
+        guesses: ["BACDEFGHIJKLMNOPQRSTUVWY"],
         currentGuess: "",
         maxGuesses: 1,
       })
     )
     expect(html).not.toContain("<svg")
+    expect(html).toContain("border-solid")
+    expect(html).toContain("border-dashed")
+    expect(html).toContain("border-dotted")
     expect(html).toContain("Doğru")
     expect(html).toContain("Yok")
   })

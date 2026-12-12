@@ -212,7 +212,7 @@ export function AlfabeGame() {
                         onClick={disableTimer}
                         className="h-7 px-2.5 text-xs bg-slate-800/60 border-white/15 text-slate-200 hover:bg-slate-700/70 hover:text-white rounded-lg gap-1.5"
                       >
-                        <TimerOff className="h-3.5 w-3.5" />
+                        <TimerOff aria-hidden="true" className="h-3.5 w-3.5" />
                         Süreyi kapat
                       </Button>
                     )}
@@ -265,8 +265,8 @@ export function AlfabeGame() {
                           : isSelected
                             ? "bg-yellow-700/60 border-dashed border-yellow-300 ring-1 ring-yellow-200/70"
                             : finished
-                              ? "bg-slate-800/60 border-solid border-white/10"
-                              : "bg-slate-800/60 border-solid border-white/10 hover:bg-slate-700/60"
+                              ? "bg-slate-800 border-solid border-slate-400"
+                              : "bg-slate-800 border-solid border-slate-400 hover:bg-slate-700/60"
                       }`}
                     >
                       <span className="w-7 shrink-0 text-center font-mono text-xl font-extrabold">{entry.letter}</span>

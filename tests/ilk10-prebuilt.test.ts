@@ -9,6 +9,9 @@ import {
   type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
+  type PlayerEntry,
+  PLAYER_PARTS,
+  expandPlayer,
   buildEntityAutocompletePool,
   decodeTrimmedAutocomplete,
   getExactMatchingSuggestions,
@@ -116,6 +119,19 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
     const question = originalEnrichedQuestions[0]
     expect(question.answers).toHaveLength(10)
     expect(buildEntityAutocompletePool(question, [])).toEqual([])
+  })
+
+  it("preserves the full player pool and order across compact files", () => {
+    const dir = path.join(artifactDir, "autocomplete")
+    const legacy = fs.readFileSync(path.join(dir, "player.json"), "utf8")
+    const parts = Array.from({ length: PLAYER_PARTS }, (_, i) =>
+      fs.readFileSync(path.join(dir, `player-${i}.json`), "utf8")
+    )
+    expect(parts.reduce((size, part) => size + Buffer.byteLength(part), 0)).toBeLessThan(Buffer.byteLength(legacy))
+    const entries = parts.flatMap((part) => (JSON.parse(part) as PlayerEntry[]).map(expandPlayer))
+    expect(entries).toEqual(JSON.parse(legacy))
+    const indexed = decodeTrimmedAutocomplete(entries, "player")
+    expect(indexed.every((row) => row.normalizedLabel === ilk10.normalizeIlk10Answer(row.label))).toBe(true)
   })
 
   it("trims unread fields and decodes with full parity and identical search rankings for all four entity types", () => {

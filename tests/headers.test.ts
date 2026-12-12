@@ -114,7 +114,7 @@ describe("public/_headers", () => {
         type: "set",
         name: "Content-Security-Policy",
         value:
-          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss: ws:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://play.otaliptus.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
       },
     ])
   })

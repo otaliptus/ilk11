@@ -14,7 +14,7 @@ type Props = {
   // "years" shows a career span for duplicate names, plus position when spans coincide.
   hints?: "full" | "years"
   disabled?: boolean
-  autoFocus?: boolean
+  autoFocus?: boolean | "if-unfocused"
   label?: string
   placeholder?: string
   // Ids left out of the results.
@@ -67,7 +67,11 @@ export function PlayerSearch({
   // Focus once the input can take it: it is disabled until the list is ready.
   const enabled = ready && !disabled
   useEffect(() => {
-    if (autoFocus && enabled) internalInputRef.current?.focus()
+    const input = internalInputRef.current
+    if (!input || !autoFocus || !enabled) return
+    // A timed round may start while the player is reading the previous round.
+    if (autoFocus === "if-unfocused" && !document.activeElement?.contains(input)) return
+    input.focus()
   }, [autoFocus, enabled])
 
   const choose = (player: PlayerOption) => {
@@ -91,11 +95,13 @@ export function PlayerSearch({
       placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
       showStatus={showAllMatches || !!error}
-      getStatusMessage={error ? () => error : showAllMatches ? matchStatus : undefined}
+      getStatusMessage={error ? () => error : !ready ? () => "Liste yükleniyor..." : showAllMatches ? matchStatus : undefined}
       onFocus={(event) => {
         if (showAllMatches) return
         const target = event.target
-        setTimeout(() => scrollIntoViewRespectingMotion(target, { block: "start" }), 300)
+        setTimeout(() => {
+          if (document.activeElement === target) scrollIntoViewRespectingMotion(target, { block: "start" })
+        }, 300)
       }}
       inputClassName="scroll-mt-20"
       renderOption={(player) => (
