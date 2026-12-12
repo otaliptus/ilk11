@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Combobox } from "@/components/ui/combobox"
 import {
   Dialog,
   DialogContent,
@@ -9,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { FormField } from "@/components/ui/form-field"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { ILK11_TEAM_AUTOCOMPLETE } from "@/data/ilk11-team-autocomplete"
 import AUTOCOMPLETE_DATA from "@/registry/output/autocomplete-runtime.json"
@@ -552,7 +554,6 @@ export function Ilk10GamePage({
   const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null)
   const [isHydratingState, setIsHydratingState] = useState(true)
   const [guess, setGuess] = useState("")
-  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1)
   const [feedback, setFeedback] = useState("")
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
@@ -767,10 +768,6 @@ export function Ilk10GamePage({
     return revealedAnswerLabels.get(index) ?? answer.value
   }
 
-  useEffect(() => {
-    setActiveSuggestionIndex(autocompleteSuggestions.length > 0 ? 0 : -1)
-  }, [autocompleteSuggestions])
-
   const submitGuess = (rawGuess = guess, guessedEntityId?: string) => {
     if (interactionLocked) return
 
@@ -794,7 +791,6 @@ export function Ilk10GamePage({
       outcome.status === "incorrect"
     ) {
       setGuess("")
-      setActiveSuggestionIndex(-1)
       setFeedback("")
       if (boardFxTimeoutRef.current) window.clearTimeout(boardFxTimeoutRef.current)
 
@@ -808,7 +804,6 @@ export function Ilk10GamePage({
     // Other statuses (invalid, already_found, etc.) — apply immediately
     setGameState(outcome.nextState)
     setGuess("")
-    setActiveSuggestionIndex(-1)
     setFeedback(getIlk10StatusMessage(outcome.status))
     inputRef.current?.focus()
   }
@@ -853,7 +848,6 @@ export function Ilk10GamePage({
     setGuess("")
     setFeedback("")
     setShareCopied(false)
-    setActiveSuggestionIndex(-1)
     setScanRow(-1)
     scanDataRef.current = null
     setBoardFx(null)
@@ -887,12 +881,17 @@ export function Ilk10GamePage({
               >
                 Onceki Gun
               </Button>
-              <input
-                type="date"
-                value={adminDateValue}
-                onChange={(event) => onForcedDateChange?.(event.target.value)}
-                className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-sm text-white outline-none focus:border-amber-400/50"
-              />
+              <FormField label="Tarih" className="w-auto" labelClassName="mb-1 text-[11px] text-slate-400">
+                {(fieldProps) => (
+                  <input
+                    {...fieldProps}
+                    type="date"
+                    value={adminDateValue}
+                    onChange={(event) => onForcedDateChange?.(event.target.value)}
+                    className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-sm text-white outline-none focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/40"
+                  />
+                )}
+              </FormField>
               <Button
                 type="button"
                 size="sm"
@@ -1056,72 +1055,39 @@ export function Ilk10GamePage({
 
         {/* Input area */}
         <div className="mt-2 flex flex-col gap-2">
-          <div className="flex gap-2">
-            <input
-              ref={inputRef}
-              value={guess}
-              onChange={(event) => setGuess(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowDown" && autocompleteSuggestions.length > 0) {
-                  event.preventDefault()
-                  setActiveSuggestionIndex((current) => (current + 1) % autocompleteSuggestions.length)
-                  return
-                }
-
-                if (event.key === "ArrowUp" && autocompleteSuggestions.length > 0) {
-                  event.preventDefault()
-                  setActiveSuggestionIndex((current) =>
-                    current <= 0 ? autocompleteSuggestions.length - 1 : current - 1
-                  )
-                  return
-                }
-
-                if (
-                  event.key === "Enter" &&
-                  autocompleteSuggestions.length > 0 &&
-                  activeSuggestionIndex >= 0
-                ) {
-                  event.preventDefault()
-                  chooseSuggestion(autocompleteSuggestions[activeSuggestionIndex])
-                  return
-                }
-
-                if (event.key === "Enter") submitGuess()
-              }}
-              disabled={interactionLocked}
-              placeholder={`${getEntityTypeLabel(dailyQuestion.entityType)} ara...`}
-              className="flex-1 h-12 rounded-xl glass px-4 text-base text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-emerald-400/50 disabled:opacity-50"
-            />
-            <Button
-              onClick={() => submitGuess()}
-              disabled={interactionLocked}
-              className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 text-base font-bold text-white border border-emerald-400/30 active:scale-[0.97]"
-            >
-              Tahmin
-            </Button>
-          </div>
-          {autocompleteSuggestions.length > 0 && (
-            <div className="glass-light rounded-xl border border-white/10 p-1.5">
-              <ul className="flex max-h-52 flex-col gap-1 overflow-y-auto">
-                {autocompleteSuggestions.map((suggestion, index) => (
-                  <li key={suggestion.id}>
-                    <button
-                      type="button"
-                      onClick={() => chooseSuggestion(suggestion)}
-                      className={`w-full rounded-lg px-3 py-2.5 text-left text-base transition-colors ${
-                        index === activeSuggestionIndex
-                          ? "bg-emerald-500/20 text-white"
-                          : "text-slate-200 hover:bg-white/5"
-                      }`}
-                    >
-                      {highlightMatch(suggestion.labelWithMeta, guess)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <p className="text-sm text-center text-slate-400 min-h-[1.25rem]">{feedbackText}</p>
+          <Combobox
+            label={`${getEntityTypeLabel(dailyQuestion.entityType)} ara`}
+            labelClassName="capitalize"
+            value={guess}
+            onValueChange={setGuess}
+            options={autocompleteSuggestions}
+            getOptionKey={(suggestion) => suggestion.id}
+            onSelect={chooseSuggestion}
+            onSubmitFreeText={() => submitGuess()}
+            disabled={interactionLocked}
+            inputRef={inputRef}
+            placeholder={`${getEntityTypeLabel(dailyQuestion.entityType)} ara...`}
+            inputClassName="h-12 rounded-xl glass px-4 py-0 text-base text-white placeholder:text-slate-400 border-white/10 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/50 disabled:opacity-50"
+            listboxClassName="mt-2 glass-light rounded-xl border border-white/10 p-1.5 flex max-h-52 flex-col gap-1 overflow-y-auto shadow-none bg-transparent"
+            optionClassName={(active) =>
+              `w-full rounded-lg px-3 py-2.5 text-left text-base transition-colors ${
+                active ? "bg-emerald-500/20 text-white" : "text-slate-200 hover:bg-white/5"
+              }`
+            }
+            renderOption={(suggestion) => highlightMatch(suggestion.labelWithMeta, guess)}
+            action={
+              <Button
+                onClick={() => submitGuess()}
+                disabled={interactionLocked}
+                className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 text-base font-bold text-white border border-emerald-400/30 active:scale-[0.97]"
+              >
+                Tahmin
+              </Button>
+            }
+          />
+          <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-center text-slate-400 min-h-[1.25rem]">
+            {feedbackText}
+          </p>
         </div>
       </div>
 

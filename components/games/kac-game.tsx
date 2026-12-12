@@ -1,7 +1,8 @@
 "use client"
 
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useId, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { FormField } from "@/components/ui/form-field"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -35,6 +36,8 @@ export function KacGame() {
   const { state, setState, ready } = useStoredState<KacState>(storageKey, kacInitialState)
   const [showing, setShowing] = useState<number | null>(null)
   const [value, setValue] = useState("")
+  const [inputError, setInputError] = useState<string | null>(null)
+  const unitId = useId()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kacFinished(puzzle, state))
@@ -44,7 +47,12 @@ export function KacGame() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!puzzle || showing !== null || value === "") return
+    if (!puzzle || showing !== null) return
+    if (value === "") {
+      setInputError("Bir sayı gir")
+      return
+    }
+    setInputError(null)
     setShowing(state.guesses.length)
     setState(kacGuess(puzzle, state, Number(value)))
     setValue("")
@@ -74,29 +82,46 @@ export function KacGame() {
               </div>
 
               {showing === null ? (
-                <form onSubmit={submit} className="flex gap-2">
-                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-slate-800/70 px-3 focus-within:border-sky-400/60">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="off"
-                      autoFocus
-                      value={value}
-                      onChange={(event) => setValue(event.target.value.replace(/\D/g, "").slice(0, 4))}
-                      placeholder="Tahmin"
-                      aria-label="Tahmin"
-                      className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-500 focus:outline-none"
-                    />
-                    <span className="flex-shrink-0 text-sm text-slate-400">{question.unit}</span>
-                  </label>
-                  <Button
-                    type="submit"
-                    disabled={value === ""}
-                    className="h-auto bg-sky-600 hover:bg-sky-500 text-white rounded-xl px-5 disabled:opacity-50"
-                  >
-                    Tahmin
-                  </Button>
+                <form onSubmit={submit} className="w-full">
+                  <FormField label="Tahmin" descriptionId={unitId} error={inputError}>
+                    {(fieldProps) => (
+                      <div className="flex gap-2">
+                        <div
+                          className={`flex flex-1 min-w-0 items-center gap-2 rounded-xl border bg-slate-800/70 px-3 focus-within:ring-2 transition-all ${
+                            inputError
+                              ? "border-red-500/70 focus-within:border-red-400 focus-within:ring-red-400/50"
+                              : "border-white/15 focus-within:border-sky-400/60 focus-within:ring-sky-400/40"
+                          }`}
+                        >
+                          <input
+                            {...fieldProps}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="off"
+                            autoFocus
+                            value={value}
+                            onChange={(event) => {
+                              setValue(event.target.value.replace(/\D/g, "").slice(0, 4))
+                              if (inputError) setInputError(null)
+                            }}
+                            placeholder="Tahmin"
+                            className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-500 focus:outline-none"
+                          />
+                          <span id={unitId} className="flex-shrink-0 text-sm text-slate-400">
+                            {question.unit}
+                          </span>
+                        </div>
+                        <Button
+                          type="submit"
+                          disabled={value === ""}
+                          className="h-auto bg-sky-600 hover:bg-sky-500 text-white rounded-xl px-5 disabled:opacity-50"
+                        >
+                          Tahmin
+                        </Button>
+                      </div>
+                    )}
+                  </FormField>
                 </form>
               ) : (
                 <>
