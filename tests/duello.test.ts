@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
+  DUELLO_LIST_MAX,
   DUELLO_LIST_TTL_MS,
   DUELLO_PICK_SECONDS,
   type DuelloData,
+  type DuelloList,
+  type DuelloListing,
   type DuelloRoom,
   duelloCode,
   duelloGuess,
@@ -339,5 +342,461 @@ describe("düello modes", () => {
     ]
     expect(duelloList(rooms, 5000).open.map((listing) => listing.code)).toEqual(["CCCCCC", "BBBBBB", "AAAAAA"])
     expect(duelloList(rooms, 5000, false).open.map((listing) => listing.code)).toEqual(["BBBBBB", "AAAAAA"])
+  })
+})
+
+// Dynamic paths keep workers/ and functions/ out of root tsc --noEmit (which excludes them and has no @cloudflare/workers-types).
+const DUELLO_WORKER_MODULE = "../workers/duello/index"
+const DUELLO_FUNCTION_MODULE = "../functions/api/duello"
+const FLOOD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+function makeRoomCode(prefix: string, index: number): string {
+  const suffixLen = 6 - prefix.length
+  let n = index
+  let suffix = ""
+  for (let i = 0; i < suffixLen; i++) {
+    suffix = FLOOD_ALPHABET[n % FLOOD_ALPHABET.length] + suffix
+    n = Math.floor(n / FLOOD_ALPHABET.length)
+  }
+  return prefix + suffix
+}
+
+function makeUuid(index: number): string {
+  const hex = index.toString(16).padStart(12, "0")
+  return `00000000-0000-4000-8000-${hex}`
+}
+
+class HarnessSocket {
+  readyState = 1
+  attachment: unknown = null
+  sent: string[] = []
+  send(msg: string) {
+    this.sent.push(msg)
+  }
+  close() {
+    this.readyState = 3
+  }
+  serializeAttachment(value: unknown) {
+    this.attachment = value
+  }
+  deserializeAttachment() {
+    return this.attachment
+  }
+}
+
+function createHarnessStorage(initial?: Record<string, unknown>) {
+  const map = new Map<string, unknown>(Object.entries(initial ?? {}))
+  return {
+    map,
+    alarm: null as number | null,
+    async get<T>(keyOrKeys: string | string[]) {
+      if (Array.isArray(keyOrKeys)) {
+        const result = new Map<string, T>()
+        for (const key of keyOrKeys) {
+          if (map.has(key)) result.set(key, structuredClone(map.get(key)) as T)
+        }
+        return result
+      }
+      const value = map.get(keyOrKeys)
+      return value === undefined ? undefined : (structuredClone(value) as T)
+    },
+    async put(keyOrEntries: string | Record<string, unknown>, value?: unknown) {
+      if (typeof keyOrEntries === "string") map.set(keyOrEntries, structuredClone(value))
+      else for (const [k, v] of Object.entries(keyOrEntries)) map.set(k, structuredClone(v))
+    },
+    async delete(key: string) {
+      return map.delete(key)
+    },
+    async deleteAll() {
+      map.clear()
+    },
+    async setAlarm(time: number) {
+      this.alarm = time
+    },
+    async deleteAlarm() {
+      this.alarm = null
+    },
+  }
+}
+
+function createHarnessCtx(storage: ReturnType<typeof createHarnessStorage>) {
+  const sockets: HarnessSocket[] = []
+  const pending: Promise<unknown>[] = []
+  return {
+    storage,
+    sockets,
+    blockConcurrencyWhile<T>(fn: () => Promise<T>) {
+      const promise = fn()
+      pending.push(promise)
+      return promise
+    },
+    waitUntil(promise: Promise<unknown>) {
+      pending.push(promise)
+    },
+    getWebSockets() {
+      return sockets
+    },
+    acceptWebSocket(ws: HarnessSocket) {
+      sockets.push(ws)
+    },
+    async flushPending() {
+      while (pending.length > 0) {
+        const batch = pending.splice(0, pending.length)
+        await Promise.all(batch)
+      }
+    },
+  }
+}
+
+async function createDuelloHarness() {
+  const [{ DuelloLobby, DuelloRoom }, { onRequestGet }] = await Promise.all([
+    import(DUELLO_WORKER_MODULE),
+    import(DUELLO_FUNCTION_MODULE),
+  ])
+
+  const createdPairs: Array<[HarnessSocket, HarnessSocket]> = []
+  class HarnessWebSocketPair {
+    0: HarnessSocket
+    1: HarnessSocket
+    constructor() {
+      const client = new HarnessSocket()
+      const server = new HarnessSocket()
+      this[0] = client
+      this[1] = server
+      createdPairs.push([client, server])
+    }
+  }
+  vi.stubGlobal("WebSocketPair", HarnessWebSocketPair)
+
+  const OriginalResponse = globalThis.Response
+  const ResponseProxy = new Proxy(OriginalResponse, {
+    construct(target, args: [BodyInit | null | undefined, (ResponseInit & { webSocket?: HarnessSocket })?]) {
+      const [body, init] = args
+      if (init?.status === 101) {
+        return {
+          status: 101,
+          ok: false,
+          webSocket: init.webSocket,
+          headers: new Headers(),
+        } as unknown as Response
+      }
+      return new target(body, init)
+    },
+  })
+  vi.stubGlobal("Response", ResponseProxy)
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new OriginalResponse(JSON.stringify(DATA), { headers: { "Content-Type": "application/json" } }))
+  )
+
+  const lobbyStorage = createHarnessStorage()
+  const lobbyCtx = createHarnessCtx(lobbyStorage)
+  const lobby = new DuelloLobby(lobbyCtx, {})
+  await lobbyCtx.flushPending()
+
+  const lobbyNamespace = {
+    idFromName: (name: string) => name,
+    get: () => ({
+      fetch: (input: string | Request, init?: RequestInit) =>
+        lobby.fetch(typeof input === "string" ? new Request(input, init) : input),
+    }),
+  }
+
+  const rooms = new Map<
+    string,
+    { room: InstanceType<typeof DuelloRoom>; ctx: ReturnType<typeof createHarnessCtx> }
+  >()
+  const roomNamespace = {
+    idFromName: (name: string) => name,
+    get: (code: string) => ({
+      fetch: async (request: Request) => {
+        let entry = rooms.get(code)
+        if (!entry) {
+          const ctx = createHarnessCtx(createHarnessStorage())
+          const room = new DuelloRoom(ctx, { LOBBY: lobbyNamespace })
+          await ctx.flushPending()
+          entry = { room, ctx }
+          rooms.set(code, entry)
+        }
+        return entry.room.fetch(request)
+      },
+    }),
+  }
+
+  const env = { DUELLO: roomNamespace, DUELLO_LOBBY: lobbyNamespace }
+
+  async function openAndSit(
+    code: string,
+    token: string,
+    name: string,
+    options?: { mod?: "superlig" | "avrupa"; ip?: string; spoofedClientIp?: string }
+  ) {
+    const query = options?.mod ? `oda=${code}&mod=${options.mod}` : `oda=${code}`
+    const headers: Record<string, string> = { Upgrade: "websocket" }
+    if (options?.ip) headers["CF-Connecting-IP"] = options.ip
+    if (options?.spoofedClientIp) headers["X-Duello-Client-Ip"] = options.spoofedClientIp
+    const res = await onRequestGet({
+      env,
+      request: new Request(`https://play.example.test/api/duello?${query}`, { headers }),
+    })
+    if (res.status !== 101) return { res, ws: null as HarnessSocket | null }
+    const ws = createdPairs[createdPairs.length - 1][1]
+    const entry = rooms.get(code)!
+    await entry.room.webSocketMessage(ws, JSON.stringify({ t: "hello", token }))
+    await entry.room.webSocketMessage(ws, JSON.stringify({ t: "sit", name }))
+    return { res, ws }
+  }
+
+  async function closeRoom(code: string, ws: HarnessSocket) {
+    const entry = rooms.get(code)!
+    await entry.room.webSocketClose(ws)
+  }
+
+  async function flushAll() {
+    await vi.advanceTimersByTimeAsync(3500)
+    await lobbyCtx.flushPending()
+    for (const { ctx } of rooms.values()) await ctx.flushPending()
+  }
+
+  return { env, lobby, lobbyStorage, onRequestGet, openAndSit, closeRoom, flushAll }
+}
+
+describe("düello lobby flood protection", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it("keeps existing waiting room LEGT22 intact when one token opens and closes 20 flood rooms", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(100_000)
+
+    const { env, lobbyStorage, onRequestGet, openAndSit, closeRoom, flushAll } = await createDuelloHarness()
+
+    // 1. Register waiting room LEGT22 via GET /api/duello?oda=LEGT22 (hello + sit)
+    const legit = await openAndSit("LEGT22", A, "Ali", { mod: "superlig" })
+    expect(legit.res.status).toBe(101)
+
+    // 2. Open 20 rooms TESTAA..TESTCE from one token (hello + sit), then close all 20
+    const floodCodes = Array.from({ length: 20 }, (_, i) => makeRoomCode("TEST", i))
+    const floodSockets: Array<{ code: string; ws: HarnessSocket }> = []
+    for (let i = 0; i < floodCodes.length; i++) {
+      vi.setSystemTime(100_000 + (i + 1) * 100)
+      const opened = await openAndSit(floodCodes[i], B, "Spammer", { mod: "superlig" })
+      expect(opened.res.status).toBe(101)
+      floodSockets.push({ code: floodCodes[i], ws: opened.ws! })
+    }
+    await flushAll()
+
+    // Even before closing, one token only occupies 1 open lobby slot alongside LEGT22
+    const duringFloodRes = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1"),
+    })
+    const duringFloodList = (await duringFloodRes.json()) as DuelloList
+    expect(duringFloodList.open.map((r) => r.code)).toEqual([floodCodes[floodCodes.length - 1], "LEGT22"])
+
+    for (const { code, ws } of floodSockets) await closeRoom(code, ws)
+    await flushAll()
+
+    // 3. Assert GET /api/duello?liste=1 still includes LEGT22 in open rooms and storage
+    const afterCloseRes = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1"),
+    })
+    const afterCloseList = (await afterCloseRes.json()) as DuelloList
+    expect(afterCloseList.open.some((r) => r.code === "LEGT22")).toBe(true)
+
+    const persisted = (lobbyStorage.map.get("rooms") as DuelloListing[] | undefined) ?? []
+    expect(persisted.some((r) => r.code === "LEGT22")).toBe(true)
+  })
+
+  it("retains >20 distinct rooms in storage, protects Süper Lig listings from Avrupa floods, and omits internal metadata", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(200_000)
+
+    const { env, lobbyStorage, onRequestGet, openAndSit, closeRoom, flushAll } = await createDuelloHarness()
+
+    const legit = await openAndSit("LEGT22", A, "Ali", { mod: "superlig", ip: "198.51.100.1" })
+    expect(legit.res.status).toBe(101)
+
+    const avrupaRooms: Array<{ code: string; ws: HarnessSocket }> = []
+    for (let i = 0; i < 25; i++) {
+      vi.setSystemTime(200_000 + (i + 1) * 100)
+      const code = makeRoomCode("AVRP", i)
+      const opened = await openAndSit(code, makeUuid(i + 100), `Oyuncu${i}`, {
+        mod: "avrupa",
+        ip: `203.0.113.${i + 1}`,
+      })
+      expect(opened.res.status).toBe(101)
+      avrupaRooms.push({ code, ws: opened.ws! })
+    }
+    await flushAll()
+
+    // Storage holds all 26 rooms instead of truncating at 20
+    const persisted = (lobbyStorage.map.get("rooms") as Array<Record<string, unknown>>) ?? []
+    expect(persisted).toHaveLength(26)
+    expect(persisted.some((r) => r.code === "LEGT22")).toBe(true)
+
+    // GET /list without avrupa=1 still returns LEGT22
+    const legacyRes = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1"),
+    })
+    const legacyList = (await legacyRes.json()) as DuelloList
+    expect(legacyList.open.map((r) => r.code)).toEqual(["LEGT22"])
+
+    // GET /list?avrupa=1 applies 20-room display slice and strips ownerToken/clientIp metadata
+    const avrupaRes = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1&avrupa=1"),
+    })
+    const avrupaList = (await avrupaRes.json()) as DuelloList
+    expect(avrupaList.open).toHaveLength(DUELLO_LIST_MAX)
+    for (const room of avrupaList.open) {
+      expect(room).not.toHaveProperty("ownerToken")
+      expect(room).not.toHaveProperty("clientIp")
+    }
+
+    // Closing the 25 Avrupa rooms reveals LEGT22 again in avrupa=1
+    for (const { code, ws } of avrupaRooms) await closeRoom(code, ws)
+    await flushAll()
+
+    const afterCloseRes = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1&avrupa=1"),
+    })
+    const afterCloseList = (await afterCloseRes.json()) as DuelloList
+    expect(afterCloseList.open.map((r) => r.code)).toEqual(["LEGT22"])
+  })
+
+  it("allows a small shared-NAT burst per IP (4 open rooms) while ignoring spoofed client IP headers", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(300_000)
+
+    const { env, onRequestGet, openAndSit, flushAll } = await createDuelloHarness()
+
+    await openAndSit("LEGT22", A, "Ali", { mod: "superlig", ip: "198.51.100.10" })
+
+    const sharedIp = "198.51.100.77"
+    const natCodes = Array.from({ length: 6 }, (_, i) => makeRoomCode("NATR", i))
+    for (let i = 0; i < natCodes.length; i++) {
+      vi.setSystemTime(300_000 + (i + 1) * 100)
+      const opened = await openAndSit(natCodes[i], makeUuid(500 + i), `Nat${i}`, {
+        mod: "superlig",
+        ip: sharedIp,
+        // Even if the caller tries to spoof a distinct X-Duello-Client-Ip per request, it must be overwritten.
+        spoofedClientIp: `spoofed-${i}`,
+      })
+      expect(opened.res.status).toBe(101)
+    }
+    await flushAll()
+
+    const res = await onRequestGet({
+      env,
+      request: new Request("https://play.example.test/api/duello?liste=1"),
+    })
+    const list = (await res.json()) as DuelloList
+    const codes = list.open.map((r) => r.code)
+    expect(codes).toContain("LEGT22")
+    const keptNatCodes = codes.filter((c) => c.startsWith("NATR"))
+    expect(keptNatCodes).toHaveLength(4)
+    expect(keptNatCodes).toEqual([natCodes[5], natCodes[4], natCodes[3], natCodes[2]])
+  })
+
+  it("rate limits rapid WebSocket upgrades per IP at the edge with 429 and recovers after the window", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(400_000)
+
+    const { env, onRequestGet } = await createDuelloHarness()
+    const attackerIp = "203.0.113.250"
+
+    for (let i = 0; i < 15; i++) {
+      const code = makeRoomCode("RATE", i)
+      const res = await onRequestGet({
+        env,
+        request: new Request(`https://play.example.test/api/duello?oda=${code}`, {
+          headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+        }),
+      })
+      expect(res.status).toBe(101)
+    }
+
+    const blocked = await onRequestGet({
+      env,
+      request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 99)}`, {
+        headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+      }),
+    })
+    expect(blocked.status).toBe(429)
+    expect(Number(blocked.headers.get("Retry-After"))).toBeGreaterThan(0)
+    expect(blocked.headers.get("Cache-Control")).toBe("no-store")
+
+    // Another IP is unaffected
+    const otherIp = await onRequestGet({
+      env,
+      request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 98)}`, {
+        headers: { Upgrade: "websocket", "CF-Connecting-IP": "203.0.113.251" },
+      }),
+    })
+    expect(otherIp.status).toBe(101)
+
+    // After the 60s window expires, the first IP can connect again
+    vi.setSystemTime(460_001)
+    const recovered = await onRequestGet({
+      env,
+      request: new Request(`https://play.example.test/api/duello?oda=${makeRoomCode("RATE", 97)}`, {
+        headers: { Upgrade: "websocket", "CF-Connecting-IP": attackerIp },
+      }),
+    })
+    expect(recovered.status).toBe(101)
+  })
+
+  it("enforces the high storage safety ceiling by evicting oldest-idle open rooms first", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(500_000)
+
+    const { lobby, lobbyStorage } = await createDuelloHarness()
+
+    const updates: Promise<Response>[] = []
+    // Add 1 oldest live room + 505 open rooms
+    updates.push(
+      lobby.fetch(
+        new Request("https://lobby/update", {
+          method: "POST",
+          body: JSON.stringify({
+            code: "LVEE22",
+            listing: { code: "LVEE22", mode: "superlig", live: true, names: ["Ali", "Berk"], score: [1, 0], watchers: 0 },
+          }),
+        })
+      )
+    )
+
+    for (let i = 0; i < 505; i++) {
+      vi.setSystemTime(500_000 + (i + 1) * 10)
+      const code = makeRoomCode("CP", i)
+      updates.push(
+        lobby.fetch(
+          new Request("https://lobby/update", {
+            method: "POST",
+            body: JSON.stringify({
+              code,
+              listing: { code, mode: "superlig", live: false, names: ["Ali", null], score: [0, 0], watchers: 0 },
+            }),
+          })
+        )
+      )
+    }
+
+    await vi.advanceTimersByTimeAsync(3500)
+    const responses = await Promise.all(updates)
+    for (const res of responses) expect(res.ok).toBe(true)
+
+    const persisted = (lobbyStorage.map.get("rooms") as DuelloListing[]) ?? []
+    expect(persisted).toHaveLength(500)
+    expect(persisted.some((r) => r.code === "LVEE22")).toBe(true)
+    expect(persisted.some((r) => r.code === makeRoomCode("CP", 0))).toBe(false)
+    expect(persisted.some((r) => r.code === makeRoomCode("CP", 504))).toBe(true)
   })
 })
