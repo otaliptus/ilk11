@@ -221,6 +221,11 @@ function installMiniDom() {
   g.IS_REACT_ACT_ENVIRONMENT = true
   g.document = doc
   g.window = g
+  g.requestAnimationFrame = (callback: FrameRequestCallback) => {
+    callback(Date.now())
+    return 1
+  }
+  g.cancelAnimationFrame = () => {}
   doc.defaultView = g
   g.Node = MiniNode
   g.Element = MiniElement

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { type Ref, useEffect, useState } from "react"
 import { CheckCircle2, Copy, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { copyText, getDeviceId } from "@/lib/games/client"
 import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@/lib/games/leaderboard"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
@@ -14,9 +15,10 @@ type Props = {
   score: number
   shareText: string
   leaderboardDisabledMessage?: string
+  shareButtonRef?: Ref<HTMLButtonElement>
 }
 
-export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage }: Props) {
+export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage, shareButtonRef }: Props) {
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -60,7 +62,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
       <pre className="whitespace-pre-wrap break-words text-sm text-center text-white/90 bg-slate-800/50 p-3 rounded-xl border border-white/10 font-mono">
         {shareText}
       </pre>
-      <Button onClick={copy} className="rounded-xl">
+      <Button ref={shareButtonRef} onClick={copy} className="rounded-xl">
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
@@ -76,13 +78,13 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
       ) : (
         <div className="pt-3 border-t border-white/10">
           <div className="flex gap-2">
-            <input
+            <Input
               type="text"
               value={nickname}
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Rumuz"
               maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 border border-input rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300"
+              className="flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5"
             />
             <Button
               onClick={submit}

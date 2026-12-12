@@ -6,6 +6,7 @@ import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HomeLink } from "@/components/ui/home-link"
+import { Input } from "@/components/ui/input"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
@@ -224,8 +225,7 @@ export function DuelloGame() {
   )
 }
 
-const input =
-  "w-full bg-slate-800/70 border border-input rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-emerald-300"
+const input = "px-4 py-3"
 const primary = "w-full h-11 rounded-xl font-bold disabled:opacity-50"
 const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-input text-white"
 
@@ -276,7 +276,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
             </button>
           ))}
         </div>
-        <input
+        <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => event.key === "Enter" && create()}
@@ -289,7 +289,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
         </Button>
         <div className="h-px bg-white/10 my-1" />
         <div className="flex gap-2">
-          <input
+          <Input
             value={join}
             onChange={(event) => setJoin(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && DUELLO_CODE.test(joinCode) && router.push(`/duello?oda=${joinCode}`)}
@@ -536,7 +536,7 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-      <input
+      <Input
         value={name}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => event.key === "Enter" && sit()}

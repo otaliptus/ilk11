@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
 import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
+import { Input } from "@/components/ui/input"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -83,8 +84,8 @@ export function KacGame() {
 
               {showing === null ? (
                 <form onSubmit={submit} className="flex gap-2">
-                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-input bg-slate-800/70 px-3 focus-within:border-sky-300">
-                    <input
+                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-input bg-slate-800/70 px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+                    <Input
                       type="text"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -94,7 +95,7 @@ export function KacGame() {
                       onChange={(event) => setValue(event.target.value.replace(/\D/g, "").slice(0, 4))}
                       placeholder="Tahmin"
                       aria-label="Tahmin"
-                      className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-400 focus:outline-none"
+                      className="min-w-0 border-0 bg-transparent px-0 py-2.5 font-mono text-xl focus-visible:ring-0 focus-visible:ring-offset-0"
                     />
                     <span className="flex-shrink-0 text-sm text-slate-400">{question.unit}</span>
                   </label>

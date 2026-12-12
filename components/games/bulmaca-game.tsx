@@ -137,7 +137,7 @@ function Grid({
                   aria-label={label}
                   aria-current={selected ? "true" : undefined}
                   onClick={() => onTap(cell)}
-                  className={`relative h-full w-full rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-lime-300 font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
+                  className={`relative h-full w-full rounded-md border focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
                 >
                   {starts.has(cell) && (
                     <span aria-hidden="true" className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">

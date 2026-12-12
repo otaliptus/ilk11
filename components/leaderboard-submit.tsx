@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { CheckCircle2, Send } from "lucide-react"
 import {
   submitScore,
@@ -92,7 +93,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
     <div className="mt-4 pt-4 border-t border-white/10 w-full">
       <p className="text-xs text-slate-400 text-center mb-2">Skor Tablosu</p>
       <div className="flex gap-2">
-        <input
+        <Input
           type="text"
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
@@ -102,7 +103,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
           }}
           placeholder="Rumuz"
           maxLength={20}
-          className="flex-1 bg-slate-800/60 border border-input rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300"
+          className="flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5"
         />
         <Button
           onClick={handleSubmit}

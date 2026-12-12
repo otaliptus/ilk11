@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { TimerOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { findNextUnsolvedIndex, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   ALFABE_LETTERS,
   ALFABE_SECONDS,
@@ -80,6 +81,9 @@ export function AlfabeGame() {
   const [selected, setSelected] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [untimedChoice, setUntimedChoice] = useState(false)
+  const letterRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
 
   const [expiredAt, setExpiredAt] = useState<number | null>(null)
   const puzzle = daily?.puzzle
@@ -100,18 +104,36 @@ export function AlfabeGame() {
     return () => clearTimeout(timer)
   }, [ready, state.startedAt, finished, untimed])
 
+  useEffect(() => {
+    if (finished && selected !== null) {
+      setSelected(null)
+      restoreFocus(() => resultShareRef.current)
+    }
+  }, [finished, selected, restoreFocus])
+
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
-    const outcome = alfabeGuess(puzzle, state, selected, player, Date.now())
+    const currentCell = selected
+    const timestamp = Date.now()
+    const outcome = alfabeGuess(puzzle, state, currentCell, player, timestamp)
     setState(outcome.state)
-    setNotice(message(outcome.result, puzzle.letters[selected].letter, puzzle.club.name))
-    if (outcome.result === "correct") setSelected(null)
+    setNotice(message(outcome.result, puzzle.letters[currentCell].letter, puzzle.club.name))
+    if (outcome.result === "correct") {
+      setSelected(null)
+      if (alfabeFinished(outcome.state, timestamp)) {
+        restoreFocus(() => resultShareRef.current)
+      } else {
+        const nextCell = findNextUnsolvedIndex(outcome.state.cells, currentCell)
+        restoreFocus(() => (nextCell !== null ? letterRefs.current[nextCell] : resultShareRef.current))
+      }
+    }
   }
 
   const stop = () => {
     setSelected(null)
     setNotice(null)
     setState(alfabeStop(state, Date.now()))
+    restoreFocus(() => resultShareRef.current)
   }
 
   const disableTimer = () => {
@@ -192,6 +214,9 @@ export function AlfabeGame() {
                   return (
                     <button
                       key={entry.letter}
+                      ref={(el) => {
+                        letterRefs.current[index] = el
+                      }}
                       type="button"
                       disabled={finished || Boolean(cell)}
                       onClick={() => {
@@ -251,6 +276,7 @@ export function AlfabeGame() {
                 dateKey={daily.dateKey}
                 score={alfabeFilled(state)}
                 shareText={alfabeShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.alfabe.path}`)}
+                shareButtonRef={resultShareRef}
                 leaderboardDisabledMessage={
                   untimed ? "Süresiz modda oynandığı için skor günlük sıralamaya gönderilmez." : undefined
                 }

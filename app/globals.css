@@ -278,6 +278,11 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+  :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px hsl(var(--background));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
