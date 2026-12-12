@@ -155,7 +155,7 @@ export default function Home() {
         <div className="h-full w-full min-h-0 flex-1 flex items-center justify-center">
           {showLoading && (
             <div className="glass rounded-2xl p-6 text-center">
-              <div className="animate-pulse flex flex-col items-center gap-3">
+              <div className="animate-pulse motion-reduce:animate-none flex flex-col items-center gap-3">
                 <div className="h-8 w-8 rounded-full bg-emerald-500/30" />
                 <p className="text-slate-300">Oyun yükleniyor...</p>
               </div>
