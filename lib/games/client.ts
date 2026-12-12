@@ -219,8 +219,8 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
   return options
 }
 
-export function useSearch(players: IndexedPlayer[] | null, query: string) {
-  return useMemo(() => (players ? searchPlayers(players, query) : []), [players, query])
+export function useSearch(players: IndexedPlayer[] | null, query: string, limit?: number) {
+  return useMemo(() => (players ? searchPlayers(players, query, limit) : []), [players, query, limit])
 }
 
 export function getDeviceId(): string {
