@@ -50,6 +50,9 @@ export async function submitScore(data: ScoreSubmission): Promise<{ success: boo
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
+  if (res.status === 409) {
+    return { success: true }
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new Error((body as { error?: string }).error ?? `Gönderme başarısız (${res.status})`)
