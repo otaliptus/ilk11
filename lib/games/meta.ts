@@ -1,3 +1,4 @@
+import type { SearchSource } from "@/lib/games/client"
 import type { NewGameKey } from "@/lib/games/types"
 
 type GameMeta = {
@@ -9,6 +10,8 @@ type GameMeta = {
   scoreAs?: "tries"
   // Home page tile colours.
   tile: string
+  // Search index prefetched by GameShell on mount.
+  searchSource?: SearchSource
   // Hidden from the home page and closed for play.
   off?: boolean
 }
@@ -20,6 +23,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "İki takımda da oynayan oyuncu",
     maxScore: 9,
     tile: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
+    searchSource: "players",
   },
   kariyer: {
     title: "Kariyer",
@@ -28,6 +32,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     maxScore: 6,
     scoreAs: "tries",
     tile: "bg-amber-700/50 hover:bg-amber-600/60 border-amber-400/30 hover:border-amber-400/50",
+    searchSource: "players",
   },
   hangisi: {
     title: "Hangisi",
@@ -43,6 +48,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     maxScore: 6,
     scoreAs: "tries",
     tile: "bg-teal-700/50 hover:bg-teal-600/60 border-teal-400/30 hover:border-teal-400/50",
+    searchSource: "teams",
   },
   kopru: {
     title: "Köprü",
@@ -50,6 +56,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "İki oyuncuyu takım arkadaşlarıyla bağla",
     maxScore: 6,
     tile: "bg-indigo-700/50 hover:bg-indigo-600/60 border-indigo-400/30 hover:border-indigo-400/50",
+    searchSource: "players",
   },
   fazlalik: {
     title: "Fazlalık",
@@ -71,6 +78,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "Üç oyuncuyla hedef sayıya ulaş",
     maxScore: 100,
     tile: "bg-cyan-700/50 hover:bg-cyan-600/60 border-cyan-400/30 hover:border-cyan-400/50",
+    searchSource: "players",
     off: true,
   },
   bulmaca: {
@@ -87,6 +95,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     maxScore: 8,
     scoreAs: "tries",
     tile: "bg-pink-700/50 hover:bg-pink-600/60 border-pink-400/30 hover:border-pink-400/50",
+    searchSource: "players",
   },
   alfabe: {
     title: "Alfabe",
@@ -94,6 +103,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "Her harfe kulübün bir oyuncusu",
     maxScore: 10,
     tile: "bg-blue-700/50 hover:bg-blue-600/60 border-blue-400/30 hover:border-blue-400/50",
+    searchSource: "players",
   },
 }
 

@@ -15,3 +15,14 @@
 
 /api/*
   Cache-Control: no-store
+
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/games/duello.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60
+
+/data/games/duello-avrupa.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60
