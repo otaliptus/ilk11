@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Formation } from "@/components/formation"
 import { DifficultySelectionModal } from "@/components/team-selection-modal"
+import { HomeLink } from "@/components/ui/home-link"
 import { assignPositions } from "@/lib/api"
 import {
   type DailyPools,
@@ -155,7 +156,7 @@ export default function Home() {
         <div className="h-full w-full min-h-0 flex-1 flex items-center justify-center">
           {showLoading && (
             <div className="glass rounded-2xl p-6 text-center">
-              <div className="animate-pulse flex flex-col items-center gap-3">
+              <div className="animate-pulse motion-reduce:animate-none flex flex-col items-center gap-3">
                 <div className="h-8 w-8 rounded-full bg-emerald-500/30" />
                 <p className="text-slate-300">Oyun yükleniyor...</p>
               </div>
@@ -180,16 +181,7 @@ export default function Home() {
 
       <footer className="pt-2 pb-1 flex justify-center">
         <div className="flex items-center gap-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm leading-none text-slate-200 backdrop-blur-sm">
-          <a
-            href="/"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            aria-label="Ana sayfaya dön"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-              <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
-            </svg>
-            Ana Sayfa
-          </a>
+          <HomeLink variant="inline" native />
           <a
             href={ILK10_PATH}
             className="inline-flex items-center gap-1.5 hover:text-white transition-colors"

@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
+import { type LeaderboardRow, LeaderboardTable } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { formatDateForDisplay, getLastNDates, getTurkeyDateKey } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
@@ -50,6 +51,23 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
       .finally(() => setLoading(false))
   }, [game, open, selectedDate])
 
+  const rows = useMemo<LeaderboardRow[]>(
+    () =>
+      rankings.map((entry, index) => ({
+        key: `${entry.nickname}-${index}`,
+        rank: entry.rank,
+        nickname: entry.nickname,
+        score: <span className="font-bold text-emerald-300">{formatScore(game, entry.score)}</span>,
+      })),
+    [game, rankings]
+  )
+
+  const tableCaption = useMemo(() => {
+    if (!open) return ""
+    const item = dateItems.find((entry) => entry.date === selectedDate) ?? formatDateForDisplay(selectedDate)
+    return `${NEW_GAMES[game].title} ${item.dayNumber} ${item.monthLabel} skor tablosu`
+  }, [game, open, dateItems, selectedDate])
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center min-h-[60vh] max-h-[85vh]">
@@ -87,7 +105,7 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
           {loading && (
             <div className="space-y-2 p-2">
               {[...Array(5)].map((_, index) => (
-                <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse" />
+                <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           )}
@@ -95,22 +113,9 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
           {!loading && !error && rankings.length === 0 && (
             <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
           )}
-          {!loading &&
-            !error &&
-            rankings.map((entry, index) => (
-              <div
-                key={`${entry.nickname}-${index}`}
-                className={`flex items-center gap-2 px-2 py-2 ${index % 2 === 0 ? "bg-slate-800/20" : ""} rounded-lg`}
-              >
-                <span className="w-8 text-center text-sm font-bold text-slate-400 flex-shrink-0">
-                  {hideScores ? "-" : entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : entry.rank === 3 ? "🥉" : entry.rank}
-                </span>
-                <span className="flex-1 text-sm text-white truncate font-medium">{entry.nickname}</span>
-                <span className="w-20 text-right text-sm font-bold text-emerald-300 flex-shrink-0">
-                  {hideScores ? <span className="text-slate-500">•••</span> : formatScore(game, entry.score)}
-                </span>
-              </div>
-            ))}
+          {!loading && !error && rows.length > 0 && (
+            <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hideScores} />
+          )}
         </div>
       </DialogContent>
     </Dialog>

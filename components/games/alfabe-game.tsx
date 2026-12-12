@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { TimerOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
@@ -11,6 +12,7 @@ import {
   ALFABE_SECONDS,
   type AlfabeResult,
   type AlfabeState,
+  alfabeDisableTimer,
   alfabeFilled,
   alfabeFinished,
   alfabeGuess,
@@ -28,7 +30,7 @@ const RULES = [
   "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır.",
   "İsminin her kelimesi sayılır: İrfan Can Kahveci → I, C ya da K. Tek isimli oyuncularda o isim: Alex → A.",
   "Ç, Ş, İ, Ö, Ü harfleri C, S, I, O, U sayılır.",
-  `Başla'ya bastığında ${ALFABE_SECONDS} saniyen başlar. Süre bitince ya da Bitir'e basınca oyun biter.`,
+  `Başla'ya bastığında ${ALFABE_SECONDS} saniyen başlar. İstersen başlamadan önce ya da oyun sırasında süreyi kapatıp süresiz oynayabilirsin; süresiz turlar günlük sıralamaya gönderilmez.`,
 ]
 
 function message(result: AlfabeResult, letter: string, club: string): string | null {
@@ -39,9 +41,11 @@ function message(result: AlfabeResult, letter: string, club: string): string | n
 }
 
 function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolean }) {
+  const untimed = Boolean(state.untimed)
   const [left, setLeft] = useState(() => alfabeSecondsLeft(state, Date.now()))
 
   useEffect(() => {
+    if (untimed) return
     const sync = () => {
       const next = alfabeSecondsLeft(state, Date.now())
       setLeft((prev) => (prev === next ? prev : next))
@@ -53,14 +57,18 @@ function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolea
       if (sync() === 0) clearInterval(timer)
     }, 250)
     return () => clearInterval(timer)
-  }, [state, finished])
+  }, [state, finished, untimed])
 
   return (
     <span>
       Süre:{" "}
-      <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
-        {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-      </span>
+      {untimed ? (
+        <span className="font-mono font-bold text-white">Süresiz</span>
+      ) : (
+        <span className={`font-mono font-bold ${left <= 10 && !finished ? "text-red-400" : "text-white"}`}>
+          {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+        </span>
+      )}
     </span>
   )
 }
@@ -71,15 +79,17 @@ export function AlfabeGame() {
   const { state, setState, ready } = useStoredState<AlfabeState>(storageKey, alfabeInitialState)
   const [selected, setSelected] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [untimedChoice, setUntimedChoice] = useState(false)
 
   const [expiredAt, setExpiredAt] = useState<number | null>(null)
   const puzzle = daily?.puzzle
   const started = Boolean(state.startedAt)
-  const expired = Boolean(state.startedAt && expiredAt === state.startedAt)
+  const untimed = Boolean(state.untimed)
+  const expired = Boolean(state.startedAt && !untimed && expiredAt === state.startedAt)
   const finished = ready && (expired || alfabeFinished(state, Date.now()))
 
   useEffect(() => {
-    if (!ready || !state.startedAt || finished) return
+    if (!ready || !state.startedAt || finished || untimed) return
     const startedAt = state.startedAt
     const remaining = startedAt + ALFABE_SECONDS * 1000 - Date.now()
     if (remaining <= 0) {
@@ -88,7 +98,7 @@ export function AlfabeGame() {
     }
     const timer = setTimeout(() => setExpiredAt(startedAt), remaining)
     return () => clearTimeout(timer)
-  }, [ready, state.startedAt, finished])
+  }, [ready, state.startedAt, finished, untimed])
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
@@ -104,31 +114,74 @@ export function AlfabeGame() {
     setState(alfabeStop(state, Date.now()))
   }
 
+  const disableTimer = () => {
+    setState(alfabeDisableTimer(state, Date.now()))
+  }
+
   return (
     <GameShell game="alfabe" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && daily && (
         <>
           {!started && !finished ? (
-            <Button
-              onClick={() => {
-                setState(alfabeStart(state, Date.now()))
-              }}
-              className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
-            >
-              Başla · {ALFABE_SECONDS} saniye
-            </Button>
+            <div className="flex flex-col gap-3">
+              <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-slate-800/50 px-3.5 py-3 cursor-pointer hover:bg-slate-800/70 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={untimedChoice}
+                  onChange={(event) => setUntimedChoice(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-white/20 bg-slate-900 accent-emerald-500 cursor-pointer"
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-white">Süresiz oyna</span>
+                  <span className="text-xs text-slate-400">
+                    Süre sınırı olmadan oynarsın; skorun günlük sıralamaya gönderilmez.
+                  </span>
+                </span>
+              </label>
+              <Button
+                onClick={() => {
+                  setState(alfabeStart(state, Date.now(), { untimed: untimedChoice }))
+                }}
+                className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
+              >
+                {untimedChoice ? "Başla · Süresiz" : `Başla · ${ALFABE_SECONDS} saniye`}
+              </Button>
+            </div>
           ) : (
             <>
               <div className="text-center text-xl font-extrabold">{puzzle.club.name}</div>
 
-              <div className="flex items-center justify-between text-sm text-slate-300">
-                <AlfabeTimer state={state} finished={finished} />
-                <span>
-                  Skor:{" "}
-                  <span className="font-bold text-emerald-300">
-                    {alfabeFilled(state)}/{ALFABE_LETTERS}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-sm text-slate-300">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <AlfabeTimer state={state} finished={finished} />
+                    {!finished && !untimed && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={disableTimer}
+                        className="h-7 px-2.5 text-xs bg-slate-800/60 border-white/15 text-slate-200 hover:bg-slate-700/70 hover:text-white rounded-lg gap-1.5"
+                      >
+                        <TimerOff className="h-3.5 w-3.5" />
+                        Süreyi kapat
+                      </Button>
+                    )}
+                  </div>
+                  <span>
+                    Skor:{" "}
+                    <span className="font-bold text-emerald-300">
+                      {alfabeFilled(state)}/{ALFABE_LETTERS}
+                    </span>
                   </span>
-                </span>
+                </div>
+                {!finished && (
+                  <p className="text-xs text-slate-400">
+                    {untimed
+                      ? "Süresiz modda oynuyorsun; skorun günlük sıralamaya gönderilmez."
+                      : "Süresiz moda geçersen skorun günlük sıralamaya gönderilmez."}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">
@@ -197,6 +250,9 @@ export function AlfabeGame() {
                 dateKey={daily.dateKey}
                 score={alfabeFilled(state)}
                 shareText={alfabeShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.alfabe.path}`)}
+                leaderboardDisabledMessage={
+                  untimed ? "Süresiz modda oynandığı için skor günlük sıralamaya gönderilmez." : undefined
+                }
               />
             </>
           )}

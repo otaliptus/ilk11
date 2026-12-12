@@ -517,6 +517,34 @@ describe("countdown timer isolation", () => {
     expect(container.textContent).toContain("Süre: 1:45")
   })
 
+  it("clears AlfabeGame timers and prevents expiration when Süreyi kapat is clicked mid-round", async () => {
+    const { AlfabeGame } = await import("@/components/games/alfabe-game")
+
+    root = createRoot(container as unknown as Element)
+    act(() => {
+      root!.render(React.createElement(AlfabeGame))
+    })
+    act(() => {
+      container.findAll((el) => el.tagName === "BUTTON" && el.textContent.includes("Başla"))[0].click()
+    })
+    for (let t = 0; t < 10_000; t += 250) {
+      act(() => vi.advanceTimersByTime(250))
+    }
+    expect(container.textContent).toContain("Süre: 1:50")
+
+    act(() => {
+      container.findAll((el) => el.tagName === "BUTTON" && el.textContent.includes("Süreyi kapat"))[0].click()
+    })
+
+    expect(vi.getTimerCount()).toBe(0)
+    expect(container.textContent).toContain("Süre: Süresiz")
+
+    // Advancing past ALFABE_SECONDS must not expire the untimed round.
+    act(() => vi.advanceTimersByTime((ALFABE_SECONDS + 30) * 1000))
+    expect(container.textContent).toContain("Süre: Süresiz")
+    expect(container.textContent).not.toContain("A Oyuncu")
+  })
+
   it("isolates DuelloGame Countdown in Pick (30s) and Guess (20s), disables Guess input at zero, and resets across rounds", async () => {
     const { DuelloGame } = await import("@/components/games/duello-game")
     mockRoomCode = "ABCDEF"

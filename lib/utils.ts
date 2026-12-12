@@ -36,3 +36,23 @@ export function getDisplayBoxes(name: string): { char: string; isSpecial: boolea
     isSpecial: char === '-' || char === "'" || char === '.' || char === '`' || char === ' '
   }))
 }
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+export function scrollIntoViewRespectingMotion(
+  element: Pick<Element, "scrollIntoView"> | null | undefined,
+  options: ScrollIntoViewOptions = {}
+): void {
+  if (!element || typeof element.scrollIntoView !== "function") return
+  const requestedBehavior = options.behavior ?? "smooth"
+  const behavior: ScrollBehavior =
+    requestedBehavior === "smooth" && prefersReducedMotion()
+      ? "auto"
+      : requestedBehavior
+  element.scrollIntoView({ ...options, behavior })
+}

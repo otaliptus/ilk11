@@ -1,6 +1,12 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import {
+  Ilk10ScoreCell,
+  Ilk11ScoreCell,
+  type LeaderboardRow,
+  LeaderboardTable,
+} from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Trophy } from "lucide-react"
 import { fetchLeaderboard } from "@/lib/leaderboard"
@@ -99,6 +105,41 @@ export function LeaderboardModal({
   const ilk11MatchName =
     data && isIlk11Response(data) ? data.matches[selectedDifficulty] ?? null : null
   const ilk10QuestionLabel = data && isIlk10Response(data) ? data.question_label : null
+
+  const rows = useMemo<LeaderboardRow[]>(() => {
+    if (selectedGame === "ilk11") {
+      return ilk11Rankings.map((entry, i) => ({
+        key: `${entry.nickname}-${i}`,
+        rank: entry.rank,
+        nickname: entry.nickname,
+        score: (
+          <Ilk11ScoreCell
+            isComplete={entry.is_complete}
+            solved={entry.solved}
+            totalAttempts={entry.total_attempts}
+          />
+        ),
+      }))
+    }
+    return ilk10Rankings.map((entry, i) => ({
+      key: `${entry.nickname}-${i}`,
+      rank: entry.rank,
+      nickname: entry.nickname,
+      score: (
+        <Ilk10ScoreCell
+          isComplete={entry.is_complete}
+          found={entry.found}
+          livesUsed={entry.lives_used}
+        />
+      ),
+    }))
+  }, [selectedGame, ilk11Rankings, ilk10Rankings])
+
+  const selectedDateDisplay = formatDateForDisplay(selectedDate)
+  const tableCaption =
+    selectedGame === "ilk11"
+      ? `İlk 11 (${selectedDifficulty === "easy" ? "Kolay" : "Zor"}) ${selectedDateDisplay.dayNumber} ${selectedDateDisplay.monthLabel} skor tablosu`
+      : `İlk 10 ${selectedDateDisplay.dayNumber} ${selectedDateDisplay.monthLabel} skor tablosu`
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -203,7 +244,7 @@ export function LeaderboardModal({
           {loading && (
             <div className="space-y-2 p-2">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-10 rounded-lg bg-slate-700/30 animate-pulse" />
+                <div key={i} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           )}
@@ -212,68 +253,13 @@ export function LeaderboardModal({
             <div className="text-center py-8 text-sm text-red-400">{error}</div>
           )}
 
-          {!loading && !error && selectedGame === "ilk11" && ilk11Rankings.length === 0 && (
-            <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
-          )}
-          {!loading && !error && selectedGame === "ilk10" && ilk10Rankings.length === 0 && (
+          {!loading && !error && rows.length === 0 && (
             <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
           )}
 
-          {!loading && !error && selectedGame === "ilk11" &&
-            ilk11Rankings.map((entry, i) => {
-              const rankDisplay =
-                entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : entry.rank === 3 ? "🥉" : `${entry.rank}`
-              return (
-                <div
-                  key={`${entry.nickname}-${i}`}
-                  className={`flex items-center gap-2 px-2 py-2 ${i % 2 === 0 ? "bg-slate-800/20" : ""} rounded-lg`}
-                >
-                  <span className="w-8 text-center text-sm font-bold text-slate-400 flex-shrink-0">
-                    {hideScores ? "-" : rankDisplay}
-                  </span>
-                  <span className="flex-1 text-sm text-white truncate font-medium">{entry.nickname}</span>
-                  <span className="w-20 text-right text-sm flex-shrink-0">
-                    {hideScores ? (
-                      <span className="text-slate-500">•••</span>
-                    ) : entry.is_complete ? (
-                      <span className="text-emerald-300 font-bold">
-                        {entry.solved}/11{" "}
-                        <span className="text-slate-400 font-normal text-xs">({entry.total_attempts})</span>
-                      </span>
-                    ) : (
-                      <span className="text-red-400">❌</span>
-                    )}
-                  </span>
-                </div>
-              )
-            })}
-
-          {!loading && !error && selectedGame === "ilk10" &&
-            ilk10Rankings.map((entry, i) => {
-              const rankDisplay =
-                entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : entry.rank === 3 ? "🥉" : `${entry.rank}`
-              return (
-                <div
-                  key={`${entry.nickname}-${i}`}
-                  className={`flex items-center gap-2 px-2 py-2 ${i % 2 === 0 ? "bg-slate-800/20" : ""} rounded-lg`}
-                >
-                  <span className="w-8 text-center text-sm font-bold text-slate-400 flex-shrink-0">
-                    {hideScores ? "-" : rankDisplay}
-                  </span>
-                  <span className="flex-1 text-sm text-white truncate font-medium">{entry.nickname}</span>
-                  <span className="w-20 text-right text-sm flex-shrink-0">
-                    {hideScores ? (
-                      <span className="text-slate-500">•••</span>
-                    ) : (
-                      <span className={`${entry.is_complete ? "text-emerald-300" : "text-slate-200"} font-bold`}>
-                        {entry.found}/10{" "}
-                        <span className="text-slate-400 font-normal text-xs">(-{entry.lives_used}♥)</span>
-                      </span>
-                    )}
-                  </span>
-                </div>
-              )
-            })}
+          {!loading && !error && rows.length > 0 && (
+            <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hideScores} />
+          )}
         </div>
       </DialogContent>
     </Dialog>
