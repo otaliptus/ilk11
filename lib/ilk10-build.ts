@@ -15,6 +15,7 @@ import {
   type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
+  compareAutocompleteSuggestions,
   getExactAnswerTerms,
   getExactSuggestionTerms,
   getSuggestionResolvedEntityId,
@@ -89,7 +90,7 @@ export function buildTeamAutocompleteSuggestions(
 
   return Array.from(suggestions.values())
     .map((suggestion) => toIndexedSuggestion(suggestion))
-    .sort((left, right) => left.label.localeCompare(right.label))
+    .sort(compareAutocompleteSuggestions)
 }
 
 export function buildExactTermToEntityIdMap(
@@ -121,9 +122,15 @@ export function buildAutocompleteByEntity(
 ): Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]> {
   const byEntityType = rawAutocompleteData.byEntityType ?? {}
   return {
-    player: (byEntityType.player ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
-    coach: (byEntityType.coach ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
-    referee: (byEntityType.referee ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
+    player: (byEntityType.player ?? [])
+      .map((suggestion) => toIndexedSuggestion(suggestion))
+      .sort(compareAutocompleteSuggestions),
+    coach: (byEntityType.coach ?? [])
+      .map((suggestion) => toIndexedSuggestion(suggestion))
+      .sort(compareAutocompleteSuggestions),
+    referee: (byEntityType.referee ?? [])
+      .map((suggestion) => toIndexedSuggestion(suggestion))
+      .sort(compareAutocompleteSuggestions),
     team: buildTeamAutocompleteSuggestions(questions, teamSeeds),
   }
 }
