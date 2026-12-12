@@ -5,8 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FormField } from "@/components/ui/form-field"
 import { HomeLink } from "@/components/ui/home-link"
+import { Input } from "@/components/ui/input"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
+import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
@@ -135,15 +138,29 @@ function useRoom(code: string | null, mode: DuelloMode) {
   return { view, connected, error, send, offset }
 }
 
-function useSecondsLeft(deadline: number | null | undefined, offset: { current: number }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!deadline) return
-    const id = setInterval(() => setNow(Date.now()), 200)
-    return () => clearInterval(id)
-  }, [deadline])
+function secondsLeftAt(deadline: number | null | undefined, offset: number, now: number): number | null {
   if (!deadline) return null
-  return Math.max(0, (deadline - (now + offset.current)) / 1000)
+  return Math.max(0, Math.ceil((deadline - (now + offset)) / 1000))
+}
+
+function useSecondsLeft(deadline: number | null | undefined, offset: { current: number }) {
+  const [left, setLeft] = useState<number | null>(() => secondsLeftAt(deadline, offset.current, Date.now()))
+
+  useEffect(() => {
+    const sync = () => {
+      const next = secondsLeftAt(deadline, offset.current, Date.now())
+      setLeft((prev) => (prev === next ? prev : next))
+      return next
+    }
+    const current = sync()
+    if (!deadline || current === 0) return
+    const id = setInterval(() => {
+      if (sync() === 0) clearInterval(id)
+    }, 200)
+    return () => clearInterval(id)
+  }, [deadline, offset])
+
+  return left
 }
 
 function useNames(mode: DuelloMode | null) {
@@ -211,12 +228,10 @@ export function DuelloGame() {
   )
 }
 
-const input =
-  "w-full bg-slate-800/70 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 outline-none focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/50 transition-all"
-const inputInvalid =
-  "w-full bg-slate-800/70 border border-red-500 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 outline-none focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-400/50 transition-all"
-const primary = "w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold disabled:opacity-50"
-const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
+const input = "px-4 py-3"
+const inputInvalid = "px-4 py-3 border-red-500 focus-visible:ring-red-400"
+const primary = "w-full h-11 rounded-xl font-bold disabled:opacity-50"
+const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-input text-white"
 
 function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
@@ -264,12 +279,10 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
   return (
     <>
       <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-        {invalid && (
-          <p role="alert" className="text-sm text-amber-300 text-center">
-            Oda kodu geçersiz.
-          </p>
-        )}
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-white/10 p-1">
+        <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+          {invalid ? "Oda kodu geçersiz." : null}
+        </StatusMessage>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-input p-1">
           {(["superlig", "avrupa"] as const).map((option) => (
             <button
               key={option}
@@ -277,7 +290,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
               onClick={() => onMode(option)}
               aria-pressed={mode === option}
               className={`h-9 rounded-lg text-sm font-bold transition-colors ${
-                mode === option ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+                mode === option ? "bg-emerald-700 text-white" : "text-slate-200 hover:text-white"
               }`}
             >
               {MODE_NAME[option]}
@@ -286,7 +299,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
         </div>
         <FormField label="Adın" error={nameError}>
           {(fieldProps) => (
-            <input
+            <Input
               {...fieldProps}
               value={name}
               onChange={(event) => {
@@ -307,7 +320,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
         <FormField label="Oda kodu" error={joinError}>
           {(fieldProps) => (
             <div className="flex gap-2">
-              <input
+              <Input
                 {...fieldProps}
                 value={join}
                 onChange={(event) => {
@@ -411,11 +424,13 @@ function ModeTag({ mode }: { mode: DuelloMode }) {
 
 function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
+  const announce = useAnnounce()
   const { view, connected, error, send, offset } = useRoom(code, linkMode)
   // A Worker from before modes sends none: Süper Lig.
   const mode = view ? duelloMode(view.mode) : null
   const names = useNames(mode)
   const [copied, setCopied] = useState(false)
+  const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
     preloadPlayerIndex(SOURCES[linkMode].players)
@@ -426,6 +441,18 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
     if (mode) onMode(mode)
   }, [mode, onMode])
 
+  useEffect(() => {
+    const phase = view?.phase ?? null
+    if (phase === "done" && prevPhaseRef.current !== "done" && view) {
+      const winner = view.result?.winner ?? (view.score[0] > view.score[1] ? 0 : 1)
+      const winnerName = view.seats[winner]?.name ?? "—"
+      const loserName = view.seats[winner === 0 ? 1 : 0]?.name ?? "—"
+      const resignedText = view.result?.resigned ? ` ${loserName} pes etti.` : ""
+      announce(`${winnerName} kazandı.${resignedText} Skor ${view.score[0]} - ${view.score[1]}`, "polite")
+    }
+    prevPhaseRef.current = phase
+  }, [view, announce])
+
   const leave = () => {
     if (view?.you !== null && view?.you !== undefined) send({ t: view.phase === "lobby" ? "stand" : "quit" })
     router.push("/duello")
@@ -434,6 +461,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const copy = async () => {
     if (await copyText(`${location.origin}${roomUrl(code, mode ?? linkMode)}`)) {
       setCopied(true)
+      announce("Kopyalandı", "polite")
       setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -455,21 +483,31 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
         </span>
       </div>
 
-      {!connected && <p className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">Bağlanıyor...</p>}
-      {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+      <StatusMessage as="p" variant="alert" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
+        {!connected ? "Bağlanıyor..." : null}
+      </StatusMessage>
+      <StatusMessage as="p" variant="alert" className="text-sm text-red-400 text-center">
+        {error}
+      </StatusMessage>
 
-      {!view ? (
-        <div className="glass rounded-2xl p-6 text-center">
-          <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p>
-        </div>
-      ) : (
+      <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
+        {!view ? <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p> : null}
+      </StatusMessage>
+      {view && (
         <>
           <Scoreboard view={view} names={names} />
           {view.phase === "lobby" && <Lobby view={view} send={send} />}
           {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
           {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
           {view.phase === "done" && <Done view={view} send={send} />}
-          {view.last && <LastRound view={view} round={view.last} names={names} />}
+          <div
+            role="log"
+            aria-live="polite"
+            aria-atomic="true"
+            className={view.last ? undefined : "sr-only"}
+          >
+            {view.last ? <LastRound view={view} round={view.last} names={names} /> : null}
+          </div>
           {view.you !== null && (view.phase === "pick" || view.phase === "guess") ? (
             <Resign send={send} />
           ) : (
@@ -567,7 +605,7 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <FormField label="Adın" error={nameError}>
         {(fieldProps) => (
-          <input
+          <Input
             {...fieldProps}
             value={name}
             onChange={(event) => {
@@ -588,7 +626,16 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
   )
 }
 
-function Countdown({ left, total }: { left: number; total: number }) {
+function Countdown({
+  deadline,
+  offset,
+  total,
+}: {
+  deadline: number | null | undefined
+  offset: { current: number }
+  total: number
+}) {
+  const left = useSecondsLeft(deadline, offset) ?? 0
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-2 rounded-full bg-slate-700/60 overflow-hidden">
@@ -597,14 +644,13 @@ function Countdown({ left, total }: { left: number; total: number }) {
           style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
         />
       </div>
-      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{Math.ceil(left)}</span>
+      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{left}</span>
     </div>
   )
 }
 
 function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
-  const left = useSecondsLeft(round.deadline, offset)
   const mine = view.you === null ? null : round.teams[view.you]
 
   return (
@@ -615,16 +661,18 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
         <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
       </div>
-      {view.notice && (
-        <div className="text-sm text-amber-300 text-center">
-          {view.rejected && (
-            <p className="font-bold">
-              {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
-            </p>
-          )}
-          <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
-        </div>
-      )}
+      <StatusMessage variant="alert" className="text-sm text-amber-300 text-center">
+        {view.notice ? (
+          <>
+            {view.rejected && (
+              <p className="font-bold">
+                {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
+              </p>
+            )}
+            <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
+          </>
+        ) : null}
+      </StatusMessage>
       {view.you === null ? (
         <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
       ) : mine === null ? (
@@ -640,16 +688,26 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
           Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
         </p>
       )}
-      {left !== null && <Countdown left={left} total={DUELLO_PICK_SECONDS} />}
+      {round.deadline !== null && <Countdown deadline={round.deadline} offset={offset} total={DUELLO_PICK_SECONDS} />}
     </div>
   )
 }
 
 function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
-  const left = useSecondsLeft(round.deadline, offset) ?? 0
+  const deadline = round.deadline
+  const [expiredDeadline, setExpiredDeadline] = useState<number | null>(null)
+  const expired = !deadline || expiredDeadline === deadline || deadline <= Date.now() + offset.current
   const mine = view.you === null ? null : round.guesses[view.you]
   const mode = duelloMode(view.mode)
+
+  useEffect(() => {
+    if (!deadline) return
+    const remaining = deadline - (Date.now() + offset.current)
+    if (remaining <= 0) return
+    const id = setTimeout(() => setExpiredDeadline(deadline), remaining)
+    return () => clearTimeout(id)
+  }, [deadline, offset])
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
@@ -659,23 +717,29 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
         <span className="text-slate-500 font-bold">×</span>
         <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
       </div>
-      <Countdown left={left} total={DUELLO_GUESS_SECONDS} />
-      {view.you !== null &&
-        (mine ? (
-          <p className="text-center text-sm text-red-400">
-            Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
-          </p>
-        ) : (
-          <PlayerSearch
-            source={SOURCES[mode].players}
-            hints={mode === "avrupa" ? "full" : "years"}
-            autoFocus
-            exclude={view.guessed?.[view.you]}
-            disabled={left <= 0}
-            placeholder="İki takımda da oynayan oyuncu"
-            onSelect={(player) => send({ t: "guess", player: player.id })}
-          />
-        ))}
+      <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />
+      {view.you !== null && (
+        <>
+          <StatusMessage as="p" variant="alert" className="text-center text-sm text-red-400">
+            {mine ? (
+              <>
+                Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
+              </>
+            ) : null}
+          </StatusMessage>
+          {!mine && (
+            <PlayerSearch
+              source={SOURCES[mode].players}
+              hints={mode === "avrupa" ? "full" : "years"}
+              autoFocus
+              exclude={view.guessed?.[view.you]}
+              disabled={expired}
+              placeholder="İki takımda da oynayan oyuncu"
+              onSelect={(player) => send({ t: "guess", player: player.id })}
+            />
+          )}
+        </>
+      )}
     </div>
   )
 }
@@ -693,7 +757,7 @@ function Resign({ send }: { send: Send }) {
       onClick={() => (asking ? send({ t: "resign" }) : setAsking(true))}
       className={`w-full h-11 rounded-xl font-bold border ${
         asking
-          ? "bg-red-600 hover:bg-red-500 border-red-400 text-white"
+          ? "bg-red-700 hover:bg-red-800 border-red-400 text-white"
           : "bg-red-950/40 hover:bg-red-900/50 border-red-500/50 text-red-300"
       }`}
     >

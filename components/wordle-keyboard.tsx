@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react"
 import { normalizePlayerName } from "@/lib/utils"
+import { buildWordleKeyLabel, type WordleLetterStatus } from "@/lib/ilk11-a11y"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 
 interface WordleKeyboardProps {
   word: string
@@ -24,10 +26,10 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
   const rowStyle = { columnGap: keyGap } as CSSProperties
   const keyStyle = { height: keyHeight, fontSize: keyFont } as CSSProperties
   
-  const getKeyStatus = (key: string) => {
+  const getKeyStatus = (key: string): WordleLetterStatus => {
     if (key === "Enter" || key === "Backspace") return "default"
 
-    let bestStatus = "default"
+    let bestStatus: WordleLetterStatus = "default"
     const keyUpperCase = key.toUpperCase()
 
     // Count occurrences of each letter in the normalized target word
@@ -82,34 +84,42 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
             <button
               key={key}
               className={`
-                ${key === "Enter" || key === "Backspace" 
-                  ? "flex-[1.5]" 
+                relative flex items-center justify-center
+                ${key === "Enter" || key === "Backspace"
+                  ? "flex-[1.5]"
                   : "flex-1"
                 }
                 min-w-0 rounded-md sm:rounded-lg
-                px-0 sm:px-1 
+                px-0 sm:px-1
                 leading-none whitespace-nowrap
-                font-bold 
+                font-bold
                 select-none touch-manipulation
                 transition-colors duration-100
                 active:brightness-125 active:scale-[0.93]
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                 ${
-                  status === "default" 
-                    ? "bg-slate-500/90 hover:bg-slate-400 text-white border border-slate-400/50" 
-                    : status === "absent" 
-                      ? "bg-slate-800 text-slate-500 border border-slate-700/60" 
-                      : status === "present" 
-                        ? "bg-amber-500 text-white border border-amber-400 shadow-sm shadow-amber-500/30" 
-                        : "bg-emerald-500 text-white border border-emerald-400 shadow-sm shadow-emerald-500/30"
+                  status === "default"
+                    ? "bg-slate-600 hover:bg-slate-700 text-white border border-solid border-slate-400/50"
+                    : status === "absent"
+                      ? "bg-slate-800 text-slate-300 border border-solid border-slate-500/70"
+                      : status === "present"
+                        ? "bg-amber-700 text-white border border-dashed border-amber-200 shadow-sm shadow-amber-700/30"
+                        : "bg-emerald-700 text-white border border-solid border-emerald-300 shadow-sm shadow-emerald-700/30"
                 }
               `}
               style={keyStyle}
               onClick={() => onKeyPress(key)}
               type="button"
-              tabIndex={-1}
-              aria-label={key === "Backspace" ? "Delete" : key === "Enter" ? undefined : `Letter ${key}`}
+              aria-label={buildWordleKeyLabel(key, status)}
             >
               {key === "Backspace" ? "⌫" : key}
+              {status !== "default" && (
+                <StatusGlyph
+                  status={status}
+                  size={status === "correct" ? "xs" : "xxs"}
+                  className="pointer-events-none absolute top-0.5 right-0.5"
+                />
+              )}
             </button>
           )
         })}

@@ -1,8 +1,15 @@
 "use client"
 
-import { type ReactNode, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
+import {
+  Ilk10ScoreCell,
+  Ilk11ScoreCell,
+  type LeaderboardRow,
+  LeaderboardTable,
+} from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { formatDateForDisplay, getLastNDates } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard, isBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES, OPEN_GAME_KEYS, formatScore } from "@/lib/games/meta"
@@ -14,16 +21,12 @@ import type { Ilk10LeaderboardResponse, Ilk11LeaderboardEntry, Ilk11LeaderboardR
 type Game = "ilk11" | "ilk10" | NewGameKey
 
 const GAMES: { key: Game; title: string; selected: string }[] = [
-  { key: "ilk11", title: "İlk 11", selected: "bg-sky-600 border-sky-400/50" },
-  { key: "ilk10", title: "İlk 10", selected: "bg-emerald-600 border-emerald-400/50" },
+  { key: "ilk11", title: "İlk 11", selected: "bg-sky-700 border-sky-400/50" },
+  { key: "ilk10", title: "İlk 10", selected: "bg-emerald-700 border-emerald-400/50" },
   ...OPEN_GAME_KEYS.map((key) => ({ key, title: NEW_GAMES[key].title, selected: NEW_GAMES[key].tile })),
 ]
 
-type Row = { key: string; rank: number; nickname: string; score: ReactNode }
-
-const medal = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `${rank}`)
-
-function ilk11Rows(data: Ilk11LeaderboardResponse, difficulty: "easy" | "hard"): Row[] {
+function ilk11Rows(data: Ilk11LeaderboardResponse, difficulty: "easy" | "hard"): LeaderboardRow[] {
   const filtered = data.rankings.filter((entry) => entry.difficulty === difficulty)
   let rank = 1
   return filtered.map((entry: Ilk11LeaderboardEntry, index) => {
@@ -35,31 +38,33 @@ function ilk11Rows(data: Ilk11LeaderboardResponse, difficulty: "easy" | "hard"):
       key: `${entry.nickname}-${index}`,
       rank,
       nickname: entry.nickname,
-      score: entry.is_complete ? (
-        <span className="text-emerald-300 font-bold">
-          {entry.solved}/11 <span className="text-slate-400 font-normal text-xs">({entry.total_attempts})</span>
-        </span>
-      ) : (
-        <span className="text-red-400">❌</span>
+      score: (
+        <Ilk11ScoreCell
+          isComplete={entry.is_complete}
+          solved={entry.solved}
+          totalAttempts={entry.total_attempts}
+        />
       ),
     }
   })
 }
 
-function ilk10Rows(data: Ilk10LeaderboardResponse): Row[] {
+function ilk10Rows(data: Ilk10LeaderboardResponse): LeaderboardRow[] {
   return data.rankings.map((entry, index) => ({
     key: `${entry.nickname}-${index}`,
     rank: entry.rank,
     nickname: entry.nickname,
     score: (
-      <span className={`${entry.is_complete ? "text-emerald-300" : "text-slate-200"} font-bold`}>
-        {entry.found}/10 <span className="text-slate-400 font-normal text-xs">(-{entry.lives_used}♥)</span>
-      </span>
+      <Ilk10ScoreCell
+        isComplete={entry.is_complete}
+        found={entry.found}
+        livesUsed={entry.lives_used}
+      />
     ),
   }))
 }
 
-function gameRows(game: NewGameKey, rankings: GameLeaderboardEntry[]): Row[] {
+function gameRows(game: NewGameKey, rankings: GameLeaderboardEntry[]): LeaderboardRow[] {
   return rankings.map((entry, index) => ({
     key: `${entry.nickname}-${index}`,
     rank: entry.rank,
@@ -108,12 +113,19 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
     }
   }, [open, game, date])
 
-  const rows = useMemo<Row[]>(() => {
+  const rows = useMemo<LeaderboardRow[]>(() => {
     if (!loaded || loaded.game !== game) return []
     if (loaded.game === "ilk11") return "data" in loaded && loaded.data.game === "ilk11" ? ilk11Rows(loaded.data, difficulty) : []
     if (loaded.game === "ilk10") return "data" in loaded && loaded.data.game === "ilk10" ? ilk10Rows(loaded.data) : []
     return "rankings" in loaded ? gameRows(loaded.game, loaded.rankings) : []
   }, [loaded, game, difficulty])
+
+  const gameTitle = GAMES.find((entry) => entry.key === game)?.title ?? game
+  const selectedDateDisplay = formatDateForDisplay(date)
+  const tableCaption =
+    game === "ilk11"
+      ? `${gameTitle} (${difficulty === "easy" ? "Kolay" : "Zor"}) ${selectedDateDisplay.dayNumber} ${selectedDateDisplay.monthLabel} skor tablosu`
+      : `${gameTitle} ${selectedDateDisplay.dayNumber} ${selectedDateDisplay.monthLabel} skor tablosu`
 
   let subtitle: string | null = null
   if (loaded && "data" in loaded && loaded.game === game) {
@@ -121,7 +133,7 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
     else if (loaded.data.game === "ilk10") subtitle = loaded.data.question_label
   }
 
-  const chip = "py-1.5 rounded-lg border text-xs font-bold transition-colors"
+  const chip = "py-1.5 px-1"
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -133,61 +145,61 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
           </div>
         </DialogHeader>
 
-        <div className="grid grid-cols-4 gap-1 w-full">
+        <FilterGroup label="Oyun filtresi" className="grid grid-cols-4 gap-1">
           {GAMES.map((entry) => (
-            <button
+            <FilterButton
               key={entry.key}
+              selected={game === entry.key}
               onClick={() => setGame(entry.key)}
-              className={`${chip} ${
-                game === entry.key ? `${entry.selected} text-white` : "border-transparent bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-              }`}
+              activeClassName={entry.selected}
+              inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+              className={chip}
             >
-              {entry.title}
-            </button>
+              <span className="truncate">{entry.title}</span>
+            </FilterButton>
           ))}
-        </div>
+        </FilterGroup>
 
-        <div className="grid grid-cols-7 gap-1 w-full py-1">
+        <FilterGroup label="Tarih filtresi" className="grid grid-cols-7 gap-1 py-1">
           {dates.map((day) => {
             const { dayName, dayNumber, monthLabel } = formatDateForDisplay(day)
             return (
-              <button
+              <FilterButton
                 key={day}
+                selected={day === date}
+                showCheck={false}
                 onClick={() => setDate(day)}
-                className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  day === date
-                    ? "bg-emerald-600 text-white"
-                    : day === today
-                      ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
-                      : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
-                }`}
+                activeClassName="bg-emerald-700 text-white"
+                inactiveClassName={
+                  day === today
+                    ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
+                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                }
+                className="flex-col gap-0 py-1.5 pb-2"
               >
                 <span className="text-[10px] leading-none">{dayName}</span>
                 <span className="text-sm leading-tight">{dayNumber}</span>
                 <span className="text-[9px] leading-none uppercase">{monthLabel}</span>
-              </button>
+              </FilterButton>
             )
           })}
-        </div>
+        </FilterGroup>
 
         {game === "ilk11" && (
-          <div className="flex gap-1 w-full">
+          <FilterGroup label="Zorluk filtresi" className="flex gap-1">
             {(["easy", "hard"] as const).map((level) => (
-              <button
+              <FilterButton
                 key={level}
+                selected={difficulty === level}
                 onClick={() => setDifficulty(level)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  difficulty === level
-                    ? level === "easy"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-red-600 text-white"
-                    : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-                }`}
+                activeClassName={level === "easy" ? "bg-emerald-700 text-white" : "bg-red-700 text-white"}
+                inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                className="flex-1 py-1.5"
               >
                 {level === "easy" ? "Kolay" : "Zor"}
-              </button>
+              </FilterButton>
             ))}
-          </div>
+          </FilterGroup>
         )}
 
         {subtitle && (
@@ -206,15 +218,9 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
           )}
           {!loading && error && <div className="text-center py-8 text-sm text-red-400">{error}</div>}
           {!loading && !error && rows.length === 0 && <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>}
-          {!loading &&
-            !error &&
-            rows.map((row, index) => (
-              <div key={row.key} className={`flex items-center gap-2 px-2 py-2 ${index % 2 === 0 ? "bg-slate-800/20" : ""} rounded-lg`}>
-                <span className="w-8 text-center text-sm font-bold text-slate-400 flex-shrink-0">{hide ? "-" : medal(row.rank)}</span>
-                <span className="flex-1 text-sm text-white truncate font-medium">{row.nickname}</span>
-                <span className="w-20 text-right text-sm flex-shrink-0">{hide ? <span className="text-slate-500">•••</span> : row.score}</span>
-              </div>
-            ))}
+          {!loading && !error && rows.length > 0 && (
+            <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hide} />
+          )}
         </div>
       </DialogContent>
     </Dialog>

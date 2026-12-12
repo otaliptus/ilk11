@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 export type ComboboxProps<T> = {
@@ -170,7 +171,7 @@ export function Combobox<T>({
         {label}
       </label>
       <div className={cn(action ? "flex gap-2" : undefined)}>
-        <input
+        <Input
           ref={inputRef}
           id={inputId}
           type="text"
@@ -200,7 +201,7 @@ export function Combobox<T>({
           autoCorrect="off"
           spellCheck={false}
           className={cn(
-            "w-full bg-slate-800/70 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/50 disabled:opacity-60 transition-all",
+            "px-4 py-3 disabled:opacity-60",
             action && "flex-1 min-w-0",
             inputClassName
           )}
@@ -219,7 +220,7 @@ export function Combobox<T>({
           isOpen
             ? "mt-1 w-full max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-slate-900/95 shadow-2xl"
             : "hidden",
-          listboxClassName
+          isOpen && listboxClassName
         )}
       >
         {isOpen &&

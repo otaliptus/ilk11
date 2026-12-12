@@ -1,6 +1,7 @@
 "use client"
 
 import { type ReactNode, useId } from "react"
+import { StatusMessage } from "@/components/ui/status-message"
 import { cn } from "@/lib/utils"
 
 export type FormFieldControlProps = {
@@ -59,11 +60,9 @@ export function FormField({
           {description}
         </p>
       )}
-      {error && (
-        <p id={errorId} role="alert" className={cn("mt-1.5 text-xs text-rose-400", errorClassName)}>
-          {error}
-        </p>
-      )}
+      <StatusMessage as="p" variant="alert" id={errorId} className={cn("mt-1.5 text-xs text-rose-400", errorClassName)}>
+        {error}
+      </StatusMessage>
     </div>
   )
 }

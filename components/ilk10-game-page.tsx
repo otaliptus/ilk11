@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Combobox } from "@/components/ui/combobox"
 import { HomeLink } from "@/components/ui/home-link"
+import { StatusIndicator } from "@/components/ui/status-indicator"
+import { Combobox } from "@/components/ui/combobox"
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { ILK11_TEAM_AUTOCOMPLETE } from "@/data/ilk11-team-autocomplete"
@@ -522,6 +525,32 @@ function shiftDateKey(dateKey: string, dayDelta: number): string {
   return getTurkeyDateKey(shifted)
 }
 
+function Ilk10ShareCopyButton({
+  shareCopied,
+  onCopy,
+}: {
+  shareCopied: boolean
+  onCopy: () => Promise<boolean>
+}) {
+  const announce = useAnnounce()
+
+  const handleClick = async () => {
+    if (await onCopy()) {
+      announce("Kopyalandı", "polite")
+    }
+  }
+
+  return (
+    <Button
+      onClick={handleClick}
+      className="rounded-xl font-bold h-11 border border-emerald-400/30"
+    >
+      <Copy className="h-4 w-4 mr-2" />
+      {shareCopied ? "Kopyalandı" : "Paylaş"}
+    </Button>
+  )
+}
+
 export function Ilk10GamePage({
   adminMode = false,
   forcedDateKey = null,
@@ -564,6 +593,25 @@ export function Ilk10GamePage({
   )
   const inputRef = useRef<HTMLInputElement | null>(null)
   const boardFxTimeoutRef = useRef<number | null>(null)
+  const feedbackRafRef = useRef<number | null>(null)
+
+  const showFeedback = (nextMessage: string) => {
+    if (feedbackRafRef.current !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(feedbackRafRef.current)
+      feedbackRafRef.current = null
+    }
+
+    if (nextMessage && nextMessage === feedback && typeof window !== "undefined") {
+      setFeedback("")
+      feedbackRafRef.current = window.requestAnimationFrame(() => {
+        feedbackRafRef.current = null
+        setFeedback(nextMessage)
+      })
+      return
+    }
+
+    setFeedback(nextMessage)
+  }
 
   // Scan animation: sweeps rows 9→0 (bottom to top) with yellow highlight
   const SCAN_STEP_MS = 250
@@ -639,6 +687,7 @@ export function Ilk10GamePage({
     return () => {
       if (boardFxTimeoutRef.current) window.clearTimeout(boardFxTimeoutRef.current)
       if (scanTimerRef.current) window.clearTimeout(scanTimerRef.current)
+      if (feedbackRafRef.current !== null) window.cancelAnimationFrame(feedbackRafRef.current)
     }
   }, [])
 
@@ -780,7 +829,7 @@ export function Ilk10GamePage({
     )
     const isInPool = getExactMatchingSuggestions(entityAutocompletePool, normalizedRaw).length > 0
     if (!isInPool && !matchesAnswerDirectly) {
-      setFeedback("Listeden bir isim seç")
+      showFeedback("Listeden bir isim seç")
       return
     }
 
@@ -805,7 +854,7 @@ export function Ilk10GamePage({
     // Other statuses (invalid, already_found, etc.) — apply immediately
     setGameState(outcome.nextState)
     setGuess("")
-    setFeedback(getIlk10StatusMessage(outcome.status))
+    showFeedback(getIlk10StatusMessage(outcome.status))
     inputRef.current?.focus()
   }
 
@@ -821,13 +870,15 @@ export function Ilk10GamePage({
     submitGuess(suggestion.label, suggestionEntityId)
   }
 
-  const copyShareText = async () => {
+  const copyShareText = async (): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(shareText)
       setShareCopied(true)
       window.setTimeout(() => setShareCopied(false), 1800)
+      return true
     } catch {
       setShareCopied(false)
+      return false
     }
   }
 
@@ -927,7 +978,7 @@ export function Ilk10GamePage({
                   className={
                     index < remainingLives
                       ? "h-6 w-6 fill-red-500 text-red-500"
-                      : "h-6 w-6 text-slate-600"
+                      : "h-6 w-6 text-slate-400"
                   }
                 />
               ))}
@@ -945,7 +996,7 @@ export function Ilk10GamePage({
                 {finished && (
                   <Button
                     onClick={() => setShowSummary(true)}
-                    className="flex-1 bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
+                    className="flex-1 bg-emerald-700 hover:bg-emerald-800 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
                     size="sm"
                   >
                     <Share2 className="h-4 w-4 mr-2" />
@@ -993,13 +1044,13 @@ export function Ilk10GamePage({
               // Slot color: scan states take priority
               let slotColor: string
               if (isScanHit) {
-                slotColor = "bg-emerald-500/30 border-emerald-400/60 text-white"
+                slotColor = "bg-emerald-500/30 border-solid border-emerald-400/60 text-white"
               } else if (isScanTarget) {
-                slotColor = "bg-yellow-500/20 border-yellow-400/40 text-yellow-200"
+                slotColor = "bg-yellow-500/20 border-dashed border-yellow-400/50 text-yellow-200"
               } else if (missedReveal) {
-                slotColor = "bg-yellow-500/20 border-yellow-400/40 text-yellow-100"
+                slotColor = "bg-yellow-500/20 border-dashed border-yellow-300/70 text-yellow-100"
               } else if (revealed) {
-                slotColor = "gradient-card-success border-emerald-400/30 text-white"
+                slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
                 slotColor = "bg-slate-900/40 border-white/5 text-slate-500"
               }
@@ -1011,7 +1062,7 @@ export function Ilk10GamePage({
                   className={`relative flex items-center gap-3 overflow-hidden rounded-lg px-4 py-3 border transition-colors duration-150 ${slotColor} ${slotWaveActive ? "ilk10-slot-wave" : ""} ${slotHit ? "ilk10-slot-hit" : ""}`}
                 >
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-md font-mono text-sm font-bold transition-colors duration-150 ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-sm font-bold transition-colors duration-150 ${
                       isScanHit
                         ? "bg-emerald-600/40 text-white"
                       : isScanTarget
@@ -1025,19 +1076,37 @@ export function Ilk10GamePage({
                   >
                     {index + 1}
                   </span>
-                  <span className={`flex-1 text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
                     {revealed
                       ? found
                         ? getRevealedAnswerLabel(answer, index)
                         : (answer.displayValue ?? answer.value)
                       : "• • •"}
                   </span>
+                  {found && (
+                    <StatusIndicator
+                      status="correct"
+                      label="Bulundu"
+                      variant="pill"
+                      size="xs"
+                      className="shrink-0"
+                    />
+                  )}
+                  {missedReveal && (
+                    <StatusIndicator
+                      status="wrong"
+                      label="Kaçırıldı"
+                      variant="pill"
+                      size="xs"
+                      className="shrink-0 bg-yellow-950/60 border-dashed border-yellow-300/80 text-yellow-100"
+                    />
+                  )}
                   {revealedScoreLabel && (
                     <span
                       className={`shrink-0 rounded-md border px-2 py-1 font-mono text-xs font-bold ${
                         missedReveal
-                          ? "border-yellow-300/50 bg-yellow-500/20 text-yellow-100"
-                          : "border-emerald-300/35 bg-black/25 text-emerald-100"
+                          ? "border-dashed border-yellow-300/60 bg-yellow-500/20 text-yellow-100"
+                          : "border-solid border-emerald-300/50 bg-black/25 text-emerald-100"
                       }`}
                     >
                       {revealedScoreLabel}
@@ -1080,15 +1149,20 @@ export function Ilk10GamePage({
               <Button
                 onClick={() => submitGuess()}
                 disabled={interactionLocked}
-                className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 text-base font-bold text-white border border-emerald-400/30 active:scale-[0.97]"
+                className="h-12 rounded-xl px-6 text-base font-bold border border-emerald-400/30 active:scale-[0.97]"
               >
                 Tahmin
               </Button>
             }
           />
-          <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-center text-slate-400 min-h-[1.25rem]">
+          <StatusMessage
+            as="p"
+            variant="status"
+            preserveSpace
+            className="text-sm text-center text-slate-400 min-h-[1.25rem]"
+          >
             {feedbackText}
-          </p>
+          </StatusMessage>
         </div>
       </div>
 
@@ -1166,13 +1240,7 @@ export function Ilk10GamePage({
               {shareText}
             </pre>
 
-            <Button
-              onClick={copyShareText}
-              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-11 border border-emerald-400/30"
-            >
-              <Copy className="h-4 w-4 mr-2" />
-              {shareCopied ? "Kopyalandı" : "Paylaş"}
-            </Button>
+            <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
             {!adminMode && (
               <LeaderboardSubmit
                 game="ilk10"

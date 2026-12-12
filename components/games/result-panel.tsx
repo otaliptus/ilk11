@@ -1,8 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { type Ref, useEffect, useState } from "react"
 import { CheckCircle2, Copy, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { copyText, getDeviceId } from "@/lib/games/client"
 import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@/lib/games/leaderboard"
@@ -15,9 +18,11 @@ type Props = {
   score: number
   shareText: string
   leaderboardDisabledMessage?: string
+  shareButtonRef?: Ref<HTMLButtonElement>
 }
 
-export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage }: Props) {
+export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage, shareButtonRef }: Props) {
+  const announce = useAnnounce()
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -32,11 +37,13 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
   const copy = async () => {
     if (await copyText(shareText)) {
       setCopied(true)
+      announce("Kopyalandı", "polite")
       setTimeout(() => setCopied(false), 2000)
     }
   }
 
   const submit = async () => {
+    if (submitting) return
     const trimmed = nickname.trim()
     if (!trimmed || trimmed.length > 20) {
       setError("Rumuz 1-20 karakter olmalı")
@@ -61,25 +68,28 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
       <pre className="whitespace-pre-wrap break-words text-sm text-center text-white/90 bg-slate-800/50 p-3 rounded-xl border border-white/10 font-mono">
         {shareText}
       </pre>
-      <Button onClick={copy} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+      <Button ref={shareButtonRef} onClick={copy} className="rounded-xl">
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
+      <StatusMessage variant="status" className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
+        {!leaderboardDisabledMessage && submitted ? (
+          <>
+            <CheckCircle2 className="h-4 w-4" />
+            Skor gönderildi
+          </>
+        ) : null}
+      </StatusMessage>
       {leaderboardDisabledMessage ? (
         <p className="pt-3 border-t border-white/10 text-xs text-slate-400 text-center">
           {leaderboardDisabledMessage}
         </p>
-      ) : submitted ? (
-        <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
-          <CheckCircle2 className="h-4 w-4" />
-          Skor gönderildi
-        </div>
-      ) : (
+      ) : !submitted && (
         <div className="pt-3 border-t border-white/10">
           <FormField label="Rumuz" error={error}>
             {(fieldProps) => (
               <div className="flex gap-2">
-                <input
+                <Input
                   {...fieldProps}
                   type="text"
                   value={nickname}
@@ -92,11 +102,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
                   }}
                   placeholder="Rumuz"
                   maxLength={20}
-                  className={`flex-1 min-w-0 bg-slate-800/60 border rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 transition-all ${
-                    error
-                      ? "border-red-500/70 focus:border-red-400 focus:ring-red-400/50"
-                      : "border-white/10 focus:border-emerald-400 focus:ring-emerald-400/50"
-                  }`}
+                  className={`flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5 ${error ? "border-red-500/70 focus-visible:ring-red-400" : ""}`}
                 />
                 <Button
                   onClick={submit}

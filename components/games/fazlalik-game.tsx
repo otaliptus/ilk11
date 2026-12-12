@@ -1,10 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { RoundProgressBar } from "@/components/ui/round-progress-bar"
+import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   type FazlalikState,
   fazlalikFinished,
@@ -48,6 +51,10 @@ export function FazlalikGame() {
   const storageKey = daily ? `fazlalik:${daily.dateKey}:${fazlalikPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<FazlalikState>(storageKey, fazlalikInitialState)
   const [showing, setShowing] = useState<number | null>(null)
+  const firstOptionRef = useRef<HTMLButtonElement | null>(null)
+  const nextButtonRef = useRef<HTMLButtonElement | null>(null)
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && fazlalikFinished(puzzle, state))
@@ -58,19 +65,23 @@ export function FazlalikGame() {
     if (!puzzle || showing !== null) return
     setShowing(state.picks.length)
     setState(fazlalikPick(puzzle, state, player))
+    restoreFocus(() => nextButtonRef.current)
   }
 
   return (
     <GameShell game="fazlalik" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && (
         <>
-          <div className="flex gap-1">
-            {puzzle.rounds.map((entry, index) => {
+          <RoundProgressBar
+            currentIndex={finished ? undefined : current}
+            items={puzzle.rounds.map((entry, index) => {
               const value = state.picks[index]
-              const tone = value === undefined ? "bg-slate-700/60" : value === entry.odd ? "bg-emerald-500" : "bg-red-500"
-              return <span key={index} className={`h-1.5 flex-1 rounded-full ${tone}`} />
+              return {
+                id: index,
+                status: value === undefined ? "pending" : value === entry.odd ? "correct" : "wrong",
+              }
             })}
-          </div>
+          />
 
           {(!finished || showing !== null) && round && (
             <>
@@ -81,25 +92,29 @@ export function FazlalikGame() {
                 <div className="text-base font-bold">Hangisi fazlalık?</div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {round.players.map((player) => {
+                {round.players.map((player, index) => {
                   const picked = state.picks[current] === player.id
+                  const isOdd = player.id === round.odd
                   const tone =
                     showing === null
                       ? "bg-slate-800/70 border-white/15 hover:bg-slate-700/70"
-                      : player.id === round.odd
-                        ? "bg-emerald-600/60 border-emerald-400/50"
+                      : isOdd
+                        ? "bg-emerald-600/60 border-2 border-solid border-emerald-300"
                         : picked
-                          ? "bg-red-700/50 border-red-400/40"
+                          ? "bg-red-700/50 border-2 border-dashed border-red-300"
                           : "bg-orange-900/30 border-orange-400/20"
                   return (
                     <button
                       key={player.id}
+                      ref={index === 0 ? firstOptionRef : undefined}
                       type="button"
                       disabled={showing !== null}
                       onClick={() => pick(player.id)}
-                      className={`min-h-[5.5rem] rounded-2xl border p-3 text-center font-bold leading-tight shadow-md shadow-black/20 transition-all active:scale-[0.98] ${tone}`}
+                      className={`min-h-[5.5rem] rounded-2xl border p-3 flex flex-col items-center justify-center gap-1.5 text-center font-bold leading-tight shadow-md shadow-black/20 transition-all active:scale-[0.98] ${tone}`}
                     >
-                      {player.name}
+                      {showing !== null && isOdd && <StatusIndicator status="correct" label="Doğru" variant="pill" size="xs" />}
+                      {showing !== null && !isOdd && picked && <StatusIndicator status="wrong" label="Yanlış" variant="pill" size="xs" />}
+                      <span>{player.name}</span>
                     </button>
                   )
                 })}
@@ -107,12 +122,24 @@ export function FazlalikGame() {
               {showing !== null && (
                 <>
                   <div className="glass rounded-2xl px-4 py-3 text-sm">
-                    <div className={`mb-1 font-bold ${state.picks[current] === round.odd ? "text-emerald-400" : "text-red-400"}`}>
-                      {state.picks[current] === round.odd ? "Doğru" : "Yanlış"}
+                    <div className={`mb-1 flex items-center gap-1.5 font-bold ${state.picks[current] === round.odd ? "text-emerald-400" : "text-red-400"}`}>
+                      <StatusGlyph
+                        status={state.picks[current] === round.odd ? "correct" : "wrong"}
+                        size="md"
+                        className="text-current"
+                      />
+                      <span>{state.picks[current] === round.odd ? "Doğru" : "Yanlış"}</span>
                     </div>
                     <Reveal round={round} />
                   </div>
-                  <Button onClick={() => setShowing(null)} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+                  <Button
+                    ref={nextButtonRef}
+                    onClick={() => {
+                      setShowing(null)
+                      restoreFocus(() => (finished ? resultShareRef.current : firstOptionRef.current))
+                    }}
+                    className="rounded-xl"
+                  >
                     {finished ? "Sonuç" : "Sonraki"}
                   </Button>
                 </>
@@ -123,26 +150,37 @@ export function FazlalikGame() {
           {finished && showing === null && daily && (
             <>
               <ul className="flex flex-col gap-1.5">
-                {puzzle.rounds.map((entry, index) => (
-                  <li
-                    key={index}
-                    className={`rounded-xl px-3 py-2 text-xs ${state.picks[index] === entry.odd ? "bg-emerald-900/40" : "bg-red-900/30"}`}
-                  >
-                    <div className="text-slate-400">
-                      {entry.players
-                        .filter((player) => player.id !== entry.odd)
-                        .map((player) => player.name)
-                        .join(" · ")}
-                    </div>
-                    <Reveal round={entry} />
-                  </li>
-                ))}
+                {puzzle.rounds.map((entry, index) => {
+                  const ok = state.picks[index] === entry.odd
+                  return (
+                    <li
+                      key={index}
+                      className={`rounded-xl border px-3 py-2 text-xs ${
+                        ok
+                          ? "bg-emerald-900/40 border-solid border-emerald-400/50"
+                          : "bg-red-900/30 border-dashed border-red-400/50"
+                      }`}
+                    >
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <span className="text-slate-300">
+                          {entry.players
+                            .filter((player) => player.id !== entry.odd)
+                            .map((player) => player.name)
+                            .join(" · ")}
+                        </span>
+                        <StatusIndicator status={ok ? "correct" : "wrong"} label={ok ? "Doğru" : "Yanlış"} variant="pill" size="xs" />
+                      </div>
+                      <Reveal round={entry} />
+                    </li>
+                  )
+                })}
               </ul>
               <ResultPanel
                 game="fazlalik"
                 dateKey={daily.dateKey}
                 score={fazlalikScore(puzzle, state)}
                 shareText={fazlalikShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.fazlalik.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}
