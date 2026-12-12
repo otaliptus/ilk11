@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Formation } from "@/components/formation"
 import { DifficultySelectionModal } from "@/components/team-selection-modal"
 import { GameFooter } from "@/components/ui/game-footer"
+import { PageShell } from "@/components/ui/page-shell"
 import { StatusMessage } from "@/components/ui/status-message"
 import { assignPositions } from "@/lib/api"
 import {
@@ -135,12 +136,9 @@ export default function Home() {
   const showLoading = !error && !!difficulty && !gameData
 
   return (
-    <main
-      className={
-        error
-          ? "min-h-screen gradient-dark text-white p-2 sm:p-4"
-          : "min-h-screen gradient-dark text-white p-1 sm:p-2 flex flex-col overflow-y-auto"
-      }
+    <PageShell
+      className={error ? "p-2 sm:p-4" : "p-1 sm:p-2 overflow-y-auto"}
+      footer={!error ? <GameFooter currentGame="ilk11" /> : null}
     >
       {!showDifficultySelection && <h1 className="sr-only">{buildIlk11PageHeading(error ? null : gameData)}</h1>}
       <StatusMessage
@@ -155,42 +153,38 @@ export default function Home() {
       </StatusMessage>
 
       {!error && (
-        <>
-          {showDifficultySelection ? (
-            <DifficultySelectionModal
-              onSelect={setDifficulty}
-              descriptions={selectionDescriptions}
-            />
-          ) : (
-            <div className="w-full flex-1 flex flex-col items-center justify-center">
-              <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
-                {showLoading ? (
-                  <div className="animate-pulse motion-reduce:animate-none flex flex-col items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-emerald-500/30" />
-                    <p className="text-slate-300">Oyun yükleniyor...</p>
-                  </div>
-                ) : null}
-              </StatusMessage>
-
-              {gameData && difficulty && (
-                <div className="w-full flex-1 flex flex-col max-w-full sm:max-w-[80vw] md:max-w-[720px]">
-                  <Formation
-                    formation={gameData.formation}
-                    players={players}
-                    game={gameData.game}
-                    team={gameData.team}
-                    gameId={gameData.gameId}
-                    gameDate={gameData.dateKey}
-                    difficulty={difficulty}
-                  />
+        showDifficultySelection ? (
+          <DifficultySelectionModal
+            onSelect={setDifficulty}
+            descriptions={selectionDescriptions}
+          />
+        ) : (
+          <div className="w-full flex-1 flex flex-col items-center justify-center">
+            <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
+              {showLoading ? (
+                <div className="animate-pulse motion-reduce:animate-none flex flex-col items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-emerald-500/30" />
+                  <p className="text-slate-300">Oyun yükleniyor...</p>
                 </div>
-              )}
-            </div>
-          )}
+              ) : null}
+            </StatusMessage>
 
-          <GameFooter currentGame="ilk11" />
-        </>
+            {gameData && difficulty && (
+              <div className="w-full flex-1 flex flex-col max-w-full sm:max-w-[80vw] md:max-w-[720px]">
+                <Formation
+                  formation={gameData.formation}
+                  players={players}
+                  game={gameData.game}
+                  team={gameData.team}
+                  gameId={gameData.gameId}
+                  gameDate={gameData.dateKey}
+                  difficulty={difficulty}
+                />
+              </div>
+            )}
+          </div>
+        )
       )}
-    </main>
+    </PageShell>
   )
 }

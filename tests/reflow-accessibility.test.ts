@@ -57,10 +57,10 @@ describe("GameFooter WCAG reflow and target size", () => {
 })
 
 describe("/ilk11 vertical scroll and Formation pitch reflow", () => {
-  it("uses min-h-screen and overflow-y-auto without h-screen or overflow-hidden on <main>", () => {
+  it("uses min-h-screen and overflow-y-auto without h-screen or overflow-hidden on the page shell", () => {
     const html = renderToStaticMarkup(React.createElement(Home))
     const $ = cheerio.load(html)
-    const mainClasses = ($("main").attr("class") ?? "").split(/\s+/)
+    const mainClasses = ($("main").parent().attr("class") ?? "").split(/\s+/)
     expect(mainClasses).toContain("min-h-screen")
     expect(mainClasses).toContain("overflow-y-auto")
     expect(mainClasses).not.toContain("h-screen")
