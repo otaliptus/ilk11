@@ -2,6 +2,7 @@
 
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
 import {
   InteractiveGrid,
   InteractiveGridCell,
@@ -98,22 +99,33 @@ function Grid({
               return <div key={cell} role="presentation" aria-hidden="true" className="aspect-square" />
             }
             const solved = locked.has(cell)
+            const isRight = solved || (state.revealed && bulmacaLetterRight(cells, state, cell))
+            const isWrongRevealed = state.revealed && !isRight
             const selected = !finished && cursor?.cell === cell
-            const tone = solved || (state.revealed && bulmacaLetterRight(cells, state, cell))
-              ? "bg-emerald-600/80 border-emerald-300/60 text-white"
-              : state.revealed
-                ? "bg-red-900/50 border-red-400/40 text-red-100"
+            const isActiveWord = !finished && active.has(cell)
+            const tone = isRight
+              ? "bg-emerald-600/80 border-solid border-emerald-300 text-white"
+              : isWrongRevealed
+                ? "bg-red-900/50 border-dashed border-red-300/80 text-red-100"
                 : selected
-                  ? "bg-lime-500/80 border-lime-200 text-slate-950"
-                  : active.has(cell)
-                    ? "bg-lime-800/70 border-lime-400/50 text-white"
+                  ? "bg-lime-500/80 border-2 border-solid border-lime-100 ring-2 ring-white/80 text-slate-950"
+                  : isActiveWord
+                    ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
                     : "bg-slate-800/80 border-white/15 text-white"
             const shown = bulmacaShown(cells, state, cell, locked)
             const cellWord = active.has(cell) && current ? current : bulmacaWordAt(cells, cell, cursor?.dir ?? "across")
             const clueInfo = cellWord
               ? `${numbers[cellWord.index]} ${cellWord.dir === "across" ? "soldan sağa" : "yukarıdan aşağı"}`
               : null
-            const stateLabel = shown ? (solved ? `${shown}, çözüldü` : shown) : "boş"
+            const stateLabel = shown
+              ? solved
+                ? `${shown}, çözüldü`
+                : isRight
+                  ? `${shown}, doğru`
+                  : isWrongRevealed
+                    ? `${shown}, yanlış`
+                    : shown
+              : "boş"
             const label = [`Satır ${row + 1}`, `Sütun ${col + 1}`, clueInfo, stateLabel].filter(Boolean).join(", ")
             return (
               <InteractiveGridCell key={cell} className="aspect-square">
@@ -123,6 +135,7 @@ function Grid({
                   tabIndex={finished ? -1 : getTabIndex(cell)}
                   disabled={finished}
                   aria-label={label}
+                  aria-current={selected ? "true" : undefined}
                   onClick={() => onTap(cell)}
                   className={`relative h-full w-full rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-lime-300 font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
                 >
@@ -132,6 +145,8 @@ function Grid({
                     </span>
                   )}
                   {shown}
+                  {isRight && <StatusIndicator status="correct" variant="corner" size="xxs" srOnly={false} />}
+                  {isWrongRevealed && <StatusIndicator status="wrong" variant="corner" size="xxs" srOnly={false} />}
                 </button>
               </InteractiveGridCell>
             )
@@ -338,19 +353,35 @@ export function BulmacaGame() {
                 <button
                   type="button"
                   disabled={finished}
+                  aria-pressed={selected}
+                  aria-current={selected ? "true" : undefined}
                   onClick={() => {
                     requestFocusSync()
                     selectWord(index)
                   }}
-                  className={`flex w-full gap-1.5 rounded-lg px-1 py-1 text-left text-[13px] leading-snug transition-colors ${
-                    selected ? "bg-lime-700/50" : "hover:bg-white/5"
+                  className={`flex w-full items-start gap-1.5 rounded-lg border-l-2 px-1.5 py-1 text-left text-[13px] leading-snug transition-colors ${
+                    selected
+                      ? "bg-lime-700/50 border-lime-200"
+                      : "border-transparent hover:bg-white/5"
                   } ${solved ? "text-emerald-300" : finished ? "text-red-200" : "text-slate-100"}`}
                 >
                   <span className="w-4 shrink-0 text-right font-mono font-bold">{numbers[index]}</span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     {word.clue}
                     {finished && <span className="block text-[11px] text-slate-300">{word.name}</span>}
                   </span>
+                  {solved && (
+                    <span className="mt-0.5 shrink-0">
+                      <StatusGlyph status="correct" size="sm" className="text-emerald-300" />
+                      <span className="sr-only">Doğru</span>
+                    </span>
+                  )}
+                  {!solved && finished && (
+                    <span className="mt-0.5 shrink-0">
+                      <StatusGlyph status="wrong" size="sm" className="text-red-300" />
+                      <span className="sr-only">Yanlış</span>
+                    </span>
+                  )}
                 </button>
               </li>
             )

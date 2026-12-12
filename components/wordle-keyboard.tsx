@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { normalizePlayerName } from "@/lib/utils"
 import { buildWordleKeyLabel, type WordleLetterStatus } from "@/lib/ilk11-a11y"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 
 interface WordleKeyboardProps {
   word: string
@@ -83,26 +84,27 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
             <button
               key={key}
               className={`
-                ${key === "Enter" || key === "Backspace" 
-                  ? "flex-[1.5]" 
+                relative flex items-center justify-center
+                ${key === "Enter" || key === "Backspace"
+                  ? "flex-[1.5]"
                   : "flex-1"
                 }
                 min-w-0 rounded-md sm:rounded-lg
-                px-0 sm:px-1 
+                px-0 sm:px-1
                 leading-none whitespace-nowrap
-                font-bold 
+                font-bold
                 select-none touch-manipulation
                 transition-colors duration-100
                 active:brightness-125 active:scale-[0.93]
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                 ${
-                  status === "default" 
-                    ? "bg-slate-600 hover:bg-slate-700 text-white border border-slate-400/50" 
-                    : status === "absent" 
-                      ? "bg-slate-800 text-slate-300 border border-slate-700/60" 
-                      : status === "present" 
-                        ? "bg-amber-700 text-white border border-amber-400 shadow-sm shadow-amber-700/30" 
-                        : "bg-emerald-700 text-white border border-emerald-400 shadow-sm shadow-emerald-700/30"
+                  status === "default"
+                    ? "bg-slate-600 hover:bg-slate-700 text-white border border-solid border-slate-400/50"
+                    : status === "absent"
+                      ? "bg-slate-800 text-slate-300 border border-solid border-slate-500/70"
+                      : status === "present"
+                        ? "bg-amber-700 text-white border border-dashed border-amber-200 shadow-sm shadow-amber-700/30"
+                        : "bg-emerald-700 text-white border border-solid border-emerald-300 shadow-sm shadow-emerald-700/30"
                 }
               `}
               style={keyStyle}
@@ -111,6 +113,13 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
               aria-label={buildWordleKeyLabel(key, status)}
             >
               {key === "Backspace" ? "⌫" : key}
+              {status !== "default" && (
+                <StatusGlyph
+                  status={status}
+                  size={status === "correct" ? "xs" : "xxs"}
+                  className="pointer-events-none absolute top-0.5 right-0.5"
+                />
+              )}
             </button>
           )
         })}

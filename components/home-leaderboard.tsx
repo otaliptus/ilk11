@@ -9,6 +9,7 @@ import {
   LeaderboardTable,
 } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { formatDateForDisplay, getLastNDates } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard, isBoardFinished } from "@/lib/games/leaderboard"
 import { NEW_GAMES, OPEN_GAME_KEYS, formatScore } from "@/lib/games/meta"
@@ -132,7 +133,7 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
     else if (loaded.data.game === "ilk10") subtitle = loaded.data.question_label
   }
 
-  const chip = "py-1.5 rounded-lg border text-xs font-bold transition-colors"
+  const chip = "py-1.5 px-1"
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -144,61 +145,61 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
           </div>
         </DialogHeader>
 
-        <div className="grid grid-cols-4 gap-1 w-full">
+        <FilterGroup label="Oyun filtresi" className="grid grid-cols-4 gap-1">
           {GAMES.map((entry) => (
-            <button
+            <FilterButton
               key={entry.key}
+              selected={game === entry.key}
               onClick={() => setGame(entry.key)}
-              className={`${chip} ${
-                game === entry.key ? `${entry.selected} text-white` : "border-transparent bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
-              }`}
+              activeClassName={entry.selected}
+              inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+              className={chip}
             >
-              {entry.title}
-            </button>
+              <span className="truncate">{entry.title}</span>
+            </FilterButton>
           ))}
-        </div>
+        </FilterGroup>
 
-        <div className="grid grid-cols-7 gap-1 w-full py-1">
+        <FilterGroup label="Tarih filtresi" className="grid grid-cols-7 gap-1 py-1">
           {dates.map((day) => {
             const { dayName, dayNumber, monthLabel } = formatDateForDisplay(day)
             return (
-              <button
+              <FilterButton
                 key={day}
+                selected={day === date}
+                showCheck={false}
                 onClick={() => setDate(day)}
-                className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  day === date
-                    ? "bg-emerald-700 text-white"
-                    : day === today
-                      ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
-                      : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
-                }`}
+                activeClassName="bg-emerald-700 text-white"
+                inactiveClassName={
+                  day === today
+                    ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
+                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                }
+                className="flex-col gap-0 py-1.5 pb-2"
               >
                 <span className="text-[10px] leading-none">{dayName}</span>
                 <span className="text-sm leading-tight">{dayNumber}</span>
                 <span className="text-[9px] leading-none uppercase">{monthLabel}</span>
-              </button>
+              </FilterButton>
             )
           })}
-        </div>
+        </FilterGroup>
 
         {game === "ilk11" && (
-          <div className="flex gap-1 w-full">
+          <FilterGroup label="Zorluk filtresi" className="flex gap-1">
             {(["easy", "hard"] as const).map((level) => (
-              <button
+              <FilterButton
                 key={level}
+                selected={difficulty === level}
                 onClick={() => setDifficulty(level)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                  difficulty === level
-                    ? level === "easy"
-                      ? "bg-emerald-700 text-white"
-                      : "bg-red-700 text-white"
-                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
-                }`}
+                activeClassName={level === "easy" ? "bg-emerald-700 text-white" : "bg-red-700 text-white"}
+                inactiveClassName="bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
+                className="flex-1 py-1.5"
               >
                 {level === "easy" ? "Kolay" : "Zor"}
-              </button>
+              </FilterButton>
             ))}
-          </div>
+          </FilterGroup>
         )}
 
         {subtitle && (

@@ -65,14 +65,17 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
   const PENTAGONS_D = "m-1624-1700c243-153 498-303 856-424 141 117 253 307 372 492-288 275-562 544-724 756-274-25-410-2-740-60 3-244 84-499 236-764zm2904-40c271 248 537 498 724 788-55 262-105 553-180 704-234-35-536-125-820-200-138-357-231-625-340-924 210-156 417-296 616-368zm-3273 3033a2376 2376 0 0 1-378-1392l59-7c54 342 124 674 311 928-36 179-2 323 51 458zm1197-1125c365 60 717 120 1060 180 106 333 120 667 156 1000-263 218-625 287-944 420-372-240-523-508-736-768 122-281 257-561 464-832zm3013 678a2376 2376 0 0 1-925 1147l-116-5c84-127 114-297 118-488 232-111 464-463 696-772 86 30 159 72 227 118zm-2287 1527a2376 2376 0 0 1-993-251c199 74 367 143 542 83 53 75 176 134 451 168z"
   const BALL_SCALE = 0.0059 // maps original r=2376 → r≈14
 
-  const renderStatSymbol = (kind: string) => {
+  const renderStatSymbol = (kind: string, count: number) => {
     if (kind === "goals") {
       // Classic white/black soccer ball (Wikimedia Commons CC0)
       return (
-        <g transform={`scale(${BALL_SCALE})`}>
-          <circle fill="#fff" r="2376" stroke="#374151" strokeWidth="100" />
-          <path fill="none" stroke="#374151" strokeWidth="220" d={SEAMS_D} />
-          <path fill="#1f2937" d={PENTAGONS_D} />
+        <g role="img" aria-label={count > 1 ? `${count} gol` : "Gol"}>
+          <title>{count > 1 ? `${count} gol` : "Gol"}</title>
+          <g transform={`scale(${BALL_SCALE})`}>
+            <circle fill="#fff" r="2376" stroke="#374151" strokeWidth="100" />
+            <path fill="none" stroke="#374151" strokeWidth="220" d={SEAMS_D} />
+            <path fill="#1f2937" d={PENTAGONS_D} />
+          </g>
         </g>
       )
     }
@@ -80,7 +83,8 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
     if (kind === "assists") {
       // White ball with blue pentagons and blue seams (tinted version of goal ball)
       return (
-        <g>
+        <g role="img" aria-label={count > 1 ? `${count} asist` : "Asist"}>
+          <title>{count > 1 ? `${count} asist` : "Asist"}</title>
           <g transform={`scale(${BALL_SCALE})`}>
             <circle fill="#fff" r="2376" stroke="#3b82f6" strokeWidth="100" />
             <path fill="none" stroke="#3b82f6" strokeWidth="220" d={SEAMS_D} />
@@ -104,30 +108,60 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
     }
 
     if (kind === "yellowcard") {
-      // Single yellow card
+      // Single yellow card with high-contrast "S" mark (Sarı kart)
+      const label = count > 1 ? `${count} sarı kart` : "Sarı kart"
       return (
-        <g>
-          <circle cx="0" cy="0" r="14" fill="#fbbf24" stroke="#b45309" strokeWidth="1" />
-          <rect x="-5" y="-8" width="10" height="14.4" rx="1" fill="#fde047" stroke="#a16207" strokeWidth="0.8" />
-          <rect x="-5" y="-8" width="10" height="14.4" rx="1" fill="rgba(0,0,0,0.06)" />
+        <g role="img" aria-label={label}>
+          <title>{label}</title>
+          <circle cx="0" cy="0" r="14" fill="#fbbf24" stroke="#92400e" strokeWidth="1.2" />
+          <rect x="-5.5" y="-8" width="11" height="15" rx="1.2" fill="#fde047" stroke="#78350f" strokeWidth="1" />
+          <text
+            x="0"
+            y="0.2"
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="#78350f"
+            fontSize="9"
+            fontWeight="900"
+            style={{ fontFamily: "system-ui, sans-serif" }}
+          >
+            S
+          </text>
         </g>
       )
     }
 
     if (kind === "redcard") {
-      // Single red card
+      // Single red card with diagonal stripe accent and high-contrast "K" mark (Kırmızı kart)
+      const label = count > 1 ? `${count} kırmızı kart` : "Kırmızı kart"
       return (
-        <g>
-          <circle cx="0" cy="0" r="14" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="1" />
-          <rect x="-5" y="-8" width="10" height="14.4" rx="1" fill="#ef4444" stroke="#991b1b" strokeWidth="0.8" />
-          <rect x="-5" y="-8" width="10" height="14.4" rx="1" fill="rgba(0,0,0,0.08)" />
+        <g role="img" aria-label={label}>
+          <title>{label}</title>
+          <circle cx="0" cy="0" r="14" fill="#b91c1c" stroke="#450a0a" strokeWidth="1.2" />
+          <rect x="-5.5" y="-8" width="11" height="15" rx="1.2" fill="#dc2626" stroke="#fee2e2" strokeWidth="1" />
+          <line x1="-5" y1="-4" x2="-1" y2="-7.5" stroke="#fecaca" strokeWidth="0.9" opacity="0.7" />
+          <line x1="1" y1="6.5" x2="5" y2="3" stroke="#fecaca" strokeWidth="0.9" opacity="0.7" />
+          <text
+            x="0"
+            y="0.2"
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="#ffffff"
+            fontSize="9"
+            fontWeight="900"
+            style={{ fontFamily: "system-ui, sans-serif" }}
+          >
+            K
+          </text>
         </g>
       )
     }
 
     // Substitution arrows on emerald
+    const subLabel = count > 1 ? `${count} oyuncu değişikliği` : "Oyuncu değişikliği"
     return (
-      <g>
+      <g role="img" aria-label={subLabel}>
+        <title>{subLabel}</title>
         <circle cx="0" cy="0" r="14" fill="#10b981" stroke="#059669" strokeWidth="1" />
         {/* White up-arrow ("in") */}
         <g transform="translate(-3.6, 0)">
@@ -303,7 +337,7 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
               {/* White border ring */}
               <circle cx="0" cy="0" r="16" fill="white" />
 
-              {renderStatSymbol(badge.key)}
+              {renderStatSymbol(badge.key, badge.value)}
 
               {/* Count badge – only if value > 1 */}
               {showCount && (
