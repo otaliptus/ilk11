@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useRootAnnounce } from "@/components/live-announcer"
 import { WordleKeyboard } from "@/components/wordle-keyboard"
 import { WordleGrid } from "@/components/wordle-grid"
 import { StatusGlyph } from "@/components/ui/status-indicator"
@@ -28,6 +30,8 @@ export function WordleDialog({
   const [guesses, setGuesses] = useState<string[]>([])
   const [isCelebrating, setIsCelebrating] = useState(false)
   const closeTimeoutRef = useRef<number | null>(null)
+  const winAnnouncedRef = useRef(false)
+  const announceRoot = useRootAnnounce()
   const contentRef = useRef<HTMLDivElement>(null)
 
   // Compute normalized name once for consistent use
@@ -94,6 +98,7 @@ export function WordleDialog({
       // Only reset when dialog initially opens, not when state updates during celebration
       if (!isCelebrating) {
         clearCloseTimeout()
+        winAnnouncedRef.current = false
         setCurrentGuess("")
         setGuesses(state?.guesses || [])
       }
@@ -121,9 +126,14 @@ export function WordleDialog({
             onGuessComplete(player.id, newGuesses, isComplete)
             if (isComplete) {
               setIsCelebrating(true)
+              winAnnouncedRef.current = false
               clearCloseTimeout()
               closeTimeoutRef.current = window.setTimeout(() => {
                 onOpenChange(false)
+                if (!winAnnouncedRef.current) {
+                  winAnnouncedRef.current = true
+                  announceRoot(`Doğru! ${player.name}`, "polite")
+                }
               }, 1000)
             }
           }
@@ -145,7 +155,7 @@ export function WordleDialog({
     }
   
     return cleanup
-  }, [open, player, isGameOver, isCelebrating, currentGuess, guesses, normalizedName, onGuessComplete, onOpenChange, clearCloseTimeout])
+  }, [open, player, isGameOver, isCelebrating, currentGuess, guesses, normalizedName, onGuessComplete, onOpenChange, clearCloseTimeout, announceRoot])
 
   const handleClose = (nextOpen: boolean) => {
     if (nextOpen) return
@@ -155,6 +165,10 @@ export function WordleDialog({
       onGuessComplete(player.id, guesses, false)
     }
     onOpenChange(false)
+    if (isCelebrating && player && !winAnnouncedRef.current) {
+      winAnnouncedRef.current = true
+      announceRoot(`Doğru! ${player.name}`, "polite")
+    }
   }
 
   // Handler for on-screen keyboard - uses normalized name consistently
@@ -172,9 +186,14 @@ export function WordleDialog({
           onGuessComplete(player!.id, newGuesses, isComplete)
           if (isComplete) {
             setIsCelebrating(true)
+            winAnnouncedRef.current = false
             clearCloseTimeout()
             closeTimeoutRef.current = window.setTimeout(() => {
               onOpenChange(false)
+              if (!winAnnouncedRef.current && player) {
+                winAnnouncedRef.current = true
+                announceRoot(`Doğru! ${player.name}`, "polite")
+              }
             }, 1000)
           }
         }
@@ -235,12 +254,17 @@ export function WordleDialog({
 
         <div className="flex flex-col gap-2 sm:gap-4 min-h-0">
           {/* Attempt counter */}
-          {!isGameOver && (
-            <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 flex-shrink-0">
-              <span className="font-bold text-white text-sm">{remainingGuesses}</span>
-              <span>/ {MAX_GUESSES} hak kaldı</span>
-            </div>
-          )}
+          <StatusMessage
+            variant="status"
+            className="flex items-center justify-center gap-1.5 text-xs text-slate-400 flex-shrink-0"
+          >
+            {!isGameOver ? (
+              <>
+                <span className="font-bold text-white text-sm">{remainingGuesses}</span>
+                <span>/ {MAX_GUESSES} hak kaldı</span>
+              </>
+            ) : null}
+          </StatusMessage>
 
           {/* Compact status legend */}
           <div
@@ -277,11 +301,12 @@ export function WordleDialog({
             />
           </div>
 
-          {guesses.length >= MAX_GUESSES && !state?.isComplete && (
-            <div className="text-red-400 font-bold text-sm text-center bg-red-500/10 py-1.5 rounded-xl border border-red-500/20 break-words flex-shrink-0">
-              Doğru cevap: {player.name}
-            </div>
-          )}
+          <StatusMessage
+            variant="status"
+            className="text-red-400 font-bold text-sm text-center bg-red-500/10 py-1.5 rounded-xl border border-red-500/20 break-words flex-shrink-0"
+          >
+            {guesses.length >= MAX_GUESSES && !state?.isComplete ? `Doğru cevap: ${player.name}` : null}
+          </StatusMessage>
 
           {/* Keyboard section - pinned to bottom, never scrolls away */}
           <div className="w-full flex-shrink-0">

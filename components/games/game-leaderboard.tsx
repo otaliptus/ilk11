@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
 import { type LeaderboardRow, LeaderboardTable } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
 import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { formatDateForDisplay, getLastNDates, getTurkeyDateKey } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
@@ -112,10 +113,12 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
               ))}
             </div>
           )}
-          {!loading && error && <div className="text-center py-8 text-sm text-red-400">{error}</div>}
-          {!loading && !error && rankings.length === 0 && (
-            <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
-          )}
+          <StatusMessage variant="alert" className="text-center py-8 text-sm text-red-400">
+            {!loading ? error : null}
+          </StatusMessage>
+          <StatusMessage variant="status" className="text-center py-8 text-sm text-slate-400">
+            {!loading && !error && rankings.length === 0 ? "Henüz skor yok" : null}
+          </StatusMessage>
           {!loading && !error && rows.length > 0 && (
             <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hideScores} />
           )}

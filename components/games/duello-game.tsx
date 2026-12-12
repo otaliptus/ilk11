@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HomeLink } from "@/components/ui/home-link"
 import { Input } from "@/components/ui/input"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
@@ -260,7 +262,9 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
   return (
     <>
       <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-        {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
+        <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+          {invalid ? "Oda kodu geçersiz." : null}
+        </StatusMessage>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-input p-1">
           {(["superlig", "avrupa"] as const).map((option) => (
             <button
@@ -387,11 +391,13 @@ function ModeTag({ mode }: { mode: DuelloMode }) {
 
 function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
+  const announce = useAnnounce()
   const { view, connected, error, send, offset } = useRoom(code, linkMode)
   // A Worker from before modes sends none: Süper Lig.
   const mode = view ? duelloMode(view.mode) : null
   const names = useNames(mode)
   const [copied, setCopied] = useState(false)
+  const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
     preloadPlayerIndex(SOURCES[linkMode].players)
@@ -402,6 +408,18 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
     if (mode) onMode(mode)
   }, [mode, onMode])
 
+  useEffect(() => {
+    const phase = view?.phase ?? null
+    if (phase === "done" && prevPhaseRef.current !== "done" && view) {
+      const winner = view.result?.winner ?? (view.score[0] > view.score[1] ? 0 : 1)
+      const winnerName = view.seats[winner]?.name ?? "—"
+      const loserName = view.seats[winner === 0 ? 1 : 0]?.name ?? "—"
+      const resignedText = view.result?.resigned ? ` ${loserName} pes etti.` : ""
+      announce(`${winnerName} kazandı.${resignedText} Skor ${view.score[0]} - ${view.score[1]}`, "polite")
+    }
+    prevPhaseRef.current = phase
+  }, [view, announce])
+
   const leave = () => {
     if (view?.you !== null && view?.you !== undefined) send({ t: view.phase === "lobby" ? "stand" : "quit" })
     router.push("/duello")
@@ -410,6 +428,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const copy = async () => {
     if (await copyText(`${location.origin}${roomUrl(code, mode ?? linkMode)}`)) {
       setCopied(true)
+      announce("Kopyalandı", "polite")
       setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -431,21 +450,31 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
         </span>
       </div>
 
-      {!connected && <p className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">Bağlanıyor...</p>}
-      {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+      <StatusMessage as="p" variant="alert" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
+        {!connected ? "Bağlanıyor..." : null}
+      </StatusMessage>
+      <StatusMessage as="p" variant="alert" className="text-sm text-red-400 text-center">
+        {error}
+      </StatusMessage>
 
-      {!view ? (
-        <div className="glass rounded-2xl p-6 text-center">
-          <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p>
-        </div>
-      ) : (
+      <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
+        {!view ? <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p> : null}
+      </StatusMessage>
+      {view && (
         <>
           <Scoreboard view={view} names={names} />
           {view.phase === "lobby" && <Lobby view={view} send={send} />}
           {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
           {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
           {view.phase === "done" && <Done view={view} send={send} />}
-          {view.last && <LastRound view={view} round={view.last} names={names} />}
+          <div
+            role="log"
+            aria-live="polite"
+            aria-atomic="true"
+            className={view.last ? undefined : "sr-only"}
+          >
+            {view.last ? <LastRound view={view} round={view.last} names={names} /> : null}
+          </div>
           {view.you !== null && (view.phase === "pick" || view.phase === "guess") ? (
             <Resign send={send} />
           ) : (
@@ -586,16 +615,18 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
         <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
       </div>
-      {view.notice && (
-        <div className="text-sm text-amber-300 text-center">
-          {view.rejected && (
-            <p className="font-bold">
-              {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
-            </p>
-          )}
-          <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
-        </div>
-      )}
+      <StatusMessage variant="alert" className="text-sm text-amber-300 text-center">
+        {view.notice ? (
+          <>
+            {view.rejected && (
+              <p className="font-bold">
+                {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
+              </p>
+            )}
+            <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
+          </>
+        ) : null}
+      </StatusMessage>
       {view.you === null ? (
         <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
       ) : mine === null ? (
@@ -641,22 +672,28 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
         <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
       </div>
       <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />
-      {view.you !== null &&
-        (mine ? (
-          <p className="text-center text-sm text-red-400">
-            Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
-          </p>
-        ) : (
-          <PlayerSearch
-            source={SOURCES[mode].players}
-            hints={mode === "avrupa" ? "full" : "years"}
-            autoFocus
-            exclude={view.guessed?.[view.you]}
-            disabled={expired}
-            placeholder="İki takımda da oynayan oyuncu"
-            onSelect={(player) => send({ t: "guess", player: player.id })}
-          />
-        ))}
+      {view.you !== null && (
+        <>
+          <StatusMessage as="p" variant="alert" className="text-center text-sm text-red-400">
+            {mine ? (
+              <>
+                Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
+              </>
+            ) : null}
+          </StatusMessage>
+          {!mine && (
+            <PlayerSearch
+              source={SOURCES[mode].players}
+              hints={mode === "avrupa" ? "full" : "years"}
+              autoFocus
+              exclude={view.guessed?.[view.you]}
+              disabled={expired}
+              placeholder="İki takımda da oynayan oyuncu"
+              onSelect={(player) => send({ t: "guess", player: player.id })}
+            />
+          )}
+        </>
+      )}
     </div>
   )
 }

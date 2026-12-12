@@ -4,6 +4,8 @@ import { type Ref, useEffect, useState } from "react"
 import { CheckCircle2, Copy, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { copyText, getDeviceId } from "@/lib/games/client"
 import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@/lib/games/leaderboard"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
@@ -19,6 +21,7 @@ type Props = {
 }
 
 export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage, shareButtonRef }: Props) {
+  const announce = useAnnounce()
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -33,6 +36,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
   const copy = async () => {
     if (await copyText(shareText)) {
       setCopied(true)
+      announce("Kopyalandı", "polite")
       setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -66,16 +70,19 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
+      <StatusMessage variant="status" className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
+        {!leaderboardDisabledMessage && submitted ? (
+          <>
+            <CheckCircle2 className="h-4 w-4" />
+            Skor gönderildi
+          </>
+        ) : null}
+      </StatusMessage>
       {leaderboardDisabledMessage ? (
         <p className="pt-3 border-t border-white/10 text-xs text-slate-400 text-center">
           {leaderboardDisabledMessage}
         </p>
-      ) : submitted ? (
-        <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
-          <CheckCircle2 className="h-4 w-4" />
-          Skor gönderildi
-        </div>
-      ) : (
+      ) : !submitted && (
         <div className="pt-3 border-t border-white/10">
           <div className="flex gap-2">
             <Input
@@ -96,7 +103,9 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
               Skoru Gönder
             </Button>
           </div>
-          {error && <p className="text-xs text-red-400 text-center mt-1">{error}</p>}
+          <StatusMessage as="p" variant="alert" className="text-xs text-red-400 text-center mt-1">
+            {error}
+          </StatusMessage>
         </div>
       )}
     </div>

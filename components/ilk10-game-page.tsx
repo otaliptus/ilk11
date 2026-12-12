@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { StatusIndicator } from "@/components/ui/status-indicator"
 import { HomeLink } from "@/components/ui/home-link"
+import { StatusIndicator } from "@/components/ui/status-indicator"
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { ILK11_TEAM_AUTOCOMPLETE } from "@/data/ilk11-team-autocomplete"
 import AUTOCOMPLETE_DATA from "@/registry/output/autocomplete-runtime.json"
@@ -521,6 +523,32 @@ function shiftDateKey(dateKey: string, dayDelta: number): string {
   return getTurkeyDateKey(shifted)
 }
 
+function Ilk10ShareCopyButton({
+  shareCopied,
+  onCopy,
+}: {
+  shareCopied: boolean
+  onCopy: () => Promise<boolean>
+}) {
+  const announce = useAnnounce()
+
+  const handleClick = async () => {
+    if (await onCopy()) {
+      announce("Kopyalandı", "polite")
+    }
+  }
+
+  return (
+    <Button
+      onClick={handleClick}
+      className="rounded-xl font-bold h-11 border border-emerald-400/30"
+    >
+      <Copy className="h-4 w-4 mr-2" />
+      {shareCopied ? "Kopyalandı" : "Paylaş"}
+    </Button>
+  )
+}
+
 export function Ilk10GamePage({
   adminMode = false,
   forcedDateKey = null,
@@ -564,6 +592,25 @@ export function Ilk10GamePage({
   )
   const inputRef = useRef<HTMLInputElement | null>(null)
   const boardFxTimeoutRef = useRef<number | null>(null)
+  const feedbackRafRef = useRef<number | null>(null)
+
+  const showFeedback = (nextMessage: string) => {
+    if (feedbackRafRef.current !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(feedbackRafRef.current)
+      feedbackRafRef.current = null
+    }
+
+    if (nextMessage && nextMessage === feedback && typeof window !== "undefined") {
+      setFeedback("")
+      feedbackRafRef.current = window.requestAnimationFrame(() => {
+        feedbackRafRef.current = null
+        setFeedback(nextMessage)
+      })
+      return
+    }
+
+    setFeedback(nextMessage)
+  }
 
   // Scan animation: sweeps rows 9→0 (bottom to top) with yellow highlight
   const SCAN_STEP_MS = 250
@@ -639,6 +686,7 @@ export function Ilk10GamePage({
     return () => {
       if (boardFxTimeoutRef.current) window.clearTimeout(boardFxTimeoutRef.current)
       if (scanTimerRef.current) window.clearTimeout(scanTimerRef.current)
+      if (feedbackRafRef.current !== null) window.cancelAnimationFrame(feedbackRafRef.current)
     }
   }, [])
 
@@ -784,7 +832,7 @@ export function Ilk10GamePage({
     )
     const isInPool = getExactMatchingSuggestions(entityAutocompletePool, normalizedRaw).length > 0
     if (!isInPool && !matchesAnswerDirectly) {
-      setFeedback("Listeden bir isim seç")
+      showFeedback("Listeden bir isim seç")
       return
     }
 
@@ -811,7 +859,7 @@ export function Ilk10GamePage({
     setGameState(outcome.nextState)
     setGuess("")
     setActiveSuggestionIndex(-1)
-    setFeedback(getIlk10StatusMessage(outcome.status))
+    showFeedback(getIlk10StatusMessage(outcome.status))
     inputRef.current?.focus()
   }
 
@@ -827,13 +875,15 @@ export function Ilk10GamePage({
     submitGuess(suggestion.label, suggestionEntityId)
   }
 
-  const copyShareText = async () => {
+  const copyShareText = async (): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(shareText)
       setShareCopied(true)
       window.setTimeout(() => setShareCopied(false), 1800)
+      return true
     } catch {
       setShareCopied(false)
+      return false
     }
   }
 
@@ -1141,7 +1191,14 @@ export function Ilk10GamePage({
               </ul>
             </div>
           )}
-          <p className="text-sm text-center text-slate-400 min-h-[1.25rem]">{feedbackText}</p>
+          <StatusMessage
+            as="p"
+            variant="status"
+            preserveSpace
+            className="text-sm text-center text-slate-400 min-h-[1.25rem]"
+          >
+            {feedbackText}
+          </StatusMessage>
         </div>
       </div>
 
@@ -1219,13 +1276,7 @@ export function Ilk10GamePage({
               {shareText}
             </pre>
 
-            <Button
-              onClick={copyShareText}
-              className="rounded-xl font-bold h-11 border border-emerald-400/30"
-            >
-              <Copy className="h-4 w-4 mr-2" />
-              {shareCopied ? "Kopyalandı" : "Paylaş"}
-            </Button>
+            <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
             {!adminMode && (
               <LeaderboardSubmit
                 game="ilk10"
