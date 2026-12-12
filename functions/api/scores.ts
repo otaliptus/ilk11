@@ -1,5 +1,8 @@
+import { readJsonBody } from "./_lib/readJsonBody"
+
 interface Env {
   DB: D1Database
+  ASSETS?: Fetcher
 }
 
 interface Ilk11ScoreRow {
@@ -8,7 +11,6 @@ interface Ilk11ScoreRow {
   game_date: string
   difficulty: "easy" | "hard"
   game_id: number
-  match_name: string
   solved: number
   total_attempts: number
   failed: number
@@ -21,7 +23,6 @@ interface Ilk10ScoreRow {
   nickname: string
   game_date: string
   question_id: string
-  question_label: string
   found: number
   lives_used: number
   is_complete: number
@@ -32,9 +33,24 @@ type GameKey = "ilk10" | "ilk11"
 
 const MAX_REQUEST_BYTES = 8_192
 const LEADERBOARD_LIMIT = 100
+const DAY_MS = 86_400_000
 
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status })
+}
+
+function turkeyDateKey(time: number): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(time))
+}
+
+function validateDeviceId(value: unknown): string | null {
+  if (typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value)) return null
+  return value
 }
 
 function validateNickname(value: unknown): string | null {
@@ -46,7 +62,9 @@ function validateNickname(value: unknown): string | null {
 
 function validateGameDate(value: unknown): string | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
-  return value
+  const now = Date.now()
+  const allowedDates = [turkeyDateKey(now - DAY_MS), turkeyDateKey(now), turkeyDateKey(now + DAY_MS)]
+  return allowedDates.includes(value) ? value : null
 }
 
 function validateIntInRange(value: unknown, min: number, max: number): number | null {
@@ -59,16 +77,95 @@ function validateGameKey(value: unknown): GameKey | null {
   return value === "ilk10" || value === "ilk11" ? value : null
 }
 
-function getRequestSize(request: Request): number | null {
-  const raw = request.headers.get("content-length")
-  if (!raw) return null
-  const parsed = Number(raw)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
+function validateBoolean(value: unknown): boolean | null {
+  return typeof value === "boolean" ? value : null
+}
+
+function normalizeNonEmptyString(value: unknown): string | null {
+  if (typeof value !== "string") return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+async function fetchStaticJson(
+  context: { env: Env; request: Request },
+  assetPath: string,
+): Promise<Record<string, unknown> | null> {
+  if (!context.env.ASSETS) return null
+  try {
+    const assetUrl = new URL(assetPath, context.request.url)
+    const res = await context.env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET" }))
+    if (!res.ok) return null
+    const parsed = (await res.json()) as unknown
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+async function resolveCanonicalIlk11Matches(
+  context: { env: Env; request: Request },
+  date: string,
+): Promise<{ easy: string | null; hard: string | null }> {
+  const payload = await fetchStaticJson(context, `/data/daily/${date}.json`)
+  if (!payload || payload.dateKey !== date) {
+    return { easy: null, hard: null }
+  }
+  const ilk11 = payload.ilk11
+  if (!ilk11 || typeof ilk11 !== "object") {
+    return { easy: null, hard: null }
+  }
+  const easyGame = (ilk11 as Record<string, unknown>).easy
+  const hardGame = (ilk11 as Record<string, unknown>).hard
+  return {
+    easy: easyGame && typeof easyGame === "object"
+      ? normalizeNonEmptyString((easyGame as Record<string, unknown>).game)
+      : null,
+    hard: hardGame && typeof hardGame === "object"
+      ? normalizeNonEmptyString((hardGame as Record<string, unknown>).game)
+      : null,
+  }
+}
+
+async function resolveCanonicalIlk10Label(
+  context: { env: Env; request: Request },
+  date: string,
+): Promise<string | null> {
+  const payload = await fetchStaticJson(context, `/data/ilk10/daily/${date}.json`)
+  if (!payload || payload.dateKey !== date) return null
+  const question = payload.question
+  if (!question || typeof question !== "object") return null
+  return normalizeNonEmptyString((question as Record<string, unknown>).shortLabel)
+}
+
+// Pages deploys independently of D1. Only fall back for the pre-0005 schema,
+// and never replace another submission with the same nickname.
+async function insertScore(
+  db: D1Database,
+  deviceId: string,
+  sql: string,
+  legacySql: string,
+  values: (string | number)[],
+): Promise<Response> {
+  try {
+    const result = await db.prepare(sql).bind(deviceId, ...values).run()
+    if (!result.meta.changes) return jsonError("Bu gün için skor zaten gönderildi", 409)
+  } catch (error) {
+    if (!(error instanceof Error) || !/table (?:ilk10_)?scores has no column named device_id/i.test(error.message)) {
+      throw error
+    }
+    const result = await db.prepare(legacySql).bind(...values).run()
+    if (!result.meta.changes) return jsonError("Bu rumuz kullanılmış, başka bir rumuz seçin", 400)
+  }
+  return Response.json({ success: true })
 }
 
 // ---- ilk11 ----
 
 async function handleIlk11Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+  const deviceId = validateDeviceId(body.device_id)
+  if (!deviceId) return jsonError("Geçersiz cihaz", 400)
+
   const nickname = validateNickname(body.nickname)
   if (!nickname) return jsonError("Rumuz 1-20 karakter olmalı", 400)
 
@@ -89,34 +186,43 @@ async function handleIlk11Post(context: { env: Env }, body: Record<string, unkno
   const solved = validateIntInRange(body.solved, 0, 11)
   if (solved === null) return jsonError("Çözüm sayısı 0-11 olmalı", 400)
 
-  const totalAttempts = validateIntInRange(body.total_attempts, 0, 200)
-  if (totalAttempts === null) return jsonError("Toplam tahmin 0-200 olmalı", 400)
+  const totalAttempts = validateIntInRange(body.total_attempts, 0, 88)
+  if (totalAttempts === null) return jsonError("Toplam tahmin 0-88 olmalı", 400)
 
-  const failed = validateIntInRange(body.failed, 0, 100)
-  if (failed === null) return jsonError("Hatalı tahmin 0-100 olmalı", 400)
+  const failed = validateIntInRange(body.failed, 0, 11)
+  if (failed === null) return jsonError("Hatalı tahmin 0-11 olmalı", 400)
 
-  const isComplete = Boolean(body.is_complete)
+  const isComplete = validateBoolean(body.is_complete)
+  if (isComplete === null) return jsonError("Tamamlanma durumu geçersiz", 400)
 
-  await context.env.DB.prepare(`
-    INSERT OR REPLACE INTO scores
+  if (solved + failed > 11) {
+    return jsonError("Çözüm ve hatalı toplamı 11'i aşamaz", 400)
+  }
+
+  if (totalAttempts < solved + failed * 8 || totalAttempts > 88) {
+    return jsonError("Toplam tahmin sayısı skorla tutarsız", 400)
+  }
+
+  if (isComplete !== ((solved + failed) === 11)) {
+    return jsonError("Tamamlanma durumu skorla tutarsız", 400)
+  }
+
+  return insertScore(
+    context.env.DB,
+    deviceId,
+    `INSERT INTO scores
+      (device_id, nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(device_id, game_date, difficulty) DO NOTHING`,
+    `INSERT INTO scores
       (nickname, game_date, difficulty, game_id, match_name, solved, total_attempts, failed, is_complete)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    nickname,
-    gameDate,
-    difficulty,
-    gameId,
-    matchNameRaw,
-    solved,
-    totalAttempts,
-    failed,
-    isComplete ? 1 : 0,
-  ).run()
-
-  return Response.json({ success: true })
+    ON CONFLICT(nickname, game_date, difficulty) DO NOTHING`,
+    [nickname, gameDate, difficulty, gameId, matchNameRaw, solved, totalAttempts, failed, isComplete ? 1 : 0],
+  )
 }
 
-async function handleIlk11Get(context: { env: Env }, date: string): Promise<Response> {
+async function handleIlk11Get(context: { env: Env; request: Request }, date: string): Promise<Response> {
   const getDifficultyRows = async (difficulty: "easy" | "hard") => {
     const { results } = await context.env.DB.prepare(`
     SELECT
@@ -125,7 +231,6 @@ async function handleIlk11Get(context: { env: Env }, date: string): Promise<Resp
       game_date,
       difficulty,
       game_id,
-      match_name,
       solved,
       total_attempts,
       failed,
@@ -139,17 +244,12 @@ async function handleIlk11Get(context: { env: Env }, date: string): Promise<Resp
     return results
   }
 
-  const [easyRows, hardRows] = await Promise.all([
+  const [easyRows, hardRows, matches] = await Promise.all([
     getDifficultyRows("easy"),
     getDifficultyRows("hard"),
+    resolveCanonicalIlk11Matches(context, date),
   ])
   const results = [...easyRows, ...hardRows]
-
-  const matches: { easy: string | null; hard: string | null } = { easy: null, hard: null }
-  for (const row of results) {
-    if (row.difficulty === "easy" && !matches.easy) matches.easy = row.match_name
-    if (row.difficulty === "hard" && !matches.hard) matches.hard = row.match_name
-  }
 
   const rankings: Array<{
     game: "ilk11"
@@ -190,6 +290,9 @@ async function handleIlk11Get(context: { env: Env }, date: string): Promise<Resp
 // ---- ilk10 ----
 
 async function handleIlk10Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+  const deviceId = validateDeviceId(body.device_id)
+  if (!deviceId) return jsonError("Geçersiz cihaz", 400)
+
   const nickname = validateNickname(body.nickname)
   if (!nickname) return jsonError("Rumuz 1-20 karakter olmalı", 400)
 
@@ -212,47 +315,51 @@ async function handleIlk10Post(context: { env: Env }, body: Record<string, unkno
   const livesUsed = validateIntInRange(body.lives_used, 0, 5)
   if (livesUsed === null) return jsonError("Kullanılan can 0-5 olmalı", 400)
 
-  const isComplete = Boolean(body.is_complete)
+  const isComplete = validateBoolean(body.is_complete)
+  if (isComplete === null) return jsonError("Tamamlanma durumu geçersiz", 400)
 
-  await context.env.DB.prepare(`
-    INSERT OR REPLACE INTO ilk10_scores
+  if (isComplete !== (found === 10)) {
+    return jsonError("Tamamlanma durumu skorla tutarsız", 400)
+  }
+
+  if (found !== 10 && livesUsed !== 5) {
+    return jsonError("Oyun bitmeden skor gönderilemez", 400)
+  }
+
+  return insertScore(
+    context.env.DB,
+    deviceId,
+    `INSERT INTO ilk10_scores
+      (device_id, nickname, game_date, question_id, question_label, found, lives_used, is_complete)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(device_id, game_date, question_id) DO NOTHING`,
+    `INSERT INTO ilk10_scores
       (nickname, game_date, question_id, question_label, found, lives_used, is_complete)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).bind(
-    nickname,
-    gameDate,
-    questionIdRaw,
-    questionLabelRaw,
-    found,
-    livesUsed,
-    isComplete ? 1 : 0,
-  ).run()
-
-  return Response.json({ success: true })
+    ON CONFLICT(nickname, game_date, question_id) DO NOTHING`,
+    [nickname, gameDate, questionIdRaw, questionLabelRaw, found, livesUsed, isComplete ? 1 : 0],
+  )
 }
 
-async function handleIlk10Get(context: { env: Env }, date: string): Promise<Response> {
-  const { results } = await context.env.DB.prepare(`
-    SELECT
-      id,
-      nickname,
-      game_date,
-      question_id,
-      question_label,
-      found,
-      lives_used,
-      is_complete,
-      submitted_at
-    FROM ilk10_scores
-    WHERE game_date = ?
-    ORDER BY is_complete DESC, found DESC, lives_used ASC, submitted_at ASC
-    LIMIT ?
-  `).bind(date, LEADERBOARD_LIMIT).all<Ilk10ScoreRow>()
-
-  let questionLabel: string | null = null
-  for (const row of results) {
-    if (!questionLabel) questionLabel = row.question_label
-  }
+async function handleIlk10Get(context: { env: Env; request: Request }, date: string): Promise<Response> {
+  const [{ results }, questionLabel] = await Promise.all([
+    context.env.DB.prepare(`
+      SELECT
+        id,
+        nickname,
+        game_date,
+        question_id,
+        found,
+        lives_used,
+        is_complete,
+        submitted_at
+      FROM ilk10_scores
+      WHERE game_date = ?
+      ORDER BY is_complete DESC, found DESC, lives_used ASC, submitted_at ASC
+      LIMIT ?
+    `).bind(date, LEADERBOARD_LIMIT).all<Ilk10ScoreRow>(),
+    resolveCanonicalIlk10Label(context, date),
+  ])
 
   const rankings: Array<{
     game: "ilk10"
@@ -290,20 +397,17 @@ async function handleIlk10Get(context: { env: Env }, date: string): Promise<Resp
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!context.env.DB) {
-    return jsonError("D1 binding 'DB' not configured. Bind it in Cloudflare Pages → Settings → Functions → D1.", 500)
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
   }
 
-  const requestSize = getRequestSize(context.request)
-  if (requestSize !== null && requestSize > MAX_REQUEST_BYTES) {
-    return jsonError("İstek çok büyük", 413)
+  const parsed = await readJsonBody(context.request, MAX_REQUEST_BYTES)
+  if (!parsed.ok) {
+    return parsed.reason === "too_large"
+      ? jsonError("İstek çok büyük", 413)
+      : jsonError("Geçersiz istek içeriği", 400)
   }
-
-  let body: Record<string, unknown>
-  try {
-    body = (await context.request.json()) as Record<string, unknown>
-  } catch {
-    return jsonError("Geçersiz istek içeriği", 400)
-  }
+  const body = parsed.body
 
   const game = validateGameKey(body.game)
   if (!game) return jsonError("Oyun 'ilk10' veya 'ilk11' olmalı", 400)
@@ -315,13 +419,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("D1 insert error:", msg)
-    return jsonError(`Veritabanı hatası: ${msg}`, 500)
+    return jsonError("Veritabanı hatası", 500)
   }
 }
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   if (!context.env.DB) {
-    return jsonError("D1 binding 'DB' not configured. Bind it in Cloudflare Pages → Settings → Functions → D1.", 500)
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
   }
 
   const url = new URL(context.request.url)
@@ -341,6 +446,6 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("D1 query error:", msg)
-    return jsonError(`Veritabanı hatası: ${msg}`, 500)
+    return jsonError("Veritabanı hatası", 500)
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import { PageShell } from "@/components/ui/page-shell"
 import { Trophy } from "lucide-react"
 import { HomeLeaderboard } from "@/components/home-leaderboard"
 import { ILK10_PATH, ILK11_PATH } from "@/lib/routes"
@@ -85,11 +86,13 @@ export default function LandingPage() {
   }, [])
 
   return (
-    <main className="min-h-screen relative gradient-dark text-white flex flex-col">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.10),transparent_55%)]" />
-
-      <div className="relative mx-auto w-full max-w-md sm:max-w-lg px-5 pt-8 sm:pt-12 pb-6 flex-1 flex flex-col">
-        <header className="flex items-center justify-between">
+    <PageShell
+      className="relative"
+      overlay={
+        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.10),transparent_55%)]" />
+      }
+      header={
+        <header className="relative mx-auto w-full max-w-md sm:max-w-lg px-5 pt-8 sm:pt-12 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Image
               src="/new_ball.svg"
@@ -113,53 +116,10 @@ export default function LandingPage() {
             Skor
           </Button>
         </header>
-
-        <section className="flex-1 flex flex-col justify-center gap-3 py-8">
-          <Link
-            href={ILK11_PATH}
-            className="group relative py-6 rounded-xl bg-sky-700/50 hover:bg-sky-600/60 border border-sky-500/30 hover:border-sky-500/50 text-white transition-all duration-200 flex flex-col items-center gap-2 active:scale-[0.97]"
-          >
-            <span className="text-2xl font-extrabold font-mono tracking-wide">İlk 11</span>
-            {ilk11Descriptions && (
-              <span className="flex flex-col items-center text-center text-[11px] font-normal text-sky-100/85">
-                <span>Kolay: {ilk11Descriptions.easy}</span>
-                <span>Zor: {ilk11Descriptions.hard}</span>
-              </span>
-            )}
-          </Link>
-
-          <Link
-            href={ILK10_PATH}
-            className="group relative py-6 rounded-xl bg-emerald-600/60 hover:bg-emerald-500/70 border border-emerald-400/30 hover:border-emerald-400/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
-          >
-            <span className="text-2xl font-extrabold font-mono tracking-wide">İlk 10</span>
-            {ilk10Teaser && (
-              <span className="text-[11px] font-normal text-emerald-100/80">Bugün · {ilk10Teaser}</span>
-            )}
-          </Link>
-
-          <div className="grid grid-cols-2 gap-3">
-            {OPEN_GAME_KEYS.map((key) => (
-              <Link
-                key={key}
-                href={NEW_GAMES[key].path}
-                className={`relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] ${NEW_GAMES[key].tile}`}
-              >
-                <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">{NEW_GAMES[key].title}</span>
-                <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>
-              </Link>
-            ))}
-            <Link
-              href="/duello"
-              className="col-span-2 relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] bg-red-700/50 hover:bg-red-600/60 border-red-400/30 hover:border-red-400/50"
-            >
-              <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">Düello</span>
-              <span className="text-[10px] leading-tight font-normal text-white/75">İki kişilik · iki takımda oynayanı bul</span>
-            </Link>
-          </div>
-        </section>
-
-        <footer className="mt-auto pt-6 flex justify-center">
+      }
+      mainClassName="relative mx-auto w-full max-w-md sm:max-w-lg px-5 justify-center gap-3 py-8"
+      footer={
+        <footer className="relative mx-auto w-full max-w-md sm:max-w-lg px-5 pb-6 mt-auto pt-6 flex justify-center">
           <div className="flex items-center gap-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm leading-none text-slate-200 backdrop-blur-sm">
             <a
               href="https://github.com/otaliptus/ilk11"
@@ -185,9 +145,51 @@ export default function LandingPage() {
             </a>
           </div>
         </footer>
-      </div>
+      }
+      dialogs={<HomeLeaderboard open={showLeaderboard} onOpenChange={setShowLeaderboard} />}
+    >
+      <Link
+        href={ILK11_PATH}
+        className="group relative py-6 rounded-xl bg-sky-700/50 hover:bg-sky-600/60 border border-sky-500/30 hover:border-sky-500/50 text-white transition-all duration-200 flex flex-col items-center gap-2 active:scale-[0.97]"
+      >
+        <span className="text-2xl font-extrabold font-mono tracking-wide">İlk 11</span>
+        {ilk11Descriptions && (
+          <span className="flex flex-col items-center text-center text-[11px] font-normal text-sky-100/85">
+            <span>Kolay: {ilk11Descriptions.easy}</span>
+            <span>Zor: {ilk11Descriptions.hard}</span>
+          </span>
+        )}
+      </Link>
 
-      <HomeLeaderboard open={showLeaderboard} onOpenChange={setShowLeaderboard} />
-    </main>
+      <Link
+        href={ILK10_PATH}
+        className="group relative py-6 rounded-xl bg-emerald-600/60 hover:bg-emerald-500/70 border border-emerald-400/30 hover:border-emerald-400/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
+      >
+        <span className="text-2xl font-extrabold font-mono tracking-wide">İlk 10</span>
+        {ilk10Teaser && (
+          <span className="text-[11px] font-normal text-emerald-100/80">Bugün · {ilk10Teaser}</span>
+        )}
+      </Link>
+
+      <div className="grid grid-cols-2 gap-3">
+        {OPEN_GAME_KEYS.map((key) => (
+          <Link
+            key={key}
+            href={NEW_GAMES[key].path}
+            className={`relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] ${NEW_GAMES[key].tile}`}
+          >
+            <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">{NEW_GAMES[key].title}</span>
+            <span className="text-[10px] leading-tight font-normal text-white/75">{NEW_GAMES[key].subtitle}</span>
+          </Link>
+        ))}
+        <Link
+          href="/duello"
+          className="col-span-2 relative py-4 px-2 rounded-xl border text-white shadow-lg shadow-black/20 transition-all duration-200 flex flex-col items-center gap-1 text-center hover:-translate-y-0.5 active:scale-[0.97] bg-red-700/50 hover:bg-red-600/60 border-red-400/30 hover:border-red-400/50"
+        >
+          <span className="text-base sm:text-lg font-extrabold font-mono tracking-wide">Düello</span>
+          <span className="text-[10px] leading-tight font-normal text-white/75">İki kişilik · iki takımda oynayanı bul</span>
+        </Link>
+      </div>
+    </PageShell>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { type MutableRefObject, type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Combobox } from "@/components/ui/combobox"
 import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
 import { searchKey } from "@/lib/games/normalize"
@@ -19,6 +19,7 @@ type Props = {
   placeholder?: string
   // Ids left out of the results.
   exclude?: number[]
+  inputRef?: Ref<HTMLInputElement>
 }
 
 function matchStatus(count: number, value: string, open: boolean) {
@@ -39,10 +40,22 @@ export function PlayerSearch({
   label,
   placeholder = "Oyuncu ara",
   exclude,
+  inputRef,
 }: Props) {
-  const { players, error } = usePlayerIndex(source)
   const [query, setQuery] = useState("")
-  const inputRef = useRef<HTMLInputElement | null>(null)
+  const { players, error, ready = Boolean(players) } = usePlayerIndex(source, query)
+  const internalInputRef = useRef<HTMLInputElement | null>(null)
+  const mergedInputRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      internalInputRef.current = node
+      if (typeof inputRef === "function") {
+        inputRef(node)
+      } else if (inputRef && "current" in inputRef) {
+        ;(inputRef as MutableRefObject<HTMLInputElement | null>).current = node
+      }
+    },
+    [inputRef]
+  )
   const excluded = exclude?.join(",") ?? ""
   const pool = useMemo(() => {
     if (!players || !excluded) return players
@@ -51,10 +64,10 @@ export function PlayerSearch({
   }, [players, excluded])
   const results = useSearch(pool, query, showAllMatches ? Infinity : undefined)
 
-  // Focus once the input can take it: it is disabled until the list has loaded.
-  const enabled = Boolean(players) && !disabled
+  // Focus once the input can take it: it is disabled until the list is ready.
+  const enabled = ready && !disabled
   useEffect(() => {
-    if (autoFocus && enabled) inputRef.current?.focus()
+    if (autoFocus && enabled) internalInputRef.current?.focus()
   }, [autoFocus, enabled])
 
   const choose = (player: PlayerOption) => {
@@ -73,12 +86,12 @@ export function PlayerSearch({
       options={results}
       getOptionKey={(player) => player.id}
       onSelect={choose}
-      disabled={disabled || !players}
-      inputRef={inputRef}
-      placeholder={players ? placeholder : error ?? "Yükleniyor..."}
+      disabled={disabled || !ready}
+      inputRef={mergedInputRef}
+      placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
-      showStatus={showAllMatches}
-      getStatusMessage={showAllMatches ? matchStatus : undefined}
+      showStatus={showAllMatches || !!error}
+      getStatusMessage={error ? () => error : showAllMatches ? matchStatus : undefined}
       onFocus={(event) => {
         if (showAllMatches) return
         const target = event.target

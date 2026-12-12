@@ -48,8 +48,19 @@ export function formatPlayerNameLengthHint(name: string): string {
     .join(",")
 }
 
-export function buildPlayerCardLabel(player: PlayerData, state?: PlayerState): string {
-  const parts: string[] = []
+function getPlayerCardStatus(state?: PlayerState) {
+  const guessCount = state?.guesses?.length ?? 0
+  const isSolved = !!state?.isComplete
+  const isFailed = guessCount >= 8 && !state?.isComplete
+  return { guessCount, isSolved, isFailed }
+}
+
+export function buildPlayerCardSupplementaryLabel(
+  player: PlayerData,
+  state?: PlayerState
+): string {
+  const { guessCount, isSolved, isFailed } = getPlayerCardStatus(state)
+  const parts: string[] = [isSolved ? "Çözüldü" : isFailed ? "Bulunamadı" : "harf"]
 
   if (player.position) {
     parts.push(player.position)
@@ -59,23 +70,8 @@ export function buildPlayerCardLabel(player: PlayerData, state?: PlayerState): s
     parts.push(`Forma ${player.shirtNumber}`)
   }
 
-  const guessCount = state?.guesses?.length ?? 0
-  const isSolved = !!state?.isComplete
-  const isFailed = guessCount >= 8 && !state?.isComplete
-
-  if (isSolved) {
-    parts.push(`Çözüldü: ${player.name}`)
-    if (guessCount > 0) {
-      parts.push(`${guessCount} tahmin`)
-    }
-  } else if (isFailed) {
-    parts.push(`Bulunamadı: ${player.name}`)
+  if (isFailed || guessCount > 0) {
     parts.push(`${guessCount} tahmin`)
-  } else {
-    parts.push(`${formatPlayerNameLengthHint(player.name)} harf`)
-    if (guessCount > 0) {
-      parts.push(`${guessCount} tahmin`)
-    }
   }
 
   if (player.isCaptain) {
@@ -90,6 +86,17 @@ export function buildPlayerCardLabel(player: PlayerData, state?: PlayerState): s
   if (stats.substitutions > 0) parts.push(`${stats.substitutions} değişiklik`)
 
   return parts.join(", ")
+}
+
+export function buildPlayerCardLabel(player: PlayerData, state?: PlayerState): string {
+  const { isSolved, isFailed } = getPlayerCardStatus(state)
+  const visibleLabel =
+    isSolved || isFailed ? player.name : formatPlayerNameLengthHint(player.name)
+  const supplementaryLabel = buildPlayerCardSupplementaryLabel(player, state)
+
+  return isSolved || isFailed
+    ? `${visibleLabel}, ${supplementaryLabel}`
+    : `${visibleLabel} ${supplementaryLabel}`
 }
 
 const EVALUATION_STATUS_LABELS: Record<Exclude<WordleTileStatus, "empty">, string> = {

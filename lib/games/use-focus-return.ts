@@ -55,3 +55,38 @@ export function useFocusReturn() {
     [cancel]
   )
 }
+
+/**
+ * Pure transition helper for `useCompletionFocus`.
+ * Only triggers focus when a game was previously active (`ready && !finished`)
+ * and transitions to `finished`, preventing focus jumps on already-finished loads.
+ */
+export function nextCompletionFocusState(
+  wasActive: boolean,
+  ready: boolean,
+  finished: boolean
+): { wasActive: boolean; shouldFocus: boolean } {
+  if (!ready) return { wasActive: false, shouldFocus: false }
+  if (!finished) return { wasActive: true, shouldFocus: false }
+  return { wasActive: false, shouldFocus: wasActive }
+}
+
+/**
+ * Returns a ref for `ResultPanel`'s share button and focuses it once when an
+ * active game transitions from unfinished to finished.
+ */
+export function useCompletionFocus(ready: boolean, finished: boolean) {
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const wasActiveRef = useRef(false)
+  const restoreFocus = useFocusReturn()
+
+  useEffect(() => {
+    const next = nextCompletionFocusState(wasActiveRef.current, ready, finished)
+    wasActiveRef.current = next.wasActive
+    if (next.shouldFocus) {
+      restoreFocus(() => resultShareRef.current)
+    }
+  }, [ready, finished, restoreFocus])
+
+  return resultShareRef
+}

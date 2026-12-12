@@ -291,44 +291,47 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
   };
 
   return (
-    <div className="relative h-full w-full max-w-[90vw] sm:max-w-[80vw] md:max-w-[720px] mx-auto overflow-hidden rounded-xl shadow-2xl bg-slate-900">
-    {/* Pitch Background - clipped to boundary */}
-    <div className="absolute inset-0 z-0 gradient-pitch m-[1%] rounded" />
-    
-    {/* Pitch Markings */}
-    <div className="absolute inset-0 z-0 pointer-events-none">
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 100 160"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {/* Pitch boundary line */}
-        <rect x="1.5" y="1.5" width="97" height="157" rx="2" ry="2" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-        
-        {/* Center line and circle */}
-        <line x1="1.5" y1="80" x2="98.5" y2="80" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
-        <circle cx="50" cy="80" r="10" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+    <div className="relative flex flex-1 flex-col w-full max-w-full sm:max-w-[80vw] md:max-w-[720px] mx-auto rounded-xl shadow-2xl bg-slate-900">
+    {/* Decorative Pitch Background & Markings - clipped to rounded pitch boundary */}
+    <div className="absolute inset-0 z-0 overflow-hidden rounded-xl pointer-events-none">
+      {/* Pitch Background - clipped to boundary */}
+      <div className="absolute inset-0 gradient-pitch m-[1%] rounded" />
 
-        {/* Penalty boxes */}
-        <rect x="20" y="1.5" width="60" height="22.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
-        <rect x="20" y="136" width="60" height="22.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+      {/* Pitch Markings */}
+      <div className="absolute inset-0">
+        <svg
+          className="absolute inset-0 h-full w-full"
+          viewBox="0 0 100 160"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {/* Pitch boundary line */}
+          <rect x="1.5" y="1.5" width="97" height="157" rx="2" ry="2" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
 
-        {/* 6-yard boxes */}
-        <rect x="35" y="1.5" width="30" height="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
-        <rect x="35" y="148" width="30" height="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+          {/* Center line and circle */}
+          <line x1="1.5" y1="80" x2="98.5" y2="80" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+          <circle cx="50" cy="80" r="10" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
 
-        {/* Penalty spots - positioned between 6-yard box and penalty box lines */}
-        <circle cx="50" cy="18" r="1.2" fill="rgba(255,255,255,0.22)" />
-        <circle cx="50" cy="142" r="1.2" fill="rgba(255,255,255,0.22)" />
+          {/* Penalty boxes */}
+          <rect x="20" y="1.5" width="60" height="22.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+          <rect x="20" y="136" width="60" height="22.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
 
-        {/* Penalty arcs */}
-        <path d="M40 24 A10 10 0 0 0 60 24" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
-        <path d="M40 136 A10 10 0 0 1 60 136" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
-      </svg>
+          {/* 6-yard boxes */}
+          <rect x="35" y="1.5" width="30" height="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+          <rect x="35" y="148" width="30" height="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
 
-      {/* Subtle grass texture overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/10 m-[1%] rounded" />
+          {/* Penalty spots - positioned between 6-yard box and penalty box lines */}
+          <circle cx="50" cy="18" r="1.2" fill="rgba(255,255,255,0.22)" />
+          <circle cx="50" cy="142" r="1.2" fill="rgba(255,255,255,0.22)" />
+
+          {/* Penalty arcs */}
+          <path d="M40 24 A10 10 0 0 0 60 24" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+          <path d="M40 136 A10 10 0 0 1 60 136" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.8" />
+        </svg>
+
+        {/* Subtle grass texture overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/10 m-[1%] rounded" />
+      </div>
     </div>
     {/* Info + Leaderboard Buttons - Left */}
     <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-50 flex gap-1.5">
@@ -367,7 +370,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
 
     {/* Players Grid */}
     <div
-      className="relative z-10 grid h-full gap-2 sm:gap-3"
+      className="relative z-10 grid flex-1 gap-2 sm:gap-3 py-2"
       style={{
         gridTemplateRows: rowWeights.map((weight) => `${weight}fr`).join(" "),
       }}
@@ -375,7 +378,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
       {rowOrder.map((rowIndex) => {
         const rowPlayers = orientRowPlayers(getPlayersByRow(rowIndex, players))
         return (
-          <div key={rowIndex} className="flex items-center justify-around px-2 sm:px-4">
+          <div key={rowIndex} className="flex flex-wrap items-center justify-around gap-y-2 px-2 sm:px-4">
             {rowPlayers.map(player => (
               <PlayerCard
                 key={player.id}

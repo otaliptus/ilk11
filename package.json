@@ -44,6 +44,8 @@
     "games:build": "tsx pipeline/games/build.ts",
     "db:migrate:0004": "wrangler d1 execute ilk11-leaderboard --remote --file=migrations/0004_create_game_scores.sql",
     "db:migrate:0004:local": "wrangler d1 execute ilk11-leaderboard --local --file=migrations/0004_create_game_scores.sql",
+    "db:migrate:0005": "wrangler d1 execute ilk11-leaderboard --remote --file=migrations/0005_harden_scores_ownership.sql",
+    "db:migrate:0005:local": "wrangler d1 execute ilk11-leaderboard --local --file=migrations/0005_harden_scores_ownership.sql",
     "ilk10:fetch": "node pipeline/ilk10/fetch.mjs",
     "ilk10:drafts": "tsx pipeline/ilk10/drafts.ts && tsx pipeline/ilk10/scraped.ts"
   },

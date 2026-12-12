@@ -2,10 +2,14 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { MeterBar } from "@/components/ui/meter-bar"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   HEDEF_PICKS,
   HEDEF_STAT_LABELS,
@@ -50,21 +54,49 @@ export function HedefGame() {
   const storageKey = daily ? `hedef:${daily.dateKey}:${hedefPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HedefState>(storageKey, hedefInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hedefFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
+
+  const formatFinishAnnouncement = (nextState: HedefState) => {
+    if (!puzzle) return ""
+    const nextTotal = hedefTotal(puzzle, nextState)
+    const nextOver = hedefOver(puzzle, nextState)
+    const nextScore = hedefScore(puzzle, nextState)
+    return nextTotal === puzzle.target
+      ? `Tam isabet. Toplam ${nextTotal} / ${puzzle.target}. ${nextScore} puan.`
+      : `${Math.abs(nextTotal - puzzle.target)} ${nextOver ? "fazla" : "eksik"}. Toplam ${nextTotal} / ${puzzle.target}. ${nextScore} puan.`
+  }
 
   const pick = (player: PlayerOption) => {
     if (!puzzle) return
     const outcome = hedefPick(puzzle, state, { player: player.id, name: player.name })
+    const nextMessage = outcome.result === "duplicate" ? "Bu oyuncu zaten seçildi." : null
     setState(outcome.state)
-    setMessage(outcome.result === "duplicate" ? "Bu oyuncu zaten seçildi." : null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
+    if (outcome.result !== "duplicate") {
+      if (hedefFinished(puzzle, outcome.state)) {
+        announce(formatFinishAnnouncement(outcome.state), "polite")
+      } else {
+        const value = hedefValue(puzzle, player.id)
+        const nextTotal = hedefTotal(puzzle, outcome.state)
+        const remaining = HEDEF_PICKS - outcome.state.picks.length
+        announce(`${player.name}: ${value}. Toplam ${nextTotal} / ${puzzle.target}. Kalan hak: ${remaining}.`, "polite")
+      }
+    }
   }
 
   const stop = () => {
     if (!puzzle) return
+    const nextState = hedefStop(puzzle, state)
     setMessage(null)
-    setState(hedefStop(puzzle, state))
+    setState(nextState)
+    announce(formatFinishAnnouncement(nextState), "polite")
   }
 
   const total = puzzle ? hedefTotal(puzzle, state) : 0
@@ -81,12 +113,19 @@ export function HedefGame() {
           </div>
 
           <div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-700/60">
-              <div
-                className={`h-full rounded-full transition-all ${over ? "bg-amber-400" : "bg-cyan-400"}`}
-                style={{ width: `${Math.min(100, (100 * total) / puzzle.target)}%` }}
-              />
-            </div>
+            <MeterBar
+              value={total}
+              min={0}
+              max={puzzle.target}
+              label="Hedef ilerlemesi"
+              valueText={
+                over
+                  ? `${total} / ${puzzle.target}, hedef aşıldı`
+                  : `${total} / ${puzzle.target}`
+              }
+              status={over ? "overflow" : "normal"}
+              warningLabel="Hedef aşıldı"
+            />
             <div className="mt-1 text-center font-mono text-sm">
               <span className={`font-bold ${over ? "text-amber-300" : "text-white"}`}>{total}</span>
               <span className="text-slate-400"> / {puzzle.target}</span>
@@ -114,7 +153,9 @@ export function HedefGame() {
           {!finished && (
             <>
               <PlayerSearch onSelect={pick} hints="years" />
-              {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+              <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+                {message}
+              </StatusMessage>
               {state.picks.length > 0 && (
                 <Button onClick={stop} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
                   Dur
@@ -143,6 +184,7 @@ export function HedefGame() {
                 dateKey={daily.dateKey}
                 score={hedefScore(puzzle, state)}
                 shareText={hedefShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hedef.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}

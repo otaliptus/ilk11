@@ -76,12 +76,15 @@ Leaderboard storage is D1:
 
 The API returns a bounded leaderboard (`100` rows per table view; İlk11 is `100` per difficulty). This protects D1 reads and keeps response size predictable.
 
-Apply migrations in order:
+Run only pending migrations in order. Deploy the new Pages handlers before applying 0005 and take a D1 backup first. Until 0005 runs, submissions still use the nickname key and duplicate nicknames are rejected. Migration 0005 switches to device IDs, retains valid historical scores and moves excluded rows to `scores_archive_0005` and `ilk10_scores_archive_0005`. Older Pages handlers cannot write the new schema.
+
+Use Node 24 for the test suite, which runs the migration against in-memory SQLite.
 
 ```bash
 npm run db:migrate:0002
 npm run db:migrate:0003
 npm run db:migrate:0004
+npm run db:migrate:0005
 ```
 
 For local D1:
@@ -90,6 +93,7 @@ For local D1:
 npm run db:migrate:0002:local
 npm run db:migrate:0003:local
 npm run db:migrate:0004:local
+npm run db:migrate:0005:local
 ```
 
 ## Deploy Flow
@@ -117,7 +121,9 @@ Then deploy the three Pages outputs:
 
 Live two-player rooms run in a separate Worker, `workers/duello`: Durable Object `DuelloRoom`, one per room code, and `DuelloLobby`, one list of open and live rooms that rooms report to. The `play` Pages project binds them as `DUELLO` and `DUELLO_LOBBY` (production and preview), and `functions/api/duello.ts` forwards `/api/duello?oda=CODE` WebSockets and `/api/duello?liste=1` to them. Game rules live in `lib/games/duello.ts`; the Worker reads `/data/games/duello.json` (club → players, 2000/01 onwards) from the site, so data updates need no Worker deploy.
 
-A room is Süper Lig or Avrupa (100 European clubs), set by the first visitor's link (`&mod=avrupa`). Avrupa rooms read `/data/games/duello-avrupa.json`; the client searches `avrupa-players.json` and `avrupa-teams.json`. `pipeline/games/build.ts` writes all three from `data/europe` (club names and aliases in `data/europe/clubs.json`). To refresh Avrupa data (pages cached in `pipeline/.cache/tm-europe`, one request every 6–8 s; a full fetch takes about 7 hours, and Transfermarkt blocks faster clients):
+A room is Süper Lig or Avrupa (100 European clubs), set by the first visitor's link (`&mod=avrupa`). The Avrupa Worker reads the two selected clubs from `/data/games/duello-avrupa/<clubId>.json`. Player searches load an initial-letter index and a two-letter index for matches inside a name. The Worker sends the display names for revealed guesses and previous answers.
+
+Deploy Pages before upgrading the Worker. Keep `duello-avrupa.json` and `avrupa-players.json` available while older Workers, open rooms and cached clients still use them. The updated client only requests the full Avrupa index if a visible name is missing from an older room. To refresh Avrupa data (pages cached in `pipeline/.cache/tm-europe`, one request every 6–8 s; a full fetch takes about 7 hours, and Transfermarkt blocks faster clients):
 
 ```bash
 npm run europe:fetch -- --refresh 2026

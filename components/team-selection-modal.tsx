@@ -17,7 +17,7 @@ export function DifficultySelectionModal({ onSelect, descriptions }: DifficultyS
 
 export function DifficultySelection({ onSelect, descriptions }: DifficultySelectionProps) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 animate-in fade-in duration-500 motion-reduce:animate-none motion-reduce:duration-0">
+    <div className="relative flex-1 flex flex-col items-center justify-center px-4 pt-14 pb-8 animate-in fade-in duration-500 motion-reduce:animate-none motion-reduce:duration-0">
       {/* Pitch circle decoration */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
         <div className="w-[min(80vw,400px)] aspect-square rounded-full border border-white/[0.04]" />
@@ -58,11 +58,11 @@ export function DifficultySelection({ onSelect, descriptions }: DifficultySelect
         <div className="flex gap-3 w-full mt-2">
           <button
             onClick={() => onSelect("easy")}
-            className="flex-1 group relative py-5 rounded-xl bg-emerald-600/60 hover:bg-emerald-500/70 border border-emerald-400/30 hover:border-emerald-400/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
+            className="flex-1 group relative py-5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600/70 border border-emerald-400/30 hover:border-emerald-400/50 text-white transition-all duration-200 flex flex-col items-center gap-1.5 active:scale-[0.97]"
           >
             <span className="text-lg leading-none">🟢</span>
             <span className="text-base font-bold tracking-wide">Kolay</span>
-            <span className="text-[11px] font-normal text-emerald-200/70">Büyük kulüpler</span>
+            <span className="text-[11px] font-normal text-emerald-100">Büyük kulüpler</span>
           </button>
 
           <button
@@ -71,7 +71,7 @@ export function DifficultySelection({ onSelect, descriptions }: DifficultySelect
           >
             <span className="text-lg leading-none">🔴</span>
             <span className="text-base font-bold tracking-wide">Zor</span>
-            <span className="text-[11px] font-normal text-red-200/70">Diğer takımlar</span>
+            <span className="text-[11px] font-normal text-red-100">Diğer takımlar</span>
           </button>
         </div>
       </div>

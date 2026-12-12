@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { HomeLink } from "@/components/ui/home-link"
+import { GameFooter } from "@/components/ui/game-footer"
+import { PageShell } from "@/components/ui/page-shell"
 import { StatusIndicator } from "@/components/ui/status-indicator"
+import { LivesIndicator } from "@/components/ui/lives-indicator"
 import { Combobox } from "@/components/ui/combobox"
 import {
   Dialog,
@@ -30,31 +32,35 @@ import {
 } from "@/lib/ilk10"
 import {
   type Ilk10DailyPayload,
+  type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
   buildEntityAutocompletePool,
+  buildExactTermSuggestionMap,
   decodeTrimmedAutocomplete,
   getExactAnswerTerms,
-  getExactMatchingSuggestions,
-  getExactUniqueSuggestionEntityId,
+  getExactMatchingSuggestionsFromMap,
+  getExactUniqueSuggestionEntityIdFromMap,
   getMatchingAnswerIndexesBySuggestion,
-  getSuggestionMatchRank,
+  getScheduledEntityType,
   getSuggestionResolvedEntityId,
   resolveGuessToAnswerValue,
+  searchIlk10Suggestions,
   uniqueTerms,
 } from "@/lib/ilk10-autocomplete"
 import { getTurkeyDateKey } from "@/lib/date"
-import { ILK11_PATH } from "@/lib/routes"
 import type { Ilk10Answer, Ilk10EntityType, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
 import { LeaderboardSubmit } from "@/components/leaderboard-submit"
-import { Copy, Heart, Share2, Trophy } from "lucide-react"
+import { Copy, Share2, Trophy } from "lucide-react"
 
 const AUTOCOMPLETE_LIMIT = 8
 const ADMIN_STORAGE_PREFIX = "staging-admin:"
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const autocompletePromises = new Map<Ilk10EntityType, Promise<IndexedAutocompleteSuggestion[]>>()
+let entityTypesCache: Ilk10EntityTypeSchedule | null = null
+let entityTypesPromise: Promise<Ilk10EntityTypeSchedule | null> | null = null
 
 function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAutocompleteSuggestion[]> {
   let promise = autocompletePromises.get(entityType)
@@ -75,6 +81,45 @@ function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAuto
     autocompletePromises.set(entityType, promise)
   }
   return promise
+}
+
+function preloadIlk10Autocomplete(entityType: Ilk10EntityType): void {
+  void loadIlk10Autocomplete(entityType).catch(() => {})
+}
+
+function loadIlk10EntityTypes(): Promise<Ilk10EntityTypeSchedule | null> {
+  if (entityTypesCache) {
+    return Promise.resolve(entityTypesCache)
+  }
+
+  if (!entityTypesPromise) {
+    entityTypesPromise = fetch(`/data/ilk10/entity-types.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => {
+        if (!res.ok) return null
+        return res.json() as Promise<Ilk10EntityTypeSchedule>
+      })
+      .then((schedule) => {
+        if (
+          !schedule ||
+          typeof schedule.defaultEntityType !== "string" ||
+          typeof schedule.firstDateKey !== "string" ||
+          typeof schedule.lastDateKey !== "string" ||
+          !schedule.byDate ||
+          typeof schedule.byDate !== "object"
+        ) {
+          entityTypesPromise = null
+          return null
+        }
+        entityTypesCache = schedule
+        return schedule
+      })
+      .catch(() => {
+        entityTypesPromise = null
+        return null
+      })
+  }
+
+  return entityTypesPromise
 }
 
 async function fetchIlk10Daily(dateKey: string): Promise<Ilk10DailyPayload> {
@@ -438,6 +483,22 @@ export function Ilk10GamePage({
     scanDataRef.current = null
     setBoardFx(null)
 
+    const knownEntityType = entityTypesCache
+      ? getScheduledEntityType(entityTypesCache, targetDateKey)
+      : null
+    if (knownEntityType) {
+      preloadIlk10Autocomplete(knownEntityType)
+    } else {
+      preloadIlk10Autocomplete("player")
+      void loadIlk10EntityTypes().then((schedule) => {
+        if (cancelled || !schedule) return
+        const scheduledEntityType = getScheduledEntityType(schedule, targetDateKey)
+        if (scheduledEntityType && scheduledEntityType !== "player") {
+          preloadIlk10Autocomplete(scheduledEntityType)
+        }
+      })
+    }
+
     fetchIlk10Daily(targetDateKey)
       .then((payload) => {
         if (cancelled) return
@@ -575,32 +636,16 @@ export function Ilk10GamePage({
     if (!dailyQuestion || !activePool) return []
     return buildEntityAutocompletePool(dailyQuestion, activePool)
   }, [activePool, dailyQuestion])
+  const exactTermSuggestionMap = useMemo(
+    () => buildExactTermSuggestionMap(entityAutocompletePool),
+    [entityAutocompletePool]
+  )
   const autocompleteSuggestions = useMemo(() => {
-    const normalizedGuess = normalizeIlk10Answer(guess)
-    if (!normalizedGuess || finished) {
+    if (finished) {
       return []
     }
 
-    const ranked = entityAutocompletePool
-      .map((suggestion) => {
-        const rank = getSuggestionMatchRank(suggestion, normalizedGuess)
-        if (rank === null) return null
-
-        return {
-          suggestion,
-          rank,
-        }
-      })
-      .filter((entry): entry is { suggestion: IndexedAutocompleteSuggestion; rank: number } => Boolean(entry))
-      .sort((left, right) => {
-        if (left.rank !== right.rank) return left.rank - right.rank
-        if (left.suggestion.label.length !== right.suggestion.label.length) {
-          return left.suggestion.label.length - right.suggestion.label.length
-        }
-        return left.suggestion.label.localeCompare(right.suggestion.label)
-      })
-
-    return ranked.slice(0, AUTOCOMPLETE_LIMIT).map((entry) => entry.suggestion)
+    return searchIlk10Suggestions(entityAutocompletePool, guess, AUTOCOMPLETE_LIMIT)
   }, [entityAutocompletePool, finished, guess])
   const shareText = useMemo(
     () => (dailyQuestion ? buildIlk10ShareText(dailyQuestion, gameState, dailyGameNumber) : ""),
@@ -622,11 +667,12 @@ export function Ilk10GamePage({
 
     const resolvedGuess = resolveGuessToAnswerValue(dailyQuestion.answers, rawGuess)
     const normalizedRaw = normalizeIlk10Answer(resolvedGuess)
-    const resolvedEntityId = guessedEntityId ?? getExactUniqueSuggestionEntityId(entityAutocompletePool, normalizedRaw)
+    const resolvedEntityId =
+      guessedEntityId ?? getExactUniqueSuggestionEntityIdFromMap(exactTermSuggestionMap, normalizedRaw)
     const matchesAnswerDirectly = dailyQuestion.answers.some((answer) =>
       getExactAnswerTerms(answer).includes(normalizedRaw)
     )
-    const isInPool = getExactMatchingSuggestions(entityAutocompletePool, normalizedRaw).length > 0
+    const isInPool = getExactMatchingSuggestionsFromMap(exactTermSuggestionMap, normalizedRaw).length > 0
     if (!isInPool && !matchesAnswerDirectly) {
       showFeedback("Listeden bir isim seç")
       return
@@ -707,87 +753,82 @@ export function Ilk10GamePage({
   }
 
   return (
-    <main className="relative min-h-screen gradient-dark text-white p-3 sm:p-6 flex flex-col overflow-y-auto">
-      {boardFx && (
-        <div
-          key={boardFx.key}
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-10 ${
-            boardFx.kind === "success" ? "ilk10-board-flash-success" : "ilk10-board-flash-error"
-          }`}
-        />
-      )}
-      <div className="w-full max-w-md sm:max-w-lg mx-auto flex flex-col">
-        {adminMode && (
-          <div className="mb-4 rounded-2xl border border-amber-400/20 bg-black/30 p-3 text-sm text-slate-200">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">Staging Admin</span>
-              <span className="text-xs text-slate-400">{dailyPick?.dateKey ?? targetDateKey}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                className="bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
-                onClick={() => onForcedDateChange?.(shiftDateKey(adminDateValue, -1))}
-              >
-                Onceki Gun
-              </Button>
-              <FormField label="Tarih" className="w-auto" labelClassName="mb-1 text-[11px] text-slate-400">
-                {(fieldProps) => (
-                  <input
-                    {...fieldProps}
-                    type="date"
-                    value={adminDateValue}
-                    onChange={(event) => onForcedDateChange?.(event.target.value)}
-                    className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-base text-white outline-none focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/40"
-                  />
+    <PageShell
+      className="relative p-3 sm:p-6 overflow-y-auto"
+      mainClassName="flex-none w-full max-w-md sm:max-w-lg mx-auto"
+      overlay={
+        boardFx ? (
+          <div
+            key={boardFx.key}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-10 ${
+              boardFx.kind === "success" ? "ilk10-board-flash-success" : "ilk10-board-flash-error"
+            }`}
+          />
+        ) : null
+      }
+      header={
+        <header className="w-full max-w-md sm:max-w-lg mx-auto flex flex-col items-center gap-2 pt-2 pb-4">
+          {adminMode && (
+            <div className="w-full mb-2 rounded-2xl border border-amber-400/20 bg-black/30 p-3 text-sm text-slate-200">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">Staging Admin</span>
+                <span className="text-xs text-slate-400">{dailyPick?.dateKey ?? targetDateKey}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
+                  onClick={() => onForcedDateChange?.(shiftDateKey(adminDateValue, -1))}
+                >
+                  Onceki Gun
+                </Button>
+                <FormField label="Tarih" className="w-auto" labelClassName="mb-1 text-[11px] text-slate-400">
+                  {(fieldProps) => (
+                    <input
+                      {...fieldProps}
+                      type="date"
+                      value={adminDateValue}
+                      onChange={(event) => onForcedDateChange?.(event.target.value)}
+                      className="h-9 rounded-lg border border-white/10 bg-slate-900/70 px-3 text-base text-white outline-none focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/40"
+                    />
+                  )}
+                </FormField>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
+                  onClick={() => onForcedDateChange?.(shiftDateKey(adminDateValue, 1))}
+                >
+                  Sonraki Gun
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-red-900/40 hover:bg-red-800/50 border border-red-400/20 text-red-100"
+                  onClick={clearAdminProgress}
+                >
+                  Testi Sifirla
+                </Button>
+              </div>
+              <div className="mt-2 text-xs text-slate-400">
+                {dailyQuestion ? (
+                  <>
+                    <span className="font-mono text-slate-300">{dailyQuestion.id}</span>
+                    {" · "}
+                    <span>{dailyQuestion.shortLabel}</span>
+                  </>
+                ) : (
+                  <span>{dailyError ?? "Yükleniyor..."}</span>
                 )}
-              </FormField>
-              <Button
-                type="button"
-                size="sm"
-                className="bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
-                onClick={() => onForcedDateChange?.(shiftDateKey(adminDateValue, 1))}
-              >
-                Sonraki Gun
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                className="bg-red-900/40 hover:bg-red-800/50 border border-red-400/20 text-red-100"
-                onClick={clearAdminProgress}
-              >
-                Testi Sifirla
-              </Button>
+              </div>
             </div>
-            <div className="mt-2 text-xs text-slate-400">
-              {dailyQuestion ? (
-                <>
-                  <span className="font-mono text-slate-300">{dailyQuestion.id}</span>
-                  {" · "}
-                  <span>{dailyQuestion.shortLabel}</span>
-                </>
-              ) : (
-                <span>{dailyError ?? "Yükleniyor..."}</span>
-              )}
-            </div>
-          </div>
-        )}
-        {/* Hearts + title at top */}
-        <header className="flex flex-col items-center gap-2 pt-2 pb-4">
+          )}
+          {/* Hearts + title at top */}
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center justify-center gap-2 sm:justify-start">
-              {Array.from({ length: ILK10_MAX_LIVES }, (_, index) => (
-                <Heart
-                  key={index}
-                  className={
-                    index < remainingLives
-                      ? "h-6 w-6 fill-red-500 text-red-500"
-                      : "h-6 w-6 text-slate-400"
-                  }
-                />
-              ))}
+            <div className="flex items-center justify-center sm:justify-start">
+              <LivesIndicator remaining={remainingLives} max={ILK10_MAX_LIVES} />
             </div>
             {!adminMode && (
               <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
@@ -816,6 +857,77 @@ export function Ilk10GamePage({
             ilk10!
           </h1>
         </header>
+      }
+      footer={<GameFooter currentGame="ilk10" />}
+      dialogs={
+        <>
+          {/* Summary dialog */}
+          {dailyPick && dailyQuestion && (
+            <Dialog open={showSummary} onOpenChange={setShowSummary}>
+              <DialogContent className="glass border-white/10 text-white sm:max-w-sm">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-extrabold font-mono text-center">
+                    {solved ? "Çözüldü!" : "Oyun bitti"}
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-slate-400 text-center">
+                    {dailyQuestion.prompt}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="flex flex-col gap-3 mt-2">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="glass-light rounded-lg p-2">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
+                      <p className="text-xl font-bold font-mono text-emerald-400">
+                        {gameState.foundIndexes.length}/10
+                      </p>
+                    </div>
+                    <div className="glass-light rounded-lg p-2">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-400">Can</p>
+                      <p className="text-xl font-bold font-mono text-red-400">{remainingLives}</p>
+                    </div>
+                    <div className="glass-light rounded-lg p-2">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-400">Tahmin</p>
+                      <p className="text-xl font-bold font-mono text-slate-200">
+                        {gameState.guessEvents.length}
+                      </p>
+                    </div>
+                  </div>
+
+                  <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap">
+                    {shareText}
+                  </pre>
+
+                  <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
+                  {!adminMode && (
+                    <LeaderboardSubmit
+                      game="ilk10"
+                      submissionKey={`${dailyQuestion.id}_${dailyPick.dateKey}`}
+                      gameDate={dailyPick.dateKey}
+                      payload={{
+                        question_id: dailyQuestion.id,
+                        question_label: dailyQuestion.shortLabel,
+                        found: gameState.foundIndexes.length,
+                        lives_used: gameState.missCount,
+                        is_complete: isIlk10Solved(dailyQuestion, gameState),
+                      }}
+                    />
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+          {!adminMode && (
+            <LeaderboardModal
+              open={showLeaderboard}
+              onOpenChange={setShowLeaderboard}
+              activeGame="ilk10"
+              isGameComplete={finished}
+            />
+          )}
+        </>
+      }
+    >
 
         {/* Wrong guesses */}
         {wrongGuesses.length > 0 && (
@@ -875,7 +987,7 @@ export function Ilk10GamePage({
               } else if (revealed) {
                 slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
-                slotColor = "bg-slate-900/40 border-white/5 text-slate-500"
+                slotColor = "bg-slate-900/40 border-white/5 text-muted-foreground"
               }
 
               return (
@@ -894,7 +1006,7 @@ export function Ilk10GamePage({
                             ? "bg-yellow-500/30 text-yellow-100"
                           : revealed
                             ? "bg-black/25 text-emerald-100"
-                            : "bg-slate-800/60 text-slate-500"
+                            : "bg-slate-800/60 text-muted-foreground"
                     }`}
                   >
                     {index + 1}
@@ -996,111 +1108,7 @@ export function Ilk10GamePage({
         </div>
           </>
         )}
-      </div>
-
-      {/* Footer - matches original game */}
-      <footer className="pt-2 pb-1 flex justify-center">
-        <div className="flex items-center gap-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-sm leading-none text-slate-200 backdrop-blur-sm">
-          <HomeLink variant="inline" native />
-          <a
-            href={ILK11_PATH}
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-          >
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-sky-400/50 text-[10px] font-bold text-sky-300">
-              11
-            </span>
-            İlk11
-          </a>
-          <a
-            href="https://github.com/otaliptus/ilk11"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-              <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.2c-3.2.69-3.87-1.35-3.87-1.35-.52-1.32-1.28-1.67-1.28-1.67-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.56-.29-5.25-1.28-5.25-5.72 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.73.81 1.17 1.84 1.17 3.1 0 4.45-2.69 5.43-5.26 5.72.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-            </svg>
-            otaliptus/ilk11
-          </a>
-          <a
-            href="https://x.com/otaliptus"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
-              <path d="M18.901 1.153h3.68l-8.04 9.188L24 22.847h-7.406l-5.8-7.584-6.639 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.933zM17.61 20.644h2.039L6.486 3.24H4.298l13.312 17.404z" />
-            </svg>
-            @otaliptus
-          </a>
-        </div>
-      </footer>
-
-      {/* Summary dialog */}
-      {dailyPick && dailyQuestion && (
-        <Dialog open={showSummary} onOpenChange={setShowSummary}>
-          <DialogContent className="glass border-white/10 text-white sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-extrabold font-mono text-center">
-                {solved ? "Çözüldü!" : "Oyun bitti"}
-              </DialogTitle>
-              <DialogDescription className="text-sm text-slate-400 text-center">
-                {dailyQuestion.prompt}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="flex flex-col gap-3 mt-2">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="glass-light rounded-lg p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
-                  <p className="text-xl font-bold font-mono text-emerald-400">
-                    {gameState.foundIndexes.length}/10
-                  </p>
-                </div>
-                <div className="glass-light rounded-lg p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Can</p>
-                  <p className="text-xl font-bold font-mono text-red-400">{remainingLives}</p>
-                </div>
-                <div className="glass-light rounded-lg p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Tahmin</p>
-                  <p className="text-xl font-bold font-mono text-slate-200">
-                    {gameState.guessEvents.length}
-                  </p>
-                </div>
-              </div>
-
-              <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap">
-                {shareText}
-              </pre>
-
-              <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
-              {!adminMode && (
-                <LeaderboardSubmit
-                  game="ilk10"
-                  submissionKey={`${dailyQuestion.id}_${dailyPick.dateKey}`}
-                  gameDate={dailyPick.dateKey}
-                  payload={{
-                    question_id: dailyQuestion.id,
-                    question_label: dailyQuestion.shortLabel,
-                    found: gameState.foundIndexes.length,
-                    lives_used: gameState.missCount,
-                    is_complete: isIlk10Solved(dailyQuestion, gameState),
-                  }}
-                />
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
-      {!adminMode && (
-        <LeaderboardModal
-          open={showLeaderboard}
-          onOpenChange={setShowLeaderboard}
-          activeGame="ilk10"
-          isGameComplete={finished}
-        />
-      )}
-    </main>
+    </PageShell>
   )
 }
 

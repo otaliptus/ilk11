@@ -82,9 +82,9 @@ describe("public/_headers", () => {
     expect(dataIndex).toBeGreaterThanOrEqual(0)
 
     const duelloPaths = Object.values(DUELLO_DATA).map((file) => `/data/games/${file}`)
-    expect(duelloPaths).toEqual(["/data/games/duello.json", "/data/games/duello-avrupa.json"])
+    expect(duelloPaths).toEqual(["/data/games/duello.json", "/data/games/duello-avrupa/*"])
 
-    for (const duelloPath of duelloPaths) {
+    for (const duelloPath of [...duelloPaths, "/data/games/duello-avrupa.json"]) {
       const overrideIndex = rules.findIndex((rule) => rule.path === duelloPath)
       expect(overrideIndex).toBeGreaterThan(dataIndex)
       expect(rules[overrideIndex].directives).toEqual([
@@ -98,7 +98,85 @@ describe("public/_headers", () => {
     }
   })
 
-  it("keeps /data/games/duello-players.json on the immutable /data/* rule", () => {
+  it("keeps player search indexes on the immutable /data/* rule", () => {
     expect(ruleByPath.has("/data/games/duello-players.json")).toBe(false)
+    expect(ruleByPath.has("/data/games/avrupa-players/*")).toBe(false)
+    expect(ruleByPath.has("/data/games/avrupa-players.json")).toBe(false)
+  })
+
+  it("sets baseline security headers globally on /*", () => {
+    expect(ruleByPath.get("/*")?.directives).toEqual([
+      { type: "set", name: "X-Frame-Options", value: "DENY" },
+      { type: "set", name: "X-Content-Type-Options", value: "nosniff" },
+      { type: "set", name: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { type: "set", name: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      {
+        type: "set",
+        name: "Content-Security-Policy",
+        value:
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss: ws:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      },
+    ])
+  })
+})
+
+// Dynamic path keeps functions/ out of root tsc --noEmit (which excludes it and has no @cloudflare/workers-types).
+const API_MIDDLEWARE_MODULE = "../functions/api/_middleware"
+
+describe("functions/api/_middleware.ts", () => {
+  it("attaches security headers and default Cache-Control: no-store to API responses", async () => {
+    const { onRequest } = await import(API_MIDDLEWARE_MODULE)
+    const upstream = Response.json({ ok: true }, { status: 200 })
+
+    const res = await onRequest({
+      next: async () => upstream,
+    })
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY")
+    expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin")
+    expect(res.headers.get("Cache-Control")).toBe("no-store")
+    expect(await res.json()).toEqual({ ok: true })
+  })
+
+  it("preserves an existing Cache-Control header set by the downstream handler", async () => {
+    const { onRequest } = await import(API_MIDDLEWARE_MODULE)
+    const upstream = new Response(JSON.stringify({ open: [], live: [] }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "public, max-age=3, s-maxage=3",
+      },
+    })
+
+    const res = await onRequest({
+      next: async () => upstream,
+    })
+
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=3, s-maxage=3")
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY")
+    expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin")
+  })
+
+  it("returns HTTP 101 WebSocket upgrade responses untouched without cloning", async () => {
+    const { onRequest } = await import(API_MIDDLEWARE_MODULE)
+    const mockWebSocket = { accept: () => {} }
+    const upgradeResponse = {
+      status: 101,
+      statusText: "Switching Protocols",
+      headers: new Headers({ Upgrade: "websocket" }),
+      body: null,
+      webSocket: mockWebSocket,
+    }
+
+    const res = await onRequest({
+      next: async () => upgradeResponse,
+    })
+
+    expect(res).toBe(upgradeResponse)
+    expect(res.webSocket).toBe(mockWebSocket)
+    expect(res.headers.has("X-Content-Type-Options")).toBe(false)
   })
 })

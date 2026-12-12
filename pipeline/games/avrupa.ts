@@ -1,8 +1,8 @@
 // Düello Avrupa: 100 European clubs from data/europe (Transfermarkt, all official competitions, 1992/93 on).
 import fs from "node:fs"
 import path from "node:path"
-import type { DuelloData } from "@/lib/games/duello"
-import { searchKey } from "@/lib/games/normalize"
+import type { DuelloClubRow, DuelloData } from "@/lib/games/duello"
+import { foldName, searchKey } from "@/lib/games/normalize"
 import type { PlayerIndexRow } from "@/lib/games/types"
 import { seasonLabel } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
@@ -73,6 +73,60 @@ export function avrupaPlayers(europe: Europe, names: Map<number, string>): Playe
   return rows
     .map(({ id, name, hint }): PlayerIndexRow => [id, name, (counts.get(name) ?? 0) > 1 ? hint : ""])
     .sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
+}
+
+// Per-club shards: club id → [[player id, apps, display name]], sorted by apps desc then id asc.
+export function avrupaDuelloShards(europe: Europe, names: Map<number, string>): Record<string, DuelloClubRow[]> {
+  const data = avrupaDuello(europe)
+  const shards: Record<string, DuelloClubRow[]> = {}
+  for (const [clubId, rows] of Object.entries(data.clubs)) {
+    shards[clubId] = rows.map(([id, apps]) => [id, apps, names.get(id) ?? europe.players[id]?.name ?? String(id)])
+  }
+  return shards
+}
+
+// Prefix-sharded player search rows: lowercase folded word-initial letter → compact Turkish-sorted rows.
+// Trailing empty hint strings are omitted to keep every shard well under 250 kB.
+export function avrupaPlayerShards(rows: PlayerIndexRow[]): Record<string, PlayerIndexRow[]> {
+  const shards: Record<string, PlayerIndexRow[]> = {}
+  for (const [id, name, hint, alias] of rows) {
+    const compact: PlayerIndexRow = alias
+      ? [id, name, hint ?? "", alias]
+      : hint
+        ? [id, name, hint]
+        : [id, name]
+    const words = foldName(alias ?? name).split(" ")
+    const letters = new Set<string>()
+    for (const word of words) {
+      const first = word[0]
+      if (first && first >= "A" && first <= "Z") letters.add(first.toLowerCase())
+    }
+    for (const letter of letters) {
+      ;(shards[letter] ??= []).push(compact)
+    }
+  }
+  return shards
+}
+
+// A word-initial shard covers every prefix and multi-word match. For interior
+// matches (e.g. "onal" in Ronaldo), fetch only rows missing from that shard.
+// Keep compact rows in the same display order as the initial-letter shards.
+export function avrupaInfixShards(rows: PlayerIndexRow[]): Record<string, PlayerIndexRow[]> {
+  const shards: Record<string, PlayerIndexRow[]> = {}
+  const alphabet = "abcdefghijklmnopqrstuvwxyz"
+  for (const a of alphabet) for (const b of alphabet) shards[a + b] = []
+  for (const [id, name, hint, alias] of rows) {
+    const words = foldName(alias ?? name).toLowerCase().split(" ")
+    const initials = new Set(words.map((word) => word[0]))
+    const key = words.join("")
+    const pairs = new Set<string>()
+    for (let i = 0; i + 1 < key.length; i++) {
+      if (!initials.has(key[i])) pairs.add(key.slice(i, i + 2))
+    }
+    const row: PlayerIndexRow = alias ? [id, name, hint ?? "", alias] : hint ? [id, name, hint] : [id, name]
+    for (const pair of pairs) shards[pair]?.push(row)
+  }
+  return shards
 }
 
 // Club rows: the display name, plus rows found by the Transfermarkt name and aliases.

@@ -13,6 +13,7 @@ import {
   isAlreadySubmitted,
   markAsSubmitted,
 } from "@/lib/leaderboard"
+import { getDeviceId } from "@/lib/games/client"
 import { getTurkeyDateKey } from "@/lib/date"
 import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 import type { Ilk10ScoreSubmission, Ilk11ScoreSubmission } from "@/types/leaderboard"
@@ -21,14 +22,14 @@ type Ilk11Props = {
   game: "ilk11"
   submissionKey: string
   gameDate?: string
-  payload: Omit<Ilk11ScoreSubmission, "game" | "nickname" | "game_date">
+  payload: Omit<Ilk11ScoreSubmission, "game" | "device_id" | "nickname" | "game_date">
 }
 
 type Ilk10Props = {
   game: "ilk10"
   submissionKey: string
   gameDate?: string
-  payload: Omit<Ilk10ScoreSubmission, "game" | "nickname" | "game_date">
+  payload: Omit<Ilk10ScoreSubmission, "game" | "device_id" | "nickname" | "game_date">
 }
 
 type LeaderboardSubmitProps = Ilk11Props | Ilk10Props
@@ -58,9 +59,11 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
     setError(null)
 
     try {
+      const deviceId = getDeviceId()
       if (props.game === "ilk11") {
         await submitScore({
           game: "ilk11",
+          device_id: deviceId,
           nickname: trimmed,
           game_date: gameDate,
           ...props.payload,
@@ -68,6 +71,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
       } else {
         await submitScore({
           game: "ilk10",
+          device_id: deviceId,
           nickname: trimmed,
           game_date: gameDate,
           ...props.payload,

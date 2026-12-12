@@ -1,8 +1,9 @@
 "use client"
 
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
+import { useAnnounce } from "@/components/live-announcer"
 import {
   InteractiveGrid,
   InteractiveGridCell,
@@ -12,7 +13,9 @@ import {
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
+  type BulmacaCell,
   type BulmacaDir,
   type BulmacaState,
   bulmacaCells,
@@ -56,12 +59,100 @@ const ARROWS: Record<BulmacaDir, string> = { across: "→", down: "↓" }
 
 type Cursor = { cell: number; dir: BulmacaDir }
 
-function Grid({
+export function buildBulmacaCellLabel({
+  row,
+  col,
+  startNumber,
+  shown,
+  cellEntry,
+  numbers,
+  solved,
+  isRight,
+  isWrongRevealed,
+}: {
+  row: number
+  col: number
+  startNumber?: number
+  shown: string
+  cellEntry?: BulmacaCell
+  numbers: number[]
+  solved: boolean
+  isRight: boolean
+  isWrongRevealed: boolean
+}): string {
+  const visiblePrefix = [startNumber !== undefined ? String(startNumber) : null, shown || null]
+    .filter((part): part is string => part !== null)
+    .join(" ")
+  const clueParts = [
+    cellEntry?.across !== undefined ? `${numbers[cellEntry.across]} soldan sağa` : null,
+    cellEntry?.down !== undefined ? `${numbers[cellEntry.down]} yukarıdan aşağı` : null,
+  ].filter((part): part is string => part !== null)
+  const clueInfo = clueParts.length > 0 ? clueParts.join(", ") : null
+  const stateLabel = shown
+    ? solved
+      ? "çözüldü"
+      : isRight
+        ? "doğru"
+        : isWrongRevealed
+          ? "yanlış"
+          : null
+    : "boş"
+  return [visiblePrefix || null, `Satır ${row + 1}`, `Sütun ${col + 1}`, clueInfo, stateLabel]
+    .filter((part): part is string => part !== null)
+    .join(", ")
+}
+
+export function handleBulmacaGridKeyDown(
+  event: Pick<ReactKeyboardEvent<HTMLDivElement>, "key" | "ctrlKey" | "metaKey" | "altKey" | "preventDefault">,
+  {
+    finished,
+    requestFocusSync,
+    move,
+    erase,
+    type,
+  }: {
+    finished: boolean
+    requestFocusSync: () => void
+    move: (dir: BulmacaDir, step: 1 | -1) => void
+    erase: () => void
+    type: (letter: string) => void
+  }
+): boolean {
+  if (event.ctrlKey || event.metaKey || event.altKey || finished) return false
+  const arrows: Record<string, [BulmacaDir, 1 | -1]> = {
+    ArrowLeft: ["across", -1],
+    ArrowRight: ["across", 1],
+    ArrowUp: ["down", -1],
+    ArrowDown: ["down", 1],
+  }
+  if (arrows[event.key]) {
+    event.preventDefault()
+    requestFocusSync()
+    move(...arrows[event.key])
+    return true
+  }
+  if (event.key === "Backspace") {
+    event.preventDefault()
+    requestFocusSync()
+    erase()
+    return true
+  }
+  if (event.key.length === 1 && foldLetter(event.key)) {
+    event.preventDefault()
+    requestFocusSync()
+    type(event.key)
+    return true
+  }
+  return false
+}
+
+export function Grid({
   puzzle,
   state,
   cursor,
   finished,
   onTap,
+  onKeyDown,
   gridRef,
   getTabIndex,
 }: {
@@ -70,6 +161,7 @@ function Grid({
   cursor: Cursor | null
   finished: boolean
   onTap: (cell: number) => void
+  onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void
   gridRef: RefObject<HTMLDivElement>
   getTabIndex: (cell: number) => 0 | -1
 }) {
@@ -84,6 +176,7 @@ function Grid({
     <InteractiveGrid
       ref={gridRef}
       aria-label="Bulmaca ızgarası"
+      onKeyDown={onKeyDown}
       className="mx-auto flex flex-col gap-[3px]"
       style={{ width: `min(100%, ${puzzle.cols * 2.75}rem)` }}
     >
@@ -113,20 +206,17 @@ function Grid({
                     ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
                     : "bg-slate-800/80 border-white/15 text-white"
             const shown = bulmacaShown(cells, state, cell, locked)
-            const cellWord = active.has(cell) && current ? current : bulmacaWordAt(cells, cell, cursor?.dir ?? "across")
-            const clueInfo = cellWord
-              ? `${numbers[cellWord.index]} ${cellWord.dir === "across" ? "soldan sağa" : "yukarıdan aşağı"}`
-              : null
-            const stateLabel = shown
-              ? solved
-                ? `${shown}, çözüldü`
-                : isRight
-                  ? `${shown}, doğru`
-                  : isWrongRevealed
-                    ? `${shown}, yanlış`
-                    : shown
-              : "boş"
-            const label = [`Satır ${row + 1}`, `Sütun ${col + 1}`, clueInfo, stateLabel].filter(Boolean).join(", ")
+            const label = buildBulmacaCellLabel({
+              row,
+              col,
+              startNumber: starts.get(cell),
+              shown,
+              cellEntry: cells.get(cell),
+              numbers,
+              solved,
+              isRight,
+              isWrongRevealed,
+            })
             return (
               <InteractiveGridCell key={cell} className="aspect-square">
                 <button
@@ -184,12 +274,47 @@ export function BulmacaGame() {
   const storageKey = daily ? `bulmaca:${daily.dateKey}:${bulmacaPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<BulmacaState>(storageKey, bulmacaInitialState)
   const [cursor, setCursor] = useState<Cursor | null>(null)
+  const announce = useAnnounce()
+  const prevScoreRef = useRef<number | null>(null)
+  const prevWordKeyRef = useRef<string | null>(null)
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && bulmacaFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
   const cells = useMemo(() => (puzzle ? bulmacaCells(puzzle) : new Map()), [puzzle])
   const numbers = useMemo(() => (puzzle ? bulmacaNumbers(puzzle) : []), [puzzle])
   const current = cursor ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
+  const score = bulmacaScore(state)
+  const activeWordKey = !finished && current ? `${current.index}:${current.dir}` : null
+
+  useEffect(() => {
+    if (!puzzle || !ready) return
+
+    const prevScore = prevScoreRef.current
+    const prevWordKey = prevWordKeyRef.current
+    prevScoreRef.current = score
+    if (activeWordKey !== null) {
+      prevWordKeyRef.current = activeWordKey
+    }
+
+    const parts: string[] = []
+    if (prevScore !== null && score > prevScore) {
+      parts.push(
+        finished
+          ? `Bulmaca tamamlandı. Skor: ${score}/${puzzle.words.length}.`
+          : `Kelime çözüldü. Skor: ${score}/${puzzle.words.length}.`
+      )
+    }
+
+    if (!finished && current && activeWordKey !== null && prevWordKey !== null && activeWordKey !== prevWordKey) {
+      const dirLabel = current.dir === "across" ? "soldan sağa" : "yukarıdan aşağı"
+      parts.push(`${numbers[current.index]} ${dirLabel}: ${puzzle.words[current.index].clue}`)
+    }
+
+    if (parts.length > 0) {
+      announce(parts.join(" "), "polite")
+    }
+  }, [puzzle, ready, score, finished, current, activeWordKey, numbers, announce])
 
   const isCellFocusable = useCallback(
     (cell: number) => !finished && cells.has(cell),
@@ -308,36 +433,13 @@ export function BulmacaGame() {
     [erase, type]
   )
 
-  // Physical keyboards.
-  const handler = useRef<(event: KeyboardEvent) => void>()
-  handler.current = (event: KeyboardEvent) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || finished) return
-    if (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable], [role=dialog]")) return
-    const arrows: Record<string, [BulmacaDir, 1 | -1]> = {
-      ArrowLeft: ["across", -1],
-      ArrowRight: ["across", 1],
-      ArrowUp: ["down", -1],
-      ArrowDown: ["down", 1],
-    }
-    if (arrows[event.key]) {
-      event.preventDefault()
-      requestFocusSync()
-      move(...arrows[event.key])
-    } else if (event.key === "Backspace") {
-      event.preventDefault()
-      requestFocusSync()
-      erase()
-    } else if (event.key.length === 1 && foldLetter(event.key)) {
-      event.preventDefault()
-      requestFocusSync()
-      type(event.key)
-    }
-  }
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => handler.current?.(event)
-    window.addEventListener("keydown", listener)
-    return () => window.removeEventListener("keydown", listener)
-  }, [])
+  // Physical keyboards (scoped to InteractiveGrid focus).
+  const handleGridKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      handleBulmacaGridKeyDown(event, { finished, requestFocusSync, move, erase, type })
+    },
+    [finished, requestFocusSync, move, erase, type]
+  )
 
   const clueList = (dir: BulmacaDir, title: string) =>
     puzzle && (
@@ -407,6 +509,7 @@ export function BulmacaGame() {
             cursor={cursor}
             finished={finished}
             onTap={tap}
+            onKeyDown={handleGridKeyDown}
             gridRef={gridRef}
             getTabIndex={getTabIndex}
           />
@@ -437,6 +540,7 @@ export function BulmacaGame() {
               dateKey={daily.dateKey}
               score={bulmacaScore(state)}
               shareText={bulmacaShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.bulmaca.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
 

@@ -6,11 +6,16 @@ import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import * as ilk10 from "@/lib/ilk10"
 import {
   type Ilk10DailyPayload,
+  type Ilk10EntityTypeSchedule,
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
   buildEntityAutocompletePool,
   decodeTrimmedAutocomplete,
+  getExactMatchingSuggestions,
+  getScheduledEntityType,
+  getSearchTokens,
   getSuggestionMatchRank,
+  trimAutocompleteSuggestion,
 } from "@/lib/ilk10-autocomplete"
 import {
   ILK10_DEFAULT_FORWARD_DAYS,
@@ -31,7 +36,7 @@ function rankTopSuggestions(
   pool: IndexedAutocompleteSuggestion[],
   query: string,
   limit = 8
-): Array<{ id: string; rank: number; labelWithMeta: string }> {
+): Array<{ id: string; labelWithMeta: string }> {
   const normalizedGuess = ilk10.normalizeIlk10Answer(query)
   if (!normalizedGuess) return []
 
@@ -50,9 +55,8 @@ function rankTopSuggestions(
       return left.suggestion.label.localeCompare(right.suggestion.label)
     })
     .slice(0, limit)
-    .map(({ suggestion, rank }) => ({
+    .map(({ suggestion }) => ({
       id: suggestion.id,
-      rank,
       labelWithMeta: suggestion.labelWithMeta,
     }))
 }
@@ -139,8 +143,20 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
         }
         if ("aliases" in entry) {
           const aliases = entry.aliases as string[]
+          const label = entry.label as string
+          const normalizedLabel = ilk10.normalizeIlk10Answer(label)
+          const labelTokens = new Set(getSearchTokens(label))
+          const seenNormalized = new Set<string>()
           expect(aliases.length).toBeGreaterThan(0)
-          expect(aliases).not.toContain(entry.label)
+          expect(aliases).not.toContain(label)
+          for (const alias of aliases) {
+            const normalizedAlias = ilk10.normalizeIlk10Answer(alias)
+            expect(normalizedAlias).not.toBe("")
+            expect(normalizedAlias).not.toBe(normalizedLabel)
+            expect(labelTokens.has(normalizedAlias)).toBe(false)
+            expect(seenNormalized.has(normalizedAlias)).toBe(false)
+            seenNormalized.add(normalizedAlias)
+          }
         }
       }
 
@@ -154,16 +170,80 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
         expect(decodedPool[i].id).toBe(originalPool[i].id)
         expect(decodedPool[i].label).toBe(originalPool[i].label)
         expect(decodedPool[i].labelWithMeta).toBe(originalPool[i].labelWithMeta)
-        const expectedAliases = Array.from(
-          new Set(originalPool[i].aliases.filter((alias) => alias && alias !== originalPool[i].label))
-        )
+        const expectedAliases = trimAutocompleteSuggestion(originalPool[i]).aliases ?? []
         expect(decodedPool[i].aliases).toEqual(expectedAliases)
+
+        // Every original alias (including pruned normalized-duplicate and label-token aliases)
+        // must still match this suggestion in getSuggestionMatchRank.
+        for (const originalAlias of originalPool[i].aliases) {
+          const normalizedAlias = ilk10.normalizeIlk10Answer(originalAlias)
+          if (!normalizedAlias) continue
+          expect(getSuggestionMatchRank(decodedPool[i], normalizedAlias)).not.toBeNull()
+        }
+      }
+
+      if (entityType === "player") {
+        const totalTrimmedAliases = rawEntries.reduce(
+          (sum, entry) => sum + (Array.isArray(entry.aliases) ? entry.aliases.length : 0),
+          0
+        )
+        // Prunes the 5,948 redundant aliases in player.json, leaving only genuinely distinct aliases.
+        expect(totalTrimmedAliases).toBeLessThan(300)
+        expect(totalTrimmedAliases).toBeGreaterThan(0)
       }
 
       for (const query of queriesByEntity[entityType]) {
         expect(rankTopSuggestions(decodedPool, query)).toEqual(rankTopSuggestions(originalPool, query))
       }
     }
+  })
+
+  it("preserves distinct nicknames, multi-word aliases, and diacritic-distinct aliases while preserving exact and substring matches", () => {
+    const trimmed = trimAutocompleteSuggestion({
+      id: "player:test-1",
+      label: "Abdelzaher El Saka",
+      labelWithMeta: "Abdelzaher El Saka",
+      aliases: [
+        "Abdelzaher El Saka", // exact label duplicate
+        "ABDELZAHER EL SAKA", // normalized label duplicate
+        "Saka", // single label token duplicate
+        "El Saka", // multi-word nickname (must keep)
+        "Saka Pasa", // distinct nickname (must keep)
+        "Saka Paşa", // normalized duplicate of previous alias (must drop)
+        "Ødegaard", // diacritic-distinct alias normalizing to ODEGAARD (must keep)
+      ],
+    })
+
+    expect(trimmed.aliases).toEqual(["El Saka", "Saka Pasa", "Ødegaard"])
+
+    const decoded = decodeTrimmedAutocomplete([trimmed], "player")
+    // Exact matching works for label, normalized-duplicate of label, and every kept distinct alias
+    expect(getExactMatchingSuggestions(decoded, ilk10.normalizeIlk10Answer("Abdelzaher El Saka"))).toHaveLength(1)
+    expect(getExactMatchingSuggestions(decoded, ilk10.normalizeIlk10Answer("El Saka"))).toHaveLength(1)
+    expect(getExactMatchingSuggestions(decoded, ilk10.normalizeIlk10Answer("Saka Paşa"))).toHaveLength(1)
+    expect(getExactMatchingSuggestions(decoded, ilk10.normalizeIlk10Answer("Odegaard"))).toHaveLength(1)
+    // Substring & token matching still works for pruned label tokens ("Saka") and kept aliases ("Pasa")
+    expect(getSuggestionMatchRank(decoded[0], ilk10.normalizeIlk10Answer("Saka"))).not.toBeNull()
+    expect(getSuggestionMatchRank(decoded[0], ilk10.normalizeIlk10Answer("Pasa"))).not.toBeNull()
+  })
+
+  it("emits a compact entity-types.json schedule matching every golden daily payload", () => {
+    const schedulePath = path.join(artifactDir, "entity-types.json")
+    expect(fs.existsSync(schedulePath)).toBe(true)
+
+    const rawSchedule = fs.readFileSync(schedulePath, "utf8")
+    expect(Buffer.byteLength(rawSchedule, "utf8")).toBeLessThan(10_000)
+
+    const schedule = JSON.parse(rawSchedule) as Ilk10EntityTypeSchedule
+    expect(schedule.defaultEntityType).toBe("player")
+
+    const golden = JSON.parse(fs.readFileSync(GOLDEN_ILK10_PATH, "utf8")) as Record<string, string>
+    const dailyDir = path.join(artifactDir, "daily")
+    for (const dateKey of Object.keys(golden)) {
+      const payload = JSON.parse(fs.readFileSync(path.join(dailyDir, `${dateKey}.json`), "utf8")) as Ilk10DailyPayload
+      expect(getScheduledEntityType(schedule, dateKey)).toBe(payload.question.entityType)
+    }
+    expect(getScheduledEntityType(schedule, "1999-01-01")).toBeNull()
   })
 
   it("performs zero normalizeIlk10Answer calls at module import and zero redundant re-normalization on basePool", async () => {

@@ -4,6 +4,7 @@ import { type Ref, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar } from "@/components/ui/round-progress-bar"
 import { StatusIndicator } from "@/components/ui/status-indicator"
+import { useAnnounce } from "@/components/live-announcer"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -74,6 +75,7 @@ export function HangisiGame() {
   const storageKey = daily ? `hangisi:${daily.dateKey}:${hangisiPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HangisiState>(storageKey, hangisiInitialState)
   const [showing, setShowing] = useState<number | null>(null)
+  const announce = useAnnounce()
   const firstOptionRef = useRef<HTMLButtonElement | null>(null)
   const nextButtonRef = useRef<HTMLButtonElement | null>(null)
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
@@ -85,9 +87,18 @@ export function HangisiGame() {
 
   const pick = (side: HangisiSideKey) => {
     if (!puzzle || showing !== null) return
-    setShowing(state.picks.length)
+    const roundIndex = state.picks.length
+    const round = puzzle.rounds[roundIndex]
+    setShowing(roundIndex)
     setState(hangisiPick(puzzle, state, side))
     restoreFocus(() => nextButtonRef.current)
+    if (round) {
+      const isCorrect = side === hangisiAnswer(round)
+      announce(
+        `${isCorrect ? "Doğru" : "Yanlış"}. ${round.a.name}: ${round.a.value}, ${round.b.name}: ${round.b.value}.`,
+        "polite"
+      )
+    }
   }
 
   return (

@@ -1,11 +1,14 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
+import { isFocusableElement, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KOPRU_GUESSES,
   type KopruSquads,
@@ -72,7 +75,8 @@ function useTeams() {
 
 // Players top to bottom with the club-season that links each to the one above; open leaves a gap before the last.
 // Every shortest route, the puzzle's own first.
-function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+export function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }) {
+  const headingId = useId()
   const { players } = usePlayerIndex("players")
   const names = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   const routes = useMemo(() => {
@@ -85,19 +89,23 @@ function AllRoutes({ puzzle, teams }: { puzzle: KopruPuzzle; teams: KopruTeams }
   if (!routes.length) return null
   return (
     <div className="glass rounded-2xl px-4 py-3">
-      <div className="mb-1 text-xs text-slate-400">En kısa yollar ({routes.length})</div>
-      <ul className="max-h-80 overflow-y-auto divide-y divide-white/5">
-        {routes.map((route) => {
-          const chain = [puzzle.a.id, ...route, puzzle.b.id]
-          const links = chain.slice(1).map((id, index) => kopruLink(teams, chain[index], id))
-          return (
-            <li key={route.join("-")} className="py-2">
-              <div className="text-sm font-bold text-white">{route.map((id) => names.get(id) ?? "…").join(" → ")}</div>
-              <div className="text-[11px] text-slate-400">{links.map((link) => (link ? kopruLinkLabel(link) : "")).join(" · ")}</div>
-            </li>
-          )
-        })}
-      </ul>
+      <div id={headingId} className="mb-1 text-xs text-slate-400">
+        En kısa yollar ({routes.length})
+      </div>
+      <div role="region" tabIndex={0} aria-labelledby={headingId} className="max-h-80 overflow-y-auto rounded-lg">
+        <ul className="divide-y divide-white/5">
+          {routes.map((route) => {
+            const chain = [puzzle.a.id, ...route, puzzle.b.id]
+            const links = chain.slice(1).map((id, index) => kopruLink(teams, chain[index], id))
+            return (
+              <li key={route.join("-")} className="py-2">
+                <div className="text-sm font-bold text-white">{route.map((id) => names.get(id) ?? "…").join(" → ")}</div>
+                <div className="text-[11px] text-slate-400">{links.map((link) => (link ? kopruLinkLabel(link) : "")).join(" · ")}</div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </div>
   )
 }
@@ -110,7 +118,7 @@ function LinkLine({ label, dashed }: { label: string; dashed?: boolean }) {
   return (
     <div
       className={`ml-[5px] border-l-2 pl-4 text-xs ${
-        dashed ? "border-dashed border-slate-600 py-3 text-slate-500" : "border-indigo-400/50 py-1.5 text-slate-400"
+        dashed ? "border-dashed border-slate-600 py-3 text-muted-foreground" : "border-indigo-400/50 py-1.5 text-slate-400"
       }`}
     >
       {label}
@@ -180,34 +188,65 @@ export function KopruGame() {
   const storageKey = daily ? `kopru:${daily.dateKey}:${kopruPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KopruState>(storageKey, kopruInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && teams && ready && kopruFinished(puzzle, state, teams))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && teams && ready), finished)
+  const restoreFocus = useFocusReturn()
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const benchRefs = useRef<Map<number, HTMLButtonElement | null>>(new Map())
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || !teams) return
     const outcome = kopruGuess(puzzle, state, teams, { player: player.id, name: player.name })
-    setState(outcome.state)
-    setMessage(
+    const nextMessage =
       outcome.result === "duplicate"
         ? "Bu oyuncu zaten kullanıldı."
         : outcome.result === "bench"
           ? `${player.name} zincirdeki kimseyle oynamadı, yedeğe alındı.`
           : null
-    )
+    setState(outcome.state)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
   }
 
   const fromBench = (player: number, name: string) => {
     if (!puzzle || !teams) return
+    const currentBench = kopruBench(puzzle, state, teams)
+    const currentIndex = currentBench.findIndex((entry) => entry.player === player)
     const next = kopruFromBench(puzzle, state, teams, player)
-    if (next) setState(next)
-    setMessage(next ? null : `${name} zincirdeki kimseyle oynamadı.`)
+    if (next) {
+      setState(next)
+      if (!kopruFinished(puzzle, next, teams)) {
+        const remainingBench = kopruBench(puzzle, next, teams)
+        const nextBenchPlayer =
+          remainingBench.length > 0
+            ? remainingBench[Math.min(Math.max(currentIndex, 0), remainingBench.length - 1)]?.player
+            : null
+        restoreFocus(() => {
+          const nextButton = nextBenchPlayer != null ? benchRefs.current.get(nextBenchPlayer) : null
+          return isFocusableElement(nextButton) ? nextButton : searchInputRef.current
+        })
+      }
+    }
+    const nextMessage = next ? null : `${name} zincirdeki kimseyle oynamadı.`
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
   }
 
   const toBench = (player: number) => {
     if (!puzzle || !teams) return
     setState(kopruToBench(puzzle, state, teams, player))
     setMessage(null)
+    restoreFocus(() => {
+      const benchButton = benchRefs.current.get(player)
+      return isFocusableElement(benchButton) ? benchButton : searchInputRef.current
+    })
   }
 
   return (
@@ -249,8 +288,12 @@ export function KopruGame() {
             )}
           </div>
 
-          {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && <PlayerSearch onSelect={guess} hints="years" />}
-          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && (
+            <PlayerSearch onSelect={guess} hints="years" inputRef={searchInputRef} />
+          )}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           {kopruBench(puzzle, state, teams).length > 0 && (
             <div className="flex flex-col gap-1.5">
@@ -259,6 +302,10 @@ export function KopruGame() {
                 {kopruBench(puzzle, state, teams).map((entry) => (
                   <button
                     key={entry.player}
+                    ref={(el) => {
+                      if (el) benchRefs.current.set(entry.player, el)
+                      else benchRefs.current.delete(entry.player)
+                    }}
                     type="button"
                     disabled={finished}
                     onClick={() => fromBench(entry.player, entry.name)}
@@ -285,6 +332,7 @@ export function KopruGame() {
                 dateKey={daily.dateKey}
                 score={kopruScore(puzzle, state, teams)}
                 shareText={kopruShareText(puzzle, state, teams, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kopru.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}
