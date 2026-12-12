@@ -33,7 +33,7 @@ import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kari
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
 import { coachIndex, readCoaches, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
-import { kimCheck, kimContext, kimPlayers } from "./kim"
+import { kimCheck, kimContext, kimPlayerShards } from "./kim"
 import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
@@ -213,9 +213,17 @@ emit("kim", kimSchedule, (entry, dateKey) => {
   for (const error of kimCheck(kim, dateKey, entry, kimSchedule.days, dateKey >= today)) errors.push(`kim ${dateKey}: ${error}`)
   return entry
 })
-const kimFile = kimPlayers(kim)
-writeJson(path.join(PUBLIC, "games", "kim-players.json"), kimFile)
-console.log(`[games] kim players: ${Object.keys(kimFile.players).length}`)
+const kimShards = kimPlayerShards(kim)
+const kimPlayersDir = path.join(PUBLIC, "games", "kim-players")
+fs.rmSync(path.join(PUBLIC, "games", "kim-players.json"), { force: true })
+fs.rmSync(kimPlayersDir, { recursive: true, force: true })
+writeJson(path.join(kimPlayersDir, "meta.json"), kimShards.meta)
+let kimPlayerCount = 0
+for (const [bucket, entries] of Object.entries(kimShards.shards)) {
+  kimPlayerCount += Object.keys(entries).length
+  writeJson(path.join(kimPlayersDir, `${bucket}.json`), entries)
+}
+console.log(`[games] kim players: ${kimPlayerCount} in ${Object.keys(kimShards.shards).length} shards`)
 
 const alfabe = alfabeContext(data, allSeasons)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {

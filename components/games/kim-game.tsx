@@ -1,6 +1,6 @@
 "use client"
 
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
@@ -25,6 +25,8 @@ import {
   KIM_GUESSES,
   type KimArrow,
   type KimMarks,
+  type KimPlayerMeta,
+  type KimPlayerShard,
   type KimPlayers,
   type KimRow,
   type KimState,
@@ -34,6 +36,7 @@ import {
   kimInitialState,
   kimLine,
   kimMarks,
+  kimPlayerShard,
   kimPuzzleId,
   kimRow,
   kimScore,
@@ -67,19 +70,106 @@ const TONE_LABELS: Record<"hit" | "near" | "miss", string> = {
   miss: "yanlış",
 }
 
-function usePlayers() {
-  const [players, setPlayers] = useState<KimPlayers | null>(null)
-  const [error, setError] = useState<string | null>(null)
+const KIM_PLAYERS_BASE = "/data/games/kim-players"
+let kimMetaCache: KimPlayerMeta | null = null
+let kimMetaPromise: Promise<KimPlayerMeta> | null = null
+const kimShardCache = new Map<number, KimPlayerShard>()
+const kimShardPromises = new Map<number, Promise<KimPlayerShard>>()
 
-  useEffect(() => {
-    let cancelled = false
-    fetch(`/data/games/kim-players.json?v=${encodeURIComponent(BUILD_ID)}`)
+export function resetKimPlayerCache() {
+  kimMetaCache = null
+  kimMetaPromise = null
+  kimShardCache.clear()
+  kimShardPromises.clear()
+}
+
+function loadKimMeta(): Promise<KimPlayerMeta> {
+  if (kimMetaCache) return Promise.resolve(kimMetaCache)
+  if (!kimMetaPromise) {
+    kimMetaPromise = fetch(`${KIM_PLAYERS_BASE}/meta.json?v=${encodeURIComponent(BUILD_ID)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`Oyun yüklenemedi (${res.status})`)
-        return res.json() as Promise<KimPlayers>
+        return res.json() as Promise<KimPlayerMeta>
       })
       .then((data) => {
-        if (!cancelled) setPlayers(data)
+        kimMetaCache = data
+        return data
+      })
+      .catch((err) => {
+        kimMetaPromise = null
+        throw err
+      })
+  }
+  return kimMetaPromise
+}
+
+function loadKimShard(bucket: number): Promise<KimPlayerShard> {
+  const cached = kimShardCache.get(bucket)
+  if (cached) return Promise.resolve(cached)
+  let promise = kimShardPromises.get(bucket)
+  if (!promise) {
+    promise = fetch(`${KIM_PLAYERS_BASE}/${bucket}.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Oyun yüklenemedi (${res.status})`)
+        return res.json() as Promise<KimPlayerShard>
+      })
+      .then((data) => {
+        kimShardCache.set(bucket, data)
+        return data
+      })
+      .catch((err) => {
+        kimShardPromises.delete(bucket)
+        throw err
+      })
+    kimShardPromises.set(bucket, promise)
+  }
+  return promise
+}
+
+export async function loadKimPlayersForIds(ids: number[]): Promise<{
+  meta: KimPlayerMeta
+  shards: Map<number, KimPlayerShard>
+  players: KimPlayers
+}> {
+  const buckets = [...new Set(ids.map(kimPlayerShard))].sort((a, b) => a - b)
+  const [meta, ...loaded] = await Promise.all([
+    loadKimMeta(),
+    ...buckets.map(async (bucket) => [bucket, await loadKimShard(bucket)] as const),
+  ])
+  const shards = new Map<number, KimPlayerShard>()
+  const merged: Record<string, number[]> = {}
+  for (const [bucket, data] of loaded) {
+    shards.set(bucket, data)
+    Object.assign(merged, data)
+  }
+  return { meta, shards, players: { nats: meta.nats, players: merged } }
+}
+
+function useKimPlayers(guessIds: number[], ready: boolean) {
+  const [meta, setMeta] = useState<KimPlayerMeta | null>(() => kimMetaCache)
+  const [shards, setShards] = useState<Map<number, KimPlayerShard>>(() => new Map(kimShardCache))
+  const [error, setError] = useState<string | null>(null)
+
+  const requiredBuckets = useMemo(() => [...new Set(guessIds.map(kimPlayerShard))].sort((a, b) => a - b), [guessIds])
+  const bucketKey = requiredBuckets.join(",")
+  const allGuessesLoaded =
+    requiredBuckets.length === 0 || (meta !== null && requiredBuckets.every((bucket) => shards.has(bucket)))
+
+  useEffect(() => {
+    if (!ready || requiredBuckets.length === 0) return
+    const missing = requiredBuckets.filter((bucket) => !shards.has(bucket))
+    if (meta && missing.length === 0) return
+    let cancelled = false
+    loadKimPlayersForIds(guessIds)
+      .then(({ meta: loadedMeta, shards: loadedShards }) => {
+        if (cancelled) return
+        setMeta(loadedMeta)
+        setShards((prev) => {
+          const next = new Map(prev)
+          for (const [bucket, data] of loadedShards) next.set(bucket, data)
+          return next
+        })
+        setError(null)
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : "Oyun yüklenemedi")
@@ -87,9 +177,31 @@ function usePlayers() {
     return () => {
       cancelled = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, bucketKey])
+
+  const ensurePlayer = useCallback(async (id: number): Promise<KimPlayers> => {
+    const bucket = kimPlayerShard(id)
+    const { meta: loadedMeta, shards: loadedShards, players: loadedPlayers } = await loadKimPlayersForIds([id])
+    const loadedShard = loadedShards.get(bucket)!
+    setMeta(loadedMeta)
+    setShards((prev) => {
+      if (prev.get(bucket) === loadedShard) return prev
+      const next = new Map(prev)
+      next.set(bucket, loadedShard)
+      return next
+    })
+    return loadedPlayers
   }, [])
 
-  return { players, error }
+  const players = useMemo<KimPlayers | null>(() => {
+    if (!meta) return null
+    const merged: Record<string, number[]> = {}
+    for (const shard of shards.values()) Object.assign(merged, shard)
+    return { nats: meta.nats, players: merged }
+  }, [meta, shards])
+
+  return { players, allGuessesLoaded, error, ensurePlayer }
 }
 
 const CELL_STATUS: Record<"hit" | "near" | "miss", StatusKind> = {
@@ -351,15 +463,33 @@ function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMar
 
 export function KimGame() {
   const { daily, error } = useDailyPuzzle("kim")
-  const { players, error: playersError } = usePlayers()
   const storageKey = daily ? `kim:${daily.dateKey}:${kimPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KimState>(storageKey, kimInitialState)
+  const guessIds = useMemo(() => state.guesses.map((entry) => entry.player), [state.guesses])
+  const { players, allGuessesLoaded, error: playersError, ensurePlayer } = useKimPlayers(guessIds, ready)
   const [message, setMessage] = useState<string | null>(null)
   const announce = useAnnounce()
 
+  const stateRef = useRef(state)
+  stateRef.current = state
+  const messageRef = useRef(message)
+  messageRef.current = message
+  const pendingIdsRef = useRef(new Set<number>())
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kimFinished(puzzle, state))
-  const resultShareRef = useCompletionFocus(Boolean(puzzle && players && ready), finished)
+  const resultShareRef = useCompletionFocus(
+    Boolean(puzzle && ready && (state.guesses.length === 0 || allGuessesLoaded)),
+    finished
+  )
   const rows =
     puzzle && players
       ? state.guesses.flatMap((guess) => {
@@ -368,23 +498,55 @@ export function KimGame() {
         })
       : []
 
-  const guess = (player: PlayerOption) => {
-    if (!puzzle || !players || !kimRow(players, player.id)) return
-    const outcome = kimGuess(puzzle, state, { player: player.id, name: player.name })
-    const nextMessage = outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null
-    setState(outcome.state)
-    if (nextMessage && nextMessage === message) {
-      announce(nextMessage, "assertive")
-    }
-    setMessage(nextMessage)
-    if (outcome.result !== "duplicate") {
-      if (kimFinished(puzzle, outcome.state)) {
-        const prefix = kimSolved(puzzle, outcome.state) ? "Kazandın" : "Kaybettin"
-        announce(`${prefix}. ${puzzle.name}. ${kimLine(puzzle)}`, "polite")
-      } else {
-        const remaining = KIM_GUESSES - outcome.state.guesses.length
-        announce(`${player.name} eklendi. Kalan hak: ${remaining}.`, "polite")
+  const guess = async (player: PlayerOption) => {
+    if (!puzzle) return
+    const current = stateRef.current
+    if (kimFinished(puzzle, current)) return
+    if (current.guesses.some((entry) => entry.player === player.id)) {
+      const nextMessage = "Bu oyuncuyu zaten denedin."
+      if (nextMessage === messageRef.current) {
+        announce(nextMessage, "assertive")
       }
+      messageRef.current = nextMessage
+      setMessage(nextMessage)
+      return
+    }
+    if (pendingIdsRef.current.has(player.id)) return
+    pendingIdsRef.current.add(player.id)
+    try {
+      const loaded = await ensurePlayer(player.id)
+      if (!mountedRef.current) return
+      if (!kimRow(loaded, player.id)) return
+      const latest = stateRef.current
+      const outcome = kimGuess(puzzle, latest, { player: player.id, name: player.name })
+      if (outcome.result === "over") return
+      const nextMessage = outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null
+      stateRef.current = outcome.state
+      setState(outcome.state)
+      if (nextMessage && nextMessage === messageRef.current) {
+        announce(nextMessage, "assertive")
+      }
+      messageRef.current = nextMessage
+      setMessage(nextMessage)
+      if (outcome.result !== "duplicate") {
+        if (kimFinished(puzzle, outcome.state)) {
+          const prefix = kimSolved(puzzle, outcome.state) ? "Kazandın" : "Kaybettin"
+          announce(`${prefix}. ${puzzle.name}. ${kimLine(puzzle)}`, "polite")
+        } else {
+          const remaining = KIM_GUESSES - outcome.state.guesses.length
+          announce(`${player.name} eklendi. Kalan hak: ${remaining}.`, "polite")
+        }
+      }
+    } catch (err) {
+      if (!mountedRef.current) return
+      const nextMessage = err instanceof Error ? err.message : "Oyuncu verisi yüklenemedi."
+      if (nextMessage === messageRef.current) {
+        announce(nextMessage, "assertive")
+      }
+      messageRef.current = nextMessage
+      setMessage(nextMessage)
+    } finally {
+      pendingIdsRef.current.delete(player.id)
     }
   }
 
@@ -396,7 +558,7 @@ export function KimGame() {
       rules={RULES}
       finished={finished}
       error={error ?? playersError}
-      loading={!daily || !ready || !players}
+      loading={!daily || !ready || (state.guesses.length > 0 && !allGuessesLoaded)}
     >
       {puzzle && (
         <>
@@ -423,7 +585,7 @@ export function KimGame() {
               <div className="text-sm text-slate-300">
                 Kalan hak: <span className="font-bold text-white">{KIM_GUESSES - state.guesses.length}</span>
               </div>
-              <PlayerSearch onSelect={guess} hints="years" />
+              <PlayerSearch onSelect={(player) => void guess(player)} hints="years" />
             </>
           )}
           <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">

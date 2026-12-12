@@ -15,10 +15,18 @@ export function kimGroup(position: string | undefined): number {
   return 3
 }
 
-// public/data/games/kim-players.json, all recorded players through 2025/26: nationalities as
-// [name, flag file code or ""], and by player id [first season, goals, apps, nationality index, group, last season,
-// ...club ids]. First season 1985 is 1985/86 or earlier; 2026 comes with no apps and no clubs.
-// Old clients read the last season as a club id; no club id is a season number, so it matches nothing.
+export const KIM_PLAYER_SHARDS = 32
+
+export function kimPlayerShard(id: number): number {
+  return Math.abs(id) % KIM_PLAYER_SHARDS
+}
+
+// public/data/games/kim-players/meta.json ({ nats }) and <bucket>.json (0..31), all recorded players through
+// 2025/26: nationalities as [name, flag file code or ""], and by player id [first season, goals, apps, nationality
+// index, group, last season, ...club ids]. First season 1985 is 1985/86 or earlier; 2026 comes with no apps and no
+// clubs. Old clients read the last season as a club id; no club id is a season number, so it matches nothing.
+export type KimPlayerMeta = { nats: Array<[string, string]> }
+export type KimPlayerShard = Record<string, number[]>
 export type KimPlayers = { nats: Array<[string, string]>; players: Record<string, number[]> }
 
 export type KimRow = {
