@@ -304,7 +304,7 @@ describe("search index prefetch", () => {
     expect(superligUrls.some((url) => url.startsWith("/data/games/duello-players.json?"))).toBe(true)
     expect(superligUrls.some((url) => url.startsWith("/data/games/teams.json?"))).toBe(true)
 
-    // Avrupa room (?oda=ABCDEF&mod=avrupa)
+    // Avrupa room (?oda=ABCDEF&mod=avrupa): preloads teams only; zero player shards fetched on room entry.
     vi.resetModules()
     pendingEffects.length = 0
     fetchMock.mockClear()
@@ -316,8 +316,54 @@ describe("search index prefetch", () => {
 
     expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=avrupa"])
     const avrupaUrls = fetchMock.mock.calls.map((call) => String(call[0]))
-    expect(avrupaUrls).toHaveLength(2)
-    expect(avrupaUrls.some((url) => url.startsWith("/data/games/avrupa-players.json?"))).toBe(true)
-    expect(avrupaUrls.some((url) => url.startsWith("/data/games/avrupa-teams.json?"))).toBe(true)
+    expect(avrupaUrls).toHaveLength(1)
+    expect(avrupaUrls[0]).toMatch(/^\/data\/games\/avrupa-teams\.json\?v=/)
+    expect(avrupaUrls.some((url) => url.includes("avrupa-players"))).toBe(false)
+  })
+
+  it("lazily fetches and deduplicates Avrupa player shards with cache eviction on error", async () => {
+    let resolveShard!: (res: Response) => void
+    const fetchMock = vi
+      .fn<(input: RequestInfo | URL) => Promise<Response>>()
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => { resolveShard = resolve }))
+      .mockRejectedValueOnce(new Error("network down"))
+      .mockResolvedValueOnce(jsonResponse([[10, "Hakan Şükür"]]))
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    const { loadPlayerShard, playerShardKey, preloadPlayerIndex } = await import("@/lib/games/client")
+
+    // Preloading a sharded source is a no-op.
+    preloadPlayerIndex("avrupa-players")
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    // Turkish folding maps Ş -> s, İ -> i, non-alpha -> null.
+    expect(playerShardKey("Şükür")).toBe("s")
+    expect(playerShardKey("İcardi")).toBe("i")
+    expect(playerShardKey("123")).toBeNull()
+    expect(playerShardKey("")).toBeNull()
+
+    // Concurrent calls for the same shard share one in-flight request.
+    const p1 = loadPlayerShard("avrupa-players", "m")
+    const p2 = loadPlayerShard("avrupa-players", "m")
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/^\/data\/games\/avrupa-players\/m\.json\?v=/)
+
+    resolveShard(jsonResponse([[1, "Mauro Icardi"]]))
+    const [r1, r2] = await Promise.all([p1, p2])
+    expect(r1).toHaveLength(1)
+    expect(r1[0]).toMatchObject({ id: 1, name: "Mauro Icardi", hint: "", order: 0 })
+    expect(r2).toBe(r1)
+
+    // Cached shard serves from memory with zero additional fetches.
+    const r3 = await loadPlayerShard("avrupa-players", "m")
+    expect(r3).toBe(r1)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    // Failed shard fetch is evicted and retries cleanly.
+    await expect(loadPlayerShard("avrupa-players", "h")).rejects.toThrow("network down")
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const retried = await loadPlayerShard("avrupa-players", "h")
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(retried[0]).toMatchObject({ id: 10, name: "Hakan Şükür", hint: "" })
   })
 })

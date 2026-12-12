@@ -40,8 +40,8 @@ export function PlayerSearch({
   placeholder = "Oyuncu ara",
   exclude,
 }: Props) {
-  const { players, error } = usePlayerIndex(source)
   const [query, setQuery] = useState("")
+  const { players, error, ready = Boolean(players) } = usePlayerIndex(source, query)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const excluded = exclude?.join(",") ?? ""
   const pool = useMemo(() => {
@@ -51,8 +51,8 @@ export function PlayerSearch({
   }, [players, excluded])
   const results = useSearch(pool, query, showAllMatches ? Infinity : undefined)
 
-  // Focus once the input can take it: it is disabled until the list has loaded.
-  const enabled = Boolean(players) && !disabled
+  // Focus once the input can take it: it is disabled until the list is ready.
+  const enabled = ready && !disabled
   useEffect(() => {
     if (autoFocus && enabled) inputRef.current?.focus()
   }, [autoFocus, enabled])
@@ -73,9 +73,9 @@ export function PlayerSearch({
       options={results}
       getOptionKey={(player) => player.id}
       onSelect={choose}
-      disabled={disabled || !players}
+      disabled={disabled || !ready}
       inputRef={inputRef}
-      placeholder={players ? placeholder : error ?? "Yükleniyor..."}
+      placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
       showStatus={showAllMatches}
       getStatusMessage={showAllMatches ? matchStatus : undefined}

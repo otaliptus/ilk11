@@ -23,6 +23,6 @@
   ! Cache-Control
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60
 
-/data/games/duello-avrupa.json
+/data/games/duello-avrupa/*
   ! Cache-Control
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60

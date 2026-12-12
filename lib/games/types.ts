@@ -147,5 +147,5 @@ export type DailyPuzzle<G extends NewGameKey> = {
   puzzle: PuzzleByGame[G]
 }
 
-// [id, name, hint], or [id, name, hint, alias]: a row found by another name that shows `name`.
-export type PlayerIndexRow = [number, string, string, string?]
+// [id, name], [id, name, hint], or [id, name, hint, alias]: a row found by another name that shows `name`.
+export type PlayerIndexRow = [number, string, string?, string?]

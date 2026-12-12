@@ -7,7 +7,7 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
-import { DUELLO_DATA, type DuelloData } from "@/lib/games/duello"
+import { DUELLO_AVRUPA_DIR, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
@@ -25,7 +25,7 @@ import type {
 } from "@/lib/games/types"
 import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
-import { avrupaDuello, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
+import { avrupaDuelloShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, playerIndex } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
@@ -159,13 +159,26 @@ console.log(`[games] duello players: ${duelloIndex.length}`)
 const europe = loadEurope()
 const superligClubs = new Map([...data.clubs].map(([id, club]) => [id, club.name]))
 const superligPlayers = new Map([...data.players].map(([id, player]) => [id, player.name]))
-const avrupa = avrupaDuello(europe)
-for (const id of Object.keys(europe.clubs)) if (!avrupa.clubs[id]) errors.push(`duello avrupa: club ${id} has no players`)
+const avrupaClubShards = avrupaDuelloShards(europe, superligPlayers)
+for (const id of Object.keys(europe.clubs)) if (!avrupaClubShards[id]) errors.push(`duello avrupa: club ${id} has no players`)
 const avrupaIndex = avrupaPlayers(europe, superligPlayers)
-writeJson(path.join(PUBLIC, "games", DUELLO_DATA.avrupa), avrupa)
-writeJson(path.join(PUBLIC, "games", "avrupa-players.json"), avrupaIndex)
+const avrupaSearchShards = avrupaPlayerShards(avrupaIndex)
+const avrupaDuelloDir = path.join(PUBLIC, "games", DUELLO_AVRUPA_DIR)
+const avrupaPlayersDir = path.join(PUBLIC, "games", "avrupa-players")
+fs.rmSync(path.join(PUBLIC, "games", "duello-avrupa.json"), { force: true })
+fs.rmSync(path.join(PUBLIC, "games", "avrupa-players.json"), { force: true })
+fs.rmSync(avrupaDuelloDir, { recursive: true, force: true })
+fs.rmSync(avrupaPlayersDir, { recursive: true, force: true })
+for (const [clubId, rows] of Object.entries(avrupaClubShards)) {
+  writeJson(path.join(avrupaDuelloDir, `${clubId}.json`), rows)
+}
+for (const [letter, rows] of Object.entries(avrupaSearchShards)) {
+  writeJson(path.join(avrupaPlayersDir, `${letter}.json`), rows)
+}
 writeJson(path.join(PUBLIC, "games", "avrupa-teams.json"), avrupaTeams(europe, superligClubs))
-console.log(`[games] duello avrupa: ${Object.keys(avrupa.clubs).length} clubs, ${avrupaIndex.length} players`)
+console.log(
+  `[games] duello avrupa: ${Object.keys(avrupaClubShards).length} club shards, ${avrupaIndex.length} players in ${Object.keys(avrupaSearchShards).length} letter shards`
+)
 
 const squads = kopruSquads(data)
 const teammates = kopruGraph(squads)

@@ -82,7 +82,7 @@ describe("public/_headers", () => {
     expect(dataIndex).toBeGreaterThanOrEqual(0)
 
     const duelloPaths = Object.values(DUELLO_DATA).map((file) => `/data/games/${file}`)
-    expect(duelloPaths).toEqual(["/data/games/duello.json", "/data/games/duello-avrupa.json"])
+    expect(duelloPaths).toEqual(["/data/games/duello.json", "/data/games/duello-avrupa/*"])
 
     for (const duelloPath of duelloPaths) {
       const overrideIndex = rules.findIndex((rule) => rule.path === duelloPath)
@@ -98,7 +98,9 @@ describe("public/_headers", () => {
     }
   })
 
-  it("keeps /data/games/duello-players.json on the immutable /data/* rule", () => {
+  it("keeps player search indexes on the immutable /data/* rule", () => {
     expect(ruleByPath.has("/data/games/duello-players.json")).toBe(false)
+    expect(ruleByPath.has("/data/games/avrupa-players/*")).toBe(false)
+    expect(ruleByPath.has("/data/games/avrupa-players.json")).toBe(false)
   })
 })

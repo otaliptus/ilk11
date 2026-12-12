@@ -76,21 +76,62 @@ export type PlayerOption = { id: number; name: string; hint: string; duplicate: 
 export type IndexedPlayer = PlayerOption & { key: string; words: string[]; order?: number }
 
 export type SearchSource = "players" | "coaches" | "teams" | "duello-players" | "avrupa-players" | "avrupa-teams"
+export type ShardedSearchSource = "avrupa-players"
+
+export function isShardedSource(source: SearchSource | null): source is ShardedSearchSource {
+  return source === "avrupa-players"
+}
+
+export function playerShardKey(query: string): string | null {
+  const first = foldName(query)[0]
+  return first && first >= "A" && first <= "Z" ? first.toLowerCase() : null
+}
 
 const turkishCollator = new Intl.Collator("tr")
 const compareByName = (a: IndexedPlayer, b: IndexedPlayer) => turkishCollator.compare(a.name, b.name)
 
-export function buildPlayerIndex(rows: PlayerIndexRow[]): IndexedPlayer[] {
+export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?: boolean }): IndexedPlayer[] {
+  const len = rows.length
+  if (options?.presorted) {
+    const indexed = new Array<IndexedPlayer>(len)
+    let i = 0
+    while (i < len) {
+      const name = rows[i][1]
+      let end = i + 1
+      let nonAlias = rows[i][3] ? 0 : 1
+      while (end < len && rows[end][1] === name) {
+        if (!rows[end][3]) nonAlias += 1
+        end += 1
+      }
+      const duplicate = nonAlias > 1
+      for (let j = i; j < end; j += 1) {
+        const [id, rowName, hint = "", alias] = rows[j]
+        const folded = foldName(alias ?? rowName)
+        indexed[j] = {
+          id,
+          name: rowName,
+          hint,
+          duplicate,
+          key: folded.indexOf(" ") === -1 ? folded : folded.replace(/ /g, ""),
+          words: folded.split(" "),
+          order: j,
+        }
+      }
+      i = end
+    }
+    return indexed
+  }
+
   const counts = new Map<string, number>()
   for (const [, name, , alias] of rows) if (!alias) counts.set(name, (counts.get(name) ?? 0) + 1)
-  const indexed: IndexedPlayer[] = rows.map(([id, name, hint, alias]) => {
+  const indexed: IndexedPlayer[] = rows.map(([id, name, hint = "", alias]) => {
     const folded = foldName(alias ?? name)
     return {
       id,
       name,
       hint,
       duplicate: (counts.get(name) ?? 0) > 1,
-      key: folded.replace(/ /g, ""),
+      key: folded.indexOf(" ") === -1 ? folded : folded.replace(/ /g, ""),
       words: folded.split(" "),
     }
   })
@@ -100,6 +141,8 @@ export function buildPlayerIndex(rows: PlayerIndexRow[]): IndexedPlayer[] {
 }
 
 const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
+const shardPromises = new Map<string, Promise<IndexedPlayer[]>>()
+const shardCache = new Map<string, IndexedPlayer[]>()
 
 function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
   let promise = indexPromises.get(source)
@@ -109,7 +152,7 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
         if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
         return res.json() as Promise<PlayerIndexRow[]>
       })
-      .then(buildPlayerIndex)
+      .then((rows) => buildPlayerIndex(rows, { presorted: true }))
       .catch((err) => {
         indexPromises.delete(source)
         throw err
@@ -119,18 +162,50 @@ function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
   return promise
 }
 
+export function loadPlayerShard(source: ShardedSearchSource, key: string): Promise<IndexedPlayer[]> {
+  const cacheKey = `${source}:${key}`
+  const cached = shardCache.get(cacheKey)
+  if (cached) return Promise.resolve(cached)
+  let promise = shardPromises.get(cacheKey)
+  if (!promise) {
+    promise = fetch(`/data/games/${source}/${key}.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
+        return res.json() as Promise<PlayerIndexRow[]>
+      })
+      .then((rows) => {
+        const indexed = buildPlayerIndex(rows, { presorted: true })
+        shardCache.set(cacheKey, indexed)
+        return indexed
+      })
+      .catch((err) => {
+        shardPromises.delete(cacheKey)
+        throw err
+      })
+    shardPromises.set(cacheKey, promise)
+  }
+  return promise
+}
+
 export function preloadPlayerIndex(source: SearchSource | null) {
-  if (!source) return
+  if (!source || isShardedSource(source)) return
   void loadIndex(source).catch(() => {})
 }
 
 // null waits: nothing is loaded until the source is known.
-export function usePlayerIndex(source: SearchSource | null = "players") {
+// For sharded sources (e.g. avrupa-players), shards load lazily on the first typed character.
+export function usePlayerIndex(source: SearchSource | null = "players", query?: string) {
+  const sharded = isShardedSource(source)
+  const shardKey = sharded ? playerShardKey(query ?? "") : null
+  const cacheKey = sharded && shardKey ? `${source}:${shardKey}` : null
+  const cachedShard = cacheKey ? shardCache.get(cacheKey) ?? null : null
+
   const [players, setPlayers] = useState<IndexedPlayer[] | null>(null)
+  const [loadedShard, setLoadedShard] = useState<{ key: string; rows: IndexedPlayer[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!source) return
+    if (!source || sharded) return
     let cancelled = false
     loadIndex(source)
       .then((rows) => {
@@ -142,9 +217,33 @@ export function usePlayerIndex(source: SearchSource | null = "players") {
     return () => {
       cancelled = true
     }
-  }, [source])
+  }, [source, sharded])
 
-  return { players, error }
+  useEffect(() => {
+    if (!sharded || !source || !shardKey || !cacheKey) return
+    if (shardCache.has(cacheKey)) return
+    let cancelled = false
+    setError(null)
+    loadPlayerShard(source, shardKey)
+      .then((rows) => {
+        if (!cancelled) setLoadedShard({ key: cacheKey, rows })
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Liste yüklenemedi")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [sharded, source, shardKey, cacheKey])
+
+  if (sharded) {
+    const active = cacheKey
+      ? cachedShard ?? (loadedShard?.key === cacheKey ? loadedShard.rows : [])
+      : []
+    return { players: active, error, ready: true }
+  }
+
+  return { players, error, ready: Boolean(players) }
 }
 
 function matchesWords(words: string[], parts: string[]): boolean {
