@@ -417,12 +417,12 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
         </span>
       </div>
 
-      {!connected && <p className="text-xs text-amber-300 text-center animate-pulse">Bağlanıyor...</p>}
+      {!connected && <p className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">Bağlanıyor...</p>}
       {error && <p className="text-sm text-red-400 text-center">{error}</p>}
 
       {!view ? (
         <div className="glass rounded-2xl p-6 text-center">
-          <p className="text-slate-300 animate-pulse">Yükleniyor...</p>
+          <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p>
         </div>
       ) : (
         <>

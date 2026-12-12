@@ -72,7 +72,7 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
           <div className="glass rounded-2xl p-6 text-center text-red-400 font-medium">{error}</div>
         ) : loading ? (
           <div className="glass rounded-2xl p-6 text-center">
-            <p className="text-slate-300 animate-pulse">Yükleniyor...</p>
+            <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p>
           </div>
         ) : (
           children
