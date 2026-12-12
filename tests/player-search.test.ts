@@ -96,10 +96,6 @@ function referenceSearchPlayers(players: IndexedPlayer[], query: string, limit =
   return options
 }
 
-function toPlayerOptions(results: PlayerOption[]): PlayerOption[] {
-  return results.map(({ id, name, hint, duplicate }) => ({ id, name, hint, duplicate }))
-}
-
 describe("searchPlayers single-pass indexOf and unique-ID fast path", () => {
   const dataset = loadDataset(0)
   const superligRows = playerIndex(dataset)
@@ -144,7 +140,7 @@ describe("searchPlayers single-pass indexOf and unique-ID fast path", () => {
         const actual = searchPlayers(superligIndex, query, limit)
         const expected = referenceSearchPlayers(superligIndex, query, limit)
         expect(actual.length, `count for "${query}" limit=${limit}`).toBe(expected.length)
-        expect(toPlayerOptions(actual), `options for "${query}" limit=${limit}`).toEqual(expected)
+        expect(actual, `options for "${query}" limit=${limit}`).toEqual(expected)
       }
     }
   })
@@ -156,7 +152,7 @@ describe("searchPlayers single-pass indexOf and unique-ID fast path", () => {
         const actual = searchPlayers(avrupaAPlusAn, query, limit)
         const expected = referenceSearchPlayers(avrupaAPlusAn, query, limit)
         expect(actual.length, `a+an count for "${query}" limit=${limit}`).toBe(expected.length)
-        expect(toPlayerOptions(actual), `a+an options for "${query}" limit=${limit}`).toEqual(expected)
+        expect(actual, `a+an options for "${query}" limit=${limit}`).toEqual(expected)
       }
     }
   })
@@ -169,7 +165,7 @@ describe("searchPlayers single-pass indexOf and unique-ID fast path", () => {
       const actual = searchPlayers(filtered, query, Infinity)
       const expected = referenceSearchPlayers(filtered, query, Infinity)
       expect(actual.length).toBe(expected.length)
-      expect(toPlayerOptions(actual)).toEqual(expected)
+      expect(actual).toEqual(expected)
       for (const item of actual) {
         expect(firstTen.has(item.id)).toBe(false)
       }
@@ -177,6 +173,18 @@ describe("searchPlayers single-pass indexOf and unique-ID fast path", () => {
 
     // Empty exclude set returns the same pool reference.
     expect(excludePlayersById(superligIndex, new Set())).toBe(superligIndex)
+  })
+
+  it("keeps the best match per player when individually unique shards overlap", () => {
+    const prefix = buildPlayerIndex([[1, "Ali Arda"], [2, "Ali Baran"]])
+    const infix = buildPlayerIndex([[1, "Ali Arda"], [3, "Ali Cem"]])
+    const combined = combinePlayerShards(prefix, infix)
+    expect(searchPlayers(combined, "ali", 2).map((player) => player.id)).toEqual([1, 2])
+    expect(searchPlayers(combined, "ali", Infinity).map((player) => player.id)).toEqual([1, 2, 3])
+    expect(searchPlayers(excludePlayersById(combined, new Set([2])), "ali", 2).map((p) => p.id)).toEqual([1, 3])
+
+    const aliases = combinePlayerShards(prefix, buildPlayerIndex([[1, "Ali", "alias"]]))
+    expect(searchPlayers(aliases, "ali", Infinity).map((p) => p.name)).toEqual(["Ali", "Ali Baran"])
   })
 
   it("falls back to deduplication for alias-bearing team pools and externally constructed fixtures", () => {

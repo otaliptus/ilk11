@@ -210,8 +210,7 @@ export function preloadPlayerIndex(source: SearchSource | null) {
   void loadIndex(source).catch(() => {})
 }
 
-// The two sets are disjoint by construction. Restore the original tie order
-// before applying the rank cutoff in searchPlayers.
+// Restore the original tie order before applying the rank cutoff in searchPlayers.
 export function combinePlayerShards(prefix: IndexedPlayer[], infix: IndexedPlayer[]): IndexedPlayer[] {
   if (!infix.length) return prefix
   const result: IndexedPlayer[] = []
@@ -222,7 +221,11 @@ export function combinePlayerShards(prefix: IndexedPlayer[], infix: IndexedPlaye
   }
   const combined = result.concat(prefix.slice(i), infix.slice(j))
   if (uniqueIdPools.has(prefix) && uniqueIdPools.has(infix)) {
-    uniqueIdPools.add(combined)
+    // A player can appear in both otherwise unique pools. Keep aliases available
+    // for ranking, and only skip deduplication if the IDs are disjoint.
+    const [small, large] = prefix.length < infix.length ? [prefix, infix] : [infix, prefix]
+    const ids = new Set(small.map((player) => player.id))
+    if (!large.some((player) => ids.has(player.id))) uniqueIdPools.add(combined)
   }
   return combined
 }
@@ -392,32 +395,17 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
     }
   }
 
-  if (uniqueIds) {
-    if (!Number.isFinite(limit)) {
-      return buckets[0].concat(buckets[1], buckets[2], buckets[3])
-    }
-    const options: PlayerOption[] = []
-    for (let rank = 0; rank < 4 && options.length < limit; rank += 1) {
-      const bucket = buckets[rank]
-      for (let i = 0; i < bucket.length && options.length < limit; i += 1) {
-        const { id, name, hint, duplicate } = bucket[i]
-        options.push({ id, name, hint, duplicate })
-      }
-    }
-    return options
-  }
-
   // Teams list old names as extra rows with the same id; keep the best one.
   const options: PlayerOption[] = []
-  const seen = new Set<number>()
+  const seen = uniqueIds ? null : new Set<number>()
   for (let rank = 0; rank < 4 && options.length < limit; rank += 1) {
     const bucket = buckets[rank]
     if (bucket.length === 0) continue
     if (!presorted && bucket.length > 1) bucket.sort(compareByName)
     for (let i = 0; i < bucket.length; i += 1) {
       const { id, name, hint, duplicate } = bucket[i]
-      if (seen.has(id)) continue
-      seen.add(id)
+      if (seen?.has(id)) continue
+      seen?.add(id)
       options.push({ id, name, hint, duplicate })
       if (options.length === limit) break
     }
