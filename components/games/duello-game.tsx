@@ -168,8 +168,8 @@ function useSecondsLeft(deadline: number | null | undefined, offset: { current: 
   return left
 }
 
-function useNames(mode: DuelloMode | null) {
-  const { players } = usePlayerIndex(mode && SOURCES[mode].players)
+function useNames(mode: DuelloMode | null, viewPlayerNames?: Record<number, string>) {
+  const { players } = usePlayerIndex(mode === "superlig" ? SOURCES.superlig.players : null)
   const { players: teams } = usePlayerIndex(mode && SOURCES[mode].teams)
   const playerNames = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   // Teams list old names too; the row without a hint is the current name.
@@ -179,7 +179,7 @@ function useNames(mode: DuelloMode | null) {
     return names
   }, [teams])
   return {
-    player: (id: number) => playerNames.get(id) ?? "…",
+    player: (id: number) => viewPlayerNames?.[id] ?? playerNames.get(id) ?? "…",
     team: (id: number | null) => (id === null ? "?" : (teamNames.get(id) ?? "…")),
   }
 }
@@ -420,12 +420,12 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const { view, connected, error, send, offset } = useRoom(code, linkMode)
   // A Worker from before modes sends none: Süper Lig.
   const mode = view ? duelloMode(view.mode) : null
-  const names = useNames(mode)
+  const names = useNames(mode, view?.playerNames)
   const [copied, setCopied] = useState(false)
   const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
-    preloadPlayerIndex(SOURCES[linkMode].players)
+    if (linkMode === "superlig") preloadPlayerIndex(SOURCES.superlig.players)
     preloadPlayerIndex(SOURCES[linkMode].teams)
   }, [linkMode])
 
@@ -784,7 +784,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
               exclude={view.guessed?.[view.you]}
               disabled={expired}
               placeholder="İki takımda da oynayan oyuncu"
-              onSelect={(player) => send({ t: "guess", player: player.id })}
+              onSelect={(player) => send({ t: "guess", player: player.id, name: player.name })}
             />
           )}
         </>

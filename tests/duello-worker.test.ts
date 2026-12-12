@@ -337,7 +337,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     storage.resetStats()
 
     const origin = "https://upgrade-batch.example"
-    const res = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=avrupa`))
+    const res = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=superlig`))
 
     // Upgrade completes with 101 without waiting for the background pre-warm fetch to finish.
     expect(res.status).toBe(101)
@@ -346,14 +346,14 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(statePuts[0]).toMatchObject({
       origin,
       code: "ABCDEF",
-      room: expect.objectContaining({ mode: "avrupa" }),
+      room: expect.objectContaining({ mode: "superlig" }),
     })
     expect(storage.putAndAlarmOverlapped).toBe(true)
     expect(storage.maxConcurrent).toBeGreaterThanOrEqual(2)
 
     // Pre-warm uses edge-cacheable URL without ?t= cache busting.
     expect(fetchSpy).toHaveBeenCalledTimes(1)
-    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa.json`)
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello.json`)
     expect(ctx.waitUntilPromises).toHaveLength(2)
 
     fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
@@ -361,7 +361,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
 
     // Second visitor joining the initialized room writes 0 storage keys.
     storage.resetStats()
-    const res2 = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=avrupa`))
+    const res2 = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=superlig`))
     expect(res2.status).toBe(101)
     expect(storage.putCalls).toHaveLength(0)
   })
@@ -612,5 +612,89 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
 
     expect(ws.sent).toHaveLength(0)
     expect(storage.putCalls).toHaveLength(0)
+  })
+
+  it("fetches only picked per-club shards in Avrupa mode, caches them, and embeds playerNames in DuelloView without leaking active answers", async () => {
+    const origin = "https://avrupa-shards.example"
+    const clubShards: Record<string, [number, number, string][]> = {
+      "1": [
+        [10, 50, "Mauro Icardi"],
+        [12, 30, "Hakan Şükür"],
+        [15, 10, "Club One Only"],
+      ],
+      "2": [
+        [10, 20, "Mauro Icardi"],
+        [12, 100, "Hakan Şükür"],
+      ],
+    }
+    const fetchSpy = vi.fn((url: string) => {
+      const match = String(url).match(/\/data\/games\/duello-avrupa\/(\d+)\.json$/)
+      if (match && clubShards[match[1]]) return Promise.resolve(jsonResponse(clubShards[match[1]]))
+      return Promise.resolve(new Response("Not found", { status: 404 }))
+    })
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const storage = new MockStorage()
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    // Upgrade & sit in Avrupa mode: zero monolithic duello-avrupa.json fetch.
+    const wsA = await connectPlayer(room, origin, "ABCDEF", TOKEN_A, "avrupa")
+    const wsB = await connectPlayer(room, origin, "ABCDEF", TOKEN_B, "avrupa")
+    const wsSpectator = await connectPlayer(room, origin, "ABCDEF", "cccccccc-cccc-cccc-cccc-cccccccccccc", "avrupa")
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "sit", name: "Ali" }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "sit", name: "Berk" }))
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "ready", on: true }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "ready", on: true }))
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // Unknown club ID returns 404 and is ignored without error.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 9999 }))
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa/9999.json`)
+    expect(wsA.sent.some((m) => m.t === "error")).toBe(false)
+
+    // Player A picks club 1 -> fetches club 1 shard only.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 1 }))
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa/1.json`)
+
+    // Player B picks club 2 -> fetches club 2 shard only (club 1 is cached).
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 2 }))
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa/2.json`)
+    expect(fetchSpy).toHaveBeenCalledTimes(3) // 9999, 1, 2
+
+    // During guess phase, active round answers must NOT be leaked in playerNames.
+    const guessPhaseMsg = wsSpectator.sent[wsSpectator.sent.length - 1]
+    expect(guessPhaseMsg.t).toBe("state")
+    if (guessPhaseMsg.t === "state") {
+      expect(guessPhaseMsg.view.phase).toBe("guess")
+      expect(guessPhaseMsg.view.playerNames).toBeUndefined()
+    }
+
+    // Player A submits a wrong guess (player 99 not in either club, name provided by client).
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "guess", player: 99, name: "Lionel Messi" }))
+    const afterWrongMsg = wsSpectator.sent[wsSpectator.sent.length - 1]
+    expect(afterWrongMsg.t).toBe("state")
+    if (afterWrongMsg.t === "state") {
+      expect(afterWrongMsg.view.playerNames).toEqual({ 99: "Lionel Messi" })
+      expect(afterWrongMsg.view.round?.guesses[0]).toEqual({ player: 99, ok: false, name: "Lionel Messi" })
+    }
+
+    // Player B submits a correct guess (player 10) -> server uses authoritative club shard name and reveals all answers.
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "guess", player: 10, name: "Spoofed Name" }))
+    const afterWinMsg = wsSpectator.sent[wsSpectator.sent.length - 1]
+    expect(afterWinMsg.t).toBe("state")
+    if (afterWinMsg.t === "state") {
+      expect(afterWinMsg.view.phase).toBe("pick")
+      expect(afterWinMsg.view.last?.answers).toEqual([12, 10])
+      expect(afterWinMsg.view.last?.answerNames).toBeUndefined()
+      expect(afterWinMsg.view.playerNames).toEqual({
+        10: "Mauro Icardi",
+        12: "Hakan Şükür",
+        99: "Lionel Messi",
+      })
+    }
   })
 })

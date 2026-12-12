@@ -42,8 +42,8 @@ export function PlayerSearch({
   exclude,
   inputRef,
 }: Props) {
-  const { players, error } = usePlayerIndex(source)
   const [query, setQuery] = useState("")
+  const { players, error, ready = Boolean(players) } = usePlayerIndex(source, query)
   const internalInputRef = useRef<HTMLInputElement | null>(null)
   const mergedInputRef = useCallback(
     (node: HTMLInputElement | null) => {
@@ -64,8 +64,8 @@ export function PlayerSearch({
   }, [players, excluded])
   const results = useSearch(pool, query, showAllMatches ? Infinity : undefined)
 
-  // Focus once the input can take it: it is disabled until the list has loaded.
-  const enabled = Boolean(players) && !disabled
+  // Focus once the input can take it: it is disabled until the list is ready.
+  const enabled = ready && !disabled
   useEffect(() => {
     if (autoFocus && enabled) internalInputRef.current?.focus()
   }, [autoFocus, enabled])
@@ -86,9 +86,9 @@ export function PlayerSearch({
       options={results}
       getOptionKey={(player) => player.id}
       onSelect={choose}
-      disabled={disabled || !players}
+      disabled={disabled || !ready}
       inputRef={mergedInputRef}
-      placeholder={players ? placeholder : error ?? "Yükleniyor..."}
+      placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
       fitViewport={showAllMatches}
       showStatus={showAllMatches}
       getStatusMessage={showAllMatches ? matchStatus : undefined}

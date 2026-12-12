@@ -7,11 +7,12 @@ import {
   DUELLO_DATA,
   DUELLO_LIST_TTL_MS,
   type DuelloClientMessage,
+  type DuelloClubRow,
   type DuelloData,
   type DuelloListing,
-  type DuelloMode,
   type DuelloRoom as Room,
   type DuelloServerMessage,
+  duelloAvrupaClubFile,
   duelloGuess,
   duelloList,
   duelloListing,
@@ -22,10 +23,12 @@ import {
   duelloRoom,
   duelloSetMode,
   duelloShared,
+  duelloSharedRosters,
   duelloSit,
   duelloStand,
   duelloTick,
   duelloView,
+  seatOf,
 } from "../../lib/games/duello"
 
 const IDLE_MS = 12 * 60 * 60 * 1000
@@ -74,21 +77,55 @@ function sameListing(a: DuelloListing, b: Omit<DuelloListing, "at">): boolean {
   )
 }
 
-const dataCache = new Map<DuelloMode, { origin: string; data: Promise<DuelloData> }>()
+let superligDataCache: { origin: string; data: Promise<DuelloData> } | null = null
+const avrupaClubCache = new Map<string, Promise<DuelloClubRow[] | null>>()
+const avrupaClubResolved = new Map<string, DuelloClubRow[]>()
 
-function loadData(origin: string, mode: DuelloMode): Promise<DuelloData> {
-  const cached = dataCache.get(mode)
-  if (cached && cached.origin === origin) return cached.data
-  const file = DUELLO_DATA[mode]
+function loadSuperligData(origin: string): Promise<DuelloData> {
+  if (superligDataCache && superligDataCache.origin === origin) return superligDataCache.data
+  const file = DUELLO_DATA.superlig
   const data = fetch(`${origin}/data/games/${file}`).then((res) => {
     if (!res.ok) throw new Error(`${file} ${res.status}`)
     return res.json() as Promise<DuelloData>
   })
   data.catch(() => {
-    if (dataCache.get(mode)?.data === data) dataCache.delete(mode)
+    if (superligDataCache?.data === data) superligDataCache = null
   })
-  dataCache.set(mode, { origin, data })
+  superligDataCache = { origin, data }
   return data
+}
+
+function loadAvrupaClub(origin: string, club: number): Promise<DuelloClubRow[] | null> {
+  const key = `${origin}:${club}`
+  const cached = avrupaClubCache.get(key)
+  if (cached) return cached
+  const file = duelloAvrupaClubFile(club)
+  const promise = fetch(`${origin}/data/games/${file}`).then((res) => {
+    if (res.status === 404) return null
+    if (!res.ok) throw new Error(`${file} ${res.status}`)
+    return res.json() as Promise<DuelloClubRow[]>
+  }).then((rows) => {
+    if (rows) avrupaClubResolved.set(key, rows)
+    else avrupaClubCache.delete(key)
+    return rows
+  })
+  promise.catch(() => {
+    if (avrupaClubCache.get(key) === promise) avrupaClubCache.delete(key)
+  })
+  avrupaClubCache.set(key, promise)
+  return promise
+}
+
+function findCachedAvrupaPlayerName(origin: string, teams: [number | null, number | null], player: number): string | undefined {
+  for (const team of teams) {
+    if (team === null) continue
+    const roster = avrupaClubResolved.get(`${origin}:${team}`)
+    if (!roster) continue
+    for (const [id, , name] of roster) {
+      if (id === player) return name
+    }
+  }
+  return undefined
 }
 
 // modes: the page sends its mode, so it can play Avrupa rooms. Pages from before modes cannot sit in one.
@@ -162,10 +199,30 @@ export class DuelloRoom {
     }
     const token = attachment?.token
     if (!token) return
-    let data: DuelloData | null = null
+    const mode = this.room.mode ?? "superlig"
+    let superligData: DuelloData | null = null
+    let avrupaRosters: Map<number, DuelloClubRow[]> | null = null
     if (message.t === "pick" && Number.isInteger(message.team)) {
       try {
-        data = await loadData(this.origin, this.room.mode ?? "superlig")
+        if (mode === "superlig") {
+          superligData = await loadSuperligData(this.origin)
+        } else if (message.team > 0) {
+          avrupaRosters = new Map()
+          const needed = new Set<number>([message.team])
+          const own = seatOf(this.room, token)
+          const otherTeam = own !== null ? this.room.round?.teams[own === 0 ? 1 : 0] : null
+          if (otherTeam !== null && otherTeam !== undefined) needed.add(otherTeam)
+          const fetched = await Promise.all([...needed].map(async (club) => [club, await loadAvrupaClub(this.origin, club)] as const))
+          for (const [club, roster] of fetched) {
+            if (roster) avrupaRosters.set(club, roster)
+          }
+          // If the opponent picked a different club while we awaited, fetch it too.
+          const currentOther = own !== null ? this.room.round?.teams[own === 0 ? 1 : 0] : null
+          if (currentOther !== null && currentOther !== undefined && !avrupaRosters.has(currentOther)) {
+            const roster = await loadAvrupaClub(this.origin, currentOther)
+            if (roster) avrupaRosters.set(currentOther, roster)
+          }
+        }
       } catch {
         this.send(ws, { t: "error", text: "Bir hata oldu, tekrar dene" })
         return
@@ -194,14 +251,28 @@ export class DuelloRoom {
           changed = duelloResign(this.room, token)
           break
         case "pick": {
-          if (!data || !data.clubs[message.team]) break
-          changed = duelloPick(this.room, token, message.team, now, (a, b) => duelloShared(data, a, b))
+          if (mode === "superlig") {
+            if (!superligData || !superligData.clubs[message.team]) break
+            changed = duelloPick(this.room, token, message.team, now, (a, b) => duelloShared(superligData, a, b))
+          } else {
+            if (!avrupaRosters || !avrupaRosters.has(message.team)) break
+            changed = duelloPick(this.room, token, message.team, now, (a, b) => {
+              const left = avrupaRosters.get(a)
+              const right = avrupaRosters.get(b)
+              return left && right ? duelloSharedRosters(left, right) : []
+            })
+          }
           break
         }
-        case "guess":
+        case "guess": {
           if (!Number.isInteger(message.player)) break
-          changed = duelloGuess(this.room, token, message.player, now)
+          const cachedName =
+            mode === "avrupa" && this.room.round
+              ? findCachedAvrupaPlayerName(this.origin, this.room.round.teams, message.player)
+              : undefined
+          changed = duelloGuess(this.room, token, message.player, now, cachedName ?? message.name)
           break
+        }
       }
     } catch {
       this.send(ws, { t: "error", text: "Bir hata oldu, tekrar dene" })
@@ -261,8 +332,8 @@ export class DuelloRoom {
   }
 
   private prewarm() {
-    if (!this.origin) return
-    const work = loadData(this.origin, this.room.mode ?? "superlig").catch(() => {})
+    if (!this.origin || (this.room.mode ?? "superlig") !== "superlig") return
+    const work = loadSuperligData(this.origin).catch(() => {})
     this.ctx.waitUntil(work)
   }
 
