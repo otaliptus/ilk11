@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { type Ref, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   type HangisiSideKey,
   type HangisiState,
@@ -31,12 +32,14 @@ function SideButton({
   picked,
   reveal,
   onPick,
+  buttonRef,
 }: {
   round: HangisiRound
   side: HangisiSideKey
   picked?: HangisiSideKey
   reveal: boolean
   onPick: (side: HangisiSideKey) => void
+  buttonRef?: Ref<HTMLButtonElement>
 }) {
   const data = round[side]
   const correct = hangisiAnswer(round) === side
@@ -49,6 +52,7 @@ function SideButton({
         : "bg-slate-800/50 border-white/10"
   return (
     <button
+      ref={buttonRef}
       type="button"
       disabled={reveal}
       onClick={() => onPick(side)}
@@ -66,6 +70,10 @@ export function HangisiGame() {
   const storageKey = daily ? `hangisi:${daily.dateKey}:${hangisiPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HangisiState>(storageKey, hangisiInitialState)
   const [showing, setShowing] = useState<number | null>(null)
+  const firstOptionRef = useRef<HTMLButtonElement | null>(null)
+  const nextButtonRef = useRef<HTMLButtonElement | null>(null)
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hangisiFinished(puzzle, state))
@@ -75,6 +83,7 @@ export function HangisiGame() {
     if (!puzzle || showing !== null) return
     setShowing(state.picks.length)
     setState(hangisiPick(puzzle, state, side))
+    restoreFocus(() => nextButtonRef.current)
   }
 
   return (
@@ -108,11 +117,19 @@ export function HangisiGame() {
                     picked={state.picks[current]}
                     reveal={showing !== null}
                     onPick={pick}
+                    buttonRef={side === "a" ? firstOptionRef : undefined}
                   />
                 ))}
               </div>
               {showing !== null && (
-                <Button onClick={() => setShowing(null)} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+                <Button
+                  ref={nextButtonRef}
+                  onClick={() => {
+                    setShowing(null)
+                    restoreFocus(() => (finished ? resultShareRef.current : firstOptionRef.current))
+                  }}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl"
+                >
                   {finished ? "Sonuç" : "Sonraki"}
                 </Button>
               )}
@@ -144,6 +161,7 @@ export function HangisiGame() {
                 dateKey={daily.dateKey}
                 score={hangisiScore(puzzle, state)}
                 shareText={hangisiShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hangisi.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}

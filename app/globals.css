@@ -225,7 +225,7 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 25%;
     --input: 217 33% 25%;
-    --ring: 160 84% 39%;
+    --ring: 199 95% 74%;
     --chart-1: 160 84% 39%;
     --chart-2: 38 92% 50%;
     --chart-3: 0 84% 60%;
@@ -252,7 +252,7 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 25%;
     --input: 217 33% 25%;
-    --ring: 160 84% 39%;
+    --ring: 199 95% 74%;
     --chart-1: 160 84% 39%;
     --chart-2: 38 92% 50%;
     --chart-3: 0 84% 60%;
@@ -267,5 +267,10 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+  :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px hsl(var(--background));
   }
 }

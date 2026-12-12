@@ -1,12 +1,13 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
+import { findNextUnsolvedIndex, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KESISIM_GUESSES,
   type KesisimState,
@@ -38,6 +39,9 @@ export function KesisimGame() {
   const { state, setState, ready } = useStoredState<KesisimState>(storageKey, kesisimInitialState)
   const [selected, setSelected] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const cellRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
   const { players } = usePlayerIndex()
   const names = useMemo(() => new Map(players?.map((player) => [player.id, player.name]) ?? []), [players])
 
@@ -46,10 +50,21 @@ export function KesisimGame() {
 
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
-    const outcome = kesisimGuess(puzzle, state, selected, player)
+    const currentCell = selected
+    const outcome = kesisimGuess(puzzle, state, currentCell, player)
     setState(outcome.state)
     setMessage(MESSAGES[outcome.result] ?? null)
-    if (outcome.result === "correct" || outcome.result === "wrong") setSelected(null)
+    if (outcome.result === "correct" || outcome.result === "wrong") {
+      setSelected(null)
+      if (kesisimFinished(outcome.state)) {
+        restoreFocus(() => resultShareRef.current)
+      } else if (outcome.result === "wrong") {
+        restoreFocus(() => cellRefs.current[currentCell])
+      } else {
+        const nextCell = findNextUnsolvedIndex(outcome.state.cells, currentCell)
+        restoreFocus(() => (nextCell !== null ? cellRefs.current[nextCell] : resultShareRef.current))
+      }
+    }
   }
 
   return (
@@ -85,6 +100,9 @@ export function KesisimGame() {
                   return (
                     <button
                       key={colClub.id}
+                      ref={(el) => {
+                        cellRefs.current[index] = el
+                      }}
                       type="button"
                       disabled={!finished && Boolean(cell)}
                       onClick={() => {
@@ -137,6 +155,7 @@ export function KesisimGame() {
               onClick={() => {
                 setState(kesisimGiveUp(state))
                 setSelected(null)
+                restoreFocus(() => resultShareRef.current)
               }}
               className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
             >
@@ -181,6 +200,7 @@ export function KesisimGame() {
               dateKey={daily.dateKey}
               score={kesisimFilled(state)}
               shareText={kesisimShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kesisim.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
         </>

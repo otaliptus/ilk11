@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   type FazlalikState,
   fazlalikFinished,
@@ -48,6 +49,10 @@ export function FazlalikGame() {
   const storageKey = daily ? `fazlalik:${daily.dateKey}:${fazlalikPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<FazlalikState>(storageKey, fazlalikInitialState)
   const [showing, setShowing] = useState<number | null>(null)
+  const firstOptionRef = useRef<HTMLButtonElement | null>(null)
+  const nextButtonRef = useRef<HTMLButtonElement | null>(null)
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && fazlalikFinished(puzzle, state))
@@ -58,6 +63,7 @@ export function FazlalikGame() {
     if (!puzzle || showing !== null) return
     setShowing(state.picks.length)
     setState(fazlalikPick(puzzle, state, player))
+    restoreFocus(() => nextButtonRef.current)
   }
 
   return (
@@ -81,7 +87,7 @@ export function FazlalikGame() {
                 <div className="text-base font-bold">Hangisi fazlalık?</div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {round.players.map((player) => {
+                {round.players.map((player, index) => {
                   const picked = state.picks[current] === player.id
                   const tone =
                     showing === null
@@ -94,6 +100,7 @@ export function FazlalikGame() {
                   return (
                     <button
                       key={player.id}
+                      ref={index === 0 ? firstOptionRef : undefined}
                       type="button"
                       disabled={showing !== null}
                       onClick={() => pick(player.id)}
@@ -112,7 +119,14 @@ export function FazlalikGame() {
                     </div>
                     <Reveal round={round} />
                   </div>
-                  <Button onClick={() => setShowing(null)} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+                  <Button
+                    ref={nextButtonRef}
+                    onClick={() => {
+                      setShowing(null)
+                      restoreFocus(() => (finished ? resultShareRef.current : firstOptionRef.current))
+                    }}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl"
+                  >
                     {finished ? "Sonuç" : "Sonraki"}
                   </Button>
                 </>
@@ -143,6 +157,7 @@ export function FazlalikGame() {
                 dateKey={daily.dateKey}
                 score={fazlalikScore(puzzle, state)}
                 shareText={fazlalikShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.fazlalik.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}

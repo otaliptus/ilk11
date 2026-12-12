@@ -94,7 +94,7 @@ function Grid({
             data-cell={cell}
             disabled={finished}
             onClick={() => onTap(cell)}
-            className={`relative aspect-square rounded-md border outline-none font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
+            className={`relative aspect-square rounded-md border font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${tone}`}
           >
             {starts.has(cell) && (
               <span className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">{starts.get(cell)}</span>
