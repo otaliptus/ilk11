@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useRootAnnounce } from "@/components/live-announcer"
 import { WordleKeyboard } from "@/components/wordle-keyboard"
@@ -30,6 +30,7 @@ export function WordleDialog({
   const closeTimeoutRef = useRef<number | null>(null)
   const winAnnouncedRef = useRef(false)
   const announceRoot = useRootAnnounce()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   // Compute normalized name once for consistent use
   const normalizedName = player ? normalizePlayerName(player.name) : ""
@@ -110,6 +111,15 @@ export function WordleDialog({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!open || !player || isGameOver || isCelebrating) return
+
+      const target = e.target
+      if (
+        target instanceof Element &&
+        target.closest('button, a, input, textarea, select, [role="button"]') &&
+        (e.key === "Enter" || e.key === " ")
+      ) {
+        return
+      }
   
       if (e.key === "Enter") {
         if (currentGuess.length === normalizedName.length) {
@@ -209,6 +219,12 @@ export function WordleDialog({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent
+        ref={contentRef}
+        tabIndex={-1}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          contentRef.current?.focus()
+        }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -219,7 +235,7 @@ export function WordleDialog({
           transition: isDragging.current ? 'none' : 'transform 0.2s ease-out',
         }}
         className="
-        font-mono glass text-white overflow-hidden
+        font-mono glass text-white overflow-hidden focus:outline-none
         /* Mobile: bottom-sheet anchored to bottom, full width */
         fixed left-0 right-0 bottom-0 top-auto translate-x-0 translate-y-0
         w-full max-w-none rounded-t-2xl rounded-b-none
@@ -236,6 +252,7 @@ export function WordleDialog({
         sm:data-[state=open]:!slide-in-from-bottom-0
         sm:data-[state=closed]:!slide-out-to-bottom-0
       ">
+        <DialogTitle className="sr-only">Oyuncu Tahmini</DialogTitle>
         {/* Drag handle for mobile bottom sheet — swipe down to dismiss */}
         <div className="flex justify-center pt-1 pb-2 sm:hidden cursor-grab active:cursor-grabbing" aria-hidden="true">
           <div className="w-10 h-1 rounded-full bg-white/25" />

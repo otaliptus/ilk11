@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { type PlayerOption, type SearchSource, usePlayerIndex, useSearch } from "@/lib/games/client"
+import { scrollIntoViewRespectingMotion } from "@/lib/utils"
 
 type Props = {
   onSelect: (player: PlayerOption) => void
@@ -71,7 +72,7 @@ export function PlayerSearch({
         }}
         onFocus={(event) => {
           const target = event.target
-          setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 300)
+          setTimeout(() => scrollIntoViewRespectingMotion(target, { block: "start" }), 300)
         }}
         placeholder={players ? placeholder : error ?? "Yükleniyor..."}
         autoComplete="off"

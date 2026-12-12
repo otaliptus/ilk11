@@ -1,15 +1,15 @@
 "use client"
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
+import { HomeLink } from "@/components/ui/home-link"
 import { PlayerSearch } from "@/components/games/player-search"
-import { copyText, usePlayerIndex } from "@/lib/games/client"
+import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
@@ -174,23 +174,7 @@ export function DuelloGame() {
   return (
     <main className="min-h-screen gradient-dark text-white flex flex-col">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-xs text-slate-200 hover:text-white transition-colors"
-          aria-label="Ana sayfaya dön"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-            <path
-              d="M15 18l-6-6 6-6"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Ana Sayfa
-        </Link>
+        <HomeLink />
         <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">Düello</h1>
         <Button
           variant="outline"
@@ -402,6 +386,11 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
+    preloadPlayerIndex(SOURCES[linkMode].players)
+    preloadPlayerIndex(SOURCES[linkMode].teams)
+  }, [linkMode])
+
+  useEffect(() => {
     if (mode) onMode(mode)
   }, [mode, onMode])
 
@@ -447,7 +436,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
         </span>
       </div>
 
-      <StatusMessage as="p" variant="alert" className="text-xs text-amber-300 text-center animate-pulse">
+      <StatusMessage as="p" variant="alert" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
         {!connected ? "Bağlanıyor..." : null}
       </StatusMessage>
       <StatusMessage as="p" variant="alert" className="text-sm text-red-400 text-center">
@@ -455,7 +444,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
       </StatusMessage>
 
       <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
-        {!view ? <p className="text-slate-300 animate-pulse">Yükleniyor...</p> : null}
+        {!view ? <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p> : null}
       </StatusMessage>
       {view && (
         <>

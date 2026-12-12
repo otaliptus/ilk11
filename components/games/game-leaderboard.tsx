@@ -73,7 +73,7 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
           {loading && (
             <div className="space-y-2 p-2">
               {[...Array(5)].map((_, index) => (
-                <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse" />
+                <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           )}

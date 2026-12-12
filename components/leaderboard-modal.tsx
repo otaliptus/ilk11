@@ -204,7 +204,7 @@ export function LeaderboardModal({
           {loading && (
             <div className="space-y-2 p-2">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-10 rounded-lg bg-slate-700/30 animate-pulse" />
+                <div key={i} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           )}

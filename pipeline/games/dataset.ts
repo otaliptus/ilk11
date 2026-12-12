@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import type { PlayerIndexRow } from "@/lib/games/types"
 
 export type Stint = {
   player: number
@@ -109,4 +110,15 @@ export function careerSpan(stints: Stint[]): string {
 
 export function playerHint(data: Dataset, stints: Stint[]): string {
   return `${clubName(data, mainClub(stints))} · ${careerSpan(stints)}`
+}
+
+export function playerIndex(data: Dataset, ids?: Set<number>): PlayerIndexRow[] {
+  const rows = [...data.byPlayer]
+    .filter(([id]) => !ids || ids.has(id))
+    .map(([id, stints]) => ({ id, name: data.players.get(id)?.name ?? String(id), stints }))
+  const counts = new Map<string, number>()
+  for (const row of rows) counts.set(row.name, (counts.get(row.name) ?? 0) + 1)
+  return rows
+    .map(({ id, name, stints }): PlayerIndexRow => [id, name, (counts.get(name) ?? 0) > 1 ? careerSpan(stints) : ""])
+    .sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
 }
