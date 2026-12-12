@@ -4,6 +4,7 @@ import { useId, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { GameOutcomeBanner } from "@/components/ui/game-outcome-banner"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -173,13 +174,10 @@ export function HocaGame() {
           </ol>
 
           {finished ? (
-            <div
-              className={`rounded-xl px-4 py-3 text-center font-bold text-lg ${
-                hocaSolved(puzzle, state) ? "bg-emerald-600/70" : "bg-red-700/60"
-              }`}
-            >
-              {puzzle.team.name}
-            </div>
+            <GameOutcomeBanner
+              outcome={hocaSolved(puzzle, state) ? "win" : "loss"}
+              answer={puzzle.team.name}
+            />
           ) : (
             <>
               <div className="text-sm text-slate-300">

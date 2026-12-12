@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { GameOutcomeBanner } from "@/components/ui/game-outcome-banner"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -102,13 +103,10 @@ export function KariyerGame() {
           </div>
 
           {finished ? (
-            <div
-              className={`rounded-xl px-4 py-3 text-center font-bold text-lg ${
-                kariyerSolved(puzzle, state) ? "bg-emerald-600/70" : "bg-red-700/60"
-              }`}
-            >
-              {puzzle.name}
-            </div>
+            <GameOutcomeBanner
+              outcome={kariyerSolved(puzzle, state) ? "win" : "loss"}
+              answer={puzzle.name}
+            />
           ) : (
             <>
               <div className="text-sm text-slate-300">

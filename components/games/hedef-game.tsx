@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { MeterBar } from "@/components/ui/meter-bar"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
@@ -83,12 +84,19 @@ export function HedefGame() {
           </div>
 
           <div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-700/60">
-              <div
-                className={`h-full rounded-full transition-all ${over ? "bg-amber-400" : "bg-cyan-400"}`}
-                style={{ width: `${Math.min(100, (100 * total) / puzzle.target)}%` }}
-              />
-            </div>
+            <MeterBar
+              value={total}
+              min={0}
+              max={puzzle.target}
+              label="Hedef ilerlemesi"
+              valueText={
+                over
+                  ? `${total} / ${puzzle.target}, hedef aşıldı`
+                  : `${total} / ${puzzle.target}`
+              }
+              status={over ? "overflow" : "normal"}
+              warningLabel="Hedef aşıldı"
+            />
             <div className="mt-1 text-center font-mono text-sm">
               <span className={`font-bold ${over ? "text-amber-300" : "text-white"}`}>{total}</span>
               <span className="text-slate-400"> / {puzzle.target}</span>
