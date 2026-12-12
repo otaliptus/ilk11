@@ -83,7 +83,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
             key === "Backspace"
               ? "Sil"
               : key === "Enter"
-                ? "Gönder"
+                ? undefined
                 : status === "default"
                   ? key
                   : `${key}, ${getStatusLabel(status)}`

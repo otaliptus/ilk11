@@ -190,7 +190,7 @@ export function Ilk10QuestionReviewPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search questions, answers, ids, notes"
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-600"
+                className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-600"
               />
             </label>
             <label className="flex items-center gap-2 rounded border border-white/10 bg-black/20 px-3 py-2">
@@ -198,7 +198,7 @@ export function Ilk10QuestionReviewPage() {
               <select
                 value={sourceFilter}
                 onChange={(event) => setSourceFilter(event.target.value)}
-                className="bg-transparent text-sm outline-none"
+                className="bg-transparent text-base outline-none"
               >
                 <option value="all">all sources</option>
                 {sourceFamilies.map((source) => (

@@ -269,3 +269,17 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-glow-pulse,
+  .animate-pop,
+  .animate-slide-up,
+  .key-flash,
+  .ilk10-board-flash-success,
+  .ilk10-board-flash-error,
+  .ilk10-slot-wave::after,
+  .ilk10-slot-hit {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}

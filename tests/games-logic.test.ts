@@ -25,6 +25,7 @@ import {
 } from "@/lib/games/hoca"
 import { kimFinished, kimGiveUp, kimGuess, kimInitialState, kimScore } from "@/lib/games/kim"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle, KimPuzzle } from "@/lib/games/types"
+import { type Dataset, type Stint, playerIndex } from "@/pipeline/games/dataset"
 import { coachesAt, matchSeason, parseMatchLabel, surnameMatches } from "@/pipeline/games/hoca"
 
 const grid: KesisimPuzzle = {
@@ -255,5 +256,60 @@ describe("kim give up", () => {
     expect(kimFinished(puzzle, state)).toBe(true)
     expect(kimGuess(puzzle, state, { player: 1, name: "Gizli" }).result).toBe("over")
     expect(formatScore("kim", kimScore(puzzle, state))).toBe("X/8")
+  })
+})
+
+describe("playerIndex", () => {
+  const stint = (player: number, season: number, club = 141): Stint => ({
+    player,
+    season,
+    club,
+    apps: 10,
+    goals: 1,
+    assists: 0,
+    minutes: 900,
+    number: null,
+    yellow: 0,
+    secondYellow: 0,
+    red: 0,
+    subsOn: 0,
+    subsOff: 0,
+    age: null,
+  })
+
+  const data: Dataset = {
+    players: new Map([
+      [1, { name: "Hakan Şükür", nat: ["Türkiye"], pos: "Centre-Forward" }],
+      [20, { name: "Ahmet Yılmaz", nat: ["Türkiye"], pos: "Midfield" }],
+      [10, { name: "Ahmet Yılmaz", nat: ["Türkiye"], pos: "Defender" }],
+      [3, { name: "Çetin Kaya", nat: ["Türkiye"], pos: "Goalkeeper" }],
+    ]),
+    clubs: new Map([[141, { name: "Galatasaray" }]]),
+    stints: [],
+    byPlayer: new Map([
+      [1, [stint(1, 2000), stint(1, 2007)]],
+      [20, [stint(20, 2018)]],
+      [10, [stint(10, 2005), stint(10, 2009)]],
+      [3, [stint(3, 2012)]],
+    ]),
+    seasons: [2000, 2005, 2007, 2009, 2012, 2018],
+  }
+
+  it("emits empty hints for unique names and year spans without club names for duplicates", () => {
+    const rows = playerIndex(data)
+    expect(rows).toEqual([
+      [10, "Ahmet Yılmaz", "2005-2010"],
+      [20, "Ahmet Yılmaz", "2018/19"],
+      [3, "Çetin Kaya", ""],
+      [1, "Hakan Şükür", ""],
+    ])
+    for (const [, , hint] of rows) expect(hint).not.toContain(" · ")
+  })
+
+  it("filters by ids before counting duplicate names", () => {
+    expect(playerIndex(data, new Set([1, 10]))).toEqual([
+      [10, "Ahmet Yılmaz", ""],
+      [1, "Hakan Şükür", ""],
+    ])
   })
 })

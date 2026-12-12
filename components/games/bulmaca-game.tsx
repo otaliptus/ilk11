@@ -1,8 +1,14 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
+import {
+  InteractiveGrid,
+  InteractiveGridCell,
+  InteractiveGridRow,
+  useRovingGrid,
+} from "@/components/ui/interactive-grid"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -56,12 +62,16 @@ function Grid({
   cursor,
   finished,
   onTap,
+  gridRef,
+  getTabIndex,
 }: {
   puzzle: BulmacaPuzzle
   state: BulmacaState
   cursor: Cursor | null
   finished: boolean
   onTap: (cell: number) => void
+  gridRef: RefObject<HTMLDivElement>
+  getTabIndex: (cell: number) => 0 | -1
 }) {
   const cells = useMemo(() => bulmacaCells(puzzle), [puzzle])
   const numbers = useMemo(() => bulmacaNumbers(puzzle), [puzzle])
@@ -71,63 +81,94 @@ function Grid({
   const active = new Set(current ? wordCells(puzzle, puzzle.words[current.index]) : [])
 
   return (
-    <div
-      className="mx-auto grid gap-[3px]"
-      style={{ gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))`, width: `min(100%, ${puzzle.cols * 2.75}rem)` }}
+    <InteractiveGrid
+      ref={gridRef}
+      aria-label="Bulmaca ızgarası"
+      className="mx-auto flex flex-col gap-[3px]"
+      style={{ width: `min(100%, ${puzzle.cols * 2.75}rem)` }}
     >
-      {Array.from({ length: puzzle.rows * puzzle.cols }, (_, cell) => {
-        if (!cells.has(cell)) return <div key={cell} className="aspect-square" />
-        const solved = locked.has(cell)
-        const isRight = solved || (state.revealed && bulmacaLetterRight(cells, state, cell))
-        const isWrongRevealed = state.revealed && !isRight
-        const selected = !finished && cursor?.cell === cell
-        const isActiveWord = !finished && active.has(cell)
-        const tone = isRight
-          ? "bg-emerald-600/80 border-solid border-emerald-300 text-white"
-          : isWrongRevealed
-            ? "bg-red-900/50 border-dashed border-red-300/80 text-red-100"
-            : selected
-              ? "bg-lime-500/80 border-2 border-solid border-lime-100 ring-2 ring-white/80 text-slate-950"
-              : isActiveWord
-                ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
-                : "bg-slate-800/80 border-white/15 text-white"
-        return (
-          <button
-            key={cell}
-            type="button"
-            data-cell={cell}
-            disabled={finished}
-            aria-current={selected ? "true" : undefined}
-            onClick={() => onTap(cell)}
-            className={`relative aspect-square rounded-md border outline-none font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
-          >
-            {starts.has(cell) && (
-              <span className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">{starts.get(cell)}</span>
-            )}
-            {bulmacaShown(cells, state, cell, locked)}
-            {isRight && <StatusIndicator status="correct" variant="corner" size="xxs" />}
-            {isWrongRevealed && <StatusIndicator status="wrong" variant="corner" size="xxs" />}
-            {selected && !isRight && !isWrongRevealed && <span className="sr-only">, Seçili</span>}
-          </button>
-        )
-      })}
-    </div>
+      {Array.from({ length: puzzle.rows }, (_, row) => (
+        <InteractiveGridRow
+          key={row}
+          className="grid gap-[3px]"
+          style={{ gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: puzzle.cols }, (_, col) => {
+            const cell = row * puzzle.cols + col
+            if (!cells.has(cell)) {
+              return <div key={cell} role="presentation" aria-hidden="true" className="aspect-square" />
+            }
+            const solved = locked.has(cell)
+            const isRight = solved || (state.revealed && bulmacaLetterRight(cells, state, cell))
+            const isWrongRevealed = state.revealed && !isRight
+            const selected = !finished && cursor?.cell === cell
+            const isActiveWord = !finished && active.has(cell)
+            const tone = isRight
+              ? "bg-emerald-600/80 border-solid border-emerald-300 text-white"
+              : isWrongRevealed
+                ? "bg-red-900/50 border-dashed border-red-300/80 text-red-100"
+                : selected
+                  ? "bg-lime-500/80 border-2 border-solid border-lime-100 ring-2 ring-white/80 text-slate-950"
+                  : isActiveWord
+                    ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
+                    : "bg-slate-800/80 border-white/15 text-white"
+            const shown = bulmacaShown(cells, state, cell, locked)
+            const cellWord = active.has(cell) && current ? current : bulmacaWordAt(cells, cell, cursor?.dir ?? "across")
+            const clueInfo = cellWord
+              ? `${numbers[cellWord.index]} ${cellWord.dir === "across" ? "soldan sağa" : "yukarıdan aşağı"}`
+              : null
+            const stateLabel = shown
+              ? solved
+                ? `${shown}, çözüldü`
+                : isRight
+                  ? `${shown}, doğru`
+                  : isWrongRevealed
+                    ? `${shown}, yanlış`
+                    : shown
+              : "boş"
+            const label = [`Satır ${row + 1}`, `Sütun ${col + 1}`, clueInfo, stateLabel].filter(Boolean).join(", ")
+            return (
+              <InteractiveGridCell key={cell} className="aspect-square">
+                <button
+                  type="button"
+                  data-cell={cell}
+                  tabIndex={finished ? -1 : getTabIndex(cell)}
+                  disabled={finished}
+                  aria-label={label}
+                  aria-current={selected ? "true" : undefined}
+                  onClick={() => onTap(cell)}
+                  className={`relative h-full w-full rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-lime-300 font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
+                >
+                  {starts.has(cell) && (
+                    <span aria-hidden="true" className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">
+                      {starts.get(cell)}
+                    </span>
+                  )}
+                  {shown}
+                  {isRight && <StatusIndicator status="correct" variant="corner" size="xxs" srOnly={false} />}
+                  {isWrongRevealed && <StatusIndicator status="wrong" variant="corner" size="xxs" srOnly={false} />}
+                </button>
+              </InteractiveGridCell>
+            )
+          })}
+        </InteractiveGridRow>
+      ))}
+    </InteractiveGrid>
   )
 }
 
 function Keyboard({ onKey }: { onKey: (key: string) => void }) {
   return (
-    <div className="flex flex-col gap-1.5 select-none">
+    <div role="group" aria-label="Ekran klavyesi" className="flex flex-col gap-1.5 select-none">
       {KEYS.map((row) => (
         <div key={row[0]} className="flex justify-center gap-1">
           {row.map((key) => (
             <button
               key={key}
               type="button"
-              tabIndex={-1}
               onClick={() => onKey(key)}
               aria-label={key === "Backspace" ? "Sil" : key}
-              className={`${key === "Backspace" ? "flex-[1.6]" : "flex-1"} h-11 min-w-0 rounded-md bg-slate-600/90 border border-slate-400/40 text-white text-sm font-bold touch-manipulation active:brightness-125 active:scale-[0.94] transition`}
+              className={`${key === "Backspace" ? "flex-[1.6]" : "flex-1"} h-11 min-w-0 rounded-md bg-slate-600/90 border border-slate-400/40 text-white text-sm font-bold touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 active:brightness-125 active:scale-[0.94] transition`}
             >
               {key === "Backspace" ? "⌫" : key}
             </button>
@@ -149,6 +190,31 @@ export function BulmacaGame() {
   const cells = useMemo(() => (puzzle ? bulmacaCells(puzzle) : new Map()), [puzzle])
   const numbers = useMemo(() => (puzzle ? bulmacaNumbers(puzzle) : []), [puzzle])
   const current = cursor ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
+
+  const isCellFocusable = useCallback(
+    (cell: number) => !finished && cells.has(cell),
+    [finished, cells]
+  )
+  const { containerRef: gridRef, focusCell, getTabIndex } = useRovingGrid<HTMLDivElement>({
+    rows: puzzle?.rows ?? 0,
+    cols: puzzle?.cols ?? 0,
+    activeIndex: cursor?.cell ?? null,
+    isCellFocusable,
+  })
+
+  const shouldFocusRef = useRef(false)
+  const [focusTick, setFocusTick] = useState(0)
+
+  const requestFocusSync = useCallback(() => {
+    shouldFocusRef.current = true
+    setFocusTick((tick) => tick + 1)
+  }, [])
+
+  useEffect(() => {
+    if (!shouldFocusRef.current || !cursor || finished) return
+    shouldFocusRef.current = false
+    focusCell(cursor.cell)
+  }, [cursor, finished, focusCell, focusTick])
 
   // Start on the first unsolved word.
   useEffect(() => {
@@ -255,12 +321,15 @@ export function BulmacaGame() {
     }
     if (arrows[event.key]) {
       event.preventDefault()
+      requestFocusSync()
       move(...arrows[event.key])
     } else if (event.key === "Backspace") {
       event.preventDefault()
+      requestFocusSync()
       erase()
     } else if (event.key.length === 1 && foldLetter(event.key)) {
       event.preventDefault()
+      requestFocusSync()
       type(event.key)
     }
   }
@@ -286,7 +355,10 @@ export function BulmacaGame() {
                   disabled={finished}
                   aria-pressed={selected}
                   aria-current={selected ? "true" : undefined}
-                  onClick={() => selectWord(index)}
+                  onClick={() => {
+                    requestFocusSync()
+                    selectWord(index)
+                  }}
                   className={`flex w-full items-start gap-1.5 rounded-lg border-l-2 px-1.5 py-1 text-left text-[13px] leading-snug transition-colors ${
                     selected
                       ? "bg-lime-700/50 border-lime-200"
@@ -329,7 +401,15 @@ export function BulmacaGame() {
             </span>
           </div>
 
-          <Grid puzzle={puzzle} state={state} cursor={cursor} finished={finished} onTap={tap} />
+          <Grid
+            puzzle={puzzle}
+            state={state}
+            cursor={cursor}
+            finished={finished}
+            onTap={tap}
+            gridRef={gridRef}
+            getTabIndex={getTabIndex}
+          />
 
           {!finished && (
             <>

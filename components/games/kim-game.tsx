@@ -5,6 +5,15 @@ import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -43,10 +52,17 @@ const RULES = [
 
 const ARROWS: Record<KimArrow, string> = { up: "↑", down: "↓", equal: "" }
 
-// Uyruk, Mevki, İlk sezon, Son sezon, takım sayısı, Gol, Maç, sized to their widest value to fit a 390px screen. From
-// sm, the page is wider and the takım sayısı column takes its full header.
-const COLUMNS =
-  "grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3.6fr)_minmax(0,3.4fr)_minmax(0,3.4fr)] sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,6.5fr)_minmax(0,3.4fr)_minmax(0,3.4fr)] gap-1"
+const ARROW_LABELS: Record<KimArrow, string> = {
+  up: "daha yüksek",
+  down: "daha düşük",
+  equal: "doğru",
+}
+
+const TONE_LABELS: Record<"hit" | "near" | "miss", string> = {
+  hit: "doğru",
+  near: "kısmi eşleşme",
+  miss: "yanlış",
+}
 
 function usePlayers() {
   const [players, setPlayers] = useState<KimPlayers | null>(null)
@@ -79,7 +95,17 @@ const CELL_STATUS: Record<"hit" | "near" | "miss", StatusKind> = {
   miss: "absent",
 }
 
-function Cell({ tone, title, children }: { tone: "hit" | "near" | "miss"; title?: string; children: ReactNode }) {
+function Cell({
+  tone,
+  title,
+  srStatus,
+  children,
+}: {
+  tone: "hit" | "near" | "miss"
+  title?: string
+  srStatus?: string
+  children: ReactNode
+}) {
   const colors = {
     hit: "bg-emerald-600/70 border border-solid border-emerald-300/80",
     near: "bg-amber-500/60 border border-dashed border-amber-200/90",
@@ -92,42 +118,81 @@ function Cell({ tone, title, children }: { tone: "hit" | "near" | "miss"; title?
       className={`relative flex min-h-[2.75rem] min-w-0 items-center justify-center overflow-hidden rounded-lg px-1 pt-2.5 pb-1 text-xs font-bold leading-tight ${colors[tone]}`}
     >
       {children}
-      <StatusIndicator status={status} variant="corner" size="xxs" />
+      <StatusIndicator status={status} label={srStatus} variant="corner" size="xxs" />
     </div>
   )
 }
 
 function GuessRow({ name, row, mark }: { name: string; row: KimRow; mark: KimMarks }) {
-  const tone = (ok: boolean) => (ok || mark.correct ? "hit" : "miss")
-  const number = (value: string, arrow: KimArrow) => (
-    <Cell tone={tone(arrow === "equal")}>
-      <span className="flex flex-col items-center">
-        {value}
-        {ARROWS[arrow] && <span className="text-sm leading-none">{ARROWS[arrow]}</span>}
-      </span>
-    </Cell>
-  )
+  const tone = (ok: boolean): "hit" | "miss" => (ok || mark.correct ? "hit" : "miss")
+  const numberCell = (value: string, arrow: KimArrow) => {
+    const cellTone = tone(arrow === "equal")
+    return (
+      <TableCell className="p-0.5 text-center align-middle bg-slate-900/75 first:pl-2 last:pr-2 first:border-l last:border-r border-white/10">
+        <Cell tone={cellTone} srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[arrow]}>
+          <span className="flex flex-col items-center">
+            {value}
+            {ARROWS[arrow] && (
+              <span aria-hidden="true" className="text-sm leading-none">
+                {ARROWS[arrow]}
+              </span>
+            )}
+          </span>
+        </Cell>
+      </TableCell>
+    )
+  }
+  const natTone = tone(mark.nat)
+  const groupTone = tone(mark.group)
+  const clubsTone: "hit" | "near" | "miss" = mark.correct ? "hit" : mark.clubs.length > 0 ? "near" : "miss"
+
   return (
-    <li className="glass rounded-xl p-2">
-      <div className="mb-1.5 px-1 text-sm font-bold truncate">{name}</div>
-      <div className={`${COLUMNS} text-center`}>
-        <Cell tone={tone(mark.nat)} title={row.nat}>
-          <Flag country={row.nat} className="h-3.5 w-5" />
-        </Cell>
-        <Cell tone={tone(mark.group)}>{KIM_GROUPS[row.group]}</Cell>
-        {number(kimSeasonLabel(row.first), mark.first)}
-        {number(kimSeasonLabel(row.last), mark.last)}
-        {number(String(row.clubs.length), mark.teams)}
-        {number(String(row.goals), mark.goals)}
-        {number(String(row.apps), mark.apps)}
-      </div>
-      <div className="mt-1">
-        <Cell tone={mark.correct ? "hit" : mark.clubs.length > 0 ? "near" : "miss"}>
-          <span className="mr-1.5 shrink-0 font-normal text-white/70">Ortak kulüp</span>
-          {mark.clubs.length > 0 ? mark.clubs.map((club) => club.name).join(", ") : "—"}
-        </Cell>
-      </div>
-    </li>
+    <TableBody className="before:table-row before:h-1.5 before:content-['']">
+      <TableRow>
+        <TableHead
+          scope="rowgroup"
+          colSpan={7}
+          className="rounded-t-xl border-x border-t border-white/10 bg-slate-900/75 px-3 pt-2 pb-1 text-left text-sm font-bold text-white"
+        >
+          <span className="block truncate">{name}</span>
+        </TableHead>
+      </TableRow>
+      <TableRow>
+        <TableCell className="p-0.5 pl-2 text-center align-middle border-l border-white/10 bg-slate-900/75">
+          <Cell tone={natTone} title={row.nat} srStatus={TONE_LABELS[natTone]}>
+            <Flag country={row.nat} className="h-3.5 w-5" />
+          </Cell>
+        </TableCell>
+        <TableCell className="p-0.5 text-center align-middle bg-slate-900/75">
+          <Cell tone={groupTone} srStatus={TONE_LABELS[groupTone]}>
+            {KIM_GROUPS[row.group]}
+          </Cell>
+        </TableCell>
+        {numberCell(kimSeasonLabel(row.first), mark.first)}
+        {numberCell(kimSeasonLabel(row.last), mark.last)}
+        {numberCell(String(row.clubs.length), mark.teams)}
+        {numberCell(String(row.goals), mark.goals)}
+        {numberCell(String(row.apps), mark.apps)}
+      </TableRow>
+      <TableRow>
+        <TableCell
+          colSpan={7}
+          className="rounded-b-xl border-x border-b border-white/10 bg-slate-900/75 px-2 pt-0.5 pb-2"
+        >
+          <Cell tone={clubsTone} srStatus={mark.clubs.length > 0 || mark.correct ? TONE_LABELS[clubsTone] : undefined}>
+            <span className="mr-1.5 shrink-0 font-normal text-white/70">Ortak kulüp</span>
+            {mark.clubs.length > 0 ? (
+              mark.clubs.map((club) => club.name).join(", ")
+            ) : (
+              <>
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">Ortak kulüp yok</span>
+              </>
+            )}
+          </Cell>
+        </TableCell>
+      </TableRow>
+    </TableBody>
   )
 }
 
@@ -195,25 +260,48 @@ export function KimGame() {
           )}
           {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
-          <div className="flex flex-col gap-1.5">
-            <div className={`${COLUMNS} items-center rounded-lg bg-white/5 px-2 py-1 text-center text-[11px] leading-tight text-slate-400`}>
-              <span>Uyruk</span>
-              <span>Mevki</span>
-              <span>İlk sezon</span>
-              <span>Son sezon</span>
-              <span>
-                <span className="sm:hidden">Takım sayısı</span>
-                <span className="hidden sm:inline">Süper Lig&apos;de oynadığı takım sayısı</span>
-              </span>
-              <span>Gol</span>
-              <span>Maç</span>
-            </div>
-            <ul className="flex flex-col gap-1.5">
-              {[...rows].reverse().map(({ guess: entry, row, mark }) => (
-                <GuessRow key={entry.player} name={entry.name} row={row} mark={mark} />
-              ))}
-            </ul>
-          </div>
+          <Table className="table-fixed border-separate border-spacing-0">
+            <TableCaption className="sr-only">Kim tahmin tablosu</TableCaption>
+            {/* Uyruk, Mevki, İlk sezon, Son sezon, takım sayısı, Gol, Maç — 3/5/6.5/6.5/3.6(sm:6.5)/3.4/3.4 ratios */}
+            <colgroup>
+              <col className="w-[9.6%] sm:w-[8.9%]" />
+              <col className="w-[15.9%] sm:w-[14.6%]" />
+              <col className="w-[20.7%] sm:w-[18.9%]" />
+              <col className="w-[20.7%] sm:w-[18.9%]" />
+              <col className="w-[11.5%] sm:w-[18.9%]" />
+              <col className="w-[10.8%] sm:w-[9.9%]" />
+              <col className="w-[10.8%] sm:w-[9.9%]" />
+            </colgroup>
+            <TableHeader>
+              <TableRow className="text-center text-[11px] leading-tight text-slate-400">
+                <TableHead scope="col" className="rounded-l-lg bg-white/5 px-1 py-1.5 text-center font-normal">
+                  Uyruk
+                </TableHead>
+                <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
+                  Mevki
+                </TableHead>
+                <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
+                  İlk sezon
+                </TableHead>
+                <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
+                  Son sezon
+                </TableHead>
+                <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
+                  <span className="sm:hidden">Takım sayısı</span>
+                  <span className="hidden sm:inline">Süper Lig&apos;de oynadığı takım sayısı</span>
+                </TableHead>
+                <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
+                  Gol
+                </TableHead>
+                <TableHead scope="col" className="rounded-r-lg bg-white/5 px-1 py-1.5 text-center font-normal">
+                  Maç
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            {[...rows].reverse().map(({ guess: entry, row, mark }) => (
+              <GuessRow key={entry.player} name={entry.name} row={row} mark={mark} />
+            ))}
+          </Table>
 
           {!finished && state.guesses.length > 0 && (
             <Button

@@ -6,8 +6,14 @@ export const ALFABE_SECONDS = 120
 
 export type AlfabeCell = { player: number; name: string } | null
 
-// startedAt: ms timestamp of Başla; the clock keeps running across reloads.
-export type AlfabeState = { cells: AlfabeCell[]; wrong: number; stopped: boolean; startedAt?: number }
+// startedAt: ms timestamp of Başla; the clock keeps running across reloads unless untimed is enabled.
+export type AlfabeState = {
+  cells: AlfabeCell[]
+  wrong: number
+  stopped: boolean
+  startedAt?: number
+  untimed?: boolean
+}
 
 // "letter": neither his first name nor his surname starts with the letter. "club": he never played for the club.
 export type AlfabeResult = "correct" | "letter" | "club" | "duplicate" | "filled" | "over"
@@ -43,8 +49,9 @@ export function alfabeFilled(state: AlfabeState): number {
   return state.cells.filter(Boolean).length
 }
 
-export function alfabeStart(state: AlfabeState, now: number): AlfabeState {
-  return state.startedAt ? state : { ...state, startedAt: now }
+export function alfabeStart(state: AlfabeState, now: number, options?: { untimed?: boolean }): AlfabeState {
+  if (state.startedAt) return state
+  return options?.untimed ? { ...state, startedAt: now, untimed: true } : { ...state, startedAt: now }
 }
 
 export function alfabeSecondsLeft(state: AlfabeState, now: number): number {
@@ -54,7 +61,13 @@ export function alfabeSecondsLeft(state: AlfabeState, now: number): number {
 
 export function alfabeFinished(state: AlfabeState, now: number): boolean {
   if (state.stopped || alfabeFilled(state) === ALFABE_LETTERS) return true
+  if (state.untimed) return false
   return Boolean(state.startedAt) && alfabeSecondsLeft(state, now) === 0
+}
+
+export function alfabeDisableTimer(state: AlfabeState, now: number): AlfabeState {
+  if (!state.startedAt || state.untimed || alfabeFinished(state, now)) return state
+  return { ...state, untimed: true }
 }
 
 export function alfabeGuess(
@@ -85,5 +98,6 @@ export function alfabeStop(state: AlfabeState, now: number): AlfabeState {
 
 export function alfabeShareText(state: AlfabeState, number: number, url: string): string {
   const row = state.cells.map((cell) => (cell ? "🟩" : "⬜")).join("")
-  return [`Alfabe #${number}`, `${alfabeFilled(state)}/${ALFABE_LETTERS}`, row, url].join("\n")
+  const header = state.untimed ? `Alfabe #${number} (Süresiz)` : `Alfabe #${number}`
+  return [header, `${alfabeFilled(state)}/${ALFABE_LETTERS}`, row, url].join("\n")
 }
