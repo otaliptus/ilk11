@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .dialog-viewport-fallback {
+    max-height: 85vh;
+  }
+}
+
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   background: #0f172a;
