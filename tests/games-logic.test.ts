@@ -411,4 +411,14 @@ describe("playerIndex", () => {
       [1, "Hakan Şükür", ""],
     ])
   })
+
+  it("distinguishes namesakes with the same seasons without giving away a club", () => {
+    const byPlayer = new Map(data.byPlayer)
+    byPlayer.set(10, [stint(10, 2018)])
+    const index = buildPlayerIndex(playerIndex({ ...data, byPlayer }))
+    expect(searchPlayers(index, "ahmet yilmaz").map((player) => player.hint)).toEqual([
+      "2018/19 (Defans)",
+      "2018/19 (Orta saha)",
+    ])
+  })
 })

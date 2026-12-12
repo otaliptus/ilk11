@@ -218,7 +218,12 @@ export function AlfabeGame() {
                         letterRefs.current[index] = el
                       }}
                       type="button"
+                      aria-pressed={isSelected}
                       disabled={finished || Boolean(cell)}
+                      // Blurring the input collapses the list and can move the grid before the click lands.
+                      onMouseDown={(event) => {
+                        if (selected !== null) event.preventDefault()
+                      }}
                       onClick={() => {
                         setSelected(isSelected ? null : index)
                         setNotice(null)
@@ -245,12 +250,17 @@ export function AlfabeGame() {
                   {selected === null ? (
                     <p className="text-sm text-slate-400 text-center">Bir harf seç.</p>
                   ) : (
-                    <div className="flex flex-col gap-1">
-                      <p className="text-xs text-slate-400 text-center">{puzzle.letters[selected].letter} harfi</p>
-                      <PlayerSearch onSelect={guess} hints="years" autoFocus />
-                    </div>
+                    <PlayerSearch
+                      key={selected}
+                      label={`${puzzle.letters[selected].letter} harfi · Oyuncu ara`}
+                      onSelect={guess}
+                      onQueryChange={() => setNotice(null)}
+                      hints="years"
+                      showAllMatches
+                      autoFocus
+                    />
                   )}
-                  {notice && <p className="text-sm text-amber-300 text-center">{notice}</p>}
+                  {notice && <p role="status" className="text-sm text-amber-300 text-center">{notice}</p>}
                   <Button onClick={stop} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
                     Bitir
                   </Button>
