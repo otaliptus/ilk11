@@ -21,15 +21,22 @@ function turkeyDateKey(time: number): string {
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
-  if (!env.DB) return jsonError("D1 binding 'DB' not configured", 500)
+  if (!env.DB) {
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
+  }
   if (Number(request.headers.get("content-length") ?? 0) > MAX_REQUEST_BYTES) return jsonError("İstek çok büyük", 413)
 
-  let body: Record<string, unknown>
+  let parsed: unknown
   try {
-    body = (await request.json()) as Record<string, unknown>
+    parsed = await request.json()
   } catch {
     return jsonError("Geçersiz istek", 400)
   }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return jsonError("Geçersiz istek", 400)
+  }
+  const body = parsed as Record<string, unknown>
 
   const game = typeof body.game === "string" && body.game in GAMES ? body.game : null
   if (!game) return jsonError("Geçersiz oyun", 400)
@@ -69,7 +76,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
-  if (!env.DB) return jsonError("D1 binding 'DB' not configured", 500)
+  if (!env.DB) {
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
+  }
 
   const url = new URL(request.url)
   const game = url.searchParams.get("game")
