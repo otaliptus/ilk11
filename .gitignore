@@ -52,6 +52,7 @@ scripts/lib/*
 !scripts/build-ilk10-canonical-json.mjs
 !scripts/build-ilk11-runtime-json.mjs
 !scripts/build-ilk11-daily-json.mjs
+!scripts/build-ilk10-daily-json.ts
 !scripts/validate-ilk11-runtime.mjs
 !scripts/validate-ilk10.mjs
 !scripts/backfill-lineup-details.mjs
@@ -62,6 +63,7 @@ scripts/lib/*
 public/data/daily/
 public/data/games/
 public/data/home/
+public/data/ilk10/
 *.report.json
 *.log
 reorder-*

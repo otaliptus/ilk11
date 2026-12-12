@@ -15,26 +15,34 @@ import {
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
-import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
-import { ILK11_TEAM_AUTOCOMPLETE } from "@/data/ilk11-team-autocomplete"
-import AUTOCOMPLETE_DATA from "@/registry/output/autocomplete-runtime.json"
 import {
   ILK10_MAX_LIVES,
-  ILK10_DATE_INSERTIONS,
-  ILK10_DATE_OVERRIDES,
   applyIlk10Guess,
   buildIlk10ShareText,
   createInitialIlk10State,
   getIlk10QuestionCacheToken,
   getIlk10StatusMessage,
   getIlk10StorageKey,
-  getLiveIlk10QuestionsForDate,
   getRemainingLives,
   isIlk10Finished,
   isIlk10Solved,
   normalizeIlk10Answer,
-  pickDailyIlk10Question,
 } from "@/lib/ilk10"
+import {
+  type Ilk10DailyPayload,
+  type IndexedAutocompleteSuggestion,
+  type TrimmedAutocompleteEntry,
+  buildEntityAutocompletePool,
+  decodeTrimmedAutocomplete,
+  getExactAnswerTerms,
+  getExactMatchingSuggestions,
+  getExactUniqueSuggestionEntityId,
+  getMatchingAnswerIndexesBySuggestion,
+  getSuggestionMatchRank,
+  getSuggestionResolvedEntityId,
+  resolveGuessToAnswerValue,
+  uniqueTerms,
+} from "@/lib/ilk10-autocomplete"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK11_PATH } from "@/lib/routes"
 import type { Ilk10Answer, Ilk10EntityType, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
@@ -44,6 +52,46 @@ import { Copy, Heart, Share2, Trophy } from "lucide-react"
 
 const AUTOCOMPLETE_LIMIT = 8
 const ADMIN_STORAGE_PREFIX = "staging-admin:"
+const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
+
+const autocompletePromises = new Map<Ilk10EntityType, Promise<IndexedAutocompleteSuggestion[]>>()
+
+function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAutocompleteSuggestion[]> {
+  let promise = autocompletePromises.get(entityType)
+  if (!promise) {
+    promise = fetch(`/data/ilk10/autocomplete/${entityType}.json?v=${encodeURIComponent(BUILD_ID)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
+        return res.json() as Promise<TrimmedAutocompleteEntry[]>
+      })
+      .then((entries) => decodeTrimmedAutocomplete(entries, entityType))
+      .catch((err) => {
+        autocompletePromises.delete(entityType)
+        throw err
+      })
+    autocompletePromises.set(entityType, promise)
+  }
+  return promise
+}
+
+async function fetchIlk10Daily(dateKey: string): Promise<Ilk10DailyPayload> {
+  const res = await fetch(`/data/ilk10/daily/${dateKey}.json?v=${encodeURIComponent(BUILD_ID)}`)
+  if (!res.ok) {
+    throw new Error(`Oyun yüklenemedi (${res.status})`)
+  }
+
+  const payload = (await res.json()) as Ilk10DailyPayload
+  if (
+    !payload ||
+    payload.dateKey !== dateKey ||
+    !payload.question ||
+    !Array.isArray(payload.question.answers)
+  ) {
+    throw new Error("Oyun yüklenemedi")
+  }
+
+  return payload
+}
 
 type Ilk10GamePageProps = {
   adminMode?: boolean
@@ -87,24 +135,6 @@ function highlightMatch(text: string, query: string): React.ReactNode {
   )
 }
 
-type AutocompleteSuggestion = {
-  id: string
-  entityType: Ilk10EntityType
-  label: string
-  labelWithMeta: string
-  searchKey: string
-  aliases: string[]
-  provisional: boolean
-  resolvedEntityId?: string
-}
-
-type IndexedAutocompleteSuggestion = AutocompleteSuggestion & {
-  normalizedLabel: string
-  normalizedAliases: string[]
-  labelTokens: string[]
-  aliasTokens: string[]
-}
-
 function getEntityTypeLabel(entityType: Ilk10EntityType): string {
   switch (entityType) {
     case "player":
@@ -119,277 +149,6 @@ function getEntityTypeLabel(entityType: Ilk10EntityType): string {
       return "isim"
   }
 }
-
-function getSearchTokens(input: string): string[] {
-  return String(input ?? "")
-    .split(/[\s\-'.’`]+/)
-    .map((token) => normalizeIlk10Answer(token))
-    .filter(Boolean)
-}
-
-function uniqueTerms(values: string[]): string[] {
-  return Array.from(new Set(values.filter(Boolean)))
-}
-
-function toIndexedSuggestion(suggestion: AutocompleteSuggestion): IndexedAutocompleteSuggestion {
-  const normalizedLabel = normalizeIlk10Answer(suggestion.label)
-  const normalizedAliases = suggestion.aliases.map((alias) => normalizeIlk10Answer(alias))
-  const labelTokens = getSearchTokens(suggestion.label)
-  const aliasTokens = suggestion.aliases.flatMap((alias) => getSearchTokens(alias))
-
-  return {
-    ...suggestion,
-    resolvedEntityId: suggestion.resolvedEntityId ?? suggestion.id,
-    normalizedLabel,
-    normalizedAliases,
-    labelTokens,
-    aliasTokens,
-  }
-}
-
-function createSyntheticSuggestion(
-  id: string,
-  entityType: Ilk10EntityType,
-  label: string,
-  aliases: string[] = [],
-  resolvedEntityId?: string
-): IndexedAutocompleteSuggestion {
-  return toIndexedSuggestion({
-    id,
-    entityType,
-    label,
-    labelWithMeta: label,
-    searchKey: normalizeIlk10Answer(label),
-    aliases,
-    provisional: false,
-    resolvedEntityId,
-  })
-}
-
-function getExactAnswerTerms(answer: Ilk10Answer): string[] {
-  return uniqueTerms(
-    [answer.value, ...(answer.aliases ?? [])].map((candidate) => normalizeIlk10Answer(candidate))
-  )
-}
-
-function getSuggestionResolvedEntityId(suggestion: IndexedAutocompleteSuggestion): string | undefined {
-  return suggestion.resolvedEntityId ?? suggestion.id
-}
-
-function getExactSuggestionTerms(suggestion: IndexedAutocompleteSuggestion): string[] {
-  return uniqueTerms([suggestion.normalizedLabel, ...suggestion.normalizedAliases])
-}
-
-function getExactMatchingSuggestions(
-  suggestions: IndexedAutocompleteSuggestion[],
-  normalizedGuess: string
-): IndexedAutocompleteSuggestion[] {
-  return suggestions.filter((suggestion) => getExactSuggestionTerms(suggestion).includes(normalizedGuess))
-}
-
-function getExactUniqueSuggestionEntityId(
-  suggestions: IndexedAutocompleteSuggestion[],
-  normalizedGuess: string
-): string | undefined {
-  const uniqueEntityIds = Array.from(
-    new Set(
-      getExactMatchingSuggestions(suggestions, normalizedGuess)
-        .map((suggestion) => getSuggestionResolvedEntityId(suggestion))
-        .filter((entityId): entityId is string => Boolean(entityId))
-    )
-  )
-
-  return uniqueEntityIds.length === 1 ? uniqueEntityIds[0] : undefined
-}
-
-function getSuggestionMatchRank(
-  suggestion: IndexedAutocompleteSuggestion,
-  normalizedGuess: string
-): number | null {
-  const { normalizedLabel, normalizedAliases, labelTokens, aliasTokens } = suggestion
-
-  if (normalizedLabel === normalizedGuess) return 0
-  if (normalizedAliases.includes(normalizedGuess)) return 1
-  if (labelTokens.includes(normalizedGuess)) return 2
-  if (aliasTokens.includes(normalizedGuess)) return 3
-  if (normalizedLabel.startsWith(normalizedGuess)) return 4
-  if (normalizedAliases.some((alias) => alias.startsWith(normalizedGuess))) return 5
-  if (labelTokens.some((token) => token.startsWith(normalizedGuess))) return 6
-  if (aliasTokens.some((token) => token.startsWith(normalizedGuess))) return 7
-  if (normalizedLabel.includes(normalizedGuess)) return 8
-  if (normalizedAliases.some((alias) => alias.includes(normalizedGuess))) return 9
-  if (labelTokens.some((token) => token.includes(normalizedGuess))) return 10
-  if (aliasTokens.some((token) => token.includes(normalizedGuess))) return 11
-
-  return null
-}
-
-function getMatchingAnswerIndexesBySuggestion(
-  questionAnswers: Ilk10Answer[],
-  suggestion: IndexedAutocompleteSuggestion
-): number[] {
-  const suggestionEntityId = getSuggestionResolvedEntityId(suggestion)
-  if (suggestionEntityId) {
-    const entityMatches = questionAnswers.flatMap((answer, index) =>
-      answer.entityId === suggestionEntityId ? [index] : []
-    )
-    if (entityMatches.length > 0) {
-      return entityMatches
-    }
-  }
-
-  return questionAnswers.flatMap((answer, index) =>
-    getExactAnswerTerms(answer).some((candidate) => getExactSuggestionTerms(suggestion).includes(candidate))
-      ? [index]
-      : []
-  )
-}
-
-function resolveGuessToAnswerValue(questionAnswers: Ilk10Answer[], rawGuess: string): string {
-  const normalizedGuess = normalizeIlk10Answer(rawGuess)
-  if (!normalizedGuess) {
-    return rawGuess
-  }
-
-  const directMatchingAnswerIndexes = questionAnswers.flatMap((answer, index) =>
-    [answer.value, ...(answer.aliases ?? [])]
-      .map((candidate) => normalizeIlk10Answer(candidate))
-      .includes(normalizedGuess)
-      ? [index]
-      : []
-  )
-  return directMatchingAnswerIndexes.length === 1
-    ? questionAnswers[directMatchingAnswerIndexes[0]].value
-    : rawGuess
-}
-
-function indexAutocompleteSuggestions(
-  suggestions: AutocompleteSuggestion[]
-): IndexedAutocompleteSuggestion[] {
-  return suggestions.map((suggestion) => toIndexedSuggestion(suggestion))
-}
-
-function buildTeamAutocompleteSuggestions(
-  questions: typeof ILK10_QUESTIONS
-): IndexedAutocompleteSuggestion[] {
-  const suggestions = new Map<string, AutocompleteSuggestion>()
-  const addCandidate = (candidate: string, aliases: string[] = []) => {
-    const normalizedCandidate = normalizeIlk10Answer(candidate)
-    if (!normalizedCandidate) {
-      return
-    }
-
-    const existing = suggestions.get(normalizedCandidate)
-    if (existing) {
-      existing.aliases = uniqueTerms([...existing.aliases, ...aliases])
-      return
-    }
-
-    suggestions.set(normalizedCandidate, {
-      id: `team:${normalizedCandidate}`,
-      entityType: "team",
-      label: candidate,
-      labelWithMeta: candidate,
-      searchKey: normalizedCandidate,
-      aliases: uniqueTerms(aliases),
-      provisional: false,
-    })
-  }
-
-  for (const seed of ILK11_TEAM_AUTOCOMPLETE) {
-    addCandidate(seed.label, seed.aliases ?? [])
-  }
-
-  for (const question of questions) {
-    if (question.entityType !== "team") {
-      continue
-    }
-
-    for (const answer of question.answers) {
-      const candidates = uniqueTerms([answer.value, ...(answer.aliases ?? [])])
-      for (const candidate of candidates) {
-        const aliases = candidates.filter((value) => value !== candidate)
-        addCandidate(candidate, aliases)
-      }
-    }
-  }
-
-  return indexAutocompleteSuggestions(Array.from(suggestions.values())).sort((left, right) =>
-    left.label.localeCompare(right.label)
-  )
-}
-
-const baseAutocompleteByEntity = Object.fromEntries(
-  Object.entries((AUTOCOMPLETE_DATA.byEntityType ?? {}) as Record<string, AutocompleteSuggestion[]>).map(
-    ([entityType, suggestions]) => [entityType, indexAutocompleteSuggestions(suggestions)]
-  )
-) as Partial<Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]>>
-
-const AUTOCOMPLETE_BY_ENTITY: Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]> = {
-  player: baseAutocompleteByEntity.player ?? [],
-  coach: baseAutocompleteByEntity.coach ?? [],
-  referee: baseAutocompleteByEntity.referee ?? [],
-  team: buildTeamAutocompleteSuggestions(ILK10_QUESTIONS),
-}
-
-function buildExactTermToEntityIdMap(
-  suggestions: IndexedAutocompleteSuggestion[]
-): Map<string, Set<string>> {
-  const termMap = new Map<string, Set<string>>()
-  for (const suggestion of suggestions) {
-    const entityId = getSuggestionResolvedEntityId(suggestion)
-    if (!entityId) continue
-
-    for (const term of getExactSuggestionTerms(suggestion)) {
-      if (!term) continue
-      const existing = termMap.get(term)
-      if (existing) {
-        existing.add(entityId)
-      } else {
-        termMap.set(term, new Set([entityId]))
-      }
-    }
-  }
-
-  return termMap
-}
-
-const ENTITY_LOOKUP_BY_TERM: Record<Ilk10EntityType, Map<string, Set<string>>> = {
-  player: buildExactTermToEntityIdMap(AUTOCOMPLETE_BY_ENTITY.player),
-  coach: buildExactTermToEntityIdMap(AUTOCOMPLETE_BY_ENTITY.coach),
-  referee: buildExactTermToEntityIdMap(AUTOCOMPLETE_BY_ENTITY.referee),
-  team: buildExactTermToEntityIdMap(AUTOCOMPLETE_BY_ENTITY.team),
-}
-
-function enrichQuestionsWithEntityIds(questions: typeof ILK10_QUESTIONS): typeof ILK10_QUESTIONS {
-  return questions.map((question) => {
-    const termLookup = ENTITY_LOOKUP_BY_TERM[question.entityType]
-    return {
-      ...question,
-      answers: question.answers.map((answer) => {
-        if (answer.entityId) {
-          return answer
-        }
-
-        const matchedEntityIds = new Set<string>()
-        for (const term of getExactAnswerTerms(answer)) {
-          const entityIdsForTerm = termLookup.get(term)
-          if (!entityIdsForTerm) continue
-          for (const entityId of Array.from(entityIdsForTerm)) {
-            matchedEntityIds.add(entityId)
-          }
-        }
-
-        const matchedEntityIdList = Array.from(matchedEntityIds)
-        return matchedEntityIdList.length === 1
-          ? { ...answer, entityId: matchedEntityIdList[0] }
-          : answer
-      }),
-    }
-  })
-}
-
-const ENRICHED_QUESTIONS = enrichQuestionsWithEntityIds(ILK10_QUESTIONS)
 
 function parseStoredState(rawValue: string | null): Ilk10StoredState | null {
   try {
@@ -561,25 +320,28 @@ export function Ilk10GamePage({
     () => (adminMode ? parseDateKeyInput(forcedDateKey) ?? currentDate : currentDate),
     [adminMode, currentDate, forcedDateKey]
   )
-  const liveQuestions = useMemo(
-    () => getLiveIlk10QuestionsForDate(ENRICHED_QUESTIONS, selectedDate),
-    [selectedDate]
-  )
-  const dailyPick = useMemo(
-    () => pickDailyIlk10Question(liveQuestions, selectedDate, ILK10_DATE_OVERRIDES, ILK10_DATE_INSERTIONS),
-    [liveQuestions, selectedDate]
-  )
-  const dailyQuestion = dailyPick.question
+  const targetDateKey = useMemo(() => getTurkeyDateKey(selectedDate), [selectedDate])
+  const [dailyPick, setDailyPick] = useState<Ilk10DailyPayload | null>(null)
+  const [dailyError, setDailyError] = useState<string | null>(null)
+  const [dailyRetryCount, setDailyRetryCount] = useState(0)
+  const [autocompleteState, setAutocompleteState] = useState<{
+    entityType: Ilk10EntityType
+    pool: IndexedAutocompleteSuggestion[]
+  } | null>(null)
+  const dailyQuestion = dailyPick?.question ?? null
   const dailyCacheToken = useMemo(
-    () => getIlk10QuestionCacheToken(dailyQuestion),
+    () => (dailyQuestion ? getIlk10QuestionCacheToken(dailyQuestion) : null),
     [dailyQuestion]
   )
   const storagePrefix = adminMode ? ADMIN_STORAGE_PREFIX : ""
   const dailyStorageKey = useMemo(
-    () => `${storagePrefix}${getIlk10StorageKey(dailyQuestion.id, dailyPick.dateKey, dailyCacheToken)}`,
-    [dailyCacheToken, dailyPick.dateKey, dailyQuestion.id, storagePrefix]
+    () =>
+      dailyPick && dailyQuestion && dailyCacheToken
+        ? `${storagePrefix}${getIlk10StorageKey(dailyQuestion.id, dailyPick.dateKey, dailyCacheToken)}`
+        : null,
+    [dailyCacheToken, dailyPick, dailyQuestion, storagePrefix]
   )
-  const dailyGameNumber = dailyPick.dayIndex
+  const dailyGameNumber = dailyPick?.dayIndex ?? 0
   const [gameState, setGameState] = useState<Ilk10StoredState>(createInitialIlk10State)
   const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null)
   const [isHydratingState, setIsHydratingState] = useState(true)
@@ -665,6 +427,58 @@ export function Ilk10GamePage({
   }, [scanRow])
 
   useEffect(() => {
+    let cancelled = false
+    setDailyError(null)
+    setDailyPick((prev) => (prev?.dateKey === targetDateKey ? prev : null))
+    setScanRow(-1)
+    scanDataRef.current = null
+    setBoardFx(null)
+
+    fetchIlk10Daily(targetDateKey)
+      .then((payload) => {
+        if (cancelled) return
+        setDailyPick(payload)
+        setDailyError(null)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        setDailyPick(null)
+        setDailyError(err instanceof Error ? err.message : "Oyun yüklenemedi")
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [targetDateKey, dailyRetryCount])
+
+  const activeEntityType = dailyQuestion?.entityType ?? null
+
+  useEffect(() => {
+    if (!activeEntityType) return
+    let cancelled = false
+
+    loadIlk10Autocomplete(activeEntityType)
+      .then((pool) => {
+        if (!cancelled) {
+          setAutocompleteState({ entityType: activeEntityType, pool })
+        }
+      })
+      .catch(() => {
+        // Keep synthetic answer fallback functional if autocomplete fails to load
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeEntityType])
+
+  useEffect(() => {
+    if (!dailyPick || !dailyQuestion || !dailyStorageKey) {
+      setIsHydratingState(true)
+      setLoadedStorageKey(null)
+      return
+    }
+
     setIsHydratingState(true)
     const storedState = loadStoredState(
       dailyQuestion,
@@ -681,7 +495,7 @@ export function Ilk10GamePage({
     setShareCopied(false)
     setIsHydratingState(false)
     inputRef.current?.focus()
-  }, [dailyPick.dateKey, dailyQuestion, dailyStorageKey, storagePrefix])
+  }, [dailyPick, dailyQuestion, dailyStorageKey, storagePrefix])
 
   useEffect(() => {
     return () => {
@@ -715,7 +529,7 @@ export function Ilk10GamePage({
   }, [adminMode])
 
   useEffect(() => {
-    if (loadedStorageKey !== dailyStorageKey) return
+    if (!dailyStorageKey || loadedStorageKey !== dailyStorageKey) return
 
     try {
       localStorage.setItem(dailyStorageKey, JSON.stringify(gameState))
@@ -725,9 +539,9 @@ export function Ilk10GamePage({
   }, [dailyStorageKey, gameState, loadedStorageKey])
 
   const remainingLives = getRemainingLives(gameState)
-  const solved = isIlk10Solved(dailyQuestion, gameState)
-  const finished = isIlk10Finished(dailyQuestion, gameState)
-  const interactionLocked = isHydratingState || finished || Boolean(boardFx) || scanRow >= 0
+  const solved = dailyQuestion ? isIlk10Solved(dailyQuestion, gameState) : false
+  const finished = dailyQuestion ? isIlk10Finished(dailyQuestion, gameState) : false
+  const interactionLocked = !dailyQuestion || isHydratingState || finished || Boolean(boardFx) || scanRow >= 0
 
   useEffect(() => {
     if (finished) {
@@ -749,33 +563,11 @@ export function Ilk10GamePage({
     return labels
   }, [gameState.guessEvents])
   const entityAutocompletePool = useMemo(() => {
-    const entityType = dailyQuestion.entityType
-    const basePool = AUTOCOMPLETE_BY_ENTITY[entityType] ?? []
-    const normalizedBaseLabels = new Set(
-      basePool.flatMap((suggestion) => [
-        normalizeIlk10Answer(suggestion.label),
-        ...suggestion.aliases.map((alias) => normalizeIlk10Answer(alias)),
-      ])
-    )
-    const syntheticSuggestions = dailyQuestion.answers
-      .map((answer, index) => {
-        const normalizedValue = normalizeIlk10Answer(answer.value)
-        if (!normalizedValue || normalizedBaseLabels.has(normalizedValue)) {
-          return null
-        }
-
-        return createSyntheticSuggestion(
-          `answer:${dailyQuestion.id}:${index}`,
-          entityType,
-          answer.value,
-          answer.aliases ?? [],
-          answer.entityId
-        )
-      })
-      .filter((suggestion): suggestion is IndexedAutocompleteSuggestion => Boolean(suggestion))
-
-    return [...syntheticSuggestions, ...basePool]
-  }, [dailyQuestion])
+    if (!dailyQuestion) return []
+    const basePool =
+      autocompleteState?.entityType === dailyQuestion.entityType ? autocompleteState.pool : []
+    return buildEntityAutocompletePool(dailyQuestion, basePool)
+  }, [autocompleteState, dailyQuestion])
   const autocompleteSuggestions = useMemo(() => {
     const normalizedGuess = normalizeIlk10Answer(guess)
     if (!normalizedGuess || finished) {
@@ -804,11 +596,11 @@ export function Ilk10GamePage({
     return ranked.slice(0, AUTOCOMPLETE_LIMIT).map((entry) => entry.suggestion)
   }, [entityAutocompletePool, finished, guess])
   const shareText = useMemo(
-    () => buildIlk10ShareText(dailyQuestion, gameState, dailyGameNumber),
+    () => (dailyQuestion ? buildIlk10ShareText(dailyQuestion, gameState, dailyGameNumber) : ""),
     [dailyGameNumber, dailyQuestion, gameState]
   )
   const feedbackText = isHydratingState ? "Kayitli ilerleme yukleniyor..." : feedback
-  const adminDateValue = forcedDateKey ?? dailyPick.dateKey
+  const adminDateValue = forcedDateKey ?? targetDateKey
 
   const getRevealedAnswerLabel = (answer: Ilk10Answer, index: number) => {
     if (answer.displayValue) {
@@ -819,7 +611,7 @@ export function Ilk10GamePage({
   }
 
   const submitGuess = (rawGuess = guess, guessedEntityId?: string) => {
-    if (interactionLocked) return
+    if (interactionLocked || !dailyQuestion) return
 
     const resolvedGuess = resolveGuessToAnswerValue(dailyQuestion.answers, rawGuess)
     const normalizedRaw = normalizeIlk10Answer(resolvedGuess)
@@ -859,6 +651,7 @@ export function Ilk10GamePage({
   }
 
   const chooseSuggestion = (suggestion: IndexedAutocompleteSuggestion) => {
+    if (!dailyQuestion) return
     const matchingAnswerIndexes = getMatchingAnswerIndexesBySuggestion(dailyQuestion.answers, suggestion)
     const suggestionEntityId = getSuggestionResolvedEntityId(suggestion)
 
@@ -883,7 +676,7 @@ export function Ilk10GamePage({
   }
 
   const clearAdminProgress = () => {
-    if (!adminMode || typeof window === "undefined") return
+    if (!adminMode || typeof window === "undefined" || !dailyPick || !dailyQuestion || !dailyStorageKey) return
 
     const storageKeysToRemove = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
       .filter((key): key is string => Boolean(key))
@@ -922,7 +715,7 @@ export function Ilk10GamePage({
           <div className="mb-4 rounded-2xl border border-amber-400/20 bg-black/30 p-3 text-sm text-slate-200">
             <div className="mb-2 flex items-center justify-between gap-3">
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-amber-300">Staging Admin</span>
-              <span className="text-xs text-slate-400">{dailyPick.dateKey}</span>
+              <span className="text-xs text-slate-400">{dailyPick?.dateKey ?? targetDateKey}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -962,9 +755,15 @@ export function Ilk10GamePage({
               </Button>
             </div>
             <div className="mt-2 text-xs text-slate-400">
-              <span className="font-mono text-slate-300">{dailyQuestion.id}</span>
-              {" · "}
-              <span>{dailyQuestion.shortLabel}</span>
+              {dailyQuestion ? (
+                <>
+                  <span className="font-mono text-slate-300">{dailyQuestion.id}</span>
+                  {" · "}
+                  <span>{dailyQuestion.shortLabel}</span>
+                </>
+              ) : (
+                <span>{dailyError ?? "Yükleniyor..."}</span>
+              )}
             </div>
           </div>
         )}
@@ -1026,6 +825,23 @@ export function Ilk10GamePage({
         )}
 
         {/* Answer slots */}
+        {dailyError ? (
+          <div className="glass rounded-2xl p-6 text-center flex flex-col items-center gap-3">
+            <p className="text-sm text-red-300">{dailyError}</p>
+            <Button
+              type="button"
+              onClick={() => setDailyRetryCount((count) => count + 1)}
+              className="rounded-xl font-bold border border-emerald-400/30"
+            >
+              Tekrar Dene
+            </Button>
+          </div>
+        ) : !dailyQuestion ? (
+          <div className="glass rounded-2xl p-6 text-center text-sm text-slate-300">
+            Günün sorusu yükleniyor...
+          </div>
+        ) : (
+          <>
         <div className="glass rounded-2xl p-2 sm:p-3">
           <ul className="flex flex-col gap-2">
             {dailyQuestion.answers.map((answer, index) => {
@@ -1164,6 +980,8 @@ export function Ilk10GamePage({
             {feedbackText}
           </StatusMessage>
         </div>
+          </>
+        )}
       </div>
 
       {/* Footer - matches original game */}
@@ -1205,65 +1023,67 @@ export function Ilk10GamePage({
       </footer>
 
       {/* Summary dialog */}
-      <Dialog open={showSummary} onOpenChange={setShowSummary}>
-        <DialogContent className="glass border-white/10 text-white sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-extrabold font-mono text-center">
-              {solved ? "Çözüldü!" : "Oyun bitti"}
-            </DialogTitle>
-            <DialogDescription className="text-sm text-slate-400 text-center">
-              {dailyQuestion.prompt}
-            </DialogDescription>
-          </DialogHeader>
+      {dailyPick && dailyQuestion && (
+        <Dialog open={showSummary} onOpenChange={setShowSummary}>
+          <DialogContent className="glass border-white/10 text-white sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-extrabold font-mono text-center">
+                {solved ? "Çözüldü!" : "Oyun bitti"}
+              </DialogTitle>
+              <DialogDescription className="text-sm text-slate-400 text-center">
+                {dailyQuestion.prompt}
+              </DialogDescription>
+            </DialogHeader>
 
-          <div className="flex flex-col gap-3 mt-2">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="glass-light rounded-lg p-2">
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
-                <p className="text-xl font-bold font-mono text-emerald-400">
-                  {gameState.foundIndexes.length}/10
-                </p>
+            <div className="flex flex-col gap-3 mt-2">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="glass-light rounded-lg p-2">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
+                  <p className="text-xl font-bold font-mono text-emerald-400">
+                    {gameState.foundIndexes.length}/10
+                  </p>
+                </div>
+                <div className="glass-light rounded-lg p-2">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Can</p>
+                  <p className="text-xl font-bold font-mono text-red-400">{remainingLives}</p>
+                </div>
+                <div className="glass-light rounded-lg p-2">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Tahmin</p>
+                  <p className="text-xl font-bold font-mono text-slate-200">
+                    {gameState.guessEvents.length}
+                  </p>
+                </div>
               </div>
-              <div className="glass-light rounded-lg p-2">
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Can</p>
-                <p className="text-xl font-bold font-mono text-red-400">{remainingLives}</p>
-              </div>
-              <div className="glass-light rounded-lg p-2">
-                <p className="text-[10px] uppercase tracking-wider text-slate-400">Tahmin</p>
-                <p className="text-xl font-bold font-mono text-slate-200">
-                  {gameState.guessEvents.length}
-                </p>
-              </div>
+
+              <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap">
+                {shareText}
+              </pre>
+
+              <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
+              {!adminMode && (
+                <LeaderboardSubmit
+                  game="ilk10"
+                  submissionKey={`${dailyQuestion.id}_${dailyPick.dateKey}`}
+                  gameDate={dailyPick.dateKey}
+                  payload={{
+                    question_id: dailyQuestion.id,
+                    question_label: dailyQuestion.shortLabel,
+                    found: gameState.foundIndexes.length,
+                    lives_used: gameState.missCount,
+                    is_complete: isIlk10Solved(dailyQuestion, gameState),
+                  }}
+                />
+              )}
             </div>
-
-            <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap">
-              {shareText}
-            </pre>
-
-            <Ilk10ShareCopyButton shareCopied={shareCopied} onCopy={copyShareText} />
-            {!adminMode && (
-              <LeaderboardSubmit
-                game="ilk10"
-                submissionKey={`${dailyQuestion.id}_${dailyPick.dateKey}`}
-                gameDate={dailyPick.dateKey}
-                payload={{
-                  question_id: dailyQuestion.id,
-                  question_label: dailyQuestion.shortLabel,
-                  found: gameState.foundIndexes.length,
-                  lives_used: gameState.missCount,
-                  is_complete: isIlk10Solved(dailyQuestion, gameState),
-                }}
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
       {!adminMode && (
         <LeaderboardModal
           open={showLeaderboard}
           onOpenChange={setShowLeaderboard}
           activeGame="ilk10"
-          isGameComplete={isIlk10Finished(dailyQuestion, gameState)}
+          isGameComplete={finished}
         />
       )}
     </main>

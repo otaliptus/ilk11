@@ -1,0 +1,285 @@
+import fs from "node:fs"
+import path from "node:path"
+import { ILK11_TEAM_AUTOCOMPLETE, type TeamAutocompleteSeed } from "@/data/ilk11-team-autocomplete"
+import { getTurkeyDateKey } from "@/lib/date"
+import {
+  ILK10_DATE_INSERTIONS,
+  ILK10_DATE_OVERRIDES,
+  getLiveIlk10QuestionsForDate,
+  normalizeIlk10Answer,
+  pickDailyIlk10Question,
+} from "@/lib/ilk10"
+import {
+  type AutocompleteSuggestion,
+  type Ilk10DailyPayload,
+  type IndexedAutocompleteSuggestion,
+  type TrimmedAutocompleteEntry,
+  getExactAnswerTerms,
+  getExactSuggestionTerms,
+  getSuggestionResolvedEntityId,
+  toIndexedSuggestion,
+  trimAutocompleteSuggestion,
+  uniqueTerms,
+} from "@/lib/ilk10-autocomplete"
+import type { Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
+
+export const ILK10_ENTITY_TYPES: Ilk10EntityType[] = ["player", "coach", "referee", "team"]
+export const ILK10_GOLDEN_START_DATE = "2026-02-01"
+export const ILK10_GOLDEN_END_DATE = "2027-12-31"
+export const ILK10_DEFAULT_FORWARD_DAYS = 400
+
+type RawAutocompleteRuntimeFile = {
+  byEntityType?: Partial<
+    Record<
+      Ilk10EntityType,
+      Array<
+        AutocompleteSuggestion & {
+          searchKey?: string
+          provisional?: boolean
+        }
+      >
+    >
+  >
+}
+
+export function buildTeamAutocompleteSuggestions(
+  questions: Ilk10Question[],
+  teamSeeds: TeamAutocompleteSeed[] = ILK11_TEAM_AUTOCOMPLETE
+): IndexedAutocompleteSuggestion[] {
+  const suggestions = new Map<string, AutocompleteSuggestion>()
+  const addCandidate = (candidate: string, aliases: string[] = []) => {
+    const normalizedCandidate = normalizeIlk10Answer(candidate)
+    if (!normalizedCandidate) {
+      return
+    }
+
+    const existing = suggestions.get(normalizedCandidate)
+    if (existing) {
+      existing.aliases = uniqueTerms([...existing.aliases, ...aliases])
+      return
+    }
+
+    suggestions.set(normalizedCandidate, {
+      id: `team:${normalizedCandidate}`,
+      entityType: "team",
+      label: candidate,
+      labelWithMeta: candidate,
+      aliases: uniqueTerms(aliases),
+    })
+  }
+
+  for (const seed of teamSeeds) {
+    addCandidate(seed.label, seed.aliases ?? [])
+  }
+
+  for (const question of questions) {
+    if (question.entityType !== "team") {
+      continue
+    }
+
+    for (const answer of question.answers) {
+      const candidates = uniqueTerms([answer.value, ...(answer.aliases ?? [])])
+      for (const candidate of candidates) {
+        const aliases = candidates.filter((value) => value !== candidate)
+        addCandidate(candidate, aliases)
+      }
+    }
+  }
+
+  return Array.from(suggestions.values())
+    .map((suggestion) => toIndexedSuggestion(suggestion))
+    .sort((left, right) => left.label.localeCompare(right.label))
+}
+
+export function buildExactTermToEntityIdMap(
+  suggestions: IndexedAutocompleteSuggestion[]
+): Map<string, Set<string>> {
+  const termMap = new Map<string, Set<string>>()
+  for (const suggestion of suggestions) {
+    const entityId = getSuggestionResolvedEntityId(suggestion)
+    if (!entityId) continue
+
+    for (const term of getExactSuggestionTerms(suggestion)) {
+      if (!term) continue
+      const existing = termMap.get(term)
+      if (existing) {
+        existing.add(entityId)
+      } else {
+        termMap.set(term, new Set([entityId]))
+      }
+    }
+  }
+
+  return termMap
+}
+
+export function buildAutocompleteByEntity(
+  questions: Ilk10Question[],
+  rawAutocompleteData: RawAutocompleteRuntimeFile,
+  teamSeeds: TeamAutocompleteSeed[] = ILK11_TEAM_AUTOCOMPLETE
+): Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]> {
+  const byEntityType = rawAutocompleteData.byEntityType ?? {}
+  return {
+    player: (byEntityType.player ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
+    coach: (byEntityType.coach ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
+    referee: (byEntityType.referee ?? []).map((suggestion) => toIndexedSuggestion(suggestion)),
+    team: buildTeamAutocompleteSuggestions(questions, teamSeeds),
+  }
+}
+
+export function enrichQuestionsWithEntityIds(
+  questions: Ilk10Question[],
+  autocompleteByEntity: Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]>
+): Ilk10Question[] {
+  const entityLookupByTerm: Record<Ilk10EntityType, Map<string, Set<string>>> = {
+    player: buildExactTermToEntityIdMap(autocompleteByEntity.player),
+    coach: buildExactTermToEntityIdMap(autocompleteByEntity.coach),
+    referee: buildExactTermToEntityIdMap(autocompleteByEntity.referee),
+    team: buildExactTermToEntityIdMap(autocompleteByEntity.team),
+  }
+
+  return questions.map((question) => {
+    const termLookup = entityLookupByTerm[question.entityType]
+    return {
+      ...question,
+      answers: question.answers.map((answer) => {
+        if (answer.entityId) {
+          return answer
+        }
+
+        const matchedEntityIds = new Set<string>()
+        for (const term of getExactAnswerTerms(answer)) {
+          const entityIdsForTerm = termLookup.get(term)
+          if (!entityIdsForTerm) continue
+          for (const entityId of Array.from(entityIdsForTerm)) {
+            matchedEntityIds.add(entityId)
+          }
+        }
+
+        const matchedEntityIdList = Array.from(matchedEntityIds)
+        return matchedEntityIdList.length === 1
+          ? { ...answer, entityId: matchedEntityIdList[0] }
+          : answer
+      }),
+    }
+  })
+}
+
+export function dateKeyToDayIndex(dateKey: string): number {
+  const [year, month, day] = dateKey.split("-").map(Number)
+  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000)
+}
+
+export function dayIndexToDateKey(dayIndex: number): string {
+  const date = new Date(dayIndex * 86_400_000)
+  const year = date.getUTCFullYear()
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+  const day = String(date.getUTCDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+export function addDaysToDateKey(dateKey: string, deltaDays: number): string {
+  return dayIndexToDateKey(dateKeyToDayIndex(dateKey) + deltaDays)
+}
+
+export function turkeyNoonForDateKey(dateKey: string): Date {
+  return new Date(`${dateKey}T09:00:00Z`)
+}
+
+export type BuildIlk10StaticDataOptions = {
+  repoRoot?: string
+  outDir?: string
+  startDateKey?: string
+  endDateKey?: string
+  forwardDays?: number
+  todayDateKey?: string
+}
+
+export type BuildIlk10StaticDataResult = {
+  dailyCount: number
+  firstDateKey: string
+  lastDateKey: string
+  autocompleteCounts: Record<Ilk10EntityType, number>
+  outDir: string
+}
+
+export function buildIlk10StaticData(
+  options: BuildIlk10StaticDataOptions = {}
+): BuildIlk10StaticDataResult {
+  const repoRoot = options.repoRoot ?? process.cwd()
+  const outDir = options.outDir ?? path.join(repoRoot, "public", "data", "ilk10")
+  const todayDateKey = options.todayDateKey ?? getTurkeyDateKey(new Date())
+  const forwardDays = options.forwardDays ?? ILK10_DEFAULT_FORWARD_DAYS
+
+  const defaultStart = todayDateKey < ILK10_GOLDEN_START_DATE ? todayDateKey : ILK10_GOLDEN_START_DATE
+  const forwardEnd = addDaysToDateKey(todayDateKey, forwardDays)
+  const defaultEnd = forwardEnd > ILK10_GOLDEN_END_DATE ? forwardEnd : ILK10_GOLDEN_END_DATE
+
+  const startDateKey = options.startDateKey ?? defaultStart
+  const endDateKey = options.endDateKey ?? defaultEnd
+
+  const questionsPath = path.join(repoRoot, "data", "ilk10", "questions.json")
+  const autocompletePath = path.join(repoRoot, "registry", "output", "autocomplete-runtime.json")
+
+  const rawQuestions = JSON.parse(fs.readFileSync(questionsPath, "utf8")) as Ilk10Question[]
+  const rawAutocomplete = JSON.parse(fs.readFileSync(autocompletePath, "utf8")) as RawAutocompleteRuntimeFile
+
+  const autocompleteByEntity = buildAutocompleteByEntity(rawQuestions, rawAutocomplete)
+  const enrichedQuestions = enrichQuestionsWithEntityIds(rawQuestions, autocompleteByEntity)
+
+  const dailyDir = path.join(outDir, "daily")
+  const autocompleteDir = path.join(outDir, "autocomplete")
+  fs.rmSync(dailyDir, { recursive: true, force: true })
+  fs.rmSync(autocompleteDir, { recursive: true, force: true })
+  fs.mkdirSync(dailyDir, { recursive: true })
+  fs.mkdirSync(autocompleteDir, { recursive: true })
+
+  const startDayIndex = dateKeyToDayIndex(startDateKey)
+  const endDayIndex = dateKeyToDayIndex(endDateKey)
+  if (endDayIndex < startDayIndex) {
+    throw new Error(`Invalid ilk10 date range: ${startDateKey}..${endDateKey}`)
+  }
+
+  let dailyCount = 0
+  for (let day = startDayIndex; day <= endDayIndex; day += 1) {
+    const dateKey = dayIndexToDateKey(day)
+    const date = turkeyNoonForDateKey(dateKey)
+    const liveQuestions = getLiveIlk10QuestionsForDate(enrichedQuestions, date)
+    const pick = pickDailyIlk10Question(
+      liveQuestions,
+      date,
+      ILK10_DATE_OVERRIDES,
+      ILK10_DATE_INSERTIONS
+    )
+
+    const payload: Ilk10DailyPayload = {
+      dateKey: pick.dateKey,
+      dayIndex: pick.dayIndex,
+      question: pick.question,
+    }
+
+    fs.writeFileSync(path.join(dailyDir, `${dateKey}.json`), JSON.stringify(payload), "utf8")
+    dailyCount += 1
+  }
+
+  const autocompleteCounts = {} as Record<Ilk10EntityType, number>
+  for (const entityType of ILK10_ENTITY_TYPES) {
+    const trimmedEntries: TrimmedAutocompleteEntry[] = autocompleteByEntity[entityType].map((suggestion) =>
+      trimAutocompleteSuggestion(suggestion)
+    )
+    autocompleteCounts[entityType] = trimmedEntries.length
+    fs.writeFileSync(
+      path.join(autocompleteDir, `${entityType}.json`),
+      JSON.stringify(trimmedEntries),
+      "utf8"
+    )
+  }
+
+  return {
+    dailyCount,
+    firstDateKey: startDateKey,
+    lastDateKey: endDateKey,
+    autocompleteCounts,
+    outDir,
+  }
+}
