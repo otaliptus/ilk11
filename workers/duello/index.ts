@@ -298,7 +298,7 @@ type CachedList = { body: string; expiresAt: number }
 export class DuelloLobby {
   private rooms = new Map<string, DuelloListing>()
   private dirty = false
-  private flushScheduled = false
+  private pendingFlush?: Promise<void>
   private listCache: { avrupa: CachedList | null; superlig: CachedList | null } = {
     avrupa: null,
     superlig: null,
@@ -323,45 +323,35 @@ export class DuelloLobby {
     const { code, listing } = (await request.json()) as { code: string; listing: Omit<DuelloListing, "at"> | null }
     if (!DUELLO_CODE.test(code)) return new Response("Bad code", { status: 400 })
     const prev = this.rooms.get(code)
-    if (listing) {
-      if (prev && now - prev.at < DUELLO_LIST_TTL_MS && sameListing(prev, listing)) return new Response("ok")
-      this.rooms.set(code, { ...listing, code, at: now })
-    } else {
-      if (!prev) return new Response("ok")
-      this.rooms.delete(code)
+    const changed = listing
+      ? !prev || now - prev.at >= DUELLO_LIST_TTL_MS || !sameListing(prev, listing)
+      : !!prev
+    if (changed) {
+      if (listing) this.rooms.set(code, { ...listing, code, at: now })
+      else this.rooms.delete(code)
+      const fresh = duelloList([...this.rooms.values()], now)
+      this.rooms = new Map([...fresh.open, ...fresh.live].map((room) => [room.code, room]))
+      this.invalidateCache()
+      this.dirty = true
     }
-    const fresh = duelloList([...this.rooms.values()], now)
-    this.rooms = new Map([...fresh.open, ...fresh.live].map((room) => [room.code, room]))
-    this.invalidateCache()
-    this.dirty = true
-    if (!this.flushScheduled) {
-      this.flushScheduled = true
-      try {
-        await this.ctx.storage.setAlarm(now + LOBBY_FLUSH_MS)
-      } catch (err) {
-        this.flushScheduled = false
-        throw err
-      }
-    }
+    // DuelloRoom persists a successful report, so even duplicates must wait for the batch to be durable.
+    if (this.dirty) this.pendingFlush ??= this.flush()
+    await this.pendingFlush
     return new Response("ok")
   }
 
-  async alarm() {
-    this.flushScheduled = false
-    if (!this.dirty) return
-    const now = Date.now()
-    const fresh = duelloList([...this.rooms.values()], now)
-    const next = [...fresh.open, ...fresh.live]
-    if (next.length !== this.rooms.size) {
-      this.rooms = new Map(next.map((room) => [room.code, room]))
-      this.invalidateCache()
-    }
-    this.dirty = false
+  private async flush() {
     try {
-      await this.ctx.storage.put("rooms", next)
+      await new Promise<void>((resolve) => setTimeout(resolve, LOBBY_FLUSH_MS))
+      while (this.dirty) {
+        this.dirty = false
+        await this.ctx.storage.put("rooms", [...this.rooms.values()])
+      }
     } catch (err) {
       this.dirty = true
       throw err
+    } finally {
+      this.pendingFlush = undefined
     }
   }
 

@@ -397,8 +397,12 @@ describe("DuelloRoom hibernation reported persistence", () => {
   })
 })
 
+function updateRequest(code: string, listing: Omit<DuelloListing, "at"> | null) {
+  return new Request("https://lobby/update", { method: "POST", body: JSON.stringify({ code, listing }) })
+}
+
 describe("DuelloLobby no-op filtering, coalesced writes, and response caching", () => {
-  it("skips no-op updates, serves memory immediately, and coalesces rapid writes into one alarm put", async () => {
+  it("serves memory immediately but acknowledges updates and duplicates only after the batch is saved", async () => {
     vi.useFakeTimers()
     vi.setSystemTime(10_000)
 
@@ -408,47 +412,72 @@ describe("DuelloLobby no-op filtering, coalesced writes, and response caching", 
     const lobby = new DuelloLobby(ctx, {})
     await ctx.flushPending()
 
-    const listingA = makeListing("AAAAAA", { names: ["Ali", null] })
-    const postUpdate = (code: string, listing: Omit<DuelloListing, "at"> | null) =>
-      lobby.fetch(new Request("https://lobby/update", { method: "POST", body: JSON.stringify({ code, listing }) }))
-
-    // Deleting a non-existent room is a no-op (no alarm, no put)
-    await postUpdate("ZZZZZZ", null)
-    expect(storage.alarm).toBeNull()
+    await lobby.fetch(updateRequest("ZZZZZZ", null))
     expect(storage.putCount).toBe(0)
 
-    // First real update updates in-memory state immediately and schedules a 3s alarm without writing storage yet
-    await postUpdate("AAAAAA", listingA)
+    const listingA = makeListing("AAAAAA")
+    const acknowledged = vi.fn()
+    const first = lobby.fetch(updateRequest("AAAAAA", listingA)).then(acknowledged)
+    await vi.advanceTimersByTimeAsync(1000)
+    const list = (await (await lobby.fetch(new Request("https://lobby/list?avrupa=1"))).json()) as DuelloList
+    expect(list.open.map((r) => r.code)).toEqual(["AAAAAA"])
+
+    const duplicate = lobby.fetch(updateRequest("AAAAAA", listingA)).then(acknowledged)
+    const second = lobby.fetch(updateRequest("BBBBBB", makeListing("BBBBBB", { mode: "avrupa" }))).then(acknowledged)
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(acknowledged).not.toHaveBeenCalled()
     expect(storage.putCount).toBe(0)
-    expect(storage.alarm).toBe(13_000)
 
-    // GET /list serves the updated room immediately from memory before alarm() fires
-    const beforeAlarm = (await (await lobby.fetch(new Request("https://lobby/list?avrupa=1"))).json()) as DuelloList
-    expect(beforeAlarm.open.map((r) => r.code)).toEqual(["AAAAAA"])
-
-    // Duplicate no-op update with identical room fields does not change storage or reschedule
-    vi.setSystemTime(11_000)
-    await postUpdate("AAAAAA", listingA)
-    expect(storage.putCount).toBe(0)
-    expect(storage.alarm).toBe(13_000)
-
-    // Second distinct room update coalesces into the same pending alarm
-    await postUpdate("BBBBBB", makeListing("BBBBBB", { mode: "avrupa", names: ["Berk", null] }))
-    expect(storage.putCount).toBe(0)
-    expect(storage.alarm).toBe(13_000)
-
-    // Alarm flushes once with both rooms
-    vi.setSystemTime(13_000)
-    await lobby.alarm()
+    await vi.advanceTimersByTimeAsync(1)
+    await Promise.all([first, duplicate, second])
+    expect(acknowledged).toHaveBeenCalledTimes(3)
     expect(storage.putCount).toBe(1)
     const persisted = storage.map.get("rooms") as DuelloListing[]
     expect(persisted.map((r) => r.code).sort()).toEqual(["AAAAAA", "BBBBBB"])
 
-    // No-op update after alarm does NOT schedule a new alarm
-    await postUpdate("AAAAAA", listingA)
+    await lobby.fetch(updateRequest("AAAAAA", listingA))
     expect(storage.putCount).toBe(1)
-    await lobby.alarm()
-    expect(storage.putCount).toBe(1)
+  })
+
+  it("retains acknowledged additions and removals across an immediate restart", async () => {
+    vi.useFakeTimers()
+    const { DuelloLobby } = await import(WORKER_MODULE)
+    const storage = createMockStorage({ rooms: [{ ...makeListing("AAAAAA"), at: Date.now() }] })
+    const ctx = createMockCtx(storage)
+    const lobby = new DuelloLobby(ctx, {})
+    await ctx.flushPending()
+
+    const updates = Promise.all([
+      lobby.fetch(updateRequest("AAAAAA", null)),
+      lobby.fetch(updateRequest("BBBBBB", makeListing("BBBBBB"))),
+    ])
+    await vi.advanceTimersByTimeAsync(3000)
+    for (const response of await updates) expect(response.ok).toBe(true)
+
+    const next = new DuelloLobby(ctx, {})
+    await ctx.flushPending()
+    const list = (await (await next.fetch(new Request("https://lobby/list"))).json()) as DuelloList
+    expect(list.open.map((room) => room.code)).toEqual(["BBBBBB"])
+  })
+
+  it("retries an identical report when the previous batch failed to save", async () => {
+    vi.useFakeTimers()
+    const { DuelloLobby } = await import(WORKER_MODULE)
+    const storage = createMockStorage()
+    const ctx = createMockCtx(storage)
+    const lobby = new DuelloLobby(ctx, {})
+    await ctx.flushPending()
+    vi.spyOn(storage, "put").mockRejectedValueOnce(new Error("write failed"))
+
+    const report = () => lobby.fetch(updateRequest("AAAAAA", makeListing("AAAAAA")))
+    const failed = expect(report()).rejects.toThrow("write failed")
+    await vi.advanceTimersByTimeAsync(3000)
+    await failed
+
+    const retry = report()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect((await retry).ok).toBe(true)
+    expect(storage.map.get("rooms")).toEqual([expect.objectContaining({ code: "AAAAAA" })])
   })
 
   it("caches serialized GET /list JSON for avrupa and legacy callers and invalidates on update or TTL expiry", async () => {
@@ -461,18 +490,12 @@ describe("DuelloLobby no-op filtering, coalesced writes, and response caching", 
     const lobby = new DuelloLobby(ctx, {})
     await ctx.flushPending()
 
-    await lobby.fetch(
-      new Request("https://lobby/update", {
-        method: "POST",
-        body: JSON.stringify({ code: "AAAAAA", listing: makeListing("AAAAAA", { mode: "superlig" }) }),
-      })
-    )
-    await lobby.fetch(
-      new Request("https://lobby/update", {
-        method: "POST",
-        body: JSON.stringify({ code: "BBBBBB", listing: makeListing("BBBBBB", { mode: "avrupa" }) }),
-      })
-    )
+    const updates = Promise.all([
+      lobby.fetch(updateRequest("AAAAAA", makeListing("AAAAAA", { mode: "superlig" }))),
+      lobby.fetch(updateRequest("BBBBBB", makeListing("BBBBBB", { mode: "avrupa" }))),
+    ])
+    await vi.advanceTimersByTimeAsync(3000)
+    await updates
 
     const stringifySpy = vi.spyOn(JSON, "stringify")
 
@@ -561,25 +584,18 @@ describe("before-and-after benchmarks", () => {
     }
     expect(baselineStorage.putCount).toBe(20)
 
-    // Optimized DuelloLobby: 20 rapid POST /update calls + 1 alarm flush
+    // Optimized DuelloLobby: 20 concurrent POST /update calls share one write
     const { DuelloLobby } = await import(WORKER_MODULE)
     const optimizedStorage = createMockStorage()
     const ctx = createMockCtx(optimizedStorage)
     const lobby = new DuelloLobby(ctx, {})
     await ctx.flushPending()
 
-    for (const code of validCodes) {
-      await lobby.fetch(
-        new Request("https://lobby/update", {
-          method: "POST",
-          body: JSON.stringify({ code, listing: makeListing(code) }),
-        })
-      )
-    }
+    const burst = Promise.all(validCodes.map((code) => lobby.fetch(updateRequest(code, makeListing(code)))))
+    await vi.advanceTimersByTimeAsync(2999)
     expect(optimizedStorage.putCount).toBe(0)
-
-    vi.setSystemTime(53_000)
-    await lobby.alarm()
+    await vi.advanceTimersByTimeAsync(1)
+    await burst
     expect(optimizedStorage.putCount).toBe(1)
     expect((optimizedStorage.map.get("rooms") as DuelloListing[]).length).toBe(20)
   })
