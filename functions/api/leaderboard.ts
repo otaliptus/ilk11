@@ -1,3 +1,4 @@
+import { scoreLimit } from "./_lib/scoreLimit"
 import { readJsonBody } from "./_lib/readJsonBody"
 
 interface Env {
@@ -36,7 +37,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   }
   const body = parsed.body
 
-  const game = typeof body.game === "string" && body.game in GAMES ? body.game : null
+  const game = typeof body.game === "string" && Object.hasOwn(GAMES, body.game) ? body.game : null
   if (!game) return jsonError("Geçersiz oyun", 400)
 
   const now = Date.now()
@@ -45,7 +46,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   if (!gameDate) return jsonError("Geçersiz oyun tarihi", 400)
 
   const deviceId =
-    typeof body.device_id === "string" && /^[0-9a-f-]{36}$/i.test(body.device_id) ? body.device_id : null
+    typeof body.device_id === "string" && /^[0-9a-f-]{36}$/i.test(body.device_id) ? body.device_id.toLowerCase() : null
   if (!deviceId) return jsonError("Geçersiz cihaz", 400)
 
   const nickname = typeof body.nickname === "string" ? body.nickname.trim() : ""
@@ -55,6 +56,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   if (typeof score !== "number" || !Number.isInteger(score) || score < 0 || score > GAMES[game]) {
     return jsonError("Geçersiz skor", 400)
   }
+
+  const limited = scoreLimit(request, deviceId)
+  if (limited) return limited
 
   try {
     const result = await env.DB.prepare(
@@ -81,7 +85,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
 
   const url = new URL(request.url)
   const game = url.searchParams.get("game")
-  if (!game || !(game in GAMES)) return jsonError("Geçersiz oyun", 400)
+  if (!game || !Object.hasOwn(GAMES, game)) return jsonError("Geçersiz oyun", 400)
   const date = url.searchParams.get("date")
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return jsonError("Geçersiz tarih", 400)
 

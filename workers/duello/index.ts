@@ -2,6 +2,7 @@
 // Pages forwards /api/duello?oda=CODE and /api/duello?liste=1 here (see functions/api/duello.ts).
 // Deploy: cd workers/duello && npx wrangler deploy
 
+import { TokenBucket } from "../../lib/rate-limit"
 import {
   DUELLO_CODE,
   DUELLO_DATA,
@@ -37,8 +38,9 @@ const MAX_MESSAGE = 512
 const TOKEN = /^[a-f0-9-]{36}$/
 const CLIENT_IP_HEADER = "X-Duello-Client-Ip"
 const LOBBY_STORAGE_MAX = 500
-const MAX_OPEN_PER_TOKEN = 1
-const MAX_OPEN_PER_IP = 4
+const MAX_ROOMS_PER_TOKEN = 1
+const MAX_ROOMS_PER_IP = 4
+const MAX_LIVE_ROOMS = LOBBY_STORAGE_MAX / 2
 
 type LobbyOwnerMeta = { token: string; ip?: string }
 type LobbyUpdatePayload = {
@@ -137,6 +139,10 @@ export class DuelloRoom {
   private origin = ""
   private code = ""
   private reported = ""
+  private messages = new WeakMap<WebSocket, TokenBucket>()
+  // A spectator joining or one busy seat must not block the other player.
+  private joins = new TokenBucket(8, 5000)
+  private actions = [new TokenBucket(16, 5000), new TokenBucket(16, 5000)]
 
   constructor(
     private ctx: DurableObjectState,
@@ -164,7 +170,6 @@ export class DuelloRoom {
       updates.code = code
     }
     if (duelloSetMode(this.room, url.searchParams.get("mod"))) updates.room = this.room
-    this.prewarm()
     const pair = new WebSocketPair()
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
@@ -182,6 +187,12 @@ export class DuelloRoom {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     if (typeof raw !== "string" || raw.length > MAX_MESSAGE) return
+    let budget = this.messages.get(ws)
+    if (!budget) {
+      budget = new TokenBucket(12, 3000)
+      this.messages.set(ws, budget)
+    }
+    if (budget.take()) return
     let parsed: unknown
     try {
       parsed = JSON.parse(raw)
@@ -192,32 +203,41 @@ export class DuelloRoom {
     const message = parsed as DuelloClientMessage
     const attachment = ws.deserializeAttachment() as Attachment
     if (message.t === "hello") {
-      if (typeof message.token !== "string" || !TOKEN.test(message.token)) return
+      if (attachment?.token || typeof message.token !== "string" || !TOKEN.test(message.token)) return
       ws.serializeAttachment({ ...attachment, token: message.token } satisfies Attachment)
       this.broadcast()
       return
     }
     const token = attachment?.token
     if (!token) return
+    const own = seatOf(this.room, token)
+    if (own === null && (message.t !== "sit" || this.room.phase !== "lobby")) return
+    const allowance = own === null ? this.joins : this.actions[own]
+    if (allowance.take()) {
+      this.send(ws, { t: "error", text: "Çok hızlı işlem yaptın. Lütfen biraz bekle." })
+      return
+    }
     const mode = this.room.mode ?? "superlig"
     let superligData: DuelloData | null = null
     let avrupaRosters: Map<number, DuelloClubRow[]> | null = null
-    if (message.t === "pick" && Number.isInteger(message.team)) {
+    if (message.t === "pick") {
+      const round = this.room.round
+      if (own === null || this.room.phase !== "pick" || !round || round.teams[own] !== null ||
+          !Number.isSafeInteger(message.team) || message.team <= 0 || this.room.used?.[own].includes(message.team)) return
       try {
         if (mode === "superlig") {
           superligData = await loadSuperligData(this.origin)
         } else if (message.team > 0) {
           avrupaRosters = new Map()
           const needed = new Set<number>([message.team])
-          const own = seatOf(this.room, token)
-          const otherTeam = own !== null ? this.room.round?.teams[own === 0 ? 1 : 0] : null
+          const otherTeam = round.teams[own === 0 ? 1 : 0]
           if (otherTeam !== null && otherTeam !== undefined) needed.add(otherTeam)
           const fetched = await Promise.all([...needed].map(async (club) => [club, await loadAvrupaClub(this.origin, club)] as const))
           for (const [club, roster] of fetched) {
             if (roster) avrupaRosters.set(club, roster)
           }
           // If the opponent picked a different club while we awaited, fetch it too.
-          const currentOther = own !== null ? this.room.round?.teams[own === 0 ? 1 : 0] : null
+          const currentOther = this.room.round?.teams[own === 0 ? 1 : 0]
           if (currentOther !== null && currentOther !== undefined && !avrupaRosters.has(currentOther)) {
             const roster = await loadAvrupaClub(this.origin, currentOther)
             if (roster) avrupaRosters.set(currentOther, roster)
@@ -227,6 +247,7 @@ export class DuelloRoom {
         this.send(ws, { t: "error", text: "Bir hata oldu, tekrar dene" })
         return
       }
+      if (this.room.phase !== "pick" || seatOf(this.room, token) !== own) return
     }
     const now = Date.now()
     const ticked = duelloTick(this.room, now)
@@ -364,13 +385,15 @@ export class DuelloRoom {
     }
     if (this.code) {
       const listing = duelloListing(this.room, this.code, online, sockets.length, watchers)
-      const meta = listing && !listing.live ? this.openListingMeta(sockets, online) : undefined
+      const meta = listing ? this.listingMeta(sockets, online) : undefined
       this.report(listing, meta)
     }
   }
 
-  private openListingMeta(sockets: WebSocket[], online: Set<string>): LobbyOwnerMeta | undefined {
-    const host = this.room.seats.find((seat) => seat && online.has(seat.token))
+  private listingMeta(sockets: WebSocket[], online: Set<string>): LobbyOwnerMeta | undefined {
+    const host = this.room.phase === "lobby"
+      ? this.room.seats.find((seat) => seat && online.has(seat.token))
+      : this.room.seats[0]
     if (!host) return undefined
     let ip: string | undefined
     for (const ws of sockets) {
@@ -394,12 +417,12 @@ export class DuelloRoom {
     const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName("lobby"))
     const work = lobby
       .fetch("https://lobby/update", { method: "POST", body })
-      .then((res) => {
+      .then(async (res) => {
         if (res.ok) {
-          if (this.reported === body) return this.ctx.storage.put("reported", body)
+          if (this.reported === body) await this.ctx.storage.put("reported", body)
         } else if (this.reported === body) {
           this.reported = ""
-          return this.ctx.storage.delete("reported")
+          await this.ctx.storage.delete("reported")
         }
       })
       .catch(() => {
@@ -450,10 +473,12 @@ export class DuelloLobby {
     const { code, listing, ownerToken, clientIp } = (await request.json()) as LobbyUpdatePayload
     if (!DUELLO_CODE.test(code)) return new Response("Bad code", { status: 400 })
     const nextOwnerToken =
-      listing && !listing.live && typeof ownerToken === "string" && ownerToken.length > 0 ? ownerToken : undefined
-    const nextClientIp =
-      listing && !listing.live && typeof clientIp === "string" && clientIp.length > 0 ? clientIp : undefined
+      listing && typeof ownerToken === "string" && ownerToken.length > 0 ? ownerToken : undefined
     const prev = this.rooms.get(code)
+    // Keep the host's network allowance while a live player reconnects.
+    const previousIp = listing?.live && prev?.ownerToken === nextOwnerToken ? prev?.clientIp : undefined
+    const nextClientIp =
+      listing && typeof clientIp === "string" && clientIp.length > 0 ? clientIp : previousIp
     const changed = listing
       ? !prev ||
         now - prev.at >= DUELLO_LIST_TTL_MS ||
@@ -472,8 +497,8 @@ export class DuelloLobby {
           ...(nextClientIp ? { clientIp: nextClientIp } : {}),
         }
         this.rooms.set(code, nextRoom)
-        if (!nextRoom.live) this.enforceOpenCaps(code, nextOwnerToken, nextClientIp)
-        this.enforceStorageCap(code)
+        this.enforceOwnerCaps(code, nextRoom.live, nextOwnerToken, nextClientIp)
+        this.enforceStorageCap(code, nextRoom.live)
       } else {
         this.rooms.delete(code)
       }
@@ -492,28 +517,36 @@ export class DuelloLobby {
     }
   }
 
-  private enforceOpenCaps(activeCode: string, ownerToken?: string, clientIp?: string) {
+  private enforceOwnerCaps(activeCode: string, live: boolean, ownerToken?: string, clientIp?: string) {
     if (ownerToken) {
       const sameToken = [...this.rooms.values()]
-        .filter((room) => !room.live && room.ownerToken === ownerToken && room.code !== activeCode)
+        .filter((room) => room.live === live && room.ownerToken === ownerToken && room.code !== activeCode)
         .sort((a, b) => a.at - b.at)
-      const excess = sameToken.length + 1 - MAX_OPEN_PER_TOKEN
+      const excess = sameToken.length + 1 - MAX_ROOMS_PER_TOKEN
       for (let i = 0; i < excess; i++) this.rooms.delete(sameToken[i].code)
     }
     if (clientIp) {
       const sameIp = [...this.rooms.values()]
-        .filter((room) => !room.live && room.clientIp === clientIp && room.code !== activeCode)
+        .filter((room) => room.live === live && room.clientIp === clientIp && room.code !== activeCode)
         .sort((a, b) => a.at - b.at)
-      const excess = sameIp.length + 1 - MAX_OPEN_PER_IP
+      const excess = sameIp.length + 1 - MAX_ROOMS_PER_IP
       for (let i = 0; i < excess; i++) this.rooms.delete(sameIp[i].code)
     }
   }
 
-  private enforceStorageCap(protectedCode: string) {
+  private enforceStorageCap(protectedCode: string, live: boolean) {
+    // Live listings have their own ceiling. Keep space for waiting players.
+    if (live) {
+      const others = [...this.rooms.values()].filter((room) => room.live && room.code !== protectedCode)
+      if (others.length >= MAX_LIVE_ROOMS) {
+        others.sort((a, b) => a.at - b.at)
+        for (const room of others.slice(0, others.length + 1 - MAX_LIVE_ROOMS)) this.rooms.delete(room.code)
+      }
+    }
     if (this.rooms.size <= LOBBY_STORAGE_MAX) return
     const candidates = [...this.rooms.values()]
-      .filter((room) => room.code !== protectedCode)
-      .sort((a, b) => (a.live ? 1 : 0) - (b.live ? 1 : 0) || a.at - b.at)
+      .filter((room) => room.live === live)
+      .sort((a, b) => Number(a.code === protectedCode) - Number(b.code === protectedCode) || a.at - b.at)
     const excess = this.rooms.size - LOBBY_STORAGE_MAX
     for (let i = 0; i < excess && i < candidates.length; i++) {
       this.rooms.delete(candidates[i].code)

@@ -92,7 +92,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
       <StatusMessage variant="status" className="flex items-center justify-center gap-2 text-emerald-400 text-sm mt-3">
         {submitted ? (
           <>
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
             <span>Skor gönderildi!</span>
           </>
         ) : null}
@@ -132,7 +132,7 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
                     <span className="animate-pulse motion-reduce:animate-none">...</span>
                   ) : (
                     <>
-                      <Send className="h-3.5 w-3.5 mr-1" />
+                      <Send aria-hidden="true" className="h-3.5 w-3.5 mr-1" />
                       Gönder
                     </>
                   )}

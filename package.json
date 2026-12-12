@@ -6,6 +6,7 @@
     "predev": "npm run data:build-ilk10-daily",
     "dev": "next dev",
     "build": "npm run data:build-daily && npm run data:build-ilk10-daily && npm run games:build && next build",
+    "postbuild": "node cloudflare/externalize-next-scripts.mjs",
     "build:ilk10-subdomain": "node cloudflare/prepare-ilk10-subdomain.mjs",
     "build:ilk11-subdomain": "node cloudflare/prepare-ilk11-subdomain.mjs",
     "start": "next start",

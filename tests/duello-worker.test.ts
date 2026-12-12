@@ -324,9 +324,8 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(storage.putCalls).toHaveLength(0)
   })
 
-  it("coalesces fetch writes into one storage.put, runs in parallel with schedule, and pre-warms without cache busting", async () => {
-    const fetchDeferred = deferred<Response>()
-    const fetchSpy = vi.fn(() => fetchDeferred.promise)
+  it("coalesces fetch writes into one storage.put, runs in parallel with schedule, and waits for players before loading rosters", async () => {
+    const fetchSpy = vi.fn()
     vi.stubGlobal("fetch", fetchSpy)
 
     const storage = new MockStorage()
@@ -339,7 +338,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     const origin = "https://upgrade-batch.example"
     const res = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=superlig`))
 
-    // Upgrade completes with 101 without waiting for the background pre-warm fetch to finish.
+    // A spectator can see the lobby without loading any roster.
     expect(res.status).toBe(101)
     const statePuts = storage.putCalls.filter((call) => !("reported" in call))
     expect(statePuts).toHaveLength(1)
@@ -351,18 +350,31 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(storage.putAndAlarmOverlapped).toBe(true)
     expect(storage.maxConcurrent).toBeGreaterThanOrEqual(2)
 
-    // Pre-warm uses edge-cacheable URL without ?t= cache busting.
-    expect(fetchSpy).toHaveBeenCalledTimes(1)
-    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello.json`)
-    expect(ctx.waitUntilPromises).toHaveLength(2)
-
-    fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
+    expect(fetchSpy).not.toHaveBeenCalled()
     await Promise.all(ctx.waitUntilPromises)
 
     // Second visitor joining the initialized room writes 0 storage keys.
     storage.resetStats()
     const res2 = await room.fetch(wsUpgradeRequest(`${origin}/api/duello?oda=ABCDEF&mod=superlig`))
     expect(res2.status).toBe(101)
+    expect(storage.putCalls).toHaveLength(0)
+  })
+
+  it("does not repeat room writes or broadcasts when the current state is confirmed again", async () => {
+    const storage = new MockStorage()
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+    const ws = await connectPlayer(room, "https://lobby.example", "ABCDEF", TOKEN_A)
+    await room.webSocketMessage(ws, JSON.stringify({ t: "sit", name: "Ali" }))
+    await room.webSocketMessage(ws, JSON.stringify({ t: "ready", on: true }))
+    await Promise.all(ctx.waitUntilPromises)
+    const updates = ws.sent.length
+    storage.resetStats()
+    await room.webSocketMessage(ws, JSON.stringify({ t: "hello", token: TOKEN_A }))
+    await room.webSocketMessage(ws, JSON.stringify({ t: "sit", name: "Ali" }))
+    await room.webSocketMessage(ws, JSON.stringify({ t: "ready", on: true }))
+    expect(ws.sent).toHaveLength(updates)
     expect(storage.putCalls).toHaveLength(0)
   })
 
@@ -390,7 +402,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
   })
 
   it("pre-warms on ready transition to pick and swallows pre-warm rejections silently", async () => {
-    // 1. Pre-warm rejection during fetch() does not break upgrade.
+    // 1. Joining alone does not start pre-warming.
     const origin1 = "https://prewarm-fail-fetch.example"
     const fetchSpy = vi
       .fn()
@@ -405,6 +417,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
 
     const res = await room1.fetch(wsUpgradeRequest(`${origin1}/api/duello?oda=ABCDEF&mod=superlig`))
     expect(res.status).toBe(101)
+    expect(fetchSpy).not.toHaveBeenCalled()
     await expect(Promise.all(ctx1.waitUntilPromises)).resolves.toBeDefined()
 
     // 2. Cold isolate woken from hibernation pre-warms when duelloReady transitions phase to "pick".
@@ -488,8 +501,11 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(storage.putCalls).toHaveLength(0)
 
     // Verify in-memory room was NOT mutated by duelloTick (still round 1, score [0, 0]).
-    await room.webSocketMessage(wsB, JSON.stringify({ t: "hello", token: TOKEN_B }))
-    const lastMsg = wsB.sent[wsB.sent.length - 1]
+    const visitor = new MockWebSocket()
+    visitor.serializeAttachment({ token: null, modes: true })
+    ctx.acceptWebSocket(visitor)
+    await room.webSocketMessage(visitor, JSON.stringify({ t: "hello", token: TOKEN_B }))
+    const lastMsg = visitor.sent[visitor.sent.length - 1]
     expect(lastMsg.t).toBe("state")
     if (lastMsg.t === "state") {
       expect(lastMsg.view.phase).toBe("pick")
@@ -650,6 +666,12 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     await room.webSocketMessage(wsA, JSON.stringify({ t: "ready", on: true }))
     await room.webSocketMessage(wsB, JSON.stringify({ t: "ready", on: true }))
     expect(fetchSpy).not.toHaveBeenCalled()
+
+    // A spectator must never start roster loading or trigger a new room update.
+    const updates = wsA.sent.length
+    await room.webSocketMessage(wsSpectator, JSON.stringify({ t: "pick", team: 1 }))
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(wsA.sent).toHaveLength(updates)
 
     // Unknown club ID returns 404 and is ignored without error.
     await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 9999 }))

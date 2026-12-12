@@ -162,14 +162,14 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
     return (
       <g role="img" aria-label={subLabel}>
         <title>{subLabel}</title>
-        <circle cx="0" cy="0" r="14" fill="#10b981" stroke="#059669" strokeWidth="1" />
+        <circle cx="0" cy="0" r="14" fill="#064e3b" stroke="#fff" strokeWidth="1" />
         {/* White up-arrow ("in") */}
         <g transform="translate(-3.6, 0)">
           <polygon points="0,-9 -4.4,-2.4 -1.6,-2.4 -1.6,7 1.6,7 1.6,-2.4 4.4,-2.4" fill="white" fillOpacity="0.95" />
         </g>
         {/* Red down-arrow ("out") */}
         <g transform="translate(3.6, 0)">
-          <polygon points="0,9 -4.4,2.4 -1.6,2.4 -1.6,-7 1.6,-7 1.6,2.4 4.4,2.4" fill="#ef4444" fillOpacity="0.95" />
+          <polygon points="0,9 -4.4,2.4 -1.6,2.4 -1.6,-7 1.6,-7 1.6,2.4 4.4,2.4" fill="#fda4af" />
         </g>
       </g>
     )
@@ -312,7 +312,7 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
           textAnchor="middle"
           dominantBaseline="middle"
           fill="white"
-          stroke="rgba(0,0,0,0.7)"
+          stroke="#0f172a"
           strokeWidth="3"
           paintOrder="stroke"
           fontWeight="bold"
@@ -406,7 +406,7 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
               cx="82"
               cy="18"
               r="12"
-              fill={isSolved ? "#059669" : isFailed ? "#dc2626" : "#d97706"}
+              fill={isSolved ? "#047857" : isFailed ? "#b91c1c" : "#92400e"}
               stroke="white"
               strokeWidth="2"
             />

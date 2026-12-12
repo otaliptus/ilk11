@@ -204,7 +204,7 @@ export function Grid({
                   ? "bg-lime-500/80 border-2 border-solid border-lime-100 ring-2 ring-white/80 text-slate-950"
                   : isActiveWord
                     ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
-                    : "bg-slate-800/80 border-white/15 text-white"
+                    : "bg-slate-800 border-slate-400 text-white"
             const shown = bulmacaShown(cells, state, cell, locked)
             const label = buildBulmacaCellLabel({
               row,

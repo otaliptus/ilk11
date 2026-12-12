@@ -129,9 +129,9 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
                   aria-label={buildWordleTileLabel(letter, status)}
                   className={`relative flex items-center justify-center rounded-lg font-bold transition-all duration-200 shadow-md ${letterSizeClass} ${
                     status === "empty"
-                      ? "bg-slate-700/80 border-2 border-solid border-slate-600/50"
+                      ? "bg-slate-800 border-2 border-solid border-slate-400"
                       : status === "absent"
-                        ? "bg-slate-600 border-2 border-solid border-slate-400/70 text-slate-200"
+                        ? "bg-slate-700 border-2 border-dotted border-slate-300 text-white"
                         : status === "present"
                           ? "bg-amber-700 border-2 border-dashed border-amber-200 text-white shadow-amber-700/30"
                           : "bg-emerald-700 border-2 border-solid border-emerald-300 text-white shadow-emerald-700/30"

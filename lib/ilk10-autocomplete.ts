@@ -27,6 +27,18 @@ export function getScheduledEntityType(
   return null
 }
 
+export const PLAYER_PARTS = 4
+export type PlayerEntry = [id: string, label: string, meta?: string | null, aliases?: string[]]
+
+export function compactPlayer({ id, label, labelWithMeta, aliases }: TrimmedAutocompleteEntry): PlayerEntry {
+  if (aliases?.length) return [id, label, labelWithMeta ?? null, aliases]
+  return labelWithMeta ? [id, label, labelWithMeta] : [id, label]
+}
+
+export function expandPlayer([id, label, meta, aliases]: PlayerEntry): TrimmedAutocompleteEntry {
+  return { id, label, labelWithMeta: meta ?? undefined, aliases }
+}
+
 export type TrimmedAutocompleteEntry = {
   id: string
   label: string
@@ -109,10 +121,15 @@ export function trimAutocompleteSuggestion(
 }
 
 export function toIndexedSuggestion(suggestion: AutocompleteSuggestion): IndexedAutocompleteSuggestion {
-  const normalizedLabel = normalizeIlk10Answer(suggestion.label)
-  const normalizedAliases = suggestion.aliases.map((alias) => normalizeIlk10Answer(alias))
+  // The token separators are also removed by normalizeIlk10Answer.
   const labelTokens = getSearchTokens(suggestion.label)
-  const aliasTokens = suggestion.aliases.flatMap((alias) => getSearchTokens(alias))
+  const normalizedLabel = labelTokens.join("")
+  const aliasTokens: string[] = []
+  const normalizedAliases = suggestion.aliases.map((alias) => {
+    const tokens = getSearchTokens(alias)
+    aliasTokens.push(...tokens)
+    return tokens.join("")
+  })
 
   return {
     ...suggestion,

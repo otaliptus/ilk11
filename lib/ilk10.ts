@@ -82,50 +82,9 @@ const ILK10_LIVE_STAT_SUFFIXES = ["-assists", "-goals"]
 
 type Ilk10CycleBucket = "manual" | "goals" | "assists" | "transfers" | "staff" | "appearances" | "other"
 
-const CHARACTER_MAP: Record<string, string> = {
-  C: "C",
-  c: "C",
-  G: "G",
-  g: "G",
-  I: "I",
-  i: "I",
-  O: "O",
-  o: "O",
-  S: "S",
-  s: "S",
-  U: "U",
-  u: "U",
-  Ç: "C",
-  ç: "C",
-  Ğ: "G",
-  ğ: "G",
-  İ: "I",
-  ı: "I",
-  Ö: "O",
-  ö: "O",
-  Ş: "S",
-  ş: "S",
-  Ü: "U",
-  ü: "U",
-  // Letters NFD does not decompose; map them so ASCII typing still matches.
-  Æ: "AE",
-  æ: "AE",
-  Ø: "O",
-  ø: "O",
-  Ł: "L",
-  ł: "L",
-  Đ: "D",
-  đ: "D",
-  ß: "SS",
-}
-
-function normalizeCharacters(input: string): string {
-  return input
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .split("")
-    .map((character) => CHARACTER_MAP[character] ?? character)
-    .join("")
+// NFD removes the usual accents. These letters need an explicit ASCII spelling.
+const SPECIAL_LETTERS: Record<string, string> = {
+  ı: "I", Æ: "AE", æ: "AE", Ø: "O", ø: "O", Ł: "L", ł: "L", Đ: "D", đ: "D",
 }
 
 function isResearchVerifiedQuestion(question: Ilk10Question): boolean {
@@ -203,7 +162,9 @@ export function getLiveIlk10QuestionsForDate(
 }
 
 export function normalizeIlk10Answer(input: string): string {
-  return normalizeCharacters(input)
+  if (/^[\x00-\x7f]*$/.test(input)) return input.toUpperCase().replace(/[^A-Z0-9]/g, "")
+  return input.normalize("NFD")
+    .replace(/[ıÆæØøŁłĐđ]/g, (letter) => SPECIAL_LETTERS[letter])
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "")
 }

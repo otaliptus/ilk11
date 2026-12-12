@@ -87,7 +87,7 @@ body {
   }
 
   .gradient-card-success {
-    background: linear-gradient(145deg, #059669 0%, #047857 100%);
+    background: linear-gradient(145deg, #047857 0%, #065f46 100%);
   }
 
   .gradient-card-warning {
@@ -283,6 +283,14 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Leave room for the sticky game toolbar and the keyboard focus ring. */
+  html:has(.game-toolbar) {
+    scroll-padding-block-start: 4rem;
+  }
+  @media (max-height: 22rem) {
+    .game-toolbar.sticky { position: static; }
+    html:has(.game-toolbar) { scroll-padding-block-start: 0; }
   }
   :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid hsl(var(--ring));

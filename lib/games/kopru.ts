@@ -198,12 +198,13 @@ export function kopruShareText(
   state: KopruState,
   teams: KopruTeams,
   number: number,
-  url: string
+  url: string,
+  shortest = kopruShortest(puzzle, teams)
 ): string {
   const misses = kopruMisses(puzzle, state, teams)
   const result = kopruSolved(puzzle, state, teams) ? `${misses} yanlış` : "X"
   const squares = missFlags(puzzle, state, teams)
     .map((miss) => (miss ? "🟥" : "🟩"))
     .join("")
-  return [`Köprü #${number}`, `${result} · en kısa ${kopruShortest(puzzle, teams)}`, squares, url].join("\n")
+  return [`Köprü #${number}`, `${result} · en kısa ${shortest}`, squares, url].join("\n")
 }

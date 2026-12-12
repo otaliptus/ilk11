@@ -69,13 +69,13 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
         {shareText}
       </pre>
       <Button ref={shareButtonRef} onClick={copy} className="rounded-xl">
-        {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
+        {copied ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 mr-2" /> : <Copy aria-hidden="true" className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
       <StatusMessage variant="status" className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
         {!leaderboardDisabledMessage && submitted ? (
           <>
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
             Skor gönderildi
           </>
         ) : null}
@@ -110,7 +110,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
                   size="sm"
                   className="bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm px-3 disabled:opacity-50"
                 >
-                  <Send className="h-3.5 w-3.5 mr-1" />
+                  <Send aria-hidden="true" className="h-3.5 w-3.5 mr-1" />
                   Skoru Gönder
                 </Button>
               </div>

@@ -16,8 +16,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "İlk 11!",
-  description: "Futbol ilk 11 tahmin oyunu: Trendyol Süper Lig",
+  title: "otaliptus · Günlük futbol oyunları",
+  description: "Her gün yeni futbol soruları, kadro tahminleri ve arkadaşlarınla Düello.",
   manifest: "/manifest.json",
   icons: {
     icon: "/new_ball.svg",

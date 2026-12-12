@@ -221,6 +221,9 @@ describe("Duello Scoreboard, LastRound, and Countdown", () => {
     expect(html).toContain("Fernando Muslera")
     expect(html).toContain("Yanlış")
     expect($("svg[aria-hidden='true']").length).toBeGreaterThanOrEqual(2)
+    const answers = $("[role=region][tabindex='0']")
+    expect(answers.attr("aria-labelledby")).toBe($("p[id]").attr("id"))
+    expect(answers.find("ul li")).toHaveLength(round.answers.length)
   })
 
   it("renders Countdown with MeterBar progressbar, role=timer aria-live=off, and urgent pill when left <= 5", () => {

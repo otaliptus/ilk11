@@ -1,3 +1,4 @@
+import { scoreLimit } from "./_lib/scoreLimit"
 import { readJsonBody } from "./_lib/readJsonBody"
 
 interface Env {
@@ -50,7 +51,7 @@ function turkeyDateKey(time: number): string {
 
 function validateDeviceId(value: unknown): string | null {
   if (typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value)) return null
-  return value
+  return value.toLowerCase()
 }
 
 function validateNickname(value: unknown): string | null {
@@ -162,7 +163,7 @@ async function insertScore(
 
 // ---- ilk11 ----
 
-async function handleIlk11Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+async function handleIlk11Post(context: { env: Env; request: Request }, body: Record<string, unknown>): Promise<Response> {
   const deviceId = validateDeviceId(body.device_id)
   if (!deviceId) return jsonError("Geçersiz cihaz", 400)
 
@@ -206,6 +207,9 @@ async function handleIlk11Post(context: { env: Env }, body: Record<string, unkno
   if (isComplete !== ((solved + failed) === 11)) {
     return jsonError("Tamamlanma durumu skorla tutarsız", 400)
   }
+
+  const limited = scoreLimit(context.request, deviceId)
+  if (limited) return limited
 
   return insertScore(
     context.env.DB,
@@ -289,7 +293,7 @@ async function handleIlk11Get(context: { env: Env; request: Request }, date: str
 
 // ---- ilk10 ----
 
-async function handleIlk10Post(context: { env: Env }, body: Record<string, unknown>): Promise<Response> {
+async function handleIlk10Post(context: { env: Env; request: Request }, body: Record<string, unknown>): Promise<Response> {
   const deviceId = validateDeviceId(body.device_id)
   if (!deviceId) return jsonError("Geçersiz cihaz", 400)
 
@@ -326,18 +330,31 @@ async function handleIlk10Post(context: { env: Env }, body: Record<string, unkno
     return jsonError("Oyun bitmeden skor gönderilemez", 400)
   }
 
+  const limited = scoreLimit(context.request, deviceId)
+  if (limited) return limited
+
+  // A device gets one entry per day, even if a published question changes.
+  // Check in the INSERT itself so concurrent submissions cannot race. The
+  // existing (device_id, game_date, question_id) index covers this lookup.
+  const daily = await fetchStaticJson(context, `/data/ilk10/daily/${gameDate}.json`)
+  const question = daily?.dateKey === gameDate ? daily.question as Record<string, unknown> | undefined : undefined
+  const canonicalId = normalizeNonEmptyString(question?.id)
+  const canonicalLabel = normalizeNonEmptyString(question?.shortLabel)
+  if (canonicalId && canonicalId !== questionIdRaw) return jsonError("Günün sorusu değişti, sayfayı yenile", 400)
+
   return insertScore(
     context.env.DB,
     deviceId,
     `INSERT INTO ilk10_scores
       (device_id, nickname, game_date, question_id, question_label, found, lives_used, is_complete)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
+    WHERE NOT EXISTS (SELECT 1 FROM ilk10_scores WHERE device_id = ?1 AND game_date = ?3)
     ON CONFLICT(device_id, game_date, question_id) DO NOTHING`,
     `INSERT INTO ilk10_scores
       (nickname, game_date, question_id, question_label, found, lives_used, is_complete)
     VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(nickname, game_date, question_id) DO NOTHING`,
-    [nickname, gameDate, questionIdRaw, questionLabelRaw, found, livesUsed, isComplete ? 1 : 0],
+    [nickname, gameDate, canonicalId ?? questionIdRaw, canonicalLabel ?? questionLabelRaw, found, livesUsed, isComplete ? 1 : 0],
   )
 }
 

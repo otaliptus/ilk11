@@ -80,6 +80,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, waitUntil
   const code = params.get("oda") ?? ""
   if (!CODE.test(code)) return new Response("Not found", { status: 404 })
   if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket gerekli", { status: 426 })
+  if (request.headers.get("Origin") !== url.origin) {
+    return new Response("Geçersiz kaynak", { status: 403 })
+  }
   const headers = new Headers(request.headers)
   headers.delete(CLIENT_IP_HEADER)
   const connectingIp = request.headers.get("CF-Connecting-IP")?.trim() ?? ""

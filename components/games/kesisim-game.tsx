@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { StatusMessage } from "@/components/ui/status-message"
@@ -206,7 +207,7 @@ export function KesisimGame() {
                       const isSelected = selected === index
                       const samplePlayer = names.get(answers[0]) ?? ""
                       const cellLabel = cell
-                        ? `${rowClub.name} ve ${colClub.name}, tahmin edilen oyuncu: ${cell.name}`
+                        ? `${rowClub.name} ve ${colClub.name}, doğru tahmin: ${cell.name}`
                         : finished
                           ? `${rowClub.name} ve ${colClub.name}, ${samplePlayer ? `${samplePlayer}, ` : ""}${answers.length} oyuncu`
                           : `${rowClub.name} ve ${colClub.name}, boş`
@@ -228,14 +229,17 @@ export function KesisimGame() {
                               setSelected(isSelected ? null : index)
                               setMessage(null)
                             }}
-                            className={`aspect-square w-full rounded-xl border p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 active:scale-[0.97] ${
+                            className={`relative aspect-square w-full rounded-xl border-2 p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 active:scale-[0.97] ${
                               cell
-                                ? `bg-emerald-600/70 ${isSelected ? "border-sky-300" : "border-emerald-400/50"}`
+                                ? `bg-emerald-800 ${isSelected ? "border-dashed border-sky-200" : "border-emerald-300"}`
                                 : isSelected
-                                  ? "bg-sky-700/60 border-sky-300/70"
-                                  : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
+                                  ? "bg-sky-800 border-dashed border-sky-200"
+                                  : "bg-slate-800 border-slate-400 hover:bg-slate-700"
                             }`}
                           >
+                            {(cell || isSelected) && (
+                              <StatusGlyph status={cell ? "correct" : "selected"} size="xs" className="absolute right-1 top-1 text-white" />
+                            )}
                             {cell ? (
                               <span className="text-[11px] sm:text-xs font-bold leading-tight break-words">{cell.name}</span>
                             ) : finished ? (

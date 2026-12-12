@@ -1,7 +1,7 @@
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { Ilk10DailyPayload, Ilk10EntityTypeSchedule, TrimmedAutocompleteEntry } from "@/lib/ilk10-autocomplete"
+import type { Ilk10DailyPayload, Ilk10EntityTypeSchedule } from "@/lib/ilk10-autocomplete"
 import type { Ilk10Question } from "@/types/ilk10"
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -83,9 +83,9 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
     vi.restoreAllMocks()
   })
 
-  it("initiates daily JSON, player autocomplete, and entity-types fetches in parallel on mount while keeping answers hidden", async () => {
+  it("waits for the daily player question before loading compact parts and keeps answers hidden", async () => {
     let resolveDaily!: (res: Response) => void
-    let resolveAutocomplete!: (res: Response) => void
+    const parts: Array<(res: Response) => void> = []
     let resolveSchedule!: (res: Response) => void
 
     const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>((input) => {
@@ -95,9 +95,9 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
           resolveDaily = resolve
         })
       }
-      if (url.startsWith("/data/ilk10/autocomplete/player.json")) {
+      if (url.startsWith("/data/ilk10/autocomplete/player-")) {
         return new Promise<Response>((resolve) => {
-          resolveAutocomplete = resolve
+          parts.push(resolve)
         })
       }
       if (url.startsWith("/data/ilk10/entity-types.json")) {
@@ -123,10 +123,10 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
 
     flushEffects()
 
-    // All three fetches start in the same initial turn before daily JSON resolves
+    // A cold start must never assume it is a player day.
     const urls = fetchMock.mock.calls.map((call) => String(call[0]))
     expect(urls.some((url) => url.startsWith("/data/ilk10/daily/2026-04-16.json?"))).toBe(true)
-    expect(urls.some((url) => url.startsWith("/data/ilk10/autocomplete/player.json?"))).toBe(true)
+    expect(urls.some((url) => url.startsWith("/data/ilk10/autocomplete/player"))).toBe(false)
     expect(urls.some((url) => url.startsWith("/data/ilk10/entity-types.json?"))).toBe(true)
 
     const payload: Ilk10DailyPayload = {
@@ -140,11 +140,13 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
       lastDateKey: "2027-12-31",
       byDate: { "2026-04-12": "coach" },
     }
-    const entries: TrimmedAutocompleteEntry[] = [{ id: "player:1", label: "Hakan Sukur" }]
-
-    resolveDaily(jsonResponse(payload))
     resolveSchedule(jsonResponse(schedule))
-    resolveAutocomplete(jsonResponse(entries))
+    await flushMicrotasks()
+    expect(parts).toHaveLength(0)
+    resolveDaily(jsonResponse(payload))
+    await flushMicrotasks()
+    expect(parts).toHaveLength(4)
+    parts.reverse().forEach((resolve, i) => resolve(jsonResponse([[`player:${i}`, "Hakan Sukur"]])))
     await flushMicrotasks()
   })
 
@@ -160,7 +162,7 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
       if (url.startsWith("/data/ilk10/entity-types.json")) {
         return Promise.resolve(jsonResponse(schedule))
       }
-      if (url.startsWith("/data/ilk10/autocomplete/player.json")) {
+      if (url.startsWith("/data/ilk10/autocomplete/player-")) {
         return Promise.resolve(jsonResponse([{ id: "player:1", label: "Hakan Sukur" }]))
       }
       if (url.startsWith("/data/ilk10/autocomplete/coach.json")) {
@@ -208,7 +210,7 @@ describe("ilk10 parallel daily and autocomplete fetching", () => {
     const urls = fetchMock.mock.calls.map((call) => String(call[0]))
     expect(urls.some((url) => url.startsWith("/data/ilk10/daily/2026-04-12.json?"))).toBe(true)
     expect(urls.some((url) => url.startsWith("/data/ilk10/autocomplete/coach.json?"))).toBe(true)
-    expect(urls.some((url) => url.startsWith("/data/ilk10/autocomplete/player.json?"))).toBe(false)
+    expect(urls.some((url) => url.startsWith("/data/ilk10/autocomplete/player"))).toBe(false)
     expect(urls.some((url) => url.startsWith("/data/ilk10/entity-types.json?"))).toBe(false)
   })
 

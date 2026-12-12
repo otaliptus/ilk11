@@ -328,6 +328,33 @@ describe("/api/scores invariants and canonical leaderboard headers", () => {
       expect(res.status).toBe(400)
     })
 
+    it("keeps a single daily result per device across question changes", async () => {
+      const result = {
+        device_id: crypto.randomUUID(), game: "ilk10", nickname: "Ali", game_date: "2026-12-11",
+        question_id: "q-1", question_label: "Soru", found: 10, lives_used: 2, is_complete: true,
+      }
+      expect((await postScore(result)).status).toBe(200)
+      expect((await postScore({ ...result, question_id: "q-2" })).status).toBe(409)
+      expect(db.prepare("SELECT question_id FROM ilk10_scores").all()).toEqual([{ question_id: "q-1" }])
+    })
+
+    it("uses the published question for new results when daily data is available", async () => {
+      const assets = {
+        "/data/ilk10/daily/2026-12-11.json": {
+          body: JSON.stringify({ dateKey: "2026-12-11", question: { id: "q-2", shortLabel: "Goller" } }),
+        },
+      }
+      const result = {
+        game: "ilk10", nickname: "Ali", game_date: "2026-12-11",
+        question_id: "q-2", question_label: "Soru", found: 10, lives_used: 2, is_complete: true,
+      }
+      expect((await postScore({ ...result, question_id: "q-1" }, assets)).status).toBe(400)
+      expect((await postScore(result, assets)).status).toBe(200)
+      expect(db.prepare("SELECT question_id, question_label FROM ilk10_scores").all()).toEqual([
+        { question_id: "q-2", question_label: "Goller" },
+      ])
+    })
+
     it("accepts legitimate winning and out-of-lives ilk10 submissions", async () => {
       const win = await postScore({
         game: "ilk10",

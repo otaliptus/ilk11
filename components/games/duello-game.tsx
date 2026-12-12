@@ -1,6 +1,6 @@
 "use client"
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -117,7 +117,6 @@ function useRoom(code: string | null, mode: DuelloMode) {
           setView(message.view)
         } else {
           setError(message.text)
-          setTimeout(() => setError(null), 3000)
         }
       }
       ws.onclose = () => {
@@ -140,7 +139,7 @@ function useRoom(code: string | null, mode: DuelloMode) {
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message))
   }, [])
 
-  return { view, connected, error, send, offset }
+  return { view, connected, error, dismissError: () => setError(null), send, offset }
 }
 
 function secondsLeftAt(deadline: number | null | undefined, offset: number, now: number): number | null {
@@ -212,7 +211,7 @@ export function DuelloGame() {
   return (
     <PageShell
       header={
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
+        <header className="game-toolbar sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/60 backdrop-blur-sm border-b border-white/5">
           <HomeLink />
           <h1 className="font-mono font-extrabold text-lg tracking-tight truncate">Düello</h1>
           <Button
@@ -222,7 +221,7 @@ export function DuelloGame() {
             onClick={() => setShowRules(true)}
             aria-label="Kurallar"
           >
-            <Info className="h-4 w-4" />
+            <Info aria-hidden="true" className="h-4 w-4" />
           </Button>
         </header>
       }
@@ -434,11 +433,12 @@ function ModeTag({ mode }: { mode: DuelloMode }) {
 function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
   const announce = useAnnounce()
-  const { view, connected, error, send, offset } = useRoom(code, linkMode)
+  const { view, connected, error, dismissError, send, offset } = useRoom(code, linkMode)
   // A Worker from before modes sends none: Süper Lig.
   const mode = view ? duelloMode(view.mode) : null
   const names = useNames(mode, view)
   const [copied, setCopied] = useState(false)
+  const phaseRef = useRef<HTMLDivElement>(null)
   const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
@@ -461,6 +461,25 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
     }
     prevPhaseRef.current = phase
   }, [view, announce])
+
+  // Recover focus only if the previous action disappeared. Keep the user's
+  // position when they are reading results or using a dialog.
+  const phase = view?.phase
+  const seat = view?.you
+  const picked = seat != null && view?.round?.picked[seat]
+  const guessed = seat != null && Boolean(view?.round?.guesses[seat])
+  const previousSeat = useRef(seat)
+  useEffect(() => {
+    const playing = seat != null || previousSeat.current != null
+    previousSeat.current = seat
+    if (!playing || !phaseRef.current) return
+    if (document.activeElement === document.body || document.activeElement === phaseRef.current) {
+      const panel = phaseRef.current
+      const next = panel.querySelector<HTMLElement>("input:enabled, button:enabled")
+      const target = next ?? panel
+      target.focus()
+    }
+  }, [phase, seat, picked, guessed])
 
   const leave = () => {
     if (view?.you !== null && view?.you !== undefined) send({ t: view.phase === "lobby" ? "stand" : "quit" })
@@ -492,12 +511,20 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
         </span>
       </div>
 
-      <StatusMessage as="p" variant="alert" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
-        {!connected ? "Bağlanıyor..." : null}
+      <StatusMessage as="p" variant="status" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
+        {!connected && view ? "Yeniden bağlanıyor..." : null}
       </StatusMessage>
-      <StatusMessage as="p" variant="alert" className="text-sm text-red-400 text-center">
+      <StatusMessage as="p" variant="alert" className="text-sm text-red-300 text-center">
         {error}
       </StatusMessage>
+      {error && (
+        <Button className={secondary} onClick={() => {
+          dismissError()
+          phaseRef.current?.focus()
+        }}>
+          Hata mesajını kapat
+        </Button>
+      )}
 
       <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
         {!view ? <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p> : null}
@@ -505,10 +532,17 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
       {view && (
         <>
           <Scoreboard view={view} names={names} />
-          {view.phase === "lobby" && <Lobby view={view} send={send} />}
-          {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
-          {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
-          {view.phase === "done" && <Done view={view} send={send} />}
+          <div
+            ref={phaseRef}
+            tabIndex={-1}
+            role="group"
+            aria-label={{ lobby: "Oda", pick: "Takım seçimi", guess: "Oyuncu tahmini", done: "Maç sonucu" }[view.phase]}
+          >
+            {view.phase === "lobby" && <Lobby view={view} send={send} />}
+            {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
+            {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
+            {view.phase === "done" && <Done view={view} send={send} />}
+          </div>
           <div
             role="log"
             aria-live="polite"
@@ -694,7 +728,7 @@ export function Countdown({
           status={urgent ? "urgent" : "normal"}
           showWarningPill={false}
           trackClassName="h-2"
-          fillClassName={urgent ? "bg-red-500 transition-[width] duration-200" : "bg-emerald-500 transition-[width] duration-200"}
+          fillClassName={urgent ? "bg-red-400 transition-[width] duration-200" : "bg-emerald-400 transition-[width] duration-200"}
           className="flex-1"
         />
         <span
@@ -746,6 +780,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
           source={SOURCES[duelloMode(view.mode)].teams}
           hints="years"
           placeholder="Takımını seç"
+          autoFocus="if-unfocused"
           exclude={view.used[view.you]}
           onSelect={(team) => send({ t: "pick", team: team.id })}
         />
@@ -797,7 +832,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
             <PlayerSearch
               source={SOURCES[mode].players}
               hints={mode === "avrupa" ? "full" : "years"}
-              autoFocus
+              autoFocus="if-unfocused"
               exclude={view.guessed?.[view.you]}
               disabled={expired}
               placeholder="İki takımda da oynayan oyuncu"
@@ -810,25 +845,33 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   )
 }
 
-// Two taps: the first asks again for 3 seconds.
 function Resign({ send }: { send: Send }) {
   const [asking, setAsking] = useState(false)
-  useEffect(() => {
-    if (!asking) return
-    const id = setTimeout(() => setAsking(false), 3000)
-    return () => clearTimeout(id)
-  }, [asking])
+  const action = useRef<HTMLButtonElement>(null)
+  const cancel = () => {
+    setAsking(false)
+    action.current?.focus()
+  }
   return (
-    <Button
-      onClick={() => (asking ? send({ t: "resign" }) : setAsking(true))}
-      className={`w-full h-11 rounded-xl font-bold border ${
-        asking
-          ? "bg-red-700 hover:bg-red-800 border-red-400 text-white"
-          : "bg-red-950/40 hover:bg-red-900/50 border-red-500/50 text-red-300"
-      }`}
-    >
-      {asking ? "Emin misin? Tekrar bas" : "Pes et"}
-    </Button>
+    <div className="flex flex-col gap-2" onKeyDown={(event) => {
+      if (asking && event.key === "Escape") cancel()
+    }}>
+      <StatusMessage className="text-sm text-center text-red-200">
+        {asking ? "Pes edersen rakibin kazanacak. Emin misin?" : null}
+      </StatusMessage>
+      <Button
+        ref={action}
+        onClick={() => {
+          if (!asking) return setAsking(true)
+          setAsking(false)
+          send({ t: "resign" })
+        }}
+        className={asking ? "bg-red-700 hover:bg-red-800 text-white" : "bg-red-950/40 hover:bg-red-900/50 border border-red-400 text-red-200"}
+      >
+        {asking ? "Evet, pes et" : "Pes et"}
+      </Button>
+      {asking && <Button onClick={cancel} className={secondary}>Vazgeç</Button>}
+    </div>
   )
 }
 
@@ -854,6 +897,7 @@ function Done({ view, send }: { view: DuelloView; send: Send }) {
 }
 
 export function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRound; names: Names }) {
+  const answersId = useId()
   const seatName = (index: SeatIndex) => view.seats[index]?.name ?? "—"
   let result: string
   if (round.winner === null) result = "Kimse bulamadı"
@@ -886,10 +930,12 @@ export function LastRound({ view, round, names }: { view: DuelloView; round: Due
       )}
       {round.answers.length > 0 && (
         <div className="mt-1">
-          <p className="text-xs text-slate-400 mb-1">Ortak oyuncular ({round.answers.length})</p>
-          <p className="max-h-32 overflow-y-auto text-xs text-slate-200 leading-relaxed">
-            {round.answers.map((id) => names.player(id)).join(", ")}
-          </p>
+          <p id={answersId} className="text-xs text-slate-400 mb-1">Ortak oyuncular ({round.answers.length})</p>
+          <div role="region" aria-labelledby={answersId} tabIndex={0} className="max-h-32 overflow-y-auto rounded-md text-xs text-slate-200 leading-relaxed">
+            <ul className="grid grid-cols-2 gap-1">
+              {round.answers.map((id) => <li key={id}>{names.player(id)}</li>)}
+            </ul>
+          </div>
         </div>
       )}
     </div>

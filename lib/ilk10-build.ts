@@ -10,6 +10,8 @@ import {
   pickDailyIlk10Question,
 } from "@/lib/ilk10"
 import {
+  PLAYER_PARTS,
+  compactPlayer,
   type AutocompleteSuggestion,
   type Ilk10DailyPayload,
   type Ilk10EntityTypeSchedule,
@@ -294,6 +296,14 @@ export function buildIlk10StaticData(
       trimAutocompleteSuggestion(suggestion)
     )
     autocompleteCounts[entityType] = trimmedEntries.length
+    if (entityType === "player") {
+      const size = Math.ceil(trimmedEntries.length / PLAYER_PARTS)
+      for (let part = 0; part < PLAYER_PARTS; part++) {
+        const rows = trimmedEntries.slice(part * size, (part + 1) * size).map(compactPlayer)
+        fs.writeFileSync(path.join(autocompleteDir, `player-${part}.json`), JSON.stringify(rows), "utf8")
+      }
+    }
+    // Preserve the original URL for cached clients and offline data validators.
     fs.writeFileSync(
       path.join(autocompleteDir, `${entityType}.json`),
       JSON.stringify(trimmedEntries),

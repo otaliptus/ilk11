@@ -124,6 +124,7 @@ export function duelloSit(room: DuelloRoom, token: string, rawName: unknown, onl
   if (!name || room.phase !== "lobby") return false
   const own = seatOf(room, token)
   if (own !== null) {
+    if (room.seats[own]?.name === name) return false
     room.seats[own] = { ...room.seats[own]!, name }
     return true
   }
@@ -144,6 +145,7 @@ export function duelloStand(room: DuelloRoom, token: string): boolean {
 export function duelloReady(room: DuelloRoom, token: string, ready: boolean): boolean {
   const own = seatOf(room, token)
   if (own === null || (room.phase !== "lobby" && room.phase !== "done")) return false
+  if (room.seats[own]?.ready === ready) return false
   room.seats[own] = { ...room.seats[own]!, ready }
   const [a, b] = room.seats
   if (a?.ready && b?.ready) {
@@ -448,7 +450,7 @@ export function startRoomListPolling(
     url?: string
   }
 ): () => void {
-  const doc = options?.doc ?? (typeof document !== "undefined" ? document : undefined)
+  const doc = options?.doc ?? (globalThis as { document?: RoomListPollingTarget }).document
   if (!doc) return () => {}
   const fetchImpl = options?.fetchImpl ?? fetch
   const intervalMs = options?.intervalMs ?? DUELLO_LIST_POLL_MS

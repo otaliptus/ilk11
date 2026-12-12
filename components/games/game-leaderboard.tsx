@@ -2,9 +2,8 @@
 
 import { memo, useEffect, useMemo, useState } from "react"
 import { Trophy } from "lucide-react"
-import { type LeaderboardRow, LeaderboardTable } from "@/components/leaderboard-table"
+import { type LeaderboardRow, LeaderboardResults } from "@/components/leaderboard-table"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { StatusMessage } from "@/components/ui/status-message"
 import { FilterButton, FilterGroup } from "@/components/ui/filter-group"
 import { formatDateForDisplay, getLastNDates, getTurkeyDateKey } from "@/lib/date"
 import { type GameLeaderboardEntry, fetchGameLeaderboard } from "@/lib/games/leaderboard"
@@ -45,12 +44,20 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
 
   useEffect(() => {
     if (!open) return
+    let cancelled = false
     setLoading(true)
     setError(null)
     fetchGameLeaderboard(game, selectedDate)
-      .then((res) => setRankings(res.rankings))
-      .catch((err) => setError(err instanceof Error ? err.message : "Yükleme hatası"))
-      .finally(() => setLoading(false))
+      .then((res) => {
+        if (!cancelled) setRankings(res.rankings)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Yükleme hatası")
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [game, open, selectedDate])
 
   const rows = useMemo<LeaderboardRow[]>(
@@ -75,7 +82,7 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
       <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center min-h-[60vh] max-h-[85vh]">
         <DialogHeader className="w-full">
           <div className="flex items-center justify-center gap-2">
-            <Trophy className="h-6 w-6 text-emerald-400" />
+            <Trophy aria-hidden="true" className="h-6 w-6 text-emerald-400" />
             <DialogTitle className="text-white text-lg">{NEW_GAMES[game].title} · Skor Tablosu</DialogTitle>
           </div>
         </DialogHeader>
@@ -105,24 +112,7 @@ export const GameLeaderboard = memo(function GameLeaderboard({ game, open, onOpe
           })}
         </FilterGroup>
 
-        <div className="w-full overflow-y-auto flex-1 min-h-0 mt-1">
-          {loading && (
-            <div className="space-y-2 p-2">
-              {[...Array(5)].map((_, index) => (
-                <div key={index} className="h-10 rounded-lg bg-slate-700/30 animate-pulse motion-reduce:animate-none" />
-              ))}
-            </div>
-          )}
-          <StatusMessage variant="alert" className="text-center py-8 text-sm text-red-400">
-            {!loading ? error : null}
-          </StatusMessage>
-          <StatusMessage variant="status" className="text-center py-8 text-sm text-slate-400">
-            {!loading && !error && rankings.length === 0 ? "Henüz skor yok" : null}
-          </StatusMessage>
-          {!loading && !error && rows.length > 0 && (
-            <LeaderboardTable caption={tableCaption} rows={rows} hideScores={hideScores} />
-          )}
-        </div>
+        <LeaderboardResults caption={tableCaption} rows={rows} hideScores={hideScores} loading={loading} error={error} />
       </DialogContent>
     </Dialog>
   )
