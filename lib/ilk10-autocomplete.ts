@@ -210,6 +210,9 @@ export function buildEntityAutocompletePool(
   question: Ilk10Question,
   basePool: IndexedAutocompleteSuggestion[]
 ): IndexedAutocompleteSuggestion[] {
+  // Synthetic suggestions must never expose the answers as the only choices.
+  if (basePool.length === 0) return []
+
   const entityType = question.entityType
   const normalizedBaseLabels = new Set<string>()
   for (const suggestion of basePool) {

@@ -64,7 +64,10 @@ function loadIlk10Autocomplete(entityType: Ilk10EntityType): Promise<IndexedAuto
         if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
         return res.json() as Promise<TrimmedAutocompleteEntry[]>
       })
-      .then((entries) => decodeTrimmedAutocomplete(entries, entityType))
+      .then((entries) => {
+        if (!Array.isArray(entries) || !entries.length) throw new Error("Liste yüklenemedi")
+        return decodeTrimmedAutocomplete(entries, entityType)
+      })
       .catch((err) => {
         autocompletePromises.delete(entityType)
         throw err
@@ -324,9 +327,10 @@ export function Ilk10GamePage({
   const [dailyPick, setDailyPick] = useState<Ilk10DailyPayload | null>(null)
   const [dailyError, setDailyError] = useState<string | null>(null)
   const [dailyRetryCount, setDailyRetryCount] = useState(0)
+  const [autocompleteRetryCount, setAutocompleteRetryCount] = useState(0)
   const [autocompleteState, setAutocompleteState] = useState<{
     entityType: Ilk10EntityType
-    pool: IndexedAutocompleteSuggestion[]
+    pool: IndexedAutocompleteSuggestion[] | null
   } | null>(null)
   const dailyQuestion = dailyPick?.question ?? null
   const dailyCacheToken = useMemo(
@@ -452,10 +456,12 @@ export function Ilk10GamePage({
   }, [targetDateKey, dailyRetryCount])
 
   const activeEntityType = dailyQuestion?.entityType ?? null
+  const activePool = autocompleteState?.entityType === activeEntityType ? autocompleteState.pool : undefined
 
   useEffect(() => {
     if (!activeEntityType) return
     let cancelled = false
+    setAutocompleteState(null)
 
     loadIlk10Autocomplete(activeEntityType)
       .then((pool) => {
@@ -464,13 +470,13 @@ export function Ilk10GamePage({
         }
       })
       .catch(() => {
-        // Keep synthetic answer fallback functional if autocomplete fails to load
+        if (!cancelled) setAutocompleteState({ entityType: activeEntityType, pool: null })
       })
 
     return () => {
       cancelled = true
     }
-  }, [activeEntityType])
+  }, [activeEntityType, autocompleteRetryCount])
 
   useEffect(() => {
     if (!dailyPick || !dailyQuestion || !dailyStorageKey) {
@@ -494,8 +500,11 @@ export function Ilk10GamePage({
     setFeedback("")
     setShareCopied(false)
     setIsHydratingState(false)
-    inputRef.current?.focus()
   }, [dailyPick, dailyQuestion, dailyStorageKey, storagePrefix])
+
+  useEffect(() => {
+    if (activePool && !isHydratingState) inputRef.current?.focus()
+  }, [activePool, isHydratingState])
 
   useEffect(() => {
     return () => {
@@ -541,7 +550,7 @@ export function Ilk10GamePage({
   const remainingLives = getRemainingLives(gameState)
   const solved = dailyQuestion ? isIlk10Solved(dailyQuestion, gameState) : false
   const finished = dailyQuestion ? isIlk10Finished(dailyQuestion, gameState) : false
-  const interactionLocked = !dailyQuestion || isHydratingState || finished || Boolean(boardFx) || scanRow >= 0
+  const interactionLocked = !activePool || isHydratingState || finished || Boolean(boardFx) || scanRow >= 0
 
   useEffect(() => {
     if (finished) {
@@ -563,11 +572,9 @@ export function Ilk10GamePage({
     return labels
   }, [gameState.guessEvents])
   const entityAutocompletePool = useMemo(() => {
-    if (!dailyQuestion) return []
-    const basePool =
-      autocompleteState?.entityType === dailyQuestion.entityType ? autocompleteState.pool : []
-    return buildEntityAutocompletePool(dailyQuestion, basePool)
-  }, [autocompleteState, dailyQuestion])
+    if (!dailyQuestion || !activePool) return []
+    return buildEntityAutocompletePool(dailyQuestion, activePool)
+  }, [activePool, dailyQuestion])
   const autocompleteSuggestions = useMemo(() => {
     const normalizedGuess = normalizeIlk10Answer(guess)
     if (!normalizedGuess || finished) {
@@ -977,8 +984,15 @@ export function Ilk10GamePage({
             preserveSpace
             className="text-sm text-center text-slate-400 min-h-[1.25rem]"
           >
-            {feedbackText}
+            {!finished && !activePool
+              ? activePool === null ? "Liste yüklenemedi." : "Liste yükleniyor..."
+              : feedbackText}
           </StatusMessage>
+          {!finished && activePool === null && (
+            <Button type="button" onClick={() => setAutocompleteRetryCount((count) => count + 1)}>
+              Tekrar Dene
+            </Button>
+          )}
         </div>
           </>
         )}

@@ -3,7 +3,6 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
-import { getTurkeyDateKey } from "@/lib/date"
 import * as ilk10 from "@/lib/ilk10"
 import {
   type Ilk10DailyPayload,
@@ -27,7 +26,6 @@ import type { Ilk10EntityType } from "@/types/ilk10"
 const REPO_ROOT = path.resolve(__dirname, "..")
 const GOLDEN_ILK10_PATH = path.join(__dirname, "golden", "ilk10.json")
 const AUTOCOMPLETE_RUNTIME_PATH = path.join(REPO_ROOT, "registry", "output", "autocomplete-runtime.json")
-const PUBLIC_ILK10_DIR = path.join(REPO_ROOT, "public", "data", "ilk10")
 
 function rankTopSuggestions(
   pool: IndexedAutocompleteSuggestion[],
@@ -60,27 +58,20 @@ function rankTopSuggestions(
 }
 
 describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
-  let artifactDir = PUBLIC_ILK10_DIR
-  let tempDir: string | null = null
+  const todayDateKey = "2027-01-01"
+  let artifactDir: string
 
   const rawAutocomplete = JSON.parse(fs.readFileSync(AUTOCOMPLETE_RUNTIME_PATH, "utf8"))
   const originalAutocompleteByEntity = buildAutocompleteByEntity(ILK10_QUESTIONS, rawAutocomplete)
   const originalEnrichedQuestions = enrichQuestionsWithEntityIds(ILK10_QUESTIONS, originalAutocompleteByEntity)
 
   beforeAll(() => {
-    const hasPublicDaily = fs.existsSync(path.join(PUBLIC_ILK10_DIR, "daily"))
-    const hasPublicAutocomplete = fs.existsSync(path.join(PUBLIC_ILK10_DIR, "autocomplete"))
-    if (!hasPublicDaily || !hasPublicAutocomplete) {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "ilk10-prebuilt-test-"))
-      artifactDir = tempDir
-      buildIlk10StaticData({ repoRoot: REPO_ROOT, outDir: artifactDir })
-    }
+    artifactDir = fs.mkdtempSync(path.join(os.tmpdir(), "ilk10-prebuilt-test-"))
+    buildIlk10StaticData({ repoRoot: REPO_ROOT, outDir: artifactDir, todayDateKey })
   })
 
   afterAll(() => {
-    if (tempDir) {
-      fs.rmSync(tempDir, { recursive: true, force: true })
-    }
+    if (artifactDir) fs.rmSync(artifactDir, { recursive: true, force: true })
   })
 
   it("matches golden question IDs and exact enriched cache tokens for every date in tests/golden/ilk10.json", () => {
@@ -113,8 +104,14 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
       }
     }
 
-    const futureDateKey = addDaysToDateKey(getTurkeyDateKey(new Date()), ILK10_DEFAULT_FORWARD_DAYS)
+    const futureDateKey = addDaysToDateKey(todayDateKey, ILK10_DEFAULT_FORWARD_DAYS)
     expect(fs.existsSync(path.join(dailyDir, `${futureDateKey}.json`))).toBe(true)
+  })
+
+  it("never offers the answers as the entire suggestion list when autocomplete is unavailable", () => {
+    const question = originalEnrichedQuestions[0]
+    expect(question.answers).toHaveLength(10)
+    expect(buildEntityAutocompletePool(question, [])).toEqual([])
   })
 
   it("trims unread fields and decodes with full parity and identical search rankings for all four entity types", () => {

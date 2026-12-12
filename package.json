@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run data:build-ilk10-daily",
     "dev": "next dev",
     "build": "npm run data:build-daily && npm run data:build-ilk10-daily && npm run games:build && next build",
     "build:ilk10-subdomain": "node cloudflare/prepare-ilk10-subdomain.mjs",
