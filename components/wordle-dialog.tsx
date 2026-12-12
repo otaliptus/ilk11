@@ -6,8 +6,10 @@ import { StatusMessage } from "@/components/ui/status-message"
 import { useRootAnnounce } from "@/components/live-announcer"
 import { WordleKeyboard } from "@/components/wordle-keyboard"
 import { WordleGrid } from "@/components/wordle-grid"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 import type { PlayerData, PlayerState } from "@/types/game"
 import { normalizePlayerName, normalizeKeyInput } from "@/lib/utils"
+import { shouldIgnoreWordleKeyDown } from "@/lib/ilk11-a11y"
 
 interface WordleDialogProps {
   player: PlayerData | null
@@ -111,15 +113,7 @@ export function WordleDialog({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!open || !player || isGameOver || isCelebrating) return
-
-      const target = e.target
-      if (
-        target instanceof Element &&
-        target.closest('button, a, input, textarea, select, [role="button"]') &&
-        (e.key === "Enter" || e.key === " ")
-      ) {
-        return
-      }
+      if (shouldIgnoreWordleKeyDown(e)) return
   
       if (e.key === "Enter") {
         if (currentGuess.length === normalizedName.length) {
@@ -271,6 +265,31 @@ export function WordleDialog({
               </>
             ) : null}
           </StatusMessage>
+
+          {/* Compact status legend */}
+          <div
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-300 flex-shrink-0"
+            aria-label="Durum açıklaması"
+          >
+            <div className="flex items-center gap-1.5">
+              <span className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 border border-solid border-emerald-300 text-white">
+                <StatusGlyph status="correct" size="xs" />
+              </span>
+              <span>Doğru</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="flex h-4 w-4 items-center justify-center rounded bg-amber-500 border border-dashed border-amber-200 text-white">
+                <StatusGlyph status="present" size="xs" />
+              </span>
+              <span>Yanlış yerde</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="flex h-4 w-4 items-center justify-center rounded bg-slate-600 border border-solid border-slate-400/70 text-slate-200">
+                <StatusGlyph status="absent" size="xs" />
+              </span>
+              <span>Yok</span>
+            </div>
+          </div>
 
           {/* Grid section - stable layout, no dynamic resizing */}
           <div className="w-full min-h-0 overflow-y-auto flex-shrink" style={{ overscrollBehavior: 'contain' }}>

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Formation } from "@/components/formation"
 import { DifficultySelectionModal } from "@/components/team-selection-modal"
-import { StatusMessage } from "@/components/ui/status-message"
 import { HomeLink } from "@/components/ui/home-link"
+import { StatusMessage } from "@/components/ui/status-message"
 import { assignPositions } from "@/lib/api"
 import {
   type DailyPools,
@@ -18,6 +18,7 @@ import {
   getGameForDifficulty,
 } from "@/lib/ilk11"
 import { getTurkeyDateKey } from "@/lib/date"
+import { buildIlk11PageHeading } from "@/lib/ilk11-a11y"
 import { ILK10_PATH } from "@/lib/routes"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
@@ -142,6 +143,7 @@ export default function Home() {
           : "min-h-screen h-screen gradient-dark text-white p-1 sm:p-2 flex flex-col overflow-hidden"
       }
     >
+      {!showDifficultySelection && <h1 className="sr-only">{buildIlk11PageHeading(error ? null : gameData)}</h1>}
       <StatusMessage
         variant="alert"
         className="container mx-auto flex flex-col items-center justify-center h-[calc(100vh-1rem)] sm:h-[calc(100vh-2rem)]"

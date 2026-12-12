@@ -1,12 +1,23 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { useRovingGrid } from "@/components/ui/interactive-grid"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
+import { findNextUnsolvedIndex, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KESISIM_GUESSES,
   type KesisimState,
@@ -37,19 +48,50 @@ export function KesisimGame() {
   const storageKey = daily ? `kesisim:${daily.dateKey}:${kesisimPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KesisimState>(storageKey, kesisimInitialState)
   const [selected, setSelected] = useState<number | null>(null)
+  const [activeCell, setActiveCell] = useState<number>(0)
   const [message, setMessage] = useState<string | null>(null)
+  const cellRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const resultShareRef = useRef<HTMLButtonElement | null>(null)
+  const restoreFocus = useFocusReturn()
   const { players } = usePlayerIndex()
   const names = useMemo(() => new Map(players?.map((player) => [player.id, player.name]) ?? []), [players])
 
   const puzzle = daily?.puzzle
   const finished = ready && kesisimFinished(state)
 
+  const isCellFocusable = useCallback(
+    (index: number) => finished || !state.cells[index],
+    [finished, state.cells]
+  )
+  const {
+    containerRef: tableRef,
+    getTabIndex,
+    onKeyDown: onGridKeyDown,
+  } = useRovingGrid<HTMLTableElement>({
+    rows: 3,
+    cols: 3,
+    activeIndex: activeCell,
+    isCellFocusable,
+    onActiveChange: setActiveCell,
+  })
+
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
-    const outcome = kesisimGuess(puzzle, state, selected, player)
+    const currentCell = selected
+    const outcome = kesisimGuess(puzzle, state, currentCell, player)
     setState(outcome.state)
     setMessage(MESSAGES[outcome.result] ?? null)
-    if (outcome.result === "correct" || outcome.result === "wrong") setSelected(null)
+    if (outcome.result === "correct" || outcome.result === "wrong") {
+      setSelected(null)
+      if (kesisimFinished(outcome.state)) {
+        restoreFocus(() => resultShareRef.current)
+      } else if (outcome.result === "wrong") {
+        restoreFocus(() => cellRefs.current[currentCell])
+      } else {
+        const nextCell = findNextUnsolvedIndex(outcome.state.cells, currentCell)
+        restoreFocus(() => (nextCell !== null ? cellRefs.current[nextCell] : resultShareRef.current))
+      }
+    }
   }
 
   return (
@@ -65,55 +107,94 @@ export function KesisimGame() {
             </span>
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1.15fr)_repeat(3,minmax(0,1fr))] gap-1.5">
-            <div />
-            {puzzle.cols.map((club) => (
-              <div key={club.id} className="flex items-end justify-center px-0.5 pb-1" aria-label={club.name}>
-                <ClubCrest id={club.id} name={club.name} />
-              </div>
-            ))}
-            {puzzle.rows.map((rowClub, row) => (
-              <div key={rowClub.id} className="contents">
-                <div className="flex items-center justify-center pr-1" aria-label={rowClub.name}>
-                  <ClubCrest id={rowClub.id} name={rowClub.name} />
-                </div>
-                {puzzle.cols.map((colClub, col) => {
-                  const index = row * 3 + col
-                  const cell = state.cells[index]
-                  const answers = puzzle.answers[index]
-                  const isSelected = selected === index
-                  return (
-                    <button
-                      key={colClub.id}
-                      type="button"
-                      disabled={!finished && Boolean(cell)}
-                      onClick={() => {
-                        setSelected(isSelected ? null : index)
-                        setMessage(null)
-                      }}
-                      className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all active:scale-[0.97] ${
-                        cell
-                          ? `bg-emerald-600/70 ${isSelected ? "border-sky-300" : "border-emerald-400/50"}`
-                          : isSelected
-                            ? "bg-sky-700/60 border-sky-300/70"
-                            : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
-                      }`}
-                    >
-                      {cell ? (
-                        <span className="text-[11px] sm:text-xs font-bold leading-tight break-words">{cell.name}</span>
-                      ) : finished ? (
-                        <span className="flex flex-col gap-0.5">
-                          <span className="text-[10px] sm:text-[11px] text-slate-300 leading-tight break-words">
-                            {names.get(answers[0]) ?? ""}
-                          </span>
-                          <span className="text-[10px] text-slate-500">{answers.length} oyuncu</span>
-                        </span>
-                      ) : null}
-                    </button>
-                  )
-                })}
-              </div>
-            ))}
+          <div className="-m-1.5">
+            <Table
+              ref={tableRef}
+              onKeyDown={onGridKeyDown}
+              className="table-fixed border-separate border-spacing-1.5 w-full"
+            >
+              <TableCaption className="sr-only">Kesişim oyun tablosu</TableCaption>
+              <colgroup>
+                <col className="w-[27.7%]" />
+                <col className="w-[24.1%]" />
+                <col className="w-[24.1%]" />
+                <col className="w-[24.1%]" />
+              </colgroup>
+              <TableHeader>
+                <TableRow>
+                  <TableCell className="p-0" />
+                  {puzzle.cols.map((club) => (
+                    <TableHead key={club.id} scope="col" className="p-0 pb-1 align-bottom text-center font-normal">
+                      <div className="flex items-end justify-center px-0.5">
+                        <ClubCrest id={club.id} name={club.name} />
+                      </div>
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {puzzle.rows.map((rowClub, row) => (
+                  <TableRow key={rowClub.id}>
+                    <TableHead scope="row" className="p-0 pr-1 align-middle text-center font-normal">
+                      <div className="flex items-center justify-center">
+                        <ClubCrest id={rowClub.id} name={rowClub.name} />
+                      </div>
+                    </TableHead>
+                    {puzzle.cols.map((colClub, col) => {
+                      const index = row * 3 + col
+                      const cell = state.cells[index]
+                      const answers = puzzle.answers[index]
+                      const isSelected = selected === index
+                      const samplePlayer = names.get(answers[0]) ?? ""
+                      const cellLabel = cell
+                        ? `${rowClub.name} ve ${colClub.name}, tahmin edilen oyuncu: ${cell.name}`
+                        : finished
+                          ? `${rowClub.name} ve ${colClub.name}, ${samplePlayer ? `${samplePlayer}, ` : ""}${answers.length} oyuncu`
+                          : `${rowClub.name} ve ${colClub.name}, boş`
+                      return (
+                        <TableCell key={colClub.id} className="p-0 align-middle">
+                          <button
+                            type="button"
+                            ref={(el) => {
+                              cellRefs.current[index] = el
+                            }}
+                            data-cell={index}
+                            tabIndex={!finished && Boolean(cell) ? -1 : getTabIndex(index)}
+                            disabled={!finished && Boolean(cell)}
+                            aria-pressed={isSelected}
+                            aria-label={cellLabel}
+                            onFocus={() => setActiveCell(index)}
+                            onClick={() => {
+                              setActiveCell(index)
+                              setSelected(isSelected ? null : index)
+                              setMessage(null)
+                            }}
+                            className={`aspect-square w-full rounded-xl border p-1 flex flex-col items-center justify-center text-center shadow-md shadow-black/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 active:scale-[0.97] ${
+                              cell
+                                ? `bg-emerald-600/70 ${isSelected ? "border-sky-300" : "border-emerald-400/50"}`
+                                : isSelected
+                                  ? "bg-sky-700/60 border-sky-300/70"
+                                  : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
+                            }`}
+                          >
+                            {cell ? (
+                              <span className="text-[11px] sm:text-xs font-bold leading-tight break-words">{cell.name}</span>
+                            ) : finished ? (
+                              <span className="flex flex-col gap-0.5">
+                                <span className="text-[10px] sm:text-[11px] text-slate-300 leading-tight break-words">
+                                  {samplePlayer}
+                                </span>
+                                <span className="text-[10px] text-slate-500">{answers.length} oyuncu</span>
+                              </span>
+                            ) : null}
+                          </button>
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
 
           {!finished && selected !== null && (
@@ -137,6 +218,7 @@ export function KesisimGame() {
               onClick={() => {
                 setState(kesisimGiveUp(state))
                 setSelected(null)
+                restoreFocus(() => resultShareRef.current)
               }}
               className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
             >
@@ -181,6 +263,7 @@ export function KesisimGame() {
               dateKey={daily.dateKey}
               score={kesisimFilled(state)}
               shareText={kesisimShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kesisim.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
         </>

@@ -2,6 +2,9 @@
 
 import { type FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
+import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
+import { Input } from "@/components/ui/input"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -26,8 +29,13 @@ const RULES = [
   "Bonservisler en yakın milyon €'ya yuvarlanır.",
 ]
 
-const BAR_TONES = ["bg-red-500", "bg-amber-400", "bg-emerald-500"]
-const CARD_TONES = ["bg-red-900/30", "bg-amber-900/30", "bg-emerald-900/40"]
+const CARD_TONES = [
+  "bg-red-900/30 border border-dashed border-red-400/50",
+  "bg-amber-900/30 border border-dashed border-amber-300/60",
+  "bg-emerald-900/40 border border-solid border-emerald-400/50",
+]
+const MARK_STATUS: StatusKind[] = ["wrong", "near", "correct"]
+const MARK_PROGRESS: RoundProgressStatus[] = ["wrong", "near", "correct"]
 
 export function KacGame() {
   const { daily, error } = useDailyPuzzle("kac")
@@ -54,14 +62,15 @@ export function KacGame() {
     <GameShell game="kac" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && daily && (
         <>
-          <div className="flex gap-1">
-            {puzzle.questions.map((item, index) => (
-              <span
-                key={item.id}
-                className={`h-1.5 flex-1 rounded-full ${index < marks.length ? BAR_TONES[marks[index]] : "bg-slate-700/60"}`}
-              />
-            ))}
-          </div>
+          <RoundProgressBar
+            currentIndex={finished ? undefined : current}
+            ariaLabel="Soru ilerlemesi"
+            items={puzzle.questions.map((item, index) => ({
+              id: item.id,
+              status: index < marks.length ? MARK_PROGRESS[marks[index]] : "pending",
+              points: index < marks.length ? marks[index] : undefined,
+            }))}
+          />
 
           {(!finished || showing !== null) && question && (
             <>
@@ -75,8 +84,8 @@ export function KacGame() {
 
               {showing === null ? (
                 <form onSubmit={submit} className="flex gap-2">
-                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-slate-800/70 px-3 focus-within:border-sky-400/60">
-                    <input
+                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-input bg-slate-800/70 px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+                    <Input
                       type="text"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -86,14 +95,15 @@ export function KacGame() {
                       onChange={(event) => setValue(event.target.value.replace(/\D/g, "").slice(0, 4))}
                       placeholder="Tahmin"
                       aria-label="Tahmin"
-                      className="w-full min-w-0 bg-transparent py-2.5 font-mono text-xl text-white placeholder-slate-500 focus:outline-none"
+                      className="min-w-0 border-0 bg-transparent px-0 py-2.5 font-mono text-xl focus-visible:ring-0 focus-visible:ring-offset-0"
                     />
                     <span className="flex-shrink-0 text-sm text-slate-400">{question.unit}</span>
                   </label>
                   <Button
                     type="submit"
+                    variant="sky"
                     disabled={value === ""}
-                    className="h-auto bg-sky-600 hover:bg-sky-500 text-white rounded-xl px-5 disabled:opacity-50"
+                    className="h-auto rounded-xl px-5 disabled:opacity-50"
                   >
                     Tahmin
                   </Button>
@@ -101,6 +111,9 @@ export function KacGame() {
               ) : (
                 <>
                   <div className={`rounded-2xl p-4 text-center ${CARD_TONES[marks[showing]]}`}>
+                    <div className="mb-1.5 flex justify-center">
+                      <StatusIndicator status={MARK_STATUS[marks[showing]]} variant="pill" />
+                    </div>
                     <div className="font-mono text-3xl font-extrabold">
                       {question.answer} <span className="text-base font-bold text-slate-300">{question.unit}</span>
                     </div>
@@ -108,7 +121,7 @@ export function KacGame() {
                       Tahminin: {state.guesses[showing]} · {KAC_MARKS[marks[showing]]} +{marks[showing]}
                     </div>
                   </div>
-                  <Button autoFocus onClick={() => setShowing(null)} className="bg-sky-600 hover:bg-sky-500 text-white rounded-xl">
+                  <Button autoFocus variant="sky" onClick={() => setShowing(null)} className="rounded-xl">
                     {finished ? "Sonuç" : "Sonraki"}
                   </Button>
                 </>
@@ -121,7 +134,10 @@ export function KacGame() {
               <ul className="flex flex-col gap-1.5">
                 {puzzle.questions.map((item, index) => (
                   <li key={item.id} className={`rounded-xl px-3 py-2 text-xs ${CARD_TONES[marks[index]]}`}>
-                    <div className="text-slate-300">{item.text}</div>
+                    <div className="mb-1 flex items-start justify-between gap-2">
+                      <span className="text-slate-300">{item.text}</span>
+                      <StatusIndicator status={MARK_STATUS[marks[index]]} variant="pill" size="xs" className="shrink-0" />
+                    </div>
                     {item.detail && <div className="text-slate-400">{item.detail}</div>}
                     <div className="mt-0.5 flex justify-between gap-2">
                       <span>

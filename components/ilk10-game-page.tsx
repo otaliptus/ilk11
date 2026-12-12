@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { HomeLink } from "@/components/ui/home-link"
+import { StatusIndicator } from "@/components/ui/status-indicator"
 import {
   Dialog,
   DialogContent,
@@ -540,7 +541,7 @@ function Ilk10ShareCopyButton({
   return (
     <Button
       onClick={handleClick}
-      className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-11 border border-emerald-400/30"
+      className="rounded-xl font-bold h-11 border border-emerald-400/30"
     >
       <Copy className="h-4 w-4 mr-2" />
       {shareCopied ? "Kopyalandı" : "Paylaş"}
@@ -978,7 +979,7 @@ export function Ilk10GamePage({
                   className={
                     index < remainingLives
                       ? "h-6 w-6 fill-red-500 text-red-500"
-                      : "h-6 w-6 text-slate-600"
+                      : "h-6 w-6 text-slate-400"
                   }
                 />
               ))}
@@ -996,7 +997,7 @@ export function Ilk10GamePage({
                 {finished && (
                   <Button
                     onClick={() => setShowSummary(true)}
-                    className="flex-1 bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
+                    className="flex-1 bg-emerald-700 hover:bg-emerald-800 border border-emerald-400/20 text-white rounded-xl text-sm sm:flex-none"
                     size="sm"
                   >
                     <Share2 className="h-4 w-4 mr-2" />
@@ -1044,13 +1045,13 @@ export function Ilk10GamePage({
               // Slot color: scan states take priority
               let slotColor: string
               if (isScanHit) {
-                slotColor = "bg-emerald-500/30 border-emerald-400/60 text-white"
+                slotColor = "bg-emerald-500/30 border-solid border-emerald-400/60 text-white"
               } else if (isScanTarget) {
-                slotColor = "bg-yellow-500/20 border-yellow-400/40 text-yellow-200"
+                slotColor = "bg-yellow-500/20 border-dashed border-yellow-400/50 text-yellow-200"
               } else if (missedReveal) {
-                slotColor = "bg-yellow-500/20 border-yellow-400/40 text-yellow-100"
+                slotColor = "bg-yellow-500/20 border-dashed border-yellow-300/70 text-yellow-100"
               } else if (revealed) {
-                slotColor = "gradient-card-success border-emerald-400/30 text-white"
+                slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
                 slotColor = "bg-slate-900/40 border-white/5 text-slate-500"
               }
@@ -1062,7 +1063,7 @@ export function Ilk10GamePage({
                   className={`relative flex items-center gap-3 overflow-hidden rounded-lg px-4 py-3 border transition-colors duration-150 ${slotColor} ${slotWaveActive ? "ilk10-slot-wave" : ""} ${slotHit ? "ilk10-slot-hit" : ""}`}
                 >
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-md font-mono text-sm font-bold transition-colors duration-150 ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-sm font-bold transition-colors duration-150 ${
                       isScanHit
                         ? "bg-emerald-600/40 text-white"
                       : isScanTarget
@@ -1076,19 +1077,37 @@ export function Ilk10GamePage({
                   >
                     {index + 1}
                   </span>
-                  <span className={`flex-1 text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
                     {revealed
                       ? found
                         ? getRevealedAnswerLabel(answer, index)
                         : (answer.displayValue ?? answer.value)
                       : "• • •"}
                   </span>
+                  {found && (
+                    <StatusIndicator
+                      status="correct"
+                      label="Bulundu"
+                      variant="pill"
+                      size="xs"
+                      className="shrink-0"
+                    />
+                  )}
+                  {missedReveal && (
+                    <StatusIndicator
+                      status="wrong"
+                      label="Kaçırıldı"
+                      variant="pill"
+                      size="xs"
+                      className="shrink-0 bg-yellow-950/60 border-dashed border-yellow-300/80 text-yellow-100"
+                    />
+                  )}
                   {revealedScoreLabel && (
                     <span
                       className={`shrink-0 rounded-md border px-2 py-1 font-mono text-xs font-bold ${
                         missedReveal
-                          ? "border-yellow-300/50 bg-yellow-500/20 text-yellow-100"
-                          : "border-emerald-300/35 bg-black/25 text-emerald-100"
+                          ? "border-dashed border-yellow-300/60 bg-yellow-500/20 text-yellow-100"
+                          : "border-solid border-emerald-300/50 bg-black/25 text-emerald-100"
                       }`}
                     >
                       {revealedScoreLabel}
@@ -1146,7 +1165,7 @@ export function Ilk10GamePage({
             <Button
               onClick={() => submitGuess()}
               disabled={interactionLocked}
-              className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 text-base font-bold text-white border border-emerald-400/30 active:scale-[0.97]"
+              className="h-12 rounded-xl px-6 text-base font-bold border border-emerald-400/30 active:scale-[0.97]"
             >
               Tahmin
             </Button>
