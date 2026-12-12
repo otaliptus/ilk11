@@ -15,7 +15,7 @@ export function kimGroup(position: string | undefined): number {
   return 3
 }
 
-// public/data/games/kim-players.json, players from 2000/01 on with their whole career to 2025/26: nationalities as
+// public/data/games/kim-players.json, all recorded players through 2025/26: nationalities as
 // [name, flag file code or ""], and by player id [first season, goals, apps, nationality index, group, last season,
 // ...club ids]. First season 1985 is 1985/86 or earlier; 2026 comes with no apps and no clubs.
 // Old clients read the last season as a club id; no club id is a season number, so it matches nothing.
@@ -132,9 +132,9 @@ export function kimShareText(marks: KimMarks[], number: number, url: string): st
   return [`Kim #${number}`, `${solved ? marks.length : "X"}/${KIM_GUESSES}`, ...rows, url].join("\n")
 }
 
-export function kimSeasonLabel(season: number): string {
+export function kimSeasonLabel(season: number, field: "first" | "last" = "first"): string {
   const label = `${season}/${String(season + 1).slice(-2)}`
-  return season <= KIM_DATA_FROM ? `≤${label}` : label
+  return field === "first" && season <= KIM_DATA_FROM ? `≤${label}` : label
 }
 
 // "Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol"

@@ -30,12 +30,10 @@ export type KimContext = {
   pool: number[]
 }
 
-// Players from 2000/01 on, with their whole career to 2025/26. first: the first Süper Lig season, last: the last
-// one to 2025/26; both 2026 with nothing else for a player who only plays 2026/27. everyone: the dataset with all seasons.
-function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
+// Every searchable player's recorded career through 2025/26. For a 2026/27 debut, first and last are both 2026.
+function playerStats(everyone: Dataset): Map<number, Stats> {
   const stats = new Map<number, Stats>()
-  for (const [player, recent] of data.byPlayer) {
-    const stints = everyone.byPlayer.get(player) ?? recent
+  for (const [player, stints] of everyone.byPlayer) {
     const done = stints.filter((stint) => stint.season <= KIM_LAST_SEASON).sort((a, b) => a.season - b.season)
     // Clubs in order of the first season there, with the last season there.
     const left = new Map<number, number>()
@@ -61,7 +59,7 @@ function playerStats(data: Dataset, everyone: Dataset): Map<number, Stats> {
 // Answers started in 2001/02 or later and are well known: 250+ apps, 60+ goals, 80+ apps for one big club or
 // 45+ apps and 15+ goals for one big club.
 export function kimContext(data: Dataset, everyone: Dataset): KimContext {
-  const stats = playerStats(data, everyone)
+  const stats = playerStats(everyone)
   const pool = [...stats]
     .filter(
       ([, { first, apps, goals, big }]) =>

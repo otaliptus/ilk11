@@ -1,7 +1,7 @@
 import type { HedefPuzzle, HedefStat } from "@/lib/games/types"
 
 export const HEDEF_PICKS = 3
-export const HEDEF_FIRST_SEASON = 2000
+export const HEDEF_FIRST_SEASON = 1985
 export const HEDEF_LAST_SEASON = 2025
 export const HEDEF_STATS: HedefStat[] = ["goals", "apps", "assists"]
 

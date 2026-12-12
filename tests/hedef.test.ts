@@ -21,10 +21,12 @@ import {
   HEDEF_TOP_CLUBS,
   HEDEF_TOP_SHARE,
   hedefCheck,
+  hedefFresh,
   hedefCombos,
   hedefContext,
   hedefKnown,
   hedefStats,
+  hedefTotals,
 } from "@/pipeline/games/hedef"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
@@ -144,23 +146,35 @@ describe("hedef schedule", () => {
     for (const [dateKey, entry] of days) expect([dateKey, hedefCheck(context, entry)]).toEqual([dateKey, []])
   })
 
-  it("counts Süper Lig seasons from 2000/01 to 2025/26 only", () => {
-    for (const [dateKey, entry] of days.filter((_, index) => index % 20 === 0)) {
-      const values: Record<string, number> = {}
-      for (const stint of everyone.stints) {
-        if (stint.club !== entry.club.id || stint.season < 2000 || stint.season > 2025) continue
-        values[stint.player] = (values[stint.player] ?? 0) + stint[entry.stat]
-      }
-      const expected = Object.fromEntries(Object.entries(values).filter(([, value]) => value > 0))
-      expect([dateKey, entry.values]).toEqual([dateKey, expected])
+  it("counts pre-2000 transfers and returning players, with no points for an unused contract", () => {
+    expect(hedefTotals(everyone, 449).apps.get(114619)).toBe(59) // Şenol Güneş
+    for (const [club, apps] of [[36, 24], [114, 229], [141, 36], [449, 21], [924, 36], [1291, 0]]) {
+      expect(hedefTotals(everyone, club).apps.get(6904) ?? 0, String(club)).toBe(apps)
     }
   })
 
-  it("keeps players from before 2000/01 in the values but out of the combos", () => {
+  it("scores every recorded Süper Lig season through 2025/26 and refreshes the top 10", () => {
+    for (const [dateKey, entry] of days.filter((_, index) => index % 20 === 0)) {
+      const values: Record<string, number> = {}
+      for (const stint of everyone.stints) {
+        if (stint.club !== entry.club.id || stint.season < 1985 || stint.season > 2025) continue
+        values[stint.player] = (values[stint.player] ?? 0) + stint[entry.stat]
+      }
+      const expected = Object.fromEntries(Object.entries(values).filter(([, value]) => value > 0))
+      const fresh = hedefFresh(context, entry)
+      expect(fresh.values, dateKey).toEqual(expected)
+      expect(fresh.top.map(({ value }) => value), dateKey).toEqual(Object.values(expected).sort((a, b) => b - a).slice(0, 10))
+      expect(hedefCheck(context, fresh), dateKey).toEqual([])
+    }
+  })
+
+  it("keeps earlier players playable and the scheduled example solutions exact", () => {
     const earlier = new Set(everyone.stints.filter((stint) => stint.season < 2000).map((stint) => `${stint.club}:${stint.player}`))
     let kept = 0
     for (const [dateKey, entry] of days) {
-      kept += Object.keys(entry.values).filter((id) => earlier.has(`${entry.club.id}:${id}`)).length
+      const fresh = hedefFresh(context, entry)
+      expect(fresh.combo.reduce((sum, player) => sum + fresh.values[player.id], 0), dateKey).toBe(entry.target)
+      kept += Object.keys(fresh.values).filter((id) => earlier.has(`${entry.club.id}:${id}`)).length
       for (const player of entry.combo) expect(earlier.has(`${entry.club.id}:${player.id}`), dateKey).toBe(false)
     }
     expect(kept).toBeGreaterThan(0)

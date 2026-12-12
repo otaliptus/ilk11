@@ -43,11 +43,11 @@ export function alfabeClubs(data: Dataset): number[] {
   return [...new Set([...ALFABE_BIG_CLUBS, ...long])]
 }
 
-// everyone: the dataset with all seasons; players from data are accepted for the club at any time.
+// Use all appearances for answers. Keep letter difficulty and examples tied to the schedule window.
 export function alfabeTable(data: Dataset, club: number, everyone: Dataset = data): AlfabeTable {
   const all = new Set<number>()
   for (const stint of everyone.stints) {
-    if (stint.club === club && stint.apps >= 1 && data.byPlayer.has(stint.player)) all.add(stint.player)
+    if (stint.club === club && stint.apps >= 1) all.add(stint.player)
   }
   const done = new Map<number, { apps: number; goals: number }>()
   for (const stint of data.stints) {
@@ -59,7 +59,7 @@ export function alfabeTable(data: Dataset, club: number, everyone: Dataset = dat
   // Accepted answers match on first name or surname; letters and examples go by surname.
   const ids = new Map<string, number[]>()
   for (const id of [...all].sort((a, b) => a - b)) {
-    for (const letter of nameLetters(data.players.get(id)?.name ?? "")) ids.set(letter, [...(ids.get(letter) ?? []), id])
+    for (const letter of nameLetters(everyone.players.get(id)?.name ?? "")) ids.set(letter, [...(ids.get(letter) ?? []), id])
   }
   const known = new Map<string, number[]>()
   const ranked = [...done]
@@ -190,7 +190,7 @@ export function alfabeCheck(context: AlfabeContext, puzzle: AlfabePuzzle): strin
   return problems
 }
 
-// The published puzzle: the frozen one with players who have played for the club since it was made.
+// Extend frozen answers with all eligible players, including newly available historical seasons.
 export function alfabeFresh(context: AlfabeContext, puzzle: AlfabePuzzle): AlfabePuzzle {
   const table = context.tables.find((entry) => entry.club === puzzle.club.id)
   if (!table) return puzzle

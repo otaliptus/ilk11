@@ -47,10 +47,11 @@ const RULES = [
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
   "Maç sırasında pes eden kaybeder.",
 ]
+const SUPERLIG_RULE = "1985/86'dan bu yana iki takımda da en az bir Süper Lig maçı gerekir. Sözleşme tek başına yetmez."
 const POOL_RULE: Record<DuelloMode, string> = {
-  superlig: "1985/86'dan beri Süper Lig'de oynamış tüm oyuncular geçer, kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+  superlig: `${SUPERLIG_RULE} Sezonlar farklı olabilir. Örneğin Sergen Yalçın, Siirt Jetpa ile sözleşme imzaladı ama bu takımda maça çıkmadı.`,
   avrupa:
-    "1992/93 sonrası bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+    "1992/93'ten itibaren bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
 }
 const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa" }
 const SOURCES = {
@@ -825,6 +826,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
             {mine ? (
               <>
                 Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
+                {mode === "superlig" && <span className="block">İki takımda da Süper Lig maçına çıkmış olmalı.</span>}
               </>
             ) : null}
           </StatusMessage>
@@ -927,6 +929,9 @@ export function LastRound({ view, round, names }: { view: DuelloView; round: Due
             />
           </p>
         ) : null,
+      )}
+      {view.mode === "superlig" && round.guesses.some((guess) => guess && !guess.ok) && (
+        <p className="text-center text-xs text-slate-300">{SUPERLIG_RULE}</p>
       )}
       {round.answers.length > 0 && (
         <div className="mt-1">

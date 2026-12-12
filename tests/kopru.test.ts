@@ -21,7 +21,7 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import type { KopruPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
-import { kopruCheck, kopruContext, kopruGraph, kopruRoutesFrom, kopruRoutesOk, kopruSquads } from "@/pipeline/games/kopru"
+import { kopruCheck, kopruContext, kopruFresh, kopruGraph, kopruRoutesFrom, kopruRoutesOk, kopruSquads } from "@/pipeline/games/kopru"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 describe("kopru routes", () => {
@@ -162,6 +162,26 @@ describe("kopru schedule", () => {
     expect(schedule.start).toBe("2026-12-08")
     days.forEach(([key], index) => expect(key).toBe(addDays(schedule.start, index)))
     expect(days.at(-1)![0] >= "2027-12-31").toBe(true)
+  })
+
+  it("links Şenol Güneş with Hami Mandıralı and keeps the appearance threshold for every era", () => {
+    const all = kopruSquads(everyone)
+    expect(kopruLink(kopruTeams(all), 114619, 84880)).toEqual({ club: "Trabzonspor", season: 1985 })
+    const actual = all.squads.flatMap(([club, season, ...players]) => players.map((id) => [club, season, id].join(":")))
+    const expected = everyone.stints
+      .filter(({ season, apps }) => season <= 2025 && apps >= 10)
+      .map(({ club, season, player }) => [club, season, player].join(":"))
+    expect(actual.sort()).toEqual(expected.sort())
+  })
+
+  it("publishes a shortest example in the same graph as the player sees", () => {
+    const graph = kopruGraph(kopruSquads(everyone))
+    for (const [day, entry] of days) {
+      const fresh = kopruFresh(everyone, graph, entry)
+      expect(kopruCheck(graph, fresh), day).toBeNull()
+      expect([fresh.a, fresh.b]).toEqual([entry.a, entry.b])
+    }
+    expect(kopruFresh(everyone, graph, schedule.days["2027-03-04"]).route).toHaveLength(1)
   })
 
   it("only uses completed seasons and 10+ apps in squads", () => {

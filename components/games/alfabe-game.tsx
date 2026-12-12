@@ -32,7 +32,7 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
   "Her harfe, adı ya da soyadı o harfle başlayan ve bu kulüpte Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "2000/01 sonrası Süper Lig'de oynamış oyuncular geçer, kariyerlerinin tamamı sayılır.",
+  "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
   "İsminin her kelimesi sayılır: İrfan Can Kahveci → I, C ya da K. Tek isimli oyuncularda o isim: Alex → A.",
   "Ç, Ş, İ, Ö, Ü harfleri C, S, I, O, U sayılır.",
   `Başla'ya bastığında ${ALFABE_SECONDS} saniyen başlar. İstersen başlamadan önce ya da oyun sırasında süreyi kapatıp süresiz oynayabilirsin; süresiz turlar günlük sıralamaya gönderilmez.`,
@@ -40,7 +40,7 @@ const RULES = [
 
 function message(result: AlfabeResult, letter: string, club: string): string | null {
   if (result === "letter") return `Adı da soyadı da ${letter} ile başlamıyor.`
-  if (result === "club") return `Bu oyuncu ${club} formasıyla Süper Lig maçına çıkmadı.`
+  if (result === "club") return `Kayıtlarımızda bu oyuncunun ${club} formasıyla oynadığı bir Süper Lig maçı yok (1985/86'dan itibaren).`
   if (result === "duplicate") return "Bu oyuncuyu zaten kullandın."
   return null
 }
@@ -294,7 +294,6 @@ export function AlfabeGame() {
                       onSelect={guess}
                       onQueryChange={() => setNotice(null)}
                       hints="years"
-                      showAllMatches
                       autoFocus
                     />
                   )}

@@ -2,7 +2,7 @@ import { eraClubName } from "@/lib/games/club-names"
 import type { KopruPuzzle } from "@/lib/games/types"
 
 export const KOPRU_GUESSES = 6
-export const KOPRU_FIRST_SEASON = 2000
+export const KOPRU_FIRST_SEASON = 1985
 export const KOPRU_LAST_SEASON = 2025
 export const KOPRU_MIN_APPS = 10
 

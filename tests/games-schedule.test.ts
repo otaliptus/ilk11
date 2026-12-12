@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest"
+import { buildPlayerIndex, searchPlayers } from "@/lib/games/client"
+import { duelloShared, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle } from "@/lib/games/types"
-import { loadDataset } from "@/pipeline/games/dataset"
-import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, kesisimAnswers } from "@/pipeline/games/generate"
+import { loadDataset, playerIndex, totals } from "@/pipeline/games/dataset"
+import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "@/pipeline/games/generate"
 import { coachIndex, matchSeason, readCoaches, teamIndex } from "@/pipeline/games/hoca"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const data = loadDataset()
+const everyone = loadDataset(0)
 
 function continuous(days: Record<string, unknown>, start: string) {
   const keys = Object.keys(days).sort()
@@ -14,9 +17,42 @@ function continuous(days: Record<string, unknown>, start: string) {
   keys.forEach((key, index) => expect(key).toBe(addDays(start, index)))
 }
 
+describe("historical Süper Lig rosters", () => {
+  const members = clubMembers(everyone)
+  const duello: DuelloData = { clubs: {} }
+  for (const [club, players] of members) duello.clubs[club] = [...players]
+
+  it("makes every player and club searchable, including careers completed before 2000", () => {
+    const index = buildPlayerIndex(playerIndex(everyone), { presorted: true })
+    expect(new Set(index.map(({ id }) => id))).toEqual(new Set(everyone.stints.map(({ player }) => player)))
+    expect(new Set(teamIndex(everyone).map(([id]) => id))).toEqual(new Set(members.keys()))
+    const senol = { id: 114619, name: "Şenol Güneş" }
+    for (const query of ["senol", "Şenol Güneş", "senol gunes", "gunes senol"]) {
+      expect(searchPlayers(index, query, Infinity)).toContainEqual(expect.objectContaining(senol))
+    }
+    const namesakes = searchPlayers(index, "ali turan")
+    expect(namesakes).toContainEqual(expect.objectContaining({ id: 723884, hint: "1998/99", duplicate: true }))
+    expect(namesakes).toContainEqual(expect.objectContaining({ id: 18547, hint: "2004-2020", duplicate: true }))
+    expect(members.get(3207)?.get(573875)).toBe(194) // Salih Yorulmaz at Boluspor
+  })
+
+  it("uses the same played-a-match rule for Kesişim and Düello, including the two sides of 2000", () => {
+    const pairs = [[36, 141, 90976], [449, 36, 214911], [114, 924, 6904], [449, 141, 6904], [1507, 36, 92224]]
+    for (const [a, b, player] of pairs) {
+      const [answers] = kesisimAnswers(members, { rows: [a], cols: [b] })
+      expect(answers).toContain(player)
+      expect(duelloShared(duello, a, b).sort((x, y) => x - y)).toEqual(answers)
+    }
+    expect(duelloShared(duello, 114, 1291)).not.toContain(6904) // Sergen's Siirt Jetpa contract
+    expect(members.get(449)?.get(114619)).toBe(59)
+    const unused = { ...everyone.stints[0], club: 1291, player: 6904, apps: 0 }
+    expect(clubMembers({ ...everyone, stints: [unused] }).size).toBe(0)
+  })
+})
+
 describe("kesisim schedule", () => {
   const schedule = readSchedule<KesisimEntry>("kesisim")!
-  const members = clubMembers(data)
+  const members = clubMembers(everyone)
 
   it("is continuous with six distinct clubs and enough answers per cell", () => {
     continuous(schedule.days, schedule.start)
@@ -29,6 +65,21 @@ describe("kesisim schedule", () => {
 
 describe("kariyer schedule", () => {
   const schedule = readSchedule<KariyerPuzzle>("kariyer")!
+
+  it("includes the full recorded career and preserves researched gap labels", () => {
+    for (const [day, entry] of Object.entries(schedule.days)) {
+      const fresh = kariyerFresh(everyone, entry)
+      const stints = everyone.byPlayer.get(entry.player)!
+      expect(fresh.rows[0].from, day).toBe(Math.min(...stints.map(({ season }) => season)))
+      const { apps, goals } = totals(stints)
+      expect(fresh.rows.reduce((sum, row) => sum + row.apps, 0), day).toBe(apps)
+      expect(fresh.rows.reduce((sum, row) => sum + row.goals, 0), day).toBe(goals)
+      for (const gap of entry.gaps ?? []) expect(fresh.gaps, day).toContainEqual(gap)
+    }
+    const ragip = kariyerFresh(everyone, schedule.days["2027-01-23"])
+    expect(ragip.rows[0]).toMatchObject({ club: "Trabzonspor", from: 1997, apps: 2 })
+    expect(ragip.gaps).toContainEqual({ from: 1998, to: 2004, reason: "Süper Lig maçı yok" })
+  })
 
   it("is continuous with known, unique players", () => {
     continuous(schedule.days, schedule.start)
@@ -44,6 +95,27 @@ describe("kariyer schedule", () => {
 
 describe("hangisi schedule", () => {
   const schedule = readSchedule<HangisiPuzzle>("hangisi")!
+
+  it("uses complete careers for totals and keeps individual seasons intact", () => {
+    for (const [day, entry] of Object.entries(schedule.days)) {
+      const fresh = hangisiFresh(everyone, entry)
+      fresh.rounds.forEach((round, index) => {
+        expect(round.a.value, day).not.toBe(round.b.value)
+        if (!round.metric.includes("toplam")) {
+          expect(round).toEqual(entry.rounds[index])
+          return
+        }
+        const stat = round.metric.endsWith("gol") ? "goals" : "apps"
+        for (const side of [round.a, round.b]) {
+          const total = everyone.byPlayer.get(side.player)!.reduce((sum, stint) => sum + stint[stat], 0)
+          expect(side.value, day).toBe(total)
+        }
+      })
+    }
+    const round = hangisiFresh(everyone, schedule.days["2027-09-18"]).rounds[0]
+    expect(round.a).toMatchObject({ name: "Hakan Şükür", value: 249 })
+    expect(round.a.value).toBeGreaterThan(round.b.value)
+  })
 
   it("is continuous with ten untied rounds and no repeated player in a day", () => {
     continuous(schedule.days, schedule.start)

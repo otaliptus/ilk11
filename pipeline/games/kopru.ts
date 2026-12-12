@@ -9,13 +9,10 @@ const MIN_ROUTES = 10
 const NOTABLE_APPS = 100
 const REPEAT_DAYS = 60
 
-// everyone: the dataset with all seasons; players from data then link through their whole career.
-export function kopruSquads(data: Dataset, everyone?: Dataset): KopruSquads {
+export function kopruSquads(data: Dataset): KopruSquads {
   const squads = new Map<string, number[]>()
-  const from = everyone ? 0 : KOPRU_FIRST_SEASON
-  for (const stint of (everyone ?? data).stints) {
-    if (!data.byPlayer.has(stint.player)) continue
-    if (stint.season < from || stint.season > KOPRU_LAST_SEASON || stint.apps < KOPRU_MIN_APPS) continue
+  for (const stint of data.stints) {
+    if (stint.season < KOPRU_FIRST_SEASON || stint.season > KOPRU_LAST_SEASON || stint.apps < KOPRU_MIN_APPS) continue
     const key = `${stint.club}:${stint.season}`
     squads.set(key, [...(squads.get(key) ?? [stint.club, stint.season]), stint.player])
   }
@@ -59,6 +56,16 @@ export function kopruRoutesFrom(graph: KopruGraph, a: number): (b: number) => nu
     for (const y of graph.get(b) ?? []) for (const x of second.get(y) ?? []) routes.push([x, y])
     return routes.length > 0 ? routes : null
   }
+}
+
+// A historical teammate can shorten a scheduled two-player route without changing either endpoint.
+export function kopruFresh(data: Dataset, graph: KopruGraph, puzzle: KopruPuzzle): KopruPuzzle {
+  if (puzzle.route.length !== 2) return puzzle
+  const other = graph.get(puzzle.b.id)
+  for (const id of graph.get(puzzle.a.id) ?? []) {
+    if (other?.has(id)) return { ...puzzle, route: [{ id, name: data.players.get(id)!.name }] }
+  }
+  return puzzle
 }
 
 // The puzzle's route must still be one of the shortest routes.
