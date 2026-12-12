@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { foldName, searchKey } from "@/lib/games/normalize"
-import { searchPlayers } from "@/lib/games/client"
+import { buildPlayerIndex, searchPlayers } from "@/lib/games/client"
 import { kesisimFilled, kesisimFinished, kesisimGiveUp, kesisimGuess, kesisimInitialState, kesisimShareText } from "@/lib/games/kesisim"
 import {
   kariyerFinished,
@@ -24,7 +24,7 @@ import {
   hocaShareText,
 } from "@/lib/games/hoca"
 import { kimFinished, kimGiveUp, kimGuess, kimInitialState, kimScore } from "@/lib/games/kim"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle, KimPuzzle } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle, KesisimPuzzle, KimPuzzle, PlayerIndexRow } from "@/lib/games/types"
 import { type Dataset, type Stint, playerIndex } from "@/pipeline/games/dataset"
 import { coachesAt, matchSeason, parseMatchLabel, surnameMatches } from "@/pipeline/games/hoca"
 
@@ -52,6 +52,105 @@ describe("search", () => {
     expect(searchPlayers(players, "sukur").map((p) => p.id)).toEqual([1])
     expect(searchPlayers(players, "hakan").map((p) => p.id)).toEqual([2, 1])
     expect(searchPlayers(players, "a")).toEqual([])
+  })
+
+  it("builds a pre-sorted index with Turkish collation, duplicate flags, and order stamps", () => {
+    const rows: PlayerIndexRow[] = [
+      [1, "Şenol Güneş", ""],
+      [2, "Cemil Turan", ""],
+      [3, "Çetin Kaya", ""],
+      [4, "Serkan Balcı", ""],
+      [5, "Ahmet Yılmaz", "2005-2010"],
+      [6, "Ahmet Yılmaz", "2018/19"],
+      [7, "APOEL", ""],
+      [7, "APOEL", "", "APOEL Nicosia"],
+    ]
+    const index = buildPlayerIndex(rows)
+    expect(index.map((p) => p.name)).toEqual([
+      "Ahmet Yılmaz",
+      "Ahmet Yılmaz",
+      "APOEL",
+      "APOEL",
+      "Cemil Turan",
+      "Çetin Kaya",
+      "Serkan Balcı",
+      "Şenol Güneş",
+    ])
+    expect(index.map((p) => p.order)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(index.filter((p) => p.name === "Ahmet Yılmaz").every((p) => p.duplicate)).toBe(true)
+    // Alias rows must not inflate the duplicate count for the canonical name.
+    expect(index.filter((p) => p.id === 7).every((p) => p.duplicate)).toBe(false)
+    expect(index.find((p) => p.key === "APOELNICOSIA")).toMatchObject({
+      id: 7,
+      name: "APOEL",
+      words: ["APOEL", "NICOSIA"],
+    })
+  })
+
+  it("preserves 4-bucket ranking, Turkish collation, and cross-rank alias deduplication", () => {
+    const rows: PlayerIndexRow[] = [
+      [10, "İsmail Kartal", ""],
+      [11, "Ilgaz Kaya", ""],
+      [20, "Arda", ""], // rank 0 for "arda"
+      [21, "Arda Turan", ""], // rank 1 for "arda"
+      [22, "Arda Güler", ""], // rank 1 for "arda"
+      [23, "Serdar Arda", ""], // rank 2 for "arda"
+      [24, "Kardak", ""], // rank 3 for "arda"
+      // Alias rows sharing an id across ranks (like teams.json / avrupa-teams.json)
+      [30, "Başakşehir / İstanbul BB", ""],
+      [30, "İstanbul BB", "Başakşehir"],
+      [40, "APOEL", ""],
+      [40, "APOEL", "", "APOEL Nicosia"],
+      [40, "APOEL", "", "APOEL Lefkoşa"],
+    ]
+    const index = buildPlayerIndex(rows)
+
+    expect(searchPlayers(index, "arda").map((p) => p.id)).toEqual([20, 22, 21, 23, 24])
+    // Respects limit and early-exit across buckets
+    expect(searchPlayers(index, "arda", 2).map((p) => p.id)).toEqual([20, 22])
+    // Turkish I/İ collation on pre-sorted index
+    expect(searchPlayers(index, "il").map((p) => p.id)).toEqual([11, 10])
+    // Deduplicates alias rows with same id and keeps highest-ranked match
+    expect(searchPlayers(index, "istanbul bb")).toEqual([
+      { id: 30, name: "İstanbul BB", hint: "Başakşehir", duplicate: false },
+    ])
+    expect(searchPlayers(index, "apoel")).toEqual([
+      { id: 40, name: "APOEL", hint: "", duplicate: false },
+    ])
+  })
+
+  it("keeps ranking and deduplication when bucket fills with alias overlap and exclude filtering", () => {
+    const rows: PlayerIndexRow[] = [
+      [1, "Alia", ""], // rank 0 for "alia"
+      [1, "Alia", "", "Alia One"], // rank 1 for "alia" (same id as rank 0)
+      [2, "Alia B", ""], // rank 1 for "alia"
+      [3, "Alia C", ""], // rank 1 for "alia"
+      [4, "X Alia", ""], // rank 2 for "alia"
+    ]
+    const index = buildPlayerIndex(rows)
+
+    expect(searchPlayers(index, "alia", 2).map((p) => p.id)).toEqual([1, 2])
+    expect(searchPlayers(index, "alia", 3).map((p) => p.id)).toEqual([1, 2, 3])
+
+    // Exclude-filtered pool (mirrors PlayerSearch.tsx) preserves order and ranking
+    const excluded = new Set([1, 2])
+    const pool = index.filter((p) => !excluded.has(p.id))
+    expect(searchPlayers(pool, "alia", 2).map((p) => p.id)).toEqual([3, 4])
+  })
+
+  it("handles edge cases and unsorted direct-caller fixtures with Turkish collation", () => {
+    const unsorted = [
+      { id: 1, name: "Şenol", hint: "", duplicate: false, key: "SENOL", words: ["SENOL"] },
+      { id: 2, name: "Serkan", hint: "", duplicate: false, key: "SERKAN", words: ["SERKAN"] },
+      { id: 3, name: "Selim", hint: "", duplicate: false, key: "SELIM", words: ["SELIM"] },
+      { id: 1, name: "Şenol", hint: "alias", duplicate: false, key: "SENOLALIAS", words: ["SENOL", "ALIAS"] },
+    ]
+    expect(searchPlayers(unsorted, "se").map((p) => p.id)).toEqual([3, 2, 1])
+    expect(searchPlayers(unsorted, "se", 0)).toEqual([])
+    expect(searchPlayers(unsorted, "se", -1)).toEqual([])
+    expect(searchPlayers([], "se")).toEqual([])
+    expect(searchPlayers(unsorted, "s")).toEqual([])
+    expect(searchPlayers(unsorted, "   ")).toEqual([])
   })
 })
 
