@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } from "@/lib/games/client"
@@ -186,6 +188,7 @@ export function KopruGame() {
   const storageKey = daily ? `kopru:${daily.dateKey}:${kopruPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KopruState>(storageKey, kopruInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && teams && ready && kopruFinished(puzzle, state, teams))
@@ -197,14 +200,17 @@ export function KopruGame() {
   const guess = (player: PlayerOption) => {
     if (!puzzle || !teams) return
     const outcome = kopruGuess(puzzle, state, teams, { player: player.id, name: player.name })
-    setState(outcome.state)
-    setMessage(
+    const nextMessage =
       outcome.result === "duplicate"
         ? "Bu oyuncu zaten kullanıldı."
         : outcome.result === "bench"
           ? `${player.name} zincirdeki kimseyle oynamadı, yedeğe alındı.`
           : null
-    )
+    setState(outcome.state)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
   }
 
   const fromBench = (player: number, name: string) => {
@@ -226,7 +232,11 @@ export function KopruGame() {
         })
       }
     }
-    setMessage(next ? null : `${name} zincirdeki kimseyle oynamadı.`)
+    const nextMessage = next ? null : `${name} zincirdeki kimseyle oynamadı.`
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
   }
 
   const toBench = (player: number) => {
@@ -281,7 +291,9 @@ export function KopruGame() {
           {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && (
             <PlayerSearch onSelect={guess} hints="years" inputRef={searchInputRef} />
           )}
-          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           {kopruBench(puzzle, state, teams).length > 0 && (
             <div className="flex flex-col gap-1.5">

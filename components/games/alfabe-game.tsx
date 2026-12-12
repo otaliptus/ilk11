@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react"
 import { TimerOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { StatusGlyph, getStatusLabel } from "@/components/ui/status-indicator"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
 import { findNextUnsolvedIndex, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
+import { getCountdownAnnouncement } from "@/lib/games/countdown-announce"
 import {
   ALFABE_LETTERS,
   ALFABE_SECONDS,
@@ -45,6 +48,9 @@ function message(result: AlfabeResult, letter: string, club: string): string | n
 function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolean }) {
   const untimed = Boolean(state.untimed)
   const [left, setLeft] = useState(() => alfabeSecondsLeft(state, Date.now()))
+  const announce = useAnnounce()
+  const prevLeftRef = useRef<number | null>(null)
+  const prevStartedAtRef = useRef<number | null | undefined>(state.startedAt)
 
   useEffect(() => {
     if (untimed) return
@@ -60,6 +66,27 @@ function AlfabeTimer({ state, finished }: { state: AlfabeState; finished: boolea
     }, 250)
     return () => clearInterval(timer)
   }, [state, finished, untimed])
+
+  useEffect(() => {
+    if (untimed || !state.startedAt) {
+      prevLeftRef.current = null
+      prevStartedAtRef.current = state.startedAt
+      return
+    }
+    if (prevStartedAtRef.current !== state.startedAt) {
+      prevLeftRef.current = null
+      prevStartedAtRef.current = state.startedAt
+    }
+    const prevLeft = prevLeftRef.current
+    prevLeftRef.current = left
+    if (finished && !(prevLeft !== null && prevLeft > 0 && left === 0 && !state.stopped)) {
+      return
+    }
+    const next = getCountdownAnnouncement(prevLeft, left)
+    if (next) {
+      announce(next.message, next.politeness)
+    }
+  }, [left, finished, untimed, state.startedAt, state.stopped, announce])
 
   return (
     <span>
@@ -81,6 +108,7 @@ export function AlfabeGame() {
   const { state, setState, ready } = useStoredState<AlfabeState>(storageKey, alfabeInitialState)
   const [selected, setSelected] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const announce = useAnnounce()
   const [untimedChoice, setUntimedChoice] = useState(false)
   const letterRefs = useRef<(HTMLButtonElement | null)[]>([])
   const restoreFocus = useFocusReturn()
@@ -110,8 +138,12 @@ export function AlfabeGame() {
     const currentCell = selected
     const timestamp = Date.now()
     const outcome = alfabeGuess(puzzle, state, currentCell, player, timestamp)
+    const nextNotice = message(outcome.result, puzzle.letters[currentCell].letter, puzzle.club.name)
     setState(outcome.state)
-    setNotice(message(outcome.result, puzzle.letters[currentCell].letter, puzzle.club.name))
+    if (nextNotice && nextNotice === notice) {
+      announce(nextNotice, "assertive")
+    }
+    setNotice(nextNotice)
     if (outcome.result === "correct") {
       setSelected(null)
       if (!alfabeFinished(outcome.state, timestamp)) {
@@ -266,7 +298,9 @@ export function AlfabeGame() {
                       autoFocus
                     />
                   )}
-                  {notice && <p role="status" className="text-sm text-amber-300 text-center">{notice}</p>}
+                  <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+                    {notice}
+                  </StatusMessage>
                   <Button onClick={stop} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
                     Bitir
                   </Button>

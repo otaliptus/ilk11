@@ -4,6 +4,8 @@ import { useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { GameOutcomeBanner } from "@/components/ui/game-outcome-banner"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -35,6 +37,7 @@ export function KariyerGame() {
   const storageKey = daily ? `kariyer:${daily.dateKey}:${kariyerPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<KariyerState>(storageKey, kariyerInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kariyerFinished(puzzle, state))
@@ -44,8 +47,24 @@ export function KariyerGame() {
   const guess = (player: PlayerOption) => {
     if (!puzzle) return
     const outcome = kariyerGuess(puzzle, state, { player: player.id, name: player.name })
+    const nextMessage = outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null
     setState(outcome.state)
-    setMessage(outcome.result === "duplicate" ? "Bu oyuncuyu zaten denedin." : null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
+    if (outcome.result !== "duplicate") {
+      if (kariyerFinished(puzzle, outcome.state)) {
+        if (kariyerSolved(puzzle, outcome.state)) {
+          announce(`Kazandın. ${puzzle.name}.`, "polite")
+        } else {
+          announce(`Kaybettin. Doğru cevap: ${puzzle.name}.`, "polite")
+        }
+      } else {
+        const remaining = KARIYER_GUESSES - outcome.state.guesses.length
+        announce(`Yanlış tahmin: ${player.name}. Kalan hak: ${remaining}.`, "polite")
+      }
+    }
   }
 
   return (
@@ -115,7 +134,9 @@ export function KariyerGame() {
               <PlayerSearch onSelect={guess} hints="years" />
             </>
           )}
-          {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           {state.guesses.length > 0 && (
             <ul className="flex flex-col gap-1">
@@ -137,6 +158,7 @@ export function KariyerGame() {
               onClick={() => {
                 setState(kariyerGiveUp(state))
                 setMessage(null)
+                announce(`Kaybettin. Doğru cevap: ${puzzle.name}.`, "polite")
               }}
               className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
             >

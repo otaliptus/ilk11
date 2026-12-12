@@ -14,6 +14,7 @@ import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
+import { getCountdownAnnouncement } from "@/lib/games/countdown-announce"
 import {
   DUELLO_CODE,
   DUELLO_GUESS_SECONDS,
@@ -640,14 +641,26 @@ export function Countdown({
   const left = useSecondsLeft(deadline, offset) ?? 0
   const urgent = left <= 5
   const announce = useAnnounce()
-  const announcedDeadlineRef = useRef<number | null>(null)
+  const prevLeftRef = useRef<number | null>(null)
+  const prevDeadlineRef = useRef<number | null | undefined>(deadline)
 
   useEffect(() => {
-    if (!deadline || left <= 0 || left > 5) return
-    if (announcedDeadlineRef.current === deadline) return
-    announcedDeadlineRef.current = deadline
-    announce("Son 5 saniye", "polite")
-  }, [announce, deadline, left])
+    if (!deadline) {
+      prevLeftRef.current = null
+      prevDeadlineRef.current = deadline
+      return
+    }
+    if (prevDeadlineRef.current !== deadline) {
+      prevLeftRef.current = null
+      prevDeadlineRef.current = deadline
+    }
+    const prevLeft = prevLeftRef.current
+    prevLeftRef.current = left
+    const next = getCountdownAnnouncement(prevLeft, left)
+    if (next) {
+      announce(next.message, next.politeness)
+    }
+  }, [deadline, left, announce])
 
   return (
     <div className="flex flex-col gap-1.5">

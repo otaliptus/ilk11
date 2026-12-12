@@ -3,7 +3,8 @@
 import { type FormEvent, useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
-import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
+import { StatusIndicator, type StatusKind, getStatusLabel } from "@/components/ui/status-indicator"
+import { useAnnounce } from "@/components/live-announcer"
 import { Input } from "@/components/ui/input"
 import { FormField } from "@/components/ui/form-field"
 import { GameShell } from "@/components/games/game-shell"
@@ -45,6 +46,7 @@ export function KacGame() {
   const [showing, setShowing] = useState<number | null>(null)
   const [value, setValue] = useState("")
   const [inputError, setInputError] = useState<string | null>(null)
+  const announce = useAnnounce()
   const unitId = useId()
 
   const puzzle = daily?.puzzle
@@ -61,9 +63,20 @@ export function KacGame() {
       return
     }
     setInputError(null)
-    setShowing(state.guesses.length)
-    setState(kacGuess(puzzle, state, Number(value)))
+    const roundIndex = state.guesses.length
+    const guessValue = Number(value)
+    const nextState = kacGuess(puzzle, state, guessValue)
+    const mark = kacMarks(puzzle, nextState)[roundIndex]
+    const roundQuestion = puzzle.questions[roundIndex]
+    setShowing(roundIndex)
+    setState(nextState)
     setValue("")
+    if (roundQuestion && mark !== undefined) {
+      announce(
+        `${getStatusLabel(MARK_STATUS[mark])}. Cevap: ${roundQuestion.answer} ${roundQuestion.unit}. Tahminin: ${guessValue}, +${mark} puan.`,
+        "polite"
+      )
+    }
   }
 
   return (

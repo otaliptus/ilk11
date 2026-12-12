@@ -5,6 +5,8 @@ import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
 import { GameOutcomeBanner } from "@/components/ui/game-outcome-banner"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -127,6 +129,7 @@ export function HocaGame() {
   const storageKey = daily ? `hoca-takim:${daily.dateKey}:${hocaPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<HocaState>(storageKey, hocaInitialState)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hocaFinished(puzzle, state))
@@ -137,8 +140,24 @@ export function HocaGame() {
   const guess = (team: { id: number; name: string }) => {
     if (!puzzle) return
     const outcome = hocaGuess(puzzle, state, { id: team.id, name: team.name })
+    const nextMessage = outcome.result === "duplicate" ? "Bu takımı zaten denedin." : null
     setState(outcome.state)
-    setMessage(outcome.result === "duplicate" ? "Bu takımı zaten denedin." : null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
+    if (outcome.result !== "duplicate") {
+      if (hocaFinished(puzzle, outcome.state)) {
+        if (hocaSolved(puzzle, outcome.state)) {
+          announce(`Kazandın. ${puzzle.team.name}.`, "polite")
+        } else {
+          announce(`Kaybettin. Doğru cevap: ${puzzle.team.name}.`, "polite")
+        }
+      } else {
+        const remaining = HOCA_GUESSES - outcome.state.guesses.length
+        announce(`Yanlış tahmin: ${team.name}. Kalan hak: ${remaining}.`, "polite")
+      }
+    }
   }
 
   return (
@@ -186,7 +205,9 @@ export function HocaGame() {
               <PlayerSearch key="team" source="teams" placeholder="Takım ara" onSelect={guess} />
             </>
           )}
-          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           {state.guesses.length > 0 && (
             <ul className="flex flex-col gap-1">
@@ -204,7 +225,14 @@ export function HocaGame() {
           )}
 
           {!finished && state.guesses.length > 0 && (
-            <Button onClick={() => setState(hocaGiveUp(state))} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl">
+            <Button
+              onClick={() => {
+                setState(hocaGiveUp(state))
+                setMessage(null)
+                announce(`Kaybettin. Doğru cevap: ${puzzle.team.name}.`, "polite")
+              }}
+              className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl"
+            >
               Pes et
             </Button>
           )}

@@ -4,6 +4,8 @@ import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { ClubCrest } from "@/components/games/club-crest"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { StatusMessage } from "@/components/ui/status-message"
+import { useAnnounce } from "@/components/live-announcer"
 import { useRovingGrid } from "@/components/ui/interactive-grid"
 import {
   Table,
@@ -102,6 +104,7 @@ export function KesisimGame() {
   const [selected, setSelected] = useState<number | null>(null)
   const [activeCell, setActiveCell] = useState<number>(0)
   const [message, setMessage] = useState<string | null>(null)
+  const announce = useAnnounce()
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([])
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
   const restoreFocus = useFocusReturn()
@@ -131,8 +134,12 @@ export function KesisimGame() {
     if (!puzzle || selected === null) return
     const currentCell = selected
     const outcome = kesisimGuess(puzzle, state, currentCell, player)
+    const nextMessage = MESSAGES[outcome.result] ?? null
     setState(outcome.state)
-    setMessage(MESSAGES[outcome.result] ?? null)
+    if (nextMessage && nextMessage === message) {
+      announce(nextMessage, "assertive")
+    }
+    setMessage(nextMessage)
     if (outcome.result === "correct" || outcome.result === "wrong") {
       setSelected(null)
       if (kesisimFinished(outcome.state)) {
@@ -263,7 +270,9 @@ export function KesisimGame() {
             </div>
           )}
           {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}
-          {message && !finished && <p className="text-sm text-amber-300 text-center">{message}</p>}
+          <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
+            {!finished ? message : null}
+          </StatusMessage>
 
           {!finished && state.used > 0 && (
             <Button

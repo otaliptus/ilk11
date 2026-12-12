@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar } from "@/components/ui/round-progress-bar"
 import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
+import { useAnnounce } from "@/components/live-announcer"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -51,6 +52,7 @@ export function FazlalikGame() {
   const storageKey = daily ? `fazlalik:${daily.dateKey}:${fazlalikPuzzleId(daily.puzzle)}` : null
   const { state, setState, ready } = useStoredState<FazlalikState>(storageKey, fazlalikInitialState)
   const [showing, setShowing] = useState<number | null>(null)
+  const announce = useAnnounce()
   const firstOptionRef = useRef<HTMLButtonElement | null>(null)
   const nextButtonRef = useRef<HTMLButtonElement | null>(null)
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
@@ -63,9 +65,19 @@ export function FazlalikGame() {
 
   const pick = (player: number) => {
     if (!puzzle || showing !== null) return
-    setShowing(state.picks.length)
+    const roundIndex = state.picks.length
+    const currentRound = puzzle.rounds[roundIndex]
+    setShowing(roundIndex)
     setState(fazlalikPick(puzzle, state, player))
     restoreFocus(() => nextButtonRef.current)
+    if (currentRound) {
+      const isCorrect = player === currentRound.odd
+      const odd = currentRound.players.find((entry) => entry.id === currentRound.odd)
+      announce(
+        `${isCorrect ? "Doğru" : "Yanlış"}. ${currentRound.club.name} ${fazlalikSeasons(currentRound.seasons)}. Fazlalık: ${odd?.name ?? ""}, ${currentRound.oddClub.name} ${fazlalikSeasonLabel(currentRound.season)}.`,
+        "polite"
+      )
+    }
   }
 
   return (
