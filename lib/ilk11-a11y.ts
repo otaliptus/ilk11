@@ -100,24 +100,27 @@ const EVALUATION_STATUS_LABELS: Record<Exclude<WordleTileStatus, "empty">, strin
 
 export function buildWordleKeyLabel(key: string, status: WordleLetterStatus): string {
   if (key === "Backspace") return "Sil"
-  if (key === "Enter") return "Tahmini gönder"
+  if (key === "Enter") return "Enter, tahmini gönder"
   if (status === "default") return `${key} harfi`
   return `${key} harfi, ${EVALUATION_STATUS_LABELS[status]}`
 }
+
+const INTERACTIVE_TARGET_SELECTOR = 'button, a, input, textarea, select, [role="button"]'
+const INTERACTIVE_TAG_NAMES = new Set(["BUTTON", "A", "INPUT", "TEXTAREA", "SELECT"])
 
 export function shouldIgnoreWordleKeyDown(event: {
   key: string
   target: EventTarget | null
 }): boolean {
-  if (event.key !== "Enter") return false
+  if (event.key !== "Enter" && event.key !== " ") return false
   const target = event.target as
     | { tagName?: string; closest?: (selector: string) => Element | null }
     | null
   if (!target) return false
   if (typeof target.closest === "function") {
-    return target.closest("button") !== null
+    return target.closest(INTERACTIVE_TARGET_SELECTOR) !== null
   }
-  return typeof target.tagName === "string" && target.tagName.toUpperCase() === "BUTTON"
+  return typeof target.tagName === "string" && INTERACTIVE_TAG_NAMES.has(target.tagName.toUpperCase())
 }
 
 export function getWordleLetterStatus(

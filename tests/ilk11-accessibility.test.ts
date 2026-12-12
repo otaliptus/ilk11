@@ -186,21 +186,26 @@ describe("WordleKeyboard and WordleDialog keyboard accessibility", () => {
     expect($("button[aria-label='E harfi, kelimede yok']").length).toBe(1)
     expect($("button[aria-label='G harfi']").length).toBe(1)
     expect($("button[aria-label='Sil']").length).toBe(1)
-    expect($("button[aria-label='Tahmini gönder']").length).toBe(1)
+    expect($("button[aria-label='Enter, tahmini gönder']").length).toBe(1)
   })
 
   it("formats present key status in Turkish", () => {
     expect(buildWordleKeyLabel("G", "present")).toBe("G harfi, yanlış yerde")
   })
 
-  it("ignores Enter keydown when target is a button to prevent double-firing", () => {
+  it("ignores Enter and Space keydown when target is an interactive control to prevent double-firing", () => {
+    const interactiveSelector = 'button, a, input, textarea, select, [role="button"]'
     const buttonTarget = {
       tagName: "BUTTON",
-      closest: (selector: string) => (selector === "button" ? ({} as Element) : null),
+      closest: (selector: string) => (selector === interactiveSelector ? ({} as Element) : null),
     } as unknown as EventTarget
     const childInsideButton = {
       tagName: "SPAN",
-      closest: (selector: string) => (selector === "button" ? ({} as Element) : null),
+      closest: (selector: string) => (selector === interactiveSelector ? ({} as Element) : null),
+    } as unknown as EventTarget
+    const linkTarget = {
+      tagName: "A",
+      closest: (selector: string) => (selector === interactiveSelector ? ({} as Element) : null),
     } as unknown as EventTarget
     const divTarget = {
       tagName: "DIV",
@@ -208,8 +213,11 @@ describe("WordleKeyboard and WordleDialog keyboard accessibility", () => {
     } as unknown as EventTarget
 
     expect(shouldIgnoreWordleKeyDown({ key: "Enter", target: buttonTarget })).toBe(true)
+    expect(shouldIgnoreWordleKeyDown({ key: " ", target: buttonTarget })).toBe(true)
     expect(shouldIgnoreWordleKeyDown({ key: "Enter", target: childInsideButton })).toBe(true)
+    expect(shouldIgnoreWordleKeyDown({ key: "Enter", target: linkTarget })).toBe(true)
     expect(shouldIgnoreWordleKeyDown({ key: "Enter", target: divTarget })).toBe(false)
+    expect(shouldIgnoreWordleKeyDown({ key: " ", target: divTarget })).toBe(false)
     expect(shouldIgnoreWordleKeyDown({ key: "A", target: buttonTarget })).toBe(false)
     expect(shouldIgnoreWordleKeyDown({ key: "Backspace", target: buttonTarget })).toBe(false)
   })

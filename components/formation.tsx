@@ -368,7 +368,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
           <Trophy className="h-10 w-10 text-emerald-400 mx-auto drop-shadow-lg" />
           <div className="text-center mt-3">
             <div className="flex items-center justify-center gap-2 mb-1">
-              <h2 className="text-2xl font-extrabold text-white tracking-tight">{team}</h2>
+              <DialogTitle className="text-2xl font-extrabold text-white tracking-tight">{team}</DialogTitle>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                   difficulty === "easy"
@@ -462,7 +462,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
         <DialogContent className="font-mono sm:max-w-md glass rounded-2xl flex flex-col items-center max-h-[90vh] overflow-y-auto">
           <div className="pb-4 text-center">
             <CheckCircle2 className="h-14 w-14 text-emerald-400 mx-auto mb-3 drop-shadow-lg" />
-            <h2 className="text-2xl font-bold text-white mb-1">Oyun Tamamlandı!</h2>
+            <DialogTitle className="text-2xl font-bold text-white mb-1">Oyun Tamamlandı!</DialogTitle>
             <p className="text-slate-300 text-sm">
               İlk 11! #{gameId}
             </p>

@@ -8,9 +8,15 @@ import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 import type { NewGameKey } from "@/lib/games/types"
 
-type Props = { game: NewGameKey; dateKey: string; score: number; shareText: string }
+type Props = {
+  game: NewGameKey
+  dateKey: string
+  score: number
+  shareText: string
+  leaderboardDisabledMessage?: string
+}
 
-export function ResultPanel({ game, dateKey, score, shareText }: Props) {
+export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage }: Props) {
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -58,7 +64,11 @@ export function ResultPanel({ game, dateKey, score, shareText }: Props) {
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
-      {submitted ? (
+      {leaderboardDisabledMessage ? (
+        <p className="pt-3 border-t border-white/10 text-xs text-slate-400 text-center">
+          {leaderboardDisabledMessage}
+        </p>
+      ) : submitted ? (
         <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
           <CheckCircle2 className="h-4 w-4" />
           Skor gönderildi
@@ -72,7 +82,7 @@ export function ResultPanel({ game, dateKey, score, shareText }: Props) {
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Rumuz"
               maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+              className="flex-1 min-w-0 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
             />
             <Button
               onClick={submit}
