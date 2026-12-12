@@ -7,6 +7,7 @@ import { parseFormation } from "@/lib/api"
 import type { PlayerData, PlayerState } from "@/types/game"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useAnnounce } from "@/components/live-announcer"
 import { Share2, Info, Trophy, CheckCircle2, BarChart3, Send } from "lucide-react"
 import { LeaderboardSubmit } from "@/components/leaderboard-submit"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
@@ -20,6 +21,32 @@ interface FormationProps {
   gameId: number
   gameDate: string
   difficulty: "easy" | "hard"
+}
+
+function FormationShareCopyButton({
+  copied,
+  isGameComplete,
+  onCopy,
+}: {
+  copied: boolean
+  isGameComplete: boolean
+  onCopy: (onSuccessExtra?: () => void) => void
+}) {
+  const announce = useAnnounce()
+
+  return (
+    <Button
+      onClick={() => onCopy(() => announce("Kopyalandı", "polite"))}
+      className={`${copied ? 'bg-emerald-600 hover:bg-emerald-600' : 'bg-emerald-600 hover:bg-emerald-500'} text-white rounded-xl transition-all duration-200 shadow-lg ${isGameComplete ? 'flex-1' : 'w-full'}`}
+      disabled={copied}
+    >
+      {copied ? (
+        <><CheckCircle2 className="h-4 w-4 mr-2" />Kopyalandı!</>
+      ) : (
+        'Panoya Kopyala'
+      )}
+    </Button>
+  )
 }
 
 export function Formation({ formation, players, game, team, gameId, gameDate, difficulty }: FormationProps) {
@@ -232,11 +259,12 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
     return table;
   };
 
-  const copyTableToClipboard = () => {
+  const copyTableToClipboard = (onSuccessExtra?: () => void) => {
     const table = generateCopyableTable();
   
     const onSuccess = () => {
       setCopied(true);
+      onSuccessExtra?.();
       setTimeout(() => setCopied(false), 2000);
     };
 
@@ -416,17 +444,11 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
             />
           ) : (
             <div className="flex gap-2 w-full">
-              <Button
-                onClick={copyTableToClipboard}
-                className={`${copied ? 'bg-emerald-600 hover:bg-emerald-600' : 'bg-emerald-600 hover:bg-emerald-500'} text-white rounded-xl transition-all duration-200 shadow-lg ${gameStats.isGameComplete ? 'flex-1' : 'w-full'}`}
-                disabled={copied}
-              >
-                {copied ? (
-                  <><CheckCircle2 className="h-4 w-4 mr-2" />Kopyalandı!</>
-                ) : (
-                  'Panoya Kopyala'
-                )}
-              </Button>
+              <FormationShareCopyButton
+                copied={copied}
+                isGameComplete={gameStats.isGameComplete}
+                onCopy={copyTableToClipboard}
+              />
               {gameStats.isGameComplete && (
                 isAlreadySubmitted("ilk11", `${gameId}_${difficulty}`) ? (
                   <div className="flex-1 flex items-center justify-center gap-1.5 text-emerald-400 text-sm">

@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { LiveAnnouncerProvider } from "@/components/live-announcer"
 
 const Dialog = DialogPrimitive.Root
 
@@ -44,7 +45,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      {children}
+      <LiveAnnouncerProvider>{children}</LiveAnnouncerProvider>
       <DialogPrimitive.Close className="absolute right-3 top-3 z-10 rounded-full p-1 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
       autoFocus={false}
       tabIndex={-1}

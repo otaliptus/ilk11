@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
 import { Trophy } from "lucide-react"
 import { fetchLeaderboard } from "@/lib/leaderboard"
 import { markBoardFinished } from "@/lib/games/leaderboard"
@@ -208,16 +209,18 @@ export function LeaderboardModal({
             </div>
           )}
 
-          {!loading && error && (
-            <div className="text-center py-8 text-sm text-red-400">{error}</div>
-          )}
+          <StatusMessage variant="alert" className="text-center py-8 text-sm text-red-400">
+            {!loading ? error : null}
+          </StatusMessage>
 
-          {!loading && !error && selectedGame === "ilk11" && ilk11Rankings.length === 0 && (
-            <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
-          )}
-          {!loading && !error && selectedGame === "ilk10" && ilk10Rankings.length === 0 && (
-            <div className="text-center py-8 text-sm text-slate-400">Henüz skor yok</div>
-          )}
+          <StatusMessage variant="status" className="text-center py-8 text-sm text-slate-400">
+            {!loading &&
+            !error &&
+            ((selectedGame === "ilk11" && ilk11Rankings.length === 0) ||
+              (selectedGame === "ilk10" && ilk10Rankings.length === 0))
+              ? "Henüz skor yok"
+              : null}
+          </StatusMessage>
 
           {!loading && !error && selectedGame === "ilk11" &&
             ilk11Rankings.map((entry, i) => {

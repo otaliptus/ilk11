@@ -5,6 +5,7 @@ import Link from "next/link"
 import { BarChart3, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { StatusMessage } from "@/components/ui/status-message"
 import { GameLeaderboard } from "@/components/games/game-leaderboard"
 import { getTurkeyDateKey } from "@/lib/date"
 import { markBoardFinished } from "@/lib/games/leaderboard"
@@ -69,17 +70,24 @@ export function GameShell({ game, number, rules, finished, error, loading, wide,
       </header>
 
       <div className={`flex-1 w-full ${wide ? "max-w-2xl" : "max-w-md"} mx-auto px-3 py-4 flex flex-col gap-4`}>
-        {NEW_GAMES[game].off ? (
-          <div className="glass rounded-2xl p-6 text-center text-slate-300">Bu oyun şu an kapalı.</div>
-        ) : error ? (
-          <div className="glass rounded-2xl p-6 text-center text-red-400 font-medium">{error}</div>
-        ) : loading ? (
-          <div className="glass rounded-2xl p-6 text-center">
+        <StatusMessage
+          variant="status"
+          className={
+            NEW_GAMES[game].off
+              ? "glass rounded-2xl p-6 text-center text-slate-300"
+              : "glass rounded-2xl p-6 text-center"
+          }
+        >
+          {NEW_GAMES[game].off ? (
+            "Bu oyun şu an kapalı."
+          ) : !error && loading ? (
             <p className="text-slate-300 animate-pulse">Yükleniyor...</p>
-          </div>
-        ) : (
-          children
-        )}
+          ) : null}
+        </StatusMessage>
+        <StatusMessage variant="alert" className="glass rounded-2xl p-6 text-center text-red-400 font-medium">
+          {!NEW_GAMES[game].off && error ? error : null}
+        </StatusMessage>
+        {!NEW_GAMES[game].off && !error && !loading ? children : null}
       </div>
 
       <Dialog open={showRules} onOpenChange={setShowRules}>

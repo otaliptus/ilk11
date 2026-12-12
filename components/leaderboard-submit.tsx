@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { StatusMessage } from "@/components/ui/status-message"
 import { CheckCircle2, Send } from "lucide-react"
 import {
   submitScore,
@@ -78,48 +79,53 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
     }
   }
 
-  if (submitted) {
-    return (
-      <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm mt-3">
-        <CheckCircle2 className="h-4 w-4" />
-        <span>Skor gönderildi!</span>
-      </div>
-    )
-  }
-
   return (
-    <div className="mt-4 pt-4 border-t border-white/10 w-full">
-      <p className="text-xs text-slate-400 text-center mb-2">Skor Tablosu</p>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          onFocus={(e) => {
-            const target = e.target
-            setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 300)
-          }}
-          placeholder="Rumuz"
-          maxLength={20}
-          className="flex-1 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
-        />
-        <Button
-          onClick={handleSubmit}
-          disabled={submitting || !nickname.trim()}
-          className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm px-3 disabled:opacity-50"
-          size="sm"
-        >
-          {submitting ? (
-            <span className="animate-pulse">...</span>
-          ) : (
-            <>
-              <Send className="h-3.5 w-3.5 mr-1" />
-              Gönder
-            </>
-          )}
-        </Button>
-      </div>
-      {error && <p className="text-xs text-red-400 text-center mt-1">{error}</p>}
-    </div>
+    <>
+      <StatusMessage variant="status" className="flex items-center justify-center gap-2 text-emerald-400 text-sm mt-3">
+        {submitted ? (
+          <>
+            <CheckCircle2 className="h-4 w-4" />
+            <span>Skor gönderildi!</span>
+          </>
+        ) : null}
+      </StatusMessage>
+      {!submitted && (
+        <div className="mt-4 pt-4 border-t border-white/10 w-full">
+          <p className="text-xs text-slate-400 text-center mb-2">Skor Tablosu</p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              onFocus={(e) => {
+                const target = e.target
+                setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 300)
+              }}
+              placeholder="Rumuz"
+              maxLength={20}
+              className="flex-1 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+            />
+            <Button
+              onClick={handleSubmit}
+              disabled={submitting || !nickname.trim()}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm px-3 disabled:opacity-50"
+              size="sm"
+            >
+              {submitting ? (
+                <span className="animate-pulse">...</span>
+              ) : (
+                <>
+                  <Send className="h-3.5 w-3.5 mr-1" />
+                  Gönder
+                </>
+              )}
+            </Button>
+          </div>
+          <StatusMessage as="p" variant="alert" className="text-xs text-red-400 text-center mt-1">
+            {error}
+          </StatusMessage>
+        </div>
+      )}
+    </>
   )
 }
