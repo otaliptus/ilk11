@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
 import { PlayerSearch } from "@/components/games/player-search"
@@ -283,7 +284,9 @@ export function KopruGame() {
             <span>
               En kısa: <span className="font-bold text-white">{shortest} ara oyuncu</span>
             </span>
-            {!finished && (
+            {finished ? (
+              <GameScore score={kopruScore(puzzle, state, teams)} max={KOPRU_GUESSES} />
+            ) : (
               <span>
                 Kalan hak: <span className="font-bold text-white">{KOPRU_GUESSES - kopruMisses(puzzle, state, teams)}</span>
               </span>

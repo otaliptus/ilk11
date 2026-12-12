@@ -13,8 +13,9 @@ export function hangisiPuzzleId(puzzle: HangisiPuzzle): string {
   return hash32(puzzle.rounds.map((round) => `${round.metric}:${round.a.player}:${round.b.player}`).join("|")).toString(36)
 }
 
-export function hangisiAnswer(round: HangisiRound): HangisiSideKey {
-  return round.a.value > round.b.value ? "a" : "b"
+export function hangisiIsCorrect(round: HangisiRound, side: HangisiSideKey): boolean {
+  // Refreshed career totals can turn a scheduled pairing into a draw.
+  return round[side].value >= round[side === "a" ? "b" : "a"].value
 }
 
 export function hangisiFinished(puzzle: HangisiPuzzle, state: HangisiState): boolean {
@@ -27,10 +28,10 @@ export function hangisiPick(puzzle: HangisiPuzzle, state: HangisiState, side: Ha
 }
 
 export function hangisiScore(puzzle: HangisiPuzzle, state: HangisiState): number {
-  return state.picks.filter((pick, index) => pick === hangisiAnswer(puzzle.rounds[index])).length
+  return state.picks.filter((pick, index) => hangisiIsCorrect(puzzle.rounds[index], pick)).length
 }
 
 export function hangisiShareText(puzzle: HangisiPuzzle, state: HangisiState, number: number, url: string): string {
-  const marks = state.picks.map((pick, index) => (pick === hangisiAnswer(puzzle.rounds[index]) ? "🟩" : "🟥")).join("")
+  const marks = state.picks.map((pick, index) => (hangisiIsCorrect(puzzle.rounds[index], pick) ? "🟩" : "🟥")).join("")
   return [`Hangisi #${number}`, `${hangisiScore(puzzle, state)}/${puzzle.rounds.length}`, marks, url].join("\n")
 }

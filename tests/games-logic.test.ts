@@ -13,7 +13,7 @@ import {
 } from "@/lib/games/kariyer"
 import { flagCode } from "@/lib/games/flags"
 import { formatScore } from "@/lib/games/meta"
-import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
+import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore, hangisiShareText } from "@/lib/games/hangisi"
 import {
   hocaClues,
   hocaFinished,
@@ -274,6 +274,14 @@ describe("hangisi", () => {
       { metric: "m", a: { player: 3, name: "c", detail: "", value: 7 }, b: { player: 4, name: "d", detail: "", value: 2 } },
     ],
   }
+
+  it.each(["a", "b"] as const)("credits side %s if both career totals are equal", (side) => {
+    const round = puzzle.rounds[0]
+    const tied = { rounds: [{ ...round, b: { ...round.b, value: round.a.value } }] }
+    const state = hangisiPick(tied, hangisiInitialState(), side)
+    expect(hangisiScore(tied, state)).toBe(1)
+    expect(hangisiShareText(tied, state, 1, "u")).toContain("1/1\n🟩")
+  })
 
   it("scores picks and stops at the last round", () => {
     let state = hangisiInitialState()

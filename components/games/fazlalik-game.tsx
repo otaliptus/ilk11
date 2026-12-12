@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { RoundProgressBar } from "@/components/ui/round-progress-bar"
 import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
 import { useAnnounce } from "@/components/live-announcer"
@@ -60,6 +61,7 @@ export function FazlalikGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && fazlalikFinished(puzzle, state))
+  const score = puzzle ? fazlalikScore(puzzle, state) : 0
   const current = showing ?? state.picks.length
   const round = puzzle?.rounds[current]
 
@@ -84,16 +86,20 @@ export function FazlalikGame() {
     <GameShell game="fazlalik" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && (
         <>
-          <RoundProgressBar
-            currentIndex={finished ? undefined : current}
-            items={puzzle.rounds.map((entry, index) => {
-              const value = state.picks[index]
-              return {
-                id: index,
-                status: value === undefined ? "pending" : value === entry.odd ? "correct" : "wrong",
-              }
-            })}
-          />
+          <div className="flex items-center gap-3">
+            <RoundProgressBar
+              className="min-w-0 flex-1 gap-1 sm:gap-1.5"
+              currentIndex={finished ? undefined : current}
+              items={puzzle.rounds.map((entry, index) => {
+                const value = state.picks[index]
+                return {
+                  id: index,
+                  status: value === undefined ? "pending" : value === entry.odd ? "correct" : "wrong",
+                }
+              })}
+            />
+            <GameScore score={score} max={puzzle.rounds.length} />
+          </div>
 
           {(!finished || showing !== null) && round && (
             <>
@@ -126,7 +132,7 @@ export function FazlalikGame() {
                     >
                       {showing !== null && isOdd && <StatusIndicator status="correct" label="Doğru" variant="pill" size="xs" />}
                       {showing !== null && !isOdd && picked && <StatusIndicator status="wrong" label="Yanlış" variant="pill" size="xs" />}
-                      <span>{player.name}</span>
+                      <span className="w-full break-words">{player.name}</span>
                     </button>
                   )
                 })}
@@ -140,7 +146,7 @@ export function FazlalikGame() {
                         size="md"
                         className="text-current"
                       />
-                      <span>{state.picks[current] === round.odd ? "Doğru" : "Yanlış"}</span>
+                      <span>{state.picks[current] === round.odd ? "+1 puan" : "0 puan"}</span>
                     </div>
                     <Reveal round={round} />
                   </div>
@@ -180,7 +186,7 @@ export function FazlalikGame() {
                             .map((player) => player.name)
                             .join(" · ")}
                         </span>
-                        <StatusIndicator status={ok ? "correct" : "wrong"} label={ok ? "Doğru" : "Yanlış"} variant="pill" size="xs" />
+                        <StatusIndicator status={ok ? "correct" : "wrong"} label={ok ? "+1 puan" : "0 puan"} variant="pill" size="xs" className="shrink-0" />
                       </div>
                       <Reveal round={entry} />
                     </li>
@@ -190,7 +196,7 @@ export function FazlalikGame() {
               <ResultPanel
                 game="fazlalik"
                 dateKey={daily.dateKey}
-                score={fazlalikScore(puzzle, state)}
+                score={score}
                 shareText={fazlalikShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.fazlalik.path}`)}
                 shareButtonRef={resultShareRef}
               />
