@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
+import { FormField } from "@/components/ui/form-field"
 import { copyText, getDeviceId } from "@/lib/games/client"
 import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@/lib/games/leaderboard"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
@@ -42,6 +43,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
   }
 
   const submit = async () => {
+    if (submitting) return
     const trimmed = nickname.trim()
     if (!trimmed || trimmed.length > 20) {
       setError("Rumuz 1-20 karakter olmalı")
@@ -84,28 +86,36 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
         </p>
       ) : !submitted && (
         <div className="pt-3 border-t border-white/10">
-          <div className="flex gap-2">
-            <Input
-              type="text"
-              value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              placeholder="Rumuz"
-              maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5"
-            />
-            <Button
-              onClick={submit}
-              disabled={submitting || !nickname.trim()}
-              size="sm"
-              className="bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm px-3 disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5 mr-1" />
-              Skoru Gönder
-            </Button>
-          </div>
-          <StatusMessage as="p" variant="alert" className="text-xs text-red-400 text-center mt-1">
-            {error}
-          </StatusMessage>
+          <FormField label="Rumuz" error={error}>
+            {(fieldProps) => (
+              <div className="flex gap-2">
+                <Input
+                  {...fieldProps}
+                  type="text"
+                  value={nickname}
+                  onChange={(event) => {
+                    setNickname(event.target.value)
+                    if (error) setError(null)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") submit()
+                  }}
+                  placeholder="Rumuz"
+                  maxLength={20}
+                  className={`flex-1 min-w-0 bg-slate-800/60 rounded-lg px-3 py-1.5 ${error ? "border-red-500/70 focus-visible:ring-red-400" : ""}`}
+                />
+                <Button
+                  onClick={submit}
+                  disabled={submitting || !nickname.trim()}
+                  size="sm"
+                  className="bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-sm px-3 disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5 mr-1" />
+                  Skoru Gönder
+                </Button>
+              </div>
+            )}
+          </FormField>
         </div>
       )}
     </div>

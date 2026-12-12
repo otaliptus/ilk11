@@ -9,6 +9,7 @@ import { HomeLink } from "@/components/ui/home-link"
 import { Input } from "@/components/ui/input"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
+import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
 import { copyText, preloadPlayerIndex, usePlayerIndex } from "@/lib/games/client"
 import {
@@ -228,6 +229,7 @@ export function DuelloGame() {
 }
 
 const input = "px-4 py-3"
+const inputInvalid = "px-4 py-3 border-red-500 focus-visible:ring-red-400"
 const primary = "w-full h-11 rounded-xl font-bold disabled:opacity-50"
 const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-input text-white"
 
@@ -235,12 +237,18 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
   const router = useRouter()
   const [name, setName] = useState("")
   const [join, setJoin] = useState("")
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [joinError, setJoinError] = useState<string | null>(null)
 
   useEffect(() => setName(getStoredNickname() ?? ""), [])
 
   const create = () => {
     const clean = duelloName(name)
-    if (!clean) return
+    if (!clean) {
+      setNameError("Adın en az 1 karakter olmalı")
+      return
+    }
+    setNameError(null)
     setStoredNickname(clean)
     const code = duelloCode()
     sessionStorage.setItem(sitKey(code), clean)
@@ -248,6 +256,15 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
   }
 
   const joinCode = join.trim().toUpperCase()
+
+  const joinRoom = () => {
+    if (!DUELLO_CODE.test(joinCode)) {
+      setJoinError("Oda kodu 6 karakter olmalı")
+      return
+    }
+    setJoinError(null)
+    router.push(`/duello?oda=${joinCode}`)
+  }
 
   // Joining a waiting room with a name typed in takes the free seat straight away.
   const enter = (room: DuelloListing, sit: boolean) => {
@@ -280,35 +297,51 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
             </button>
           ))}
         </div>
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => event.key === "Enter" && create()}
-          maxLength={DUELLO_NAME_MAX}
-          placeholder="Adın"
-          className={input}
-        />
+        <FormField label="Adın" error={nameError}>
+          {(fieldProps) => (
+            <Input
+              {...fieldProps}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value)
+                if (nameError) setNameError(null)
+              }}
+              onKeyDown={(event) => event.key === "Enter" && create()}
+              maxLength={DUELLO_NAME_MAX}
+              placeholder="Adın"
+              className={nameError ? inputInvalid : input}
+            />
+          )}
+        </FormField>
         <Button onClick={create} disabled={!duelloName(name)} className={primary}>
           Oda kur
         </Button>
         <div className="h-px bg-white/10 my-1" />
-        <div className="flex gap-2">
-          <Input
-            value={join}
-            onChange={(event) => setJoin(event.target.value)}
-            onKeyDown={(event) => event.key === "Enter" && DUELLO_CODE.test(joinCode) && router.push(`/duello?oda=${joinCode}`)}
-            maxLength={6}
-            placeholder="Oda kodu"
-            className={`${input} uppercase tracking-widest font-mono`}
-          />
-          <Button
-            onClick={() => router.push(`/duello?oda=${joinCode}`)}
-            disabled={!DUELLO_CODE.test(joinCode)}
-            className={`${secondary} px-5`}
-          >
-            Katıl
-          </Button>
-        </div>
+        <FormField label="Oda kodu" error={joinError}>
+          {(fieldProps) => (
+            <div className="flex gap-2">
+              <Input
+                {...fieldProps}
+                value={join}
+                onChange={(event) => {
+                  setJoin(event.target.value)
+                  if (joinError) setJoinError(null)
+                }}
+                onKeyDown={(event) => event.key === "Enter" && joinRoom()}
+                maxLength={6}
+                placeholder="ODA KODU"
+                className={`${joinError ? inputInvalid : input} flex-1 min-w-0 uppercase tracking-widest font-mono`}
+              />
+              <Button
+                onClick={joinRoom}
+                disabled={join.trim().length === 0}
+                className={`${secondary} px-5 disabled:opacity-50`}
+              >
+                Katıl
+              </Button>
+            </div>
+          )}
+        </FormField>
       </div>
       <RoomList onEnter={enter} />
     </>
@@ -535,6 +568,7 @@ function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
 
 function Lobby({ view, send }: { view: DuelloView; send: Send }) {
   const [name, setName] = useState("")
+  const [nameError, setNameError] = useState<string | null>(null)
   useEffect(() => setName(getStoredNickname() ?? ""), [])
 
   if (view.you !== null) {
@@ -558,21 +592,33 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
 
   const sit = () => {
     const clean = duelloName(name)
-    if (!clean) return
+    if (!clean) {
+      setNameError("Adın en az 1 karakter olmalı")
+      return
+    }
+    setNameError(null)
     setStoredNickname(clean)
     send({ t: "sit", name: clean })
   }
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-      <Input
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && sit()}
-        maxLength={DUELLO_NAME_MAX}
-        placeholder="Adın"
-        className={input}
-      />
+      <FormField label="Adın" error={nameError}>
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              if (nameError) setNameError(null)
+            }}
+            onKeyDown={(event) => event.key === "Enter" && sit()}
+            maxLength={DUELLO_NAME_MAX}
+            placeholder="Adın"
+            className={nameError ? inputInvalid : input}
+          />
+        )}
+      </FormField>
       <Button onClick={sit} disabled={!duelloName(name)} className={primary}>
         Oyuncu ol
       </Button>

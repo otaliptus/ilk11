@@ -1,10 +1,11 @@
 "use client"
 
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
 import { StatusIndicator, type StatusKind } from "@/components/ui/status-indicator"
 import { Input } from "@/components/ui/input"
+import { FormField } from "@/components/ui/form-field"
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
@@ -43,6 +44,8 @@ export function KacGame() {
   const { state, setState, ready } = useStoredState<KacState>(storageKey, kacInitialState)
   const [showing, setShowing] = useState<number | null>(null)
   const [value, setValue] = useState("")
+  const [inputError, setInputError] = useState<string | null>(null)
+  const unitId = useId()
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kacFinished(puzzle, state))
@@ -52,7 +55,12 @@ export function KacGame() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!puzzle || showing !== null || value === "") return
+    if (!puzzle || showing !== null) return
+    if (value === "") {
+      setInputError("Bir sayı gir")
+      return
+    }
+    setInputError(null)
     setShowing(state.guesses.length)
     setState(kacGuess(puzzle, state, Number(value)))
     setValue("")
@@ -83,30 +91,47 @@ export function KacGame() {
               </div>
 
               {showing === null ? (
-                <form onSubmit={submit} className="flex gap-2">
-                  <label className="flex flex-1 min-w-0 items-center gap-2 rounded-xl border border-input bg-slate-800/70 px-3 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
-                    <Input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="off"
-                      autoFocus
-                      value={value}
-                      onChange={(event) => setValue(event.target.value.replace(/\D/g, "").slice(0, 4))}
-                      placeholder="Tahmin"
-                      aria-label="Tahmin"
-                      className="min-w-0 border-0 bg-transparent px-0 py-2.5 font-mono text-xl focus-visible:ring-0 focus-visible:ring-offset-0"
-                    />
-                    <span className="flex-shrink-0 text-sm text-slate-400">{question.unit}</span>
-                  </label>
-                  <Button
-                    type="submit"
-                    variant="sky"
-                    disabled={value === ""}
-                    className="h-auto rounded-xl px-5 disabled:opacity-50"
-                  >
-                    Tahmin
-                  </Button>
+                <form onSubmit={submit} className="w-full">
+                  <FormField label="Tahmin" descriptionId={unitId} error={inputError}>
+                    {(fieldProps) => (
+                      <div className="flex gap-2">
+                        <div
+                          className={`flex flex-1 min-w-0 items-center gap-2 rounded-xl border bg-slate-800/70 px-3 focus-within:ring-2 transition-all ${
+                            inputError
+                              ? "border-red-500/70 focus-within:border-red-400 focus-within:ring-red-400/50"
+                              : "border-input focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
+                          }`}
+                        >
+                          <Input
+                            {...fieldProps}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="off"
+                            autoFocus
+                            value={value}
+                            onChange={(event) => {
+                              setValue(event.target.value.replace(/\D/g, "").slice(0, 4))
+                              if (inputError) setInputError(null)
+                            }}
+                            placeholder="Tahmin"
+                            className="min-w-0 border-0 bg-transparent px-0 py-2.5 font-mono text-xl focus-visible:ring-0 focus-visible:ring-offset-0"
+                          />
+                          <span id={unitId} className="flex-shrink-0 text-sm text-slate-400">
+                            {question.unit}
+                          </span>
+                        </div>
+                        <Button
+                          type="submit"
+                          disabled={value === ""}
+                          variant="sky"
+                          className="h-auto rounded-xl px-5 disabled:opacity-50"
+                        >
+                          Tahmin
+                        </Button>
+                      </div>
+                    )}
+                  </FormField>
                 </form>
               ) : (
                 <>
