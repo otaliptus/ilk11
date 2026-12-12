@@ -594,4 +594,23 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     expect(finalRoom?.round?.teams).toEqual([null, 2])
     expect(finalRoom?.phase).toBe("pick")
   })
+
+  it("silently ignores JSON null, arrays, and primitives in webSocketMessage without throwing", async () => {
+    const storage = new MockStorage()
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const ws = new MockWebSocket()
+    ws.serializeAttachment({ token: TOKEN_A, modes: true })
+    ctx.acceptWebSocket(ws)
+    storage.resetStats()
+
+    for (const payload of ["null", "[]", "true", "123", '"str"']) {
+      await expect(room.webSocketMessage(ws, payload)).resolves.toBeUndefined()
+    }
+
+    expect(ws.sent).toHaveLength(0)
+    expect(storage.putCalls).toHaveLength(0)
+  })
 })

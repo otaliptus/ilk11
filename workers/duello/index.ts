@@ -112,12 +112,14 @@ export class DuelloRoom {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     if (typeof raw !== "string" || raw.length > MAX_MESSAGE) return
-    let message: DuelloClientMessage
+    let parsed: unknown
     try {
-      message = JSON.parse(raw) as DuelloClientMessage
+      parsed = JSON.parse(raw)
     } catch {
       return
     }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return
+    const message = parsed as DuelloClientMessage
     const attachment = ws.deserializeAttachment() as Attachment
     if (message.t === "hello") {
       if (typeof message.token !== "string" || !TOKEN.test(message.token)) return

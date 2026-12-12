@@ -290,7 +290,8 @@ async function handleIlk10Get(context: { env: Env }, date: string): Promise<Resp
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!context.env.DB) {
-    return jsonError("D1 binding 'DB' not configured. Bind it in Cloudflare Pages → Settings → Functions → D1.", 500)
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
   }
 
   const requestSize = getRequestSize(context.request)
@@ -298,12 +299,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return jsonError("İstek çok büyük", 413)
   }
 
-  let body: Record<string, unknown>
+  let parsed: unknown
   try {
-    body = (await context.request.json()) as Record<string, unknown>
+    parsed = await context.request.json()
   } catch {
     return jsonError("Geçersiz istek içeriği", 400)
   }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return jsonError("Geçersiz istek içeriği", 400)
+  }
+  const body = parsed as Record<string, unknown>
 
   const game = validateGameKey(body.game)
   if (!game) return jsonError("Oyun 'ilk10' veya 'ilk11' olmalı", 400)
@@ -315,13 +320,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("D1 insert error:", msg)
-    return jsonError(`Veritabanı hatası: ${msg}`, 500)
+    return jsonError("Veritabanı hatası", 500)
   }
 }
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   if (!context.env.DB) {
-    return jsonError("D1 binding 'DB' not configured. Bind it in Cloudflare Pages → Settings → Functions → D1.", 500)
+    console.error("D1 binding 'DB' not configured")
+    return jsonError("Sunucu yapılandırma hatası", 500)
   }
 
   const url = new URL(context.request.url)
@@ -341,6 +347,6 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     console.error("D1 query error:", msg)
-    return jsonError(`Veritabanı hatası: ${msg}`, 500)
+    return jsonError("Veritabanı hatası", 500)
   }
 }
