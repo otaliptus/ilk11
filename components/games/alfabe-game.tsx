@@ -102,12 +102,13 @@ export function AlfabeGame() {
                 </span>
               </label>
               <Button
+                variant="warning"
                 onClick={() => {
                   const start = Date.now()
                   setNow(start)
                   setState(alfabeStart(state, start, { untimed: untimedChoice }))
                 }}
-                className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
+                className="h-14 text-lg font-bold rounded-xl"
               >
                 {untimedChoice ? "Başla · Süresiz" : `Başla · ${ALFABE_SECONDS} saniye`}
               </Button>

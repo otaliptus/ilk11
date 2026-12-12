@@ -44,6 +44,13 @@ const config: Config = {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			game: {
+  				correct: 'hsl(var(--game-correct))',
+  				present: 'hsl(var(--game-present))',
+  				absent: 'hsl(var(--game-absent))',
+  				sky: 'hsl(var(--game-sky))',
+  				warning: 'hsl(var(--game-warning))'
+  			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',

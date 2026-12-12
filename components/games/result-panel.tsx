@@ -60,7 +60,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
       <pre className="whitespace-pre-wrap break-words text-sm text-center text-white/90 bg-slate-800/50 p-3 rounded-xl border border-white/10 font-mono">
         {shareText}
       </pre>
-      <Button onClick={copy} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+      <Button onClick={copy} className="rounded-xl">
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
@@ -82,7 +82,7 @@ export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabl
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Rumuz"
               maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+              className="flex-1 min-w-0 bg-slate-800/60 border border-input rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300"
             />
             <Button
               onClick={submit}

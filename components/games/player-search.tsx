@@ -78,7 +78,7 @@ export function PlayerSearch({
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        className="w-full scroll-mt-20 bg-slate-800/70 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60 disabled:opacity-60"
+        className="w-full scroll-mt-20 bg-slate-800/70 border border-input rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300 disabled:opacity-60"
       />
       {results.length > 0 && (
         <ul className="mt-1 w-full max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-slate-900/95 shadow-2xl">

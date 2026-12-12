@@ -69,7 +69,7 @@ export function GameLeaderboard({ game, open, onOpenChange, finished }: Props) {
                 onClick={() => setSelectedDate(date)}
                 className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   selected
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : date === today
                       ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
                       : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"

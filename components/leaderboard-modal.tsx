@@ -157,8 +157,8 @@ export function LeaderboardModal({
             onClick={() => setSelectedGame("ilk11")}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
               selectedGame === "ilk11"
-                ? "bg-sky-600 text-white"
-                : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
+                ? "bg-sky-700 text-white"
+                : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
             }`}
           >
             İlk 11
@@ -167,8 +167,8 @@ export function LeaderboardModal({
             onClick={() => setSelectedGame("ilk10")}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
               selectedGame === "ilk10"
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
+                ? "bg-emerald-700 text-white"
+                : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
             }`}
           >
             İlk 10
@@ -187,7 +187,7 @@ export function LeaderboardModal({
                 onClick={() => setSelectedDate(date)}
                 className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   isSelected
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : isToday
                       ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
                       : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
@@ -208,8 +208,8 @@ export function LeaderboardModal({
               onClick={() => setSelectedDifficulty("easy")}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 selectedDifficulty === "easy"
-                  ? "bg-emerald-600 text-white"
-                  : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
+                  ? "bg-emerald-700 text-white"
+                  : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
               }`}
             >
               Kolay
@@ -218,8 +218,8 @@ export function LeaderboardModal({
               onClick={() => setSelectedDifficulty("hard")}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 selectedDifficulty === "hard"
-                  ? "bg-red-600 text-white"
-                  : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
+                  ? "bg-red-700 text-white"
+                  : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
               }`}
             >
               Zor

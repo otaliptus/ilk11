@@ -418,7 +418,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
             <div className="flex gap-2 w-full">
               <Button
                 onClick={copyTableToClipboard}
-                className={`${copied ? 'bg-emerald-600 hover:bg-emerald-600' : 'bg-emerald-600 hover:bg-emerald-500'} text-white rounded-xl transition-all duration-200 shadow-lg ${gameStats.isGameComplete ? 'flex-1' : 'w-full'}`}
+                className={`rounded-xl transition-all duration-200 shadow-lg ${gameStats.isGameComplete ? 'flex-1' : 'w-full'}`}
                 disabled={copied}
               >
                 {copied ? (
@@ -486,7 +486,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
               setShowCompletionModal(false);
               setShowCopyModal(true);
             }}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all duration-200 shadow-lg"
+            className="rounded-xl transition-all duration-200 shadow-lg"
           >
             <Share2 className="h-4 w-4 mr-2" />
             Sonuçları Paylaş

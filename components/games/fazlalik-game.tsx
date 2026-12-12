@@ -112,7 +112,7 @@ export function FazlalikGame() {
                     </div>
                     <Reveal round={round} />
                   </div>
-                  <Button onClick={() => setShowing(null)} className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl">
+                  <Button onClick={() => setShowing(null)} className="rounded-xl">
                     {finished ? "Sonuç" : "Sonraki"}
                   </Button>
                 </>
