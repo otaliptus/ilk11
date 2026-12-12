@@ -72,7 +72,7 @@ export function ResultPanel({ game, dateKey, score, shareText }: Props) {
               onChange={(event) => setNickname(event.target.value)}
               placeholder="Rumuz"
               maxLength={20}
-              className="flex-1 min-w-0 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+              className="flex-1 min-w-0 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
             />
             <Button
               onClick={submit}
