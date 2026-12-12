@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   KARIYER_GUESSES,
   type KariyerState,
@@ -36,6 +37,7 @@ export function KariyerGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kariyerFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
   const revealed = puzzle ? kariyerRevealed(puzzle, state) : 0
 
   const guess = (player: PlayerOption) => {
@@ -150,6 +152,7 @@ export function KariyerGame() {
               dateKey={daily.dateKey}
               score={kariyerScore(puzzle, state)}
               shareText={kariyerShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kariyer.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
         </>

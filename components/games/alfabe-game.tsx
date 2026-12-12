@@ -7,7 +7,7 @@ import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
-import { findNextUnsolvedIndex, useFocusReturn } from "@/lib/games/use-focus-return"
+import { findNextUnsolvedIndex, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   ALFABE_LETTERS,
   ALFABE_SECONDS,
@@ -82,7 +82,6 @@ export function AlfabeGame() {
   const [notice, setNotice] = useState<string | null>(null)
   const [untimedChoice, setUntimedChoice] = useState(false)
   const letterRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const resultShareRef = useRef<HTMLButtonElement | null>(null)
   const restoreFocus = useFocusReturn()
 
   const [expiredAt, setExpiredAt] = useState<number | null>(null)
@@ -91,6 +90,7 @@ export function AlfabeGame() {
   const untimed = Boolean(state.untimed)
   const expired = Boolean(state.startedAt && !untimed && expiredAt === state.startedAt)
   const finished = ready && (expired || alfabeFinished(state, Date.now()))
+  const resultShareRef = useCompletionFocus(ready && started, finished)
 
   useEffect(() => {
     if (!ready || !state.startedAt || finished || untimed) return
@@ -104,13 +104,6 @@ export function AlfabeGame() {
     return () => clearTimeout(timer)
   }, [ready, state.startedAt, finished, untimed])
 
-  useEffect(() => {
-    if (finished && selected !== null) {
-      setSelected(null)
-      restoreFocus(() => resultShareRef.current)
-    }
-  }, [finished, selected, restoreFocus])
-
   const guess = (player: PlayerOption) => {
     if (!puzzle || selected === null) return
     const currentCell = selected
@@ -120,9 +113,7 @@ export function AlfabeGame() {
     setNotice(message(outcome.result, puzzle.letters[currentCell].letter, puzzle.club.name))
     if (outcome.result === "correct") {
       setSelected(null)
-      if (alfabeFinished(outcome.state, timestamp)) {
-        restoreFocus(() => resultShareRef.current)
-      } else {
+      if (!alfabeFinished(outcome.state, timestamp)) {
         const nextCell = findNextUnsolvedIndex(outcome.state.cells, currentCell)
         restoreFocus(() => (nextCell !== null ? letterRefs.current[nextCell] : resultShareRef.current))
       }
@@ -133,11 +124,12 @@ export function AlfabeGame() {
     setSelected(null)
     setNotice(null)
     setState(alfabeStop(state, Date.now()))
-    restoreFocus(() => resultShareRef.current)
   }
 
   const disableTimer = () => {
     setState(alfabeDisableTimer(state, Date.now()))
+    const targetIndex = selected ?? findNextUnsolvedIndex(state.cells, -1)
+    restoreFocus(() => (targetIndex !== null ? letterRefs.current[targetIndex] : resultShareRef.current))
   }
 
   return (
@@ -164,6 +156,7 @@ export function AlfabeGame() {
                 variant="warning"
                 onClick={() => {
                   setState(alfabeStart(state, Date.now(), { untimed: untimedChoice }))
+                  restoreFocus(() => letterRefs.current[0])
                 }}
                 className="h-14 text-lg font-bold rounded-xl"
               >

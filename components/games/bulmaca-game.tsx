@@ -12,6 +12,7 @@ import {
 import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   type BulmacaDir,
   type BulmacaState,
@@ -187,6 +188,7 @@ export function BulmacaGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && bulmacaFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
   const cells = useMemo(() => (puzzle ? bulmacaCells(puzzle) : new Map()), [puzzle])
   const numbers = useMemo(() => (puzzle ? bulmacaNumbers(puzzle) : []), [puzzle])
   const current = cursor ? bulmacaWordAt(cells, cursor.cell, cursor.dir) : null
@@ -437,6 +439,7 @@ export function BulmacaGame() {
               dateKey={daily.dateKey}
               score={bulmacaScore(state)}
               shareText={bulmacaShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.bulmaca.path}`)}
+              shareButtonRef={resultShareRef}
             />
           )}
 

@@ -6,6 +6,7 @@ import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
 import { type PlayerOption, useDailyPuzzle, useStoredState } from "@/lib/games/client"
+import { useCompletionFocus } from "@/lib/games/use-focus-return"
 import {
   HEDEF_PICKS,
   HEDEF_STAT_LABELS,
@@ -53,6 +54,7 @@ export function HedefGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hedefFinished(puzzle, state))
+  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
 
   const pick = (player: PlayerOption) => {
     if (!puzzle) return
@@ -143,6 +145,7 @@ export function HedefGame() {
                 dateKey={daily.dateKey}
                 score={hedefScore(puzzle, state)}
                 shareText={hedefShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hedef.path}`)}
+                shareButtonRef={resultShareRef}
               />
             </>
           )}
