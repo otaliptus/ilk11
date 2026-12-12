@@ -361,3 +361,85 @@ export function duelloList(rooms: DuelloListing[], now: number, avrupa = true): 
     live: fresh.filter((room) => room.live).slice(0, DUELLO_LIST_MAX),
   }
 }
+
+export const DUELLO_LIST_URL = "/api/duello?liste=1&avrupa=1"
+export const DUELLO_LIST_POLL_MS = 5000
+
+export type RoomListPollingTarget = {
+  readonly hidden: boolean
+  addEventListener: (type: "visibilitychange", listener: () => void) => void
+  removeEventListener: (type: "visibilitychange", listener: () => void) => void
+}
+
+export function startRoomListPolling(
+  onList: (next: DuelloList) => void,
+  options?: {
+    doc?: RoomListPollingTarget
+    fetchImpl?: typeof fetch
+    intervalMs?: number
+    url?: string
+  }
+): () => void {
+  const doc = options?.doc ?? (typeof document !== "undefined" ? document : undefined)
+  if (!doc) return () => {}
+  const fetchImpl = options?.fetchImpl ?? fetch
+  const intervalMs = options?.intervalMs ?? DUELLO_LIST_POLL_MS
+  const url = options?.url ?? DUELLO_LIST_URL
+
+  let cancelled = false
+  let inFlight = false
+  let controller: AbortController | null = null
+  let intervalId: ReturnType<typeof setInterval> | null = null
+
+  const load = () => {
+    if (cancelled || doc.hidden || inFlight) return
+    inFlight = true
+    const nextController = new AbortController()
+    controller = nextController
+    fetchImpl(url, { signal: nextController.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<DuelloList>) : null))
+      .then((next) => {
+        if (!cancelled && !nextController.signal.aborted && next) onList(next)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (controller === nextController) {
+          controller = null
+          inFlight = false
+        }
+      })
+  }
+
+  const stop = () => {
+    if (intervalId !== null) {
+      clearInterval(intervalId)
+      intervalId = null
+    }
+    if (controller) {
+      const active = controller
+      controller = null
+      inFlight = false
+      active.abort()
+    }
+  }
+
+  const start = () => {
+    if (cancelled || doc.hidden) return
+    load()
+    if (intervalId === null) intervalId = setInterval(load, intervalMs)
+  }
+
+  const handleVisibilityChange = () => {
+    if (doc.hidden) stop()
+    else start()
+  }
+
+  doc.addEventListener("visibilitychange", handleVisibilityChange)
+  if (!doc.hidden) start()
+
+  return () => {
+    cancelled = true
+    stop()
+    doc.removeEventListener("visibilitychange", handleVisibilityChange)
+  }
+}

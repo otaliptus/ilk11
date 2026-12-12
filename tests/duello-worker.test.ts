@@ -306,20 +306,21 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
       room: savedRoom,
       origin: "https://cold-start.example",
       code: "ABCDEF",
+      reported: JSON.stringify({ code: "ABCDEF", listing: null }),
     })
     const ctx = new MockDurableObjectState(storage)
     const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
     await ctx.ready
 
     expect(storage.getCalls).toHaveLength(1)
-    expect(storage.getCalls[0]).toEqual(["room", "origin", "code"])
+    expect(storage.getCalls[0]).toEqual(["room", "origin", "code", "reported"])
 
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(jsonResponse(SAMPLE_DATA))))
     storage.resetStats()
     await room.fetch(wsUpgradeRequest("https://cold-start.example/api/duello?oda=ABCDEF&mod=avrupa"))
     await Promise.all(ctx.waitUntilPromises)
 
-    // Since room, origin, and code were restored from the batched read, no dirty keys need to be written.
+    // Since room, origin, code, and reported were restored from the batched read, no dirty keys need to be written.
     expect(storage.putCalls).toHaveLength(0)
   })
 
@@ -340,8 +341,9 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
 
     // Upgrade completes with 101 without waiting for the background pre-warm fetch to finish.
     expect(res.status).toBe(101)
-    expect(storage.putCalls).toHaveLength(1)
-    expect(storage.putCalls[0]).toMatchObject({
+    const statePuts = storage.putCalls.filter((call) => !("reported" in call))
+    expect(statePuts).toHaveLength(1)
+    expect(statePuts[0]).toMatchObject({
       origin,
       code: "ABCDEF",
       room: expect.objectContaining({ mode: "avrupa" }),
@@ -352,7 +354,7 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     // Pre-warm uses edge-cacheable URL without ?t= cache busting.
     expect(fetchSpy).toHaveBeenCalledTimes(1)
     expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-avrupa.json`)
-    expect(ctx.waitUntilPromises).toHaveLength(1)
+    expect(ctx.waitUntilPromises).toHaveLength(2)
 
     fetchDeferred.resolve(jsonResponse(SAMPLE_DATA))
     await Promise.all(ctx.waitUntilPromises)
@@ -380,7 +382,8 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     storage.resetStats()
     await room.webSocketMessage(wsA, JSON.stringify({ t: "sit", name: "Ali" }))
 
-    expect(storage.putCalls).toHaveLength(1)
+    const roomPuts = storage.putCalls.filter((call) => "room" in call)
+    expect(roomPuts).toHaveLength(1)
     expect(storage.alarmCalls).toHaveLength(1)
     expect(storage.putAndAlarmOverlapped).toBe(true)
     expect(storage.maxConcurrent).toBeGreaterThanOrEqual(2)

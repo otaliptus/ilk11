@@ -29,6 +29,7 @@ import {
   duelloCode,
   duelloMode,
   duelloName,
+  startRoomListPolling,
 } from "@/lib/games/duello"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 
@@ -350,22 +351,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
 
 function useRoomList() {
   const [list, setList] = useState<DuelloList | null>(null)
-  useEffect(() => {
-    let cancelled = false
-    const load = () =>
-      fetch(`/api/duello?liste=1&avrupa=1&t=${Date.now()}`)
-        .then((res) => (res.ok ? (res.json() as Promise<DuelloList>) : null))
-        .then((next) => {
-          if (!cancelled && next) setList(next)
-        })
-        .catch(() => {})
-    load()
-    const id = setInterval(load, 5000)
-    return () => {
-      cancelled = true
-      clearInterval(id)
-    }
-  }, [])
+  useEffect(() => startRoomListPolling(setList), [])
   return list
 }
 
