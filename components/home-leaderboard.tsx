@@ -14,8 +14,8 @@ import type { Ilk10LeaderboardResponse, Ilk11LeaderboardEntry, Ilk11LeaderboardR
 type Game = "ilk11" | "ilk10" | NewGameKey
 
 const GAMES: { key: Game; title: string; selected: string }[] = [
-  { key: "ilk11", title: "İlk 11", selected: "bg-sky-600 border-sky-400/50" },
-  { key: "ilk10", title: "İlk 10", selected: "bg-emerald-600 border-emerald-400/50" },
+  { key: "ilk11", title: "İlk 11", selected: "bg-sky-700 border-sky-400/50" },
+  { key: "ilk10", title: "İlk 10", selected: "bg-emerald-700 border-emerald-400/50" },
   ...OPEN_GAME_KEYS.map((key) => ({ key, title: NEW_GAMES[key].title, selected: NEW_GAMES[key].tile })),
 ]
 
@@ -156,7 +156,7 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
                 onClick={() => setDate(day)}
                 className={`flex flex-col items-center py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   day === date
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : day === today
                       ? "bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
                       : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
@@ -179,9 +179,9 @@ export function HomeLeaderboard({ open, onOpenChange }: { open: boolean; onOpenC
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   difficulty === level
                     ? level === "easy"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-red-600 text-white"
-                    : "bg-slate-700/50 text-slate-400 hover:bg-slate-600/50"
+                      ? "bg-emerald-700 text-white"
+                      : "bg-red-700 text-white"
+                    : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/50"
                 }`}
               >
                 {level === "easy" ? "Kolay" : "Zor"}

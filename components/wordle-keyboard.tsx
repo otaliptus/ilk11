@@ -95,12 +95,12 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
                 active:brightness-125 active:scale-[0.93]
                 ${
                   status === "default" 
-                    ? "bg-slate-500/90 hover:bg-slate-400 text-white border border-slate-400/50" 
+                    ? "bg-slate-600 hover:bg-slate-700 text-white border border-slate-400/50" 
                     : status === "absent" 
-                      ? "bg-slate-800 text-slate-500 border border-slate-700/60" 
+                      ? "bg-slate-800 text-slate-300 border border-slate-700/60" 
                       : status === "present" 
-                        ? "bg-amber-500 text-white border border-amber-400 shadow-sm shadow-amber-500/30" 
-                        : "bg-emerald-500 text-white border border-emerald-400 shadow-sm shadow-emerald-500/30"
+                        ? "bg-amber-700 text-white border border-amber-400 shadow-sm shadow-amber-700/30" 
+                        : "bg-emerald-700 text-white border border-emerald-400 shadow-sm shadow-emerald-700/30"
                 }
               `}
               style={keyStyle}

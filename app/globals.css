@@ -24,14 +24,14 @@ body {
     background: rgba(15, 23, 42, 0.75);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.35);
   }
 
   .glass-light {
     background: rgba(30, 41, 59, 0.6);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.35);
   }
 
   /* Glow effects */
@@ -213,19 +213,24 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 160 84% 39%;
+    --primary: 161 94% 24%;
     --primary-foreground: 210 40% 98%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 160 84% 39%;
+    --accent: 161 94% 24%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 74% 42%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 25%;
-    --input: 217 33% 25%;
-    --ring: 160 84% 39%;
+    --border: 215 16% 47%;
+    --input: 215 16% 47%;
+    --ring: 156 72% 67%;
+    --game-correct: 161 94% 24%;
+    --game-present: 26 90% 37%;
+    --game-absent: 217 33% 17%;
+    --game-sky: 201 96% 32%;
+    --game-warning: 35 92% 33%;
     --chart-1: 160 84% 39%;
     --chart-2: 38 92% 50%;
     --chart-3: 0 84% 60%;
@@ -240,19 +245,24 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 160 84% 39%;
+    --primary: 161 94% 24%;
     --primary-foreground: 210 40% 98%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 160 84% 39%;
+    --accent: 161 94% 24%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62% 45%;
+    --destructive: 0 74% 42%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 25%;
-    --input: 217 33% 25%;
-    --ring: 160 84% 39%;
+    --border: 215 16% 47%;
+    --input: 215 16% 47%;
+    --ring: 156 72% 67%;
+    --game-correct: 161 94% 24%;
+    --game-present: 26 90% 37%;
+    --game-absent: 217 33% 17%;
+    --game-sky: 201 96% 32%;
+    --game-warning: 35 92% 33%;
     --chart-1: 160 84% 39%;
     --chart-2: 38 92% 50%;
     --chart-3: 0 84% 60%;

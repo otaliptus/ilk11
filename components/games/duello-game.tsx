@@ -227,9 +227,9 @@ export function DuelloGame() {
 }
 
 const input =
-  "w-full bg-slate-800/70 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
-const primary = "w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold disabled:opacity-50"
-const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-white/10 text-white"
+  "w-full bg-slate-800/70 border border-input rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-emerald-300"
+const primary = "w-full h-11 rounded-xl font-bold disabled:opacity-50"
+const secondary = "h-11 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-input text-white"
 
 function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; onMode: (mode: DuelloMode) => void }) {
   const router = useRouter()
@@ -263,7 +263,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
     <>
       <div className="glass rounded-2xl p-4 flex flex-col gap-3">
         {invalid && <p className="text-sm text-amber-300 text-center">Oda kodu geçersiz.</p>}
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-white/10 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-input p-1">
           {(["superlig", "avrupa"] as const).map((option) => (
             <button
               key={option}
@@ -271,7 +271,7 @@ function Start({ invalid, mode, onMode }: { invalid: boolean; mode: DuelloMode; 
               onClick={() => onMode(option)}
               aria-pressed={mode === option}
               className={`h-9 rounded-lg text-sm font-bold transition-colors ${
-                mode === option ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+                mode === option ? "bg-emerald-700 text-white" : "text-slate-200 hover:text-white"
               }`}
             >
               {MODE_NAME[option]}
@@ -653,7 +653,7 @@ function Resign({ send }: { send: Send }) {
       onClick={() => (asking ? send({ t: "resign" }) : setAsking(true))}
       className={`w-full h-11 rounded-xl font-bold border ${
         asking
-          ? "bg-red-600 hover:bg-red-500 border-red-400 text-white"
+          ? "bg-red-700 hover:bg-red-800 border-red-400 text-white"
           : "bg-red-950/40 hover:bg-red-900/50 border-red-500/50 text-red-300"
       }`}
     >

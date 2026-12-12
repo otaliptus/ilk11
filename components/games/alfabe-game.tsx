@@ -77,12 +77,13 @@ export function AlfabeGame() {
         <>
           {!started && !finished ? (
             <Button
+              variant="warning"
               onClick={() => {
                 const start = Date.now()
                 setNow(start)
                 setState(alfabeStart(state, start))
               }}
-              className="h-14 bg-yellow-600 hover:bg-yellow-500 text-white text-lg font-bold rounded-xl"
+              className="h-14 text-lg font-bold rounded-xl"
             >
               Başla · {ALFABE_SECONDS} saniye
             </Button>

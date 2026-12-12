@@ -146,8 +146,8 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
                       : status === "absent" 
                         ? "bg-slate-600 border-2 border-slate-500/50 text-slate-300" 
                         : status === "present" 
-                          ? "bg-amber-500 border-2 border-amber-400 text-white shadow-amber-500/30" 
-                          : "bg-emerald-500 border-2 border-emerald-400 text-white shadow-emerald-500/30"
+                          ? "bg-amber-700 border-2 border-amber-400 text-white shadow-amber-700/30" 
+                          : "bg-emerald-700 border-2 border-emerald-400 text-white shadow-emerald-700/30"
                   } ${letter ? 'animate-pop' : ''}`}
                   style={cellStyle}
                 >

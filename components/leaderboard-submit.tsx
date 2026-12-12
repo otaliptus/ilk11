@@ -101,12 +101,12 @@ export function LeaderboardSubmit(props: LeaderboardSubmitProps) {
           }}
           placeholder="Rumuz"
           maxLength={20}
-          className="flex-1 bg-slate-800/60 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+          className="flex-1 bg-slate-800/60 border border-input rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300"
         />
         <Button
           onClick={handleSubmit}
           disabled={submitting || !nickname.trim()}
-          className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm px-3 disabled:opacity-50"
+          className="rounded-lg text-sm px-3 disabled:opacity-50"
           size="sm"
         >
           {submitting ? (
