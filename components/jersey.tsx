@@ -1,4 +1,5 @@
-import { cn, normalizePlayerName } from "@/lib/utils"
+import { cn } from "@/lib/utils"
+import { formatPlayerNameLengthHint, getPlayerStatCounts } from "@/lib/ilk11-a11y"
 import type { PlayerData, PlayerState } from "@/types/game"
 import { TEAM_CONFIGS, DEFAULT_TEAM_CONFIG } from "@/lib/teams"
 
@@ -49,16 +50,13 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
   const armbandStroke = isJerseyDark ? "#15803D" : "#172554"
   const armbandLetter = isJerseyDark ? "#FFFFFF" : "#BFDBFE"
   const pattern = isGoalkeeper ? "solid" : (teamConfig.pattern ?? "solid")
-  const hasColoredCardData = typeof player.yellowCards === "number" || typeof player.redCards === "number"
-  const legacyCardCount = player.cards ?? 0
-  const yellowCardCount = hasColoredCardData ? (player.yellowCards ?? 0) : (legacyCardCount > 0 ? 1 : 0)
-  const redCardCount = hasColoredCardData ? (player.redCards ?? 0) : (legacyCardCount >= 2 ? 1 : 0)
+  const statCounts = getPlayerStatCounts(player)
   const statBadges = [
-    { key: "goals", value: player.goals ?? 0 },
-    { key: "assists", value: player.assists ?? 0 },
-    { key: "yellowcard", value: yellowCardCount },
-    { key: "redcard", value: redCardCount },
-    { key: "substitutions", value: player.substitutions ?? 0 },
+    { key: "goals", value: statCounts.goals },
+    { key: "assists", value: statCounts.assists },
+    { key: "yellowcard", value: statCounts.yellowCards },
+    { key: "redcard", value: statCounts.redCards },
+    { key: "substitutions", value: statCounts.substitutions },
   ].filter((entry) => entry.value > 0)
 
   // Wikimedia Commons CC0 public domain soccer ball path data
@@ -147,6 +145,8 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
     <div className={cn("relative flex flex-col items-center", className)}>
       <svg
         viewBox="0 0 100 110"
+        aria-hidden="true"
+        focusable="false"
         className={cn(
           "w-full h-full transition-all duration-300 hover:scale-105"
         )}
@@ -393,7 +393,7 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
       </svg>
 
       {/* Name/Length Label Below */}
-      <div className="absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 w-full flex justify-center">
+      <div aria-hidden="true" className="absolute -bottom-3 sm:-bottom-4 left-1/2 -translate-x-1/2 w-full flex justify-center">
         {(isSolved || isFailed) ? (
           <div className="bg-black/70 px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/20 shadow-lg max-w-full truncate">
             <span className="text-[9px] sm:text-[10px] font-bold text-white uppercase tracking-[0.03em] sm:tracking-wide leading-tight">
@@ -403,7 +403,7 @@ export function Jersey({ player, state, className, team }: JerseyProps) {
         ) : (
           <div className="bg-black/70 px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/20 shadow-lg">
             <span className="text-[10px] sm:text-xs font-bold text-white uppercase tracking-wide">
-              {player.name.split(' ').map(w => w.split('-').map(p => normalizePlayerName(p).length).join('-')).join(',')}
+              {formatPlayerNameLengthHint(player.name)}
             </span>
           </div>
         )}
