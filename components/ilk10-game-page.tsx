@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { HomeLink } from "@/components/ui/home-link"
 import { StatusIndicator } from "@/components/ui/status-indicator"
+import { LivesIndicator } from "@/components/ui/lives-indicator"
 import { Combobox } from "@/components/ui/combobox"
 import {
   Dialog,
@@ -48,7 +49,7 @@ import { ILK11_PATH } from "@/lib/routes"
 import type { Ilk10Answer, Ilk10EntityType, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
 import { LeaderboardSubmit } from "@/components/leaderboard-submit"
-import { Copy, Heart, Share2, Trophy } from "lucide-react"
+import { Copy, Share2, Trophy } from "lucide-react"
 
 const AUTOCOMPLETE_LIMIT = 8
 const ADMIN_STORAGE_PREFIX = "staging-admin:"
@@ -777,17 +778,8 @@ export function Ilk10GamePage({
         {/* Hearts + title at top */}
         <header className="flex flex-col items-center gap-2 pt-2 pb-4">
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center justify-center gap-2 sm:justify-start">
-              {Array.from({ length: ILK10_MAX_LIVES }, (_, index) => (
-                <Heart
-                  key={index}
-                  className={
-                    index < remainingLives
-                      ? "h-6 w-6 fill-red-500 text-red-500"
-                      : "h-6 w-6 text-slate-400"
-                  }
-                />
-              ))}
+            <div className="flex items-center justify-center sm:justify-start">
+              <LivesIndicator remaining={remainingLives} max={ILK10_MAX_LIVES} />
             </div>
             {!adminMode && (
               <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">

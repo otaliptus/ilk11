@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { HomeLink } from "@/components/ui/home-link"
 import { Input } from "@/components/ui/input"
 import { StatusMessage } from "@/components/ui/status-message"
+import { StatusIndicator } from "@/components/ui/status-indicator"
+import { MeterBar } from "@/components/ui/meter-bar"
 import { useAnnounce } from "@/components/live-announcer"
 import { FormField } from "@/components/ui/form-field"
 import { PlayerSearch } from "@/components/games/player-search"
@@ -510,7 +512,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
 type Names = ReturnType<typeof useNames>
 type Send = (message: DuelloClientMessage) => void
 
-function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
+export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {view.seats.map((seat, index) => {
@@ -522,7 +524,21 @@ function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
         else if (view.phase === "done") status = seat.ready ? <span className="text-emerald-400">Tekrar istiyor</span> : null
         else if (view.phase === "pick")
           status = view.round?.picked[index] ? <span className="text-emerald-400">Seçti</span> : "Seçiyor"
-        else if (guess) status = <span className="text-red-400 line-through">{names.player(guess.player)}</span>
+        else if (guess)
+          status = (
+            <span className="inline-flex max-w-full items-center gap-1.5">
+              <StatusIndicator
+                status={guess.ok ? "correct" : "wrong"}
+                variant="inline"
+                size="xs"
+                className={guess.ok ? "shrink-0 text-emerald-300" : "shrink-0 text-red-300"}
+                glyphClassName="text-current"
+              />
+              <span className={guess.ok ? "truncate font-bold text-emerald-300" : "truncate text-red-300 line-through"}>
+                {names.player(guess.player)}
+              </span>
+            </span>
+          )
         return (
           <div
             key={index}
@@ -612,7 +628,7 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
   )
 }
 
-function Countdown({
+export function Countdown({
   deadline,
   offset,
   total,
@@ -622,15 +638,46 @@ function Countdown({
   total: number
 }) {
   const left = useSecondsLeft(deadline, offset) ?? 0
+  const urgent = left <= 5
+  const announce = useAnnounce()
+  const announcedDeadlineRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!deadline || left <= 0 || left > 5) return
+    if (announcedDeadlineRef.current === deadline) return
+    announcedDeadlineRef.current = deadline
+    announce("Son 5 saniye", "polite")
+  }, [announce, deadline, left])
+
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-2 rounded-full bg-slate-700/60 overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-[width] duration-200 ${left <= 5 ? "bg-red-500" : "bg-emerald-500"}`}
-          style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-2">
+        <MeterBar
+          value={left}
+          min={0}
+          max={total}
+          label="Kalan süre"
+          valueText={urgent ? `${left} saniye kaldı, süre azalıyor` : `${left} saniye kaldı`}
+          status={urgent ? "urgent" : "normal"}
+          showWarningPill={false}
+          trackClassName="h-2"
+          fillClassName={urgent ? "bg-red-500 transition-[width] duration-200" : "bg-emerald-500 transition-[width] duration-200"}
+          className="flex-1"
         />
+        <span
+          role="timer"
+          aria-live="off"
+          aria-label={`Kalan süre: ${left} saniye`}
+          className={`w-6 text-right font-mono font-bold ${urgent ? "text-red-400" : "text-white"}`}
+        >
+          {left}
+        </span>
       </div>
-      <span className={`w-6 text-right font-mono font-bold ${left <= 5 ? "text-red-400" : "text-white"}`}>{left}</span>
+      {urgent && (
+        <div className="flex justify-end">
+          <StatusIndicator status="urgent" label="Son saniyeler" variant="pill" size="xs" />
+        </div>
+      )}
     </div>
   )
 }
@@ -773,7 +820,7 @@ function Done({ view, send }: { view: DuelloView; send: Send }) {
   )
 }
 
-function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRound; names: Names }) {
+export function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRound; names: Names }) {
   const seatName = (index: SeatIndex) => view.seats[index]?.name ?? "—"
   let result: string
   if (round.winner === null) result = "Kimse bulamadı"
@@ -789,11 +836,18 @@ function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRoun
       <p className="text-center font-bold">{result}</p>
       {round.guesses.map((guess, index) =>
         guess ? (
-          <p key={index} className="text-center text-xs">
-            <span className="text-slate-400">{seatName(index as SeatIndex)}: </span>
-            <span className={guess.ok ? "text-emerald-400 font-bold" : "text-red-400 line-through"}>
+          <p key={index} className="flex flex-wrap items-center justify-center gap-1.5 text-center text-xs">
+            <span className="text-slate-400">{seatName(index as SeatIndex)}:</span>
+            <span className={guess.ok ? "text-emerald-300 font-bold" : "text-red-300 line-through"}>
               {names.player(guess.player)}
             </span>
+            <StatusIndicator
+              status={guess.ok ? "correct" : "wrong"}
+              variant="inline"
+              size="xs"
+              className={guess.ok ? "text-emerald-300" : "text-red-300"}
+              glyphClassName="text-current"
+            />
           </p>
         ) : null,
       )}

@@ -1,4 +1,4 @@
-import { Check, Circle, X, type LucideIcon } from "lucide-react"
+import { AlertTriangle, Check, Circle, X, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type StatusKind =
@@ -9,6 +9,10 @@ export type StatusKind =
   | "wrong"
   | "selected"
   | "active"
+  | "win"
+  | "loss"
+  | "overflow"
+  | "urgent"
 
 export interface StatusMeta {
   label: string
@@ -71,6 +75,34 @@ export const STATUS_META: Record<StatusKind, StatusMeta> = {
     borderClass: "border-solid border-white/80",
     pillClass: "bg-white/15 border-solid border-white/70 text-white",
     glyphClass: "text-white",
+  },
+  win: {
+    label: "Bildin",
+    icon: Check,
+    borderClass: "border-solid border-emerald-300",
+    pillClass: "bg-emerald-950/70 border-solid border-emerald-300/80 text-emerald-100",
+    glyphClass: "text-emerald-100",
+  },
+  loss: {
+    label: "Bilemedin",
+    icon: X,
+    borderClass: "border-dashed border-red-300/80",
+    pillClass: "bg-red-950/70 border-dashed border-red-300/80 text-red-100",
+    glyphClass: "text-red-100",
+  },
+  overflow: {
+    label: "Hedef aşıldı",
+    icon: AlertTriangle,
+    borderClass: "border-dashed border-amber-300/80",
+    pillClass: "bg-amber-950/70 border-dashed border-amber-300/80 text-amber-100",
+    glyphClass: "text-amber-200",
+  },
+  urgent: {
+    label: "Son saniyeler",
+    icon: AlertTriangle,
+    borderClass: "border-dashed border-red-300/80",
+    pillClass: "bg-red-950/70 border-dashed border-red-300/80 text-red-100",
+    glyphClass: "text-red-200",
   },
 }
 

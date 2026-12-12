@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { TimerOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { StatusGlyph, getStatusLabel } from "@/components/ui/status-indicator"
 import { GameShell } from "@/components/games/game-shell"
 import { PlayerSearch } from "@/components/games/player-search"
 import { ResultPanel } from "@/components/games/result-panel"
@@ -211,6 +212,11 @@ export function AlfabeGame() {
                 {puzzle.letters.map((entry, index) => {
                   const cell = state.cells[index]
                   const isSelected = !finished && selected === index
+                  const stateText = cell
+                    ? getStatusLabel("correct")
+                    : isSelected
+                      ? getStatusLabel("selected")
+                      : null
                   return (
                     <button
                       key={entry.letter}
@@ -218,6 +224,7 @@ export function AlfabeGame() {
                         letterRefs.current[index] = el
                       }}
                       type="button"
+                      aria-pressed={isSelected}
                       disabled={finished || Boolean(cell)}
                       onClick={() => {
                         setSelected(isSelected ? null : index)
@@ -225,16 +232,23 @@ export function AlfabeGame() {
                       }}
                       className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-left transition-colors ${
                         cell
-                          ? "bg-emerald-600/70 border-emerald-400/50"
+                          ? "bg-emerald-600/70 border-solid border-emerald-300/80"
                           : isSelected
-                            ? "bg-yellow-700/60 border-yellow-300/70"
+                            ? "bg-yellow-700/60 border-dashed border-yellow-300 ring-1 ring-yellow-200/70"
                             : finished
-                              ? "bg-slate-800/60 border-white/10"
-                              : "bg-slate-800/60 border-white/10 hover:bg-slate-700/60"
+                              ? "bg-slate-800/60 border-solid border-white/10"
+                              : "bg-slate-800/60 border-solid border-white/10 hover:bg-slate-700/60"
                       }`}
                     >
                       <span className="w-7 shrink-0 text-center font-mono text-xl font-extrabold">{entry.letter}</span>
-                      <span className="min-w-0 truncate text-xs font-bold">{cell?.name ?? ""}</span>
+                      <span className="min-w-0 flex-1 truncate text-xs font-bold">{cell?.name ?? ""}</span>
+                      {cell && (
+                        <StatusGlyph status="correct" size="xs" className="shrink-0 text-emerald-100" />
+                      )}
+                      {!cell && isSelected && (
+                        <StatusGlyph status="selected" size="xs" className="shrink-0 text-yellow-100" />
+                      )}
+                      {stateText && <span className="sr-only">, {stateText}</span>}
                     </button>
                   )
                 })}
