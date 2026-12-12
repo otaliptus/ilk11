@@ -6,22 +6,19 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CF_PAGES_PROJECT_PLAY: ${{ vars.CF_PAGES_PROJECT_PLAY || 'play' }}
-      CF_PAGES_PROJECT_ILK11: ${{ vars.CF_PAGES_PROJECT_ILK11 || 'missing-eleven-tr' }}
-      CF_PAGES_PROJECT_ILK10: ${{ vars.CF_PAGES_PROJECT_ILK10 || 'ilk10' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: npm
@@ -53,37 +50,117 @@ jobs:
       - name: Remove staging pages
         run: rm -rf out/staging out/staging.html out/staging.txt out-ilk11/staging out-ilk11/staging.html out-ilk11/staging.txt
 
+      - name: Upload play bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-play
+          path: out
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+      - name: Upload ilk11 bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-ilk11
+          path: out-ilk11
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+      - name: Upload ilk10 bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-ilk10
+          path: out-ilk10
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CF_PAGES_PROJECT_PLAY: ${{ vars.CF_PAGES_PROJECT_PLAY || 'play' }}
+      CF_PAGES_PROJECT_ILK11: ${{ vars.CF_PAGES_PROJECT_ILK11 || 'missing-eleven-tr' }}
+      CF_PAGES_PROJECT_ILK10: ${{ vars.CF_PAGES_PROJECT_ILK10 || 'ilk10' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@3.114.17
+
+      - name: Download play bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pages-play
+          path: out
+
+      - name: Download ilk11 bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pages-ilk11
+          path: out-ilk11
+
+      - name: Download ilk10 bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pages-ilk10
+          path: out-ilk10
+
       - name: Ensure play Pages project exists
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if ! npx wrangler pages project list | grep -q "^│ ${CF_PAGES_PROJECT_PLAY} "; then
-            npx wrangler pages project create "${CF_PAGES_PROJECT_PLAY}" --production-branch main
+          if ! wrangler pages project list | grep -q "^│ ${CF_PAGES_PROJECT_PLAY} "; then
+            wrangler pages project create "${CF_PAGES_PROJECT_PLAY}" --production-branch main
           fi
 
       - name: Ensure ilk10 Pages project exists
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if ! npx wrangler pages project list | grep -q "^│ ${CF_PAGES_PROJECT_ILK10} "; then
-            npx wrangler pages project create "${CF_PAGES_PROJECT_ILK10}" --production-branch main
+          if ! wrangler pages project list | grep -q "^│ ${CF_PAGES_PROJECT_ILK10} "; then
+            wrangler pages project create "${CF_PAGES_PROJECT_ILK10}" --production-branch main
           fi
 
       - name: Deploy play Pages project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: >
-          npx wrangler pages deploy out
+          wrangler pages deploy out
           --project-name="${CF_PAGES_PROJECT_PLAY}"
           --branch=main
           --commit-hash="${GITHUB_SHA}"
           --commit-message="${GITHUB_SHA}"
 
       - name: Deploy ilk11 Pages project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: >
-          npx wrangler pages deploy out-ilk11
+          wrangler pages deploy out-ilk11
           --project-name="${CF_PAGES_PROJECT_ILK11}"
           --branch=main
           --commit-hash="${GITHUB_SHA}"
           --commit-message="${GITHUB_SHA}"
 
       - name: Deploy ilk10 Pages project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: >
-          npx wrangler pages deploy out-ilk10
+          wrangler pages deploy out-ilk10
           --project-name="${CF_PAGES_PROJECT_ILK10}"
           --branch=main
           --commit-hash="${GITHUB_SHA}"
