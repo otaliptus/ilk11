@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest"
 import {
   buildIlk11PageHeading,
   buildPlayerCardLabel,
+  buildPlayerCardSupplementaryLabel,
   buildWordleKeyLabel,
   buildWordleRowAnnouncement,
   buildWordleTileLabel,
@@ -38,8 +39,19 @@ function makePlayer(overrides: Partial<PlayerData> = {}): PlayerData {
   }
 }
 
+function getAccessibleButtonText(
+  $: cheerio.CheerioAPI,
+  button: cheerio.Cheerio<any>
+): string {
+  const ariaLabel = button.attr("aria-label")
+  if (ariaLabel) return ariaLabel
+  const clone = button.clone()
+  clone.find("[aria-hidden='true']").remove()
+  return clone.text().replace(/\s+/g, " ").trim()
+}
+
 describe("buildPlayerCardLabel", () => {
-  it("includes position, finite shirt number, length hint, captain status, and single-count stats", () => {
+  it("starts with the visible length hint followed by position, finite shirt number, captain status, and single-count stats", () => {
     const player = makePlayer({
       name: "MAURO ICARDI",
       position: "ST",
@@ -52,9 +64,11 @@ describe("buildPlayerCardLabel", () => {
       substitutions: 1,
     })
 
-    const label = buildPlayerCardLabel(player)
-    expect(label).toBe(
-      "ST, Forma 9, 5,6 harf, Kaptan, 1 gol, 1 asist, 1 sarı kart, 1 kırmızı kart, 1 değişiklik"
+    expect(buildPlayerCardSupplementaryLabel(player)).toBe(
+      "harf, ST, Forma 9, Kaptan, 1 gol, 1 asist, 1 sarı kart, 1 kırmızı kart, 1 değişiklik"
+    )
+    expect(buildPlayerCardLabel(player)).toBe(
+      "5,6 harf, ST, Forma 9, Kaptan, 1 gol, 1 asist, 1 sarı kart, 1 kırmızı kart, 1 değişiklik"
     )
   })
 
@@ -92,37 +106,48 @@ describe("buildPlayerCardLabel", () => {
     expect(buildPlayerCardLabel(coloredOverride)).not.toContain("kırmızı kart")
   })
 
-  it("handles solved, failed, in-progress, and missing shirtNumber states", () => {
+  it("handles solved, failed, in-progress, and missing shirtNumber states without stray commas", () => {
     const player = makePlayer({
       name: "VAN-BRONCKHORST",
       position: "LB",
       shirtNumber: null,
     })
 
-    expect(buildPlayerCardLabel(player)).toBe("LB, 3-11 harf")
+    expect(buildPlayerCardLabel(player)).toBe("3-11 harf, LB")
     expect(
       buildPlayerCardLabel(player, { guesses: ["AAAAAAAAAAAAAA"], isComplete: false })
-    ).toBe("LB, 3-11 harf, 1 tahmin")
+    ).toBe("3-11 harf, LB, 1 tahmin")
     expect(
       buildPlayerCardLabel(player, {
         guesses: ["AAAAAAAAAAAAAA", "VANBRONCKHORST"],
         isComplete: true,
       })
-    ).toBe("LB, Çözüldü: VAN-BRONCKHORST, 2 tahmin")
+    ).toBe("VAN-BRONCKHORST, Çözüldü, LB, 2 tahmin")
     expect(
       buildPlayerCardLabel(player, {
         guesses: Array(8).fill("AAAAAAAAAAAAAA"),
         isComplete: false,
       })
-    ).toBe("LB, Bulunamadı: VAN-BRONCKHORST, 8 tahmin")
+    ).toBe("VAN-BRONCKHORST, Bulunamadı, LB, 8 tahmin")
+
+    const minimalPlayer = makePlayer({
+      name: "MUSLERA",
+      position: "",
+      shirtNumber: undefined,
+    })
+    expect(buildPlayerCardLabel(minimalPlayer)).toBe("7 harf")
+    expect(buildPlayerCardLabel(minimalPlayer, { guesses: [], isComplete: true })).toBe(
+      "MUSLERA, Çözüldü"
+    )
   })
 })
 
 describe("PlayerCard and Jersey accessibility markup", () => {
-  it("sets aria-label on PlayerCard button and hides decorative Jersey SVG and label wrapper", () => {
+  it("omits aria-label on PlayerCard button and composes accessible text from visible label and sr-only context", () => {
     const player = makePlayer({
-      position: "CM",
-      shirtNumber: 8,
+      name: "MAURO ICARDI",
+      position: "ST",
+      shirtNumber: 9,
       isCaptain: true,
       goals: 1,
     })
@@ -136,18 +161,40 @@ describe("PlayerCard and Jersey accessibility markup", () => {
     const $ = cheerio.load(html)
     const button = $("button")
     expect(button.length).toBe(1)
-    expect(button.attr("aria-label")).toBe(buildPlayerCardLabel(player))
+    expect(button.attr("aria-label")).toBeUndefined()
 
     const svg = $("svg")
     expect(svg.attr("aria-hidden")).toBe("true")
     expect(svg.attr("focusable")).toBe("false")
 
-    const labelWrapper = $("div[aria-hidden='true']")
-    expect(labelWrapper.length).toBeGreaterThanOrEqual(1)
-    expect(labelWrapper.text()).toContain("7")
+    expect($("div[aria-hidden='true']").length).toBe(0)
+    expect(button.find("span.sr-only").text()).toBe(" harf, ST, Forma 9, Kaptan, 1 gol")
+    expect(getAccessibleButtonText($, button)).toBe(buildPlayerCardLabel(player))
   })
 
-  it("renders Jersey directly with aria-hidden SVG and visual label wrapper", () => {
+  it("exposes revealed player name first with clean separator before sr-only status", () => {
+    const player = makePlayer({
+      name: "MAURO ICARDI",
+      position: "ST",
+      shirtNumber: 9,
+    })
+    const solvedState = { guesses: ["MAUROICARDI"], isComplete: true }
+    const html = renderToStaticMarkup(
+      React.createElement(PlayerCard, {
+        player,
+        state: solvedState,
+        onClick: () => {},
+        team: "Galatasaray",
+      })
+    )
+    const $ = cheerio.load(html)
+    const button = $("button")
+    expect(button.attr("aria-label")).toBeUndefined()
+    expect(button.find("span.sr-only").text()).toBe(", Çözüldü, ST, Forma 9, 1 tahmin")
+    expect(getAccessibleButtonText($, button)).toBe(buildPlayerCardLabel(player, solvedState))
+  })
+
+  it("renders Jersey directly with aria-hidden SVG and exposed bottom label", () => {
     const html = renderToStaticMarkup(
       React.createElement(Jersey, {
         player: makePlayer(),
@@ -157,6 +204,8 @@ describe("PlayerCard and Jersey accessibility markup", () => {
     const $ = cheerio.load(html)
     expect($("svg").attr("aria-hidden")).toBe("true")
     expect($("svg").attr("focusable")).toBe("false")
+    expect($("div[aria-hidden='true']").length).toBe(0)
+    expect($("div > div span").text()).toBe("7")
   })
 })
 
@@ -290,8 +339,9 @@ describe("Formation focus order and /ilk11 heading semantics", () => {
       })
     )
     const $ = cheerio.load(html)
-    const labels = $("button")
-      .map((_, el) => $(el).attr("aria-label") ?? "")
+    const buttons = $("button")
+    const labels = buttons
+      .map((_, el) => getAccessibleButtonText($, $(el)))
       .get()
 
     expect(labels.slice(0, 3)).toEqual([
@@ -300,6 +350,8 @@ describe("Formation focus order and /ilk11 heading semantics", () => {
       "Sonuçları paylaş",
     ])
     expect(labels.length).toBe(14)
+    expect(buttons.eq(3).attr("aria-label")).toBeUndefined()
+    expect(labels[3]).toContain("harf")
     expect(labels[3]).toContain("Forma ")
   })
 
