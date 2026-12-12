@@ -243,7 +243,7 @@ describe("kim schedule", () => {
     expect(kimPlayerShard(32)).toBe(0)
     expect(kimPlayerShard(-33)).toBe(1)
 
-    const sharded = kimPlayerShards(context)
+    const sharded = kimPlayerShards(file)
     expect(sharded.meta.nats).toEqual(file.nats)
     expect(Buffer.byteLength(JSON.stringify(sharded.meta), "utf8")).toBeLessThan(20_000)
 
@@ -300,6 +300,7 @@ describe("kim lazy shard loader", () => {
         for (const [id, row] of Object.entries(players.players)) {
           if (kimPlayerShard(Number(id)) === bucket) entries[id] = row
         }
+        if (bucket === 2) entries[34] = players.players[2]
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve(entries),
@@ -315,8 +316,9 @@ describe("kim lazy shard loader", () => {
       "/data/games/kim-players/2.json",
       "/data/games/kim-players/3.json",
     ])
-    expect(kimRow(loaded.players, 2)).toEqual(kimRow(players, 2))
-    expect(kimRow(loaded.players, 3)).toEqual(kimRow(players, 3))
+    expect(kimRow(loaded, 2)).toEqual(kimRow(players, 2))
+    expect(kimRow(loaded, 34)).toEqual(kimRow(players, 2))
+    expect(kimRow(loaded, 3)).toEqual(kimRow(players, 3))
 
     // Subsequent call for already-cached shard performs 0 additional fetches
     const countBefore = fetchedUrls.length
@@ -357,7 +359,7 @@ describe("kim lazy shard loader", () => {
     failNext = false
     const [a, b] = await Promise.all([loadKimPlayersForIds([1]), loadKimPlayersForIds([1])])
     expect(shardRequests).toBe(2)
-    expect(kimRow(a.players, 1)).toEqual(kimRow(players, 1))
-    expect(kimRow(b.players, 1)).toEqual(kimRow(players, 1))
+    expect(kimRow(a, 1)).toEqual(kimRow(players, 1))
+    expect(kimRow(b, 1)).toEqual(kimRow(players, 1))
   })
 })

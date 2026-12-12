@@ -771,6 +771,72 @@ describe("StatusMessage and useAnnounce integration across views", () => {
     expect(announceCalls.at(-1)?.message).toContain("Kazandın. Alex de Souza.")
   })
 
+  it("prevents a second selection from overtaking a pending Kim guess", async () => {
+    const { KimGame, resetKimPlayerCache } = await import("@/components/games/kim-game")
+    resetKimPlayerCache()
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+
+    const fetchMock = vi.mocked(globalThis.fetch)
+    const original = fetchMock.getMockImplementation()!
+    let release!: () => void
+    const blocked = new Promise<void>((resolve) => { release = resolve })
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).includes("kim-players/5.json")) await blocked
+      return original(url, init)
+    })
+    act(() => {
+      lastPlayerSelect!({ id: 101, name: "İlk Oyuncu", hint: "", duplicate: false })
+      lastPlayerSelect!({ id: 100, name: "Alex de Souza", hint: "", duplicate: false })
+    })
+    expect(container.textContent).toContain("İlk Oyuncu için bilgiler yükleniyor")
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("kim-players/4.json"))).toBe(false)
+    expect(localStorage.getItem("kim:2026-12-11:100")).toBeNull()
+
+    await act(async () => release())
+    expect(JSON.parse(localStorage.getItem("kim:2026-12-11:100")!).guesses).toEqual([
+      { player: 101, name: "İlk Oyuncu" },
+    ])
+    expect(announceCalls.at(-1)?.message).toContain("Kalan hak: 7.")
+  })
+
+  it("retries Kim guesses and saved games after download failures without losing attempts", async () => {
+    const { KimGame, resetKimPlayerCache } = await import("@/components/games/kim-game")
+    resetKimPlayerCache()
+    const key = "kim:2026-12-11:100"
+    const retry = () => container.findAll((el) => el.tagName === "BUTTON" && el.textContent === "Tekrar dene")[0]
+    const fetchMock = vi.mocked(globalThis.fetch)
+    const original = fetchMock.getMockImplementation()!
+    let failShard = true
+    fetchMock.mockImplementation(async (url, init) => {
+      if (failShard && String(url).includes("kim-players/5.json")) {
+        failShard = false
+        return { ok: false, status: 503 } as Response
+      }
+      return original(url, init)
+    })
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+    await act(async () => lastPlayerSelect!({ id: 101, name: "İlk Oyuncu", hint: "", duplicate: false }))
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(container.textContent).toContain("Tahmin hakkın korunuyor")
+    await act(async () => retry().click())
+    const saved = localStorage.getItem(key)!
+    expect(JSON.parse(saved).guesses).toEqual([{ player: 101, name: "İlk Oyuncu" }])
+
+    act(() => root!.unmount())
+    resetKimPlayerCache()
+    failShard = true
+    root = createRoot(container as unknown as Element)
+    await act(async () => root!.render(React.createElement(KimGame)))
+    expect(container.textContent).toContain("Önceki tahminlerin yüklenemedi")
+    expect(localStorage.getItem(key)).toBe(saved)
+    await act(async () => retry().click())
+    expect(container.textContent).toContain("İlk Oyuncu")
+    expect(container.textContent).toContain("Kalan hak: 7")
+    expect(localStorage.getItem(key)).toBe(saved)
+  })
+
   it("KariyerGame, HocaGame, KopruGame, and HedefGame mount StatusMessage and announce outcomes and repeated errors", async () => {
     // KariyerGame
     const { KariyerGame } = await import("@/components/games/kariyer-game")

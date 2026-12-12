@@ -184,11 +184,10 @@ export function kimPlayers(context: KimContext): KimPlayers {
 }
 
 // Partition every player in the search index into KIM_PLAYER_SHARDS deterministic ID-modulo shards.
-export function kimPlayerShards(context: KimContext): {
+export function kimPlayerShards({ nats, players }: KimPlayers): {
   meta: KimPlayerMeta
   shards: Record<number, Record<string, number[]>>
 } {
-  const { nats, players } = kimPlayers(context)
   const shards: Record<number, Record<string, number[]>> = {}
   for (let bucket = 0; bucket < KIM_PLAYER_SHARDS; bucket += 1) {
     shards[bucket] = {}
