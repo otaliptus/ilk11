@@ -89,9 +89,12 @@ export function playerShardKey(query: string): string | null {
 
 const turkishCollator = new Intl.Collator("tr")
 const compareByName = (a: IndexedPlayer, b: IndexedPlayer) => turkishCollator.compare(a.name, b.name)
+const uniqueIdPools = new WeakSet<IndexedPlayer[]>()
 
 export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?: boolean }): IndexedPlayer[] {
   const len = rows.length
+  const seenIds = new Set<number>()
+  let uniqueIds = true
   if (options?.presorted) {
     const indexed = new Array<IndexedPlayer>(len)
     let i = 0
@@ -106,6 +109,10 @@ export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?:
       const duplicate = nonAlias > 1
       for (let j = i; j < end; j += 1) {
         const [id, rowName, hint = "", alias] = rows[j]
+        if (uniqueIds) {
+          if (seenIds.has(id)) uniqueIds = false
+          else seenIds.add(id)
+        }
         const folded = foldName(alias ?? rowName)
         indexed[j] = {
           id,
@@ -119,12 +126,17 @@ export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?:
       }
       i = end
     }
+    if (uniqueIds) uniqueIdPools.add(indexed)
     return indexed
   }
 
   const counts = new Map<string, number>()
   for (const [, name, , alias] of rows) if (!alias) counts.set(name, (counts.get(name) ?? 0) + 1)
   const indexed: IndexedPlayer[] = rows.map(([id, name, hint = "", alias]) => {
+    if (uniqueIds) {
+      if (seenIds.has(id)) uniqueIds = false
+      else seenIds.add(id)
+    }
     const folded = foldName(alias ?? name)
     return {
       id,
@@ -137,6 +149,7 @@ export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?:
   })
   indexed.sort(compareByName)
   for (let i = 0; i < indexed.length; i += 1) indexed[i].order = i
+  if (uniqueIds) uniqueIdPools.add(indexed)
   return indexed
 }
 
@@ -207,7 +220,18 @@ export function combinePlayerShards(prefix: IndexedPlayer[], infix: IndexedPlaye
   while (i < prefix.length && j < infix.length) {
     result.push(compareByName(prefix[i], infix[j]) <= 0 ? prefix[i++] : infix[j++])
   }
-  return result.concat(prefix.slice(i), infix.slice(j))
+  const combined = result.concat(prefix.slice(i), infix.slice(j))
+  if (uniqueIdPools.has(prefix) && uniqueIdPools.has(infix)) {
+    uniqueIdPools.add(combined)
+  }
+  return combined
+}
+
+export function excludePlayersById(players: IndexedPlayer[], excludeIds: ReadonlySet<number>): IndexedPlayer[] {
+  if (excludeIds.size === 0) return players
+  const filtered = players.filter((player) => !excludeIds.has(player.id))
+  if (uniqueIdPools.has(players)) uniqueIdPools.add(filtered)
+  return filtered
 }
 
 // null waits: nothing is loaded until the source is known.
@@ -288,40 +312,99 @@ function matchesWords(words: string[], parts: string[]): boolean {
 export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8): PlayerOption[] {
   if (!(limit > 0) || players.length === 0) return []
   const folded = foldName(query)
-  const key = folded.replace(/ /g, "")
+  const singleWord = folded.indexOf(" ") === -1
+  const key = singleWord ? folded : folded.replace(/ /g, "")
   if (key.length < 2) return []
-  const parts = folded.split(" ")
   const presorted = players[0].order !== undefined
+  const uniqueIds = presorted && uniqueIdPools.has(players)
   const buckets: [IndexedPlayer[], IndexedPlayer[], IndexedPlayer[], IndexedPlayer[]] = [[], [], [], []]
-  const bucketIds = presorted ? [new Set<number>(), new Set<number>(), new Set<number>(), new Set<number>()] : null
+  const bucketIds =
+    presorted && !uniqueIds
+      ? [new Set<number>(), new Set<number>(), new Set<number>(), new Set<number>()]
+      : null
   let maxRank = 3
 
-  for (let i = 0; i < players.length; i += 1) {
-    const player = players[i]
-    let rank = -1
-    if (player.key === key) {
-      rank = 0
-    } else if (maxRank >= 1 && player.key.startsWith(key)) {
-      rank = 1
-    } else if (maxRank >= 2 && matchesWords(player.words, parts)) {
-      rank = 2
-    } else if (maxRank >= 3 && player.key.includes(key)) {
-      rank = 3
-    }
-    if (rank < 0) continue
+  if (singleWord) {
+    const keyLen = key.length
+    for (let i = 0; i < players.length; i += 1) {
+      const player = players[i]
+      const idx = player.key.indexOf(key)
+      if (idx < 0) continue
 
-    if (bucketIds) {
-      const seen = bucketIds[rank]
-      if (seen.has(player.id)) continue
-      seen.add(player.id)
+      let rank = -1
+      if (idx === 0) {
+        if (player.key.length === keyLen) {
+          rank = 0
+        } else if (maxRank >= 1) {
+          rank = 1
+        }
+      } else if (maxRank >= 2) {
+        const words = player.words
+        for (let j = 1; j < words.length; j += 1) {
+          if (words[j].startsWith(key)) {
+            rank = 2
+            break
+          }
+        }
+        if (rank < 0 && maxRank >= 3) {
+          rank = 3
+        }
+      }
+      if (rank < 0) continue
+
+      if (bucketIds) {
+        const seen = bucketIds[rank]
+        if (seen.has(player.id)) continue
+        seen.add(player.id)
+      }
       buckets[rank].push(player)
-      if (buckets[rank].length === limit) {
+      if (presorted && buckets[rank].length === limit) {
         maxRank = rank - 1
         if (maxRank < 0) break
       }
-    } else {
-      buckets[rank].push(player)
     }
+  } else {
+    const parts = folded.split(" ")
+    for (let i = 0; i < players.length; i += 1) {
+      const player = players[i]
+      let rank = -1
+      if (player.key === key) {
+        rank = 0
+      } else if (maxRank >= 1 && player.key.startsWith(key)) {
+        rank = 1
+      } else if (maxRank >= 2 && matchesWords(player.words, parts)) {
+        rank = 2
+      } else if (maxRank >= 3 && player.key.includes(key)) {
+        rank = 3
+      }
+      if (rank < 0) continue
+
+      if (bucketIds) {
+        const seen = bucketIds[rank]
+        if (seen.has(player.id)) continue
+        seen.add(player.id)
+      }
+      buckets[rank].push(player)
+      if (presorted && buckets[rank].length === limit) {
+        maxRank = rank - 1
+        if (maxRank < 0) break
+      }
+    }
+  }
+
+  if (uniqueIds) {
+    if (!Number.isFinite(limit)) {
+      return buckets[0].concat(buckets[1], buckets[2], buckets[3])
+    }
+    const options: PlayerOption[] = []
+    for (let rank = 0; rank < 4 && options.length < limit; rank += 1) {
+      const bucket = buckets[rank]
+      for (let i = 0; i < bucket.length && options.length < limit; i += 1) {
+        const { id, name, hint, duplicate } = bucket[i]
+        options.push({ id, name, hint, duplicate })
+      }
+    }
+    return options
   }
 
   // Teams list old names as extra rows with the same id; keep the best one.
