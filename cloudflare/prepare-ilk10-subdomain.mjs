@@ -33,6 +33,7 @@ async function main() {
 
   await copyIfPresent(ilk10HtmlPath, path.join(targetDir, "index.html"))
   await copyIfPresent(path.join(outDir, "_next"), path.join(targetDir, "_next"))
+  await copyIfPresent(path.join(outDir, "data", "ilk10"), path.join(targetDir, "data", "ilk10"))
   await copyIfPresent(path.join(outDir, "favicon.ico"), path.join(targetDir, "favicon.ico"))
   await copyIfPresent(path.join(outDir, "manifest.json"), path.join(targetDir, "manifest.json"))
   await copyIfPresent(path.join(outDir, "_headers"), path.join(targetDir, "_headers"))

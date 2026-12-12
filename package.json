@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run data:build-ilk10-daily",
     "dev": "next dev",
-    "build": "npm run data:build-daily && npm run games:build && next build",
+    "build": "npm run data:build-daily && npm run data:build-ilk10-daily && npm run games:build && next build",
     "build:ilk10-subdomain": "node cloudflare/prepare-ilk10-subdomain.mjs",
     "build:ilk11-subdomain": "node cloudflare/prepare-ilk11-subdomain.mjs",
     "start": "next start",
@@ -22,6 +23,7 @@
     "data:build-pools": "node scripts/build-pools.mjs && node scripts/build-ilk11-runtime-json.mjs && node scripts/build-ilk11-daily-json.mjs",
     "data:build-ilk11-json": "node scripts/build-ilk11-runtime-json.mjs",
     "data:build-daily": "node scripts/build-ilk11-daily-json.mjs",
+    "data:build-ilk10-daily": "tsx scripts/build-ilk10-daily-json.ts",
     "dev:api": "wrangler pages dev out --d1 DB=ilk11-leaderboard",
     "db:migrate": "wrangler d1 execute ilk11-leaderboard --remote --file=migrations/0001_create_scores.sql",
     "db:migrate:local": "wrangler d1 execute ilk11-leaderboard --local --file=migrations/0001_create_scores.sql",
