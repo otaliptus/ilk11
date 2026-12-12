@@ -8,9 +8,15 @@ import { isGameScoreSubmitted, markGameScoreSubmitted, submitGameScore } from "@
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 import type { NewGameKey } from "@/lib/games/types"
 
-type Props = { game: NewGameKey; dateKey: string; score: number; shareText: string }
+type Props = {
+  game: NewGameKey
+  dateKey: string
+  score: number
+  shareText: string
+  leaderboardDisabledMessage?: string
+}
 
-export function ResultPanel({ game, dateKey, score, shareText }: Props) {
+export function ResultPanel({ game, dateKey, score, shareText, leaderboardDisabledMessage }: Props) {
   const [copied, setCopied] = useState(false)
   const [nickname, setNickname] = useState("")
   const [submitted, setSubmitted] = useState(false)
@@ -58,7 +64,11 @@ export function ResultPanel({ game, dateKey, score, shareText }: Props) {
         {copied ? <CheckCircle2 className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
         {copied ? "Kopyalandı" : "Paylaş"}
       </Button>
-      {submitted ? (
+      {leaderboardDisabledMessage ? (
+        <p className="pt-3 border-t border-white/10 text-xs text-slate-400 text-center">
+          {leaderboardDisabledMessage}
+        </p>
+      ) : submitted ? (
         <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
           <CheckCircle2 className="h-4 w-4" />
           Skor gönderildi
