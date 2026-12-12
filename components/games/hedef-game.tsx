@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { MeterBar } from "@/components/ui/meter-bar"
 import { StatusMessage } from "@/components/ui/status-message"
 import { useAnnounce } from "@/components/live-announcer"
@@ -100,6 +101,7 @@ export function HedefGame() {
   }
 
   const total = puzzle ? hedefTotal(puzzle, state) : 0
+  const score = puzzle ? hedefScore(puzzle, state) : 0
   const over = Boolean(puzzle && hedefOver(puzzle, state))
 
   return (
@@ -126,9 +128,12 @@ export function HedefGame() {
               status={over ? "overflow" : "normal"}
               warningLabel="Hedef aşıldı"
             />
-            <div className="mt-1 text-center font-mono text-sm">
-              <span className={`font-bold ${over ? "text-amber-300" : "text-white"}`}>{total}</span>
-              <span className="text-slate-400"> / {puzzle.target}</span>
+            <div className="mt-1 flex items-center justify-between gap-2 text-sm">
+              <span className="font-mono">
+                <span className={`font-bold ${over ? "text-amber-300" : "text-white"}`}>{total}</span>
+                <span className="text-slate-400"> / {puzzle.target}</span>
+              </span>
+              <GameScore score={score} max={NEW_GAMES.hedef.maxScore} />
             </div>
           </div>
 
@@ -169,7 +174,7 @@ export function HedefGame() {
               <p className={`text-center font-bold ${total === puzzle.target ? "text-emerald-400" : "text-slate-200"}`}>
                 {total === puzzle.target
                   ? "Tam isabet"
-                  : `${Math.abs(total - puzzle.target)} ${over ? "fazla" : "eksik"} · ${hedefScore(puzzle, state)} puan`}
+                  : `${Math.abs(total - puzzle.target)} ${over ? "fazla" : "eksik"}`}
               </p>
               <div className="glass rounded-2xl px-4 py-3">
                 <div className="mb-2 text-xs text-slate-400">İlk 10</div>
@@ -182,7 +187,7 @@ export function HedefGame() {
               <ResultPanel
                 game="hedef"
                 dateKey={daily.dateKey}
-                score={hedefScore(puzzle, state)}
+                score={score}
                 shareText={hedefShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hedef.path}`)}
                 shareButtonRef={resultShareRef}
               />

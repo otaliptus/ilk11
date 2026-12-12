@@ -57,8 +57,11 @@ if (!Array.isArray(questions)) {
 
 const seenIds = new Map();
 
-function answerSet(question) {
-  return new Set(question.answers.map((answer) => answer.value));
+function candidates(question) {
+  return question.answers.flatMap((answer) => [
+    answer,
+    ...(Array.isArray(answer?.cutoffAlternatives) ? answer.cutoffAlternatives : []),
+  ]);
 }
 
 const rows = Array.isArray(questions) ? questions : [];
@@ -111,16 +114,27 @@ for (let index = 0; index < rows.length; index += 1) {
     errors.push(`${where} has ${question.answers.length} answers (expected 10)`);
   }
 
-  const values = [];
-  for (const answer of question.answers) {
+  const tieRows = question.answers.filter((answer) => answer?.cutoffAlternatives !== undefined);
+  if (tieRows.length > 1) errors.push(`${where} has multiple cutoff groups`);
+  for (const { cutoffAlternatives: extras } of tieRows) {
+    if (!Array.isArray(extras) || extras.length === 0 || extras.some((extra) => extra?.cutoffAlternatives !== undefined)) {
+      errors.push(`${where} must have one flat, non-empty list of cutoff alternatives`);
+    }
+  }
+
+  const values = new Set();
+  const ids = new Set();
+  for (const answer of candidates(question)) {
     if (!answer || typeof answer.value !== "string" || answer.value.trim() === "") {
       errors.push(`${where} contains an empty answer value`);
       continue;
     }
-    values.push(answer.value);
-  }
-  if (new Set(values).size !== values.length) {
-    errors.push(`${where} contains duplicate answer values`);
+    const value = answer.value.replace(/ı/g, "i").normalize("NFD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (values.has(value) || (answer.entityId && ids.has(answer.entityId))) {
+      errors.push(`${where} contains a duplicate answer: ${answer.value}`);
+    }
+    values.add(value);
+    if (answer.entityId) ids.add(answer.entityId);
   }
 
   if (question.status === "live") {
@@ -134,10 +148,10 @@ for (let index = 0; index < rows.length; index += 1) {
 }
 
 // Duplicate and near-duplicate detection across live questions.
-const liveQuestions = rows.filter((question) => question && question.status === "live");
+const liveQuestions = rows.filter((question) => question?.status === "live" && Array.isArray(question.answers));
 const liveSets = liveQuestions.map((question) => ({
   id: question.id,
-  set: answerSet(question),
+  set: new Set(candidates(question).map((answer) => answer?.value)),
 }));
 
 const exactDuplicates = [];
@@ -159,7 +173,6 @@ for (let i = 0; i < liveSets.length; i += 1) {
   for (let j = i + 1; j < liveSets.length; j += 1) {
     const a = liveSets[i];
     const b = liveSets[j];
-    if (a.set.size !== 10 || b.set.size !== 10) continue;
     let overlap = 0;
     for (const value of a.set) {
       if (b.set.has(value)) overlap += 1;
@@ -186,7 +199,7 @@ console.log(
 );
 if (nearDuplicates.length > 0) {
   for (const [overlap, a, b] of nearDuplicates.slice(0, maxList)) {
-    console.log(`  ~ ${overlap}/10 shared answers: ${a} <> ${b}`);
+    console.log(`  ~ ${overlap} shared answers: ${a} <> ${b}`);
   }
   if (nearDuplicates.length > maxList) {
     console.log(`  ~ ... ${nearDuplicates.length - maxList} more`);

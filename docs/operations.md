@@ -51,6 +51,10 @@ npm run games:kariyer-gaps                                     # label career ga
 
 `tests/golden/ilk11.json` and `tests/golden/ilk10.json` hold the daily picks for 2026-2027. `npm test` fails if a code or data change moves any of them. New İlk10 questions go in as `draft`: `npm run ilk10:fetch` downloads referee, coach and transfer data into `data/ilk10-sources/`, and `npm run ilk10:drafts` adds Transfermarkt top-10 lists as drafts. After an intended rotation change, run `npm run test:golden:update`.
 
+Keep exactly ten scoring rows on ranked İlk10 boards. Give every ranked answer a `scoreLabel` with its unit. When more names share tenth place, put them in `cutoffAlternatives` on the **first** row tied with tenth. For instance, four players tied for ninth compete for two slots. Each gets a separate entry, even when the displayed scores are identical. Use aliases only for spellings of the same person or club. Rank by the underlying number before formatting it for display.
+
+Keep the question ID stable when correcting a list. Browsers replay saved guesses for that question and date against the revised answers on load. Published leaderboard totals do not include the original guesses.
+
 ## Generated Files
 
 Do not commit these generated build outputs:

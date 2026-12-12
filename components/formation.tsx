@@ -6,6 +6,7 @@ import { WordleDialog } from "@/components/wordle-dialog"
 import { parseFormation } from "@/lib/api"
 import type { PlayerData, PlayerState } from "@/types/game"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useAnnounce } from "@/components/live-announcer"
 import { Share2, Info, Trophy, CheckCircle2, BarChart3, Send } from "lucide-react"
@@ -370,9 +371,15 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
       </Button>
     </div>
 
+    <GameScore
+      score={gameStats.solved}
+      max={11}
+      className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-full bg-slate-950/85 px-3 py-1.5 sm:top-4"
+    />
+
     {/* Players Grid */}
     <div
-      className="relative z-10 grid flex-1 gap-2 sm:gap-3 py-2"
+      className="relative z-10 grid flex-1 gap-2 pb-2 pt-12 sm:gap-3 sm:pt-14"
       style={{
         gridTemplateRows: rowWeights.map((weight) => `${weight}fr`).join(" "),
       }}
@@ -495,9 +502,7 @@ export function Formation({ formation, players, game, team, gameId, gameDate, di
             </p>
           </div>
           <div className="text-center space-y-2 mb-4">
-            <p className="text-xl">
-              <span className="text-emerald-400 font-bold">✅ {gameStats.solved}</span> / 11 Bulundu
-            </p>
+            <GameScore score={gameStats.solved} max={11} className="text-xl" />
             <p className="text-sm text-slate-300">
               🎯 {gameStats.totalAttempts} Toplam Tahmin
             </p>

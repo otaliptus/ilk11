@@ -1,15 +1,21 @@
 import type { KesisimPuzzle } from "@/lib/games/types"
 
-export const KESISIM_GUESSES = 9
+export const KESISIM_GUESSES = 12
+export const KESISIM_TARGET = 9
 
 export type KesisimCell = { player: number; name: string } | null
 
-export type KesisimState = { cells: KesisimCell[]; used: number; done?: boolean }
+export type KesisimState = {
+  cells: KesisimCell[]
+  used: number
+  missedPlayerIds?: number[]
+  done?: boolean
+}
 
 export type KesisimResult = "correct" | "wrong" | "duplicate" | "filled" | "over"
 
 export function kesisimInitialState(): KesisimState {
-  return { cells: Array.from({ length: 9 }, () => null), used: 0 }
+  return { cells: Array.from({ length: KESISIM_TARGET }, () => null), used: 0 }
 }
 
 export function kesisimPuzzleId(puzzle: KesisimPuzzle): string {
@@ -21,7 +27,7 @@ export function kesisimFilled(state: KesisimState): number {
 }
 
 export function kesisimFinished(state: KesisimState): boolean {
-  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === 9 || Boolean(state.done)
+  return state.used >= KESISIM_GUESSES || kesisimFilled(state) === KESISIM_TARGET || Boolean(state.done)
 }
 
 export function kesisimGiveUp(state: KesisimState): KesisimState {
@@ -36,17 +42,23 @@ export function kesisimGuess(
 ): { state: KesisimState; result: KesisimResult } {
   if (kesisimFinished(state)) return { state, result: "over" }
   if (state.cells[cell]) return { state, result: "filled" }
-  if (state.cells.some((entry) => entry?.player === player.id)) return { state, result: "duplicate" }
+  if (state.cells.some((entry) => entry?.player === player.id) || state.missedPlayerIds?.includes(player.id)) {
+    return { state, result: "duplicate" }
+  }
 
-  const correct = puzzle.answers[cell]?.includes(player.id) ?? false
+  const used = state.used + 1
+  if (!puzzle.answers[cell]?.includes(player.id)) {
+    const missedPlayerIds = [...(state.missedPlayerIds ?? []), player.id]
+    return { state: { ...state, used, missedPlayerIds }, result: "wrong" }
+  }
   const cells = [...state.cells]
-  if (correct) cells[cell] = { player: player.id, name: player.name }
-  return { state: { cells, used: state.used + 1 }, result: correct ? "correct" : "wrong" }
+  cells[cell] = { player: player.id, name: player.name }
+  return { state: { ...state, cells, used }, result: "correct" }
 }
 
 export function kesisimShareText(state: KesisimState, number: number, url: string): string {
   const rows = [0, 1, 2].map((row) =>
     [0, 1, 2].map((col) => (state.cells[row * 3 + col] ? "🟩" : "⬜")).join("")
   )
-  return [`Kesişim #${number}`, `${kesisimFilled(state)}/9`, ...rows, url].join("\n")
+  return [`Kesişim #${number}`, `${kesisimFilled(state)}/${KESISIM_TARGET}`, ...rows, url].join("\n")
 }

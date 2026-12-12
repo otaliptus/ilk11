@@ -2,6 +2,7 @@
 
 import { type Ref, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { RoundProgressBar } from "@/components/ui/round-progress-bar"
 import { StatusIndicator } from "@/components/ui/status-indicator"
 import { useAnnounce } from "@/components/live-announcer"
@@ -12,7 +13,7 @@ import { useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   type HangisiSideKey,
   type HangisiState,
-  hangisiAnswer,
+  hangisiIsCorrect,
   hangisiFinished,
   hangisiInitialState,
   hangisiPick,
@@ -45,7 +46,7 @@ function SideButton({
   buttonRef?: Ref<HTMLButtonElement>
 }) {
   const data = round[side]
-  const correct = hangisiAnswer(round) === side
+  const correct = hangisiIsCorrect(round, side)
   const tone = !reveal
     ? "bg-slate-800/70 border-white/15 hover:bg-slate-700/70"
     : correct
@@ -59,11 +60,11 @@ function SideButton({
       type="button"
       disabled={reveal}
       onClick={() => onPick(side)}
-      className={`flex-1 rounded-2xl border p-4 flex flex-col items-center justify-center gap-1.5 text-center min-h-[9rem] transition-colors ${tone}`}
+      className={`min-w-0 flex-1 rounded-2xl border p-3 sm:p-4 flex flex-col items-center justify-center gap-1.5 text-center min-h-[9rem] transition-colors ${tone}`}
     >
-      {reveal && correct && <StatusIndicator status="correct" label="Doğru" variant="pill" />}
+      {reveal && correct && <StatusIndicator status="correct" label={round.a.value === round.b.value ? "Eşit" : "Doğru"} variant="pill" />}
       {reveal && !correct && picked === side && <StatusIndicator status="wrong" label="Yanlış" variant="pill" />}
-      <span className="font-bold text-base leading-tight">{data.name}</span>
+      <span className="w-full break-words font-bold text-base leading-tight">{data.name}</span>
       {data.detail && <span className="text-[11px] text-slate-300 leading-tight">{data.detail}</span>}
       {reveal && <span className="mt-1 font-mono text-2xl font-extrabold">{data.value}</span>}
     </button>
@@ -83,6 +84,7 @@ export function HangisiGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hangisiFinished(puzzle, state))
+  const score = puzzle ? hangisiScore(puzzle, state) : 0
   const current = showing ?? state.picks.length
 
   const pick = (side: HangisiSideKey) => {
@@ -93,7 +95,7 @@ export function HangisiGame() {
     setState(hangisiPick(puzzle, state, side))
     restoreFocus(() => nextButtonRef.current)
     if (round) {
-      const isCorrect = side === hangisiAnswer(round)
+      const isCorrect = hangisiIsCorrect(round, side)
       announce(
         `${isCorrect ? "Doğru" : "Yanlış"}. ${round.a.name}: ${round.a.value}, ${round.b.name}: ${round.b.value}.`,
         "polite"
@@ -105,16 +107,20 @@ export function HangisiGame() {
     <GameShell game="hangisi" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && (
         <>
-          <RoundProgressBar
-            currentIndex={finished ? undefined : current}
-            items={puzzle.rounds.map((round, index) => {
-              const value = state.picks[index]
-              return {
-                id: index,
-                status: value === undefined ? "pending" : value === hangisiAnswer(round) ? "correct" : "wrong",
-              }
-            })}
-          />
+          <div className="flex items-center gap-3">
+            <RoundProgressBar
+              className="min-w-0 flex-1 gap-1 sm:gap-1.5"
+              currentIndex={finished ? undefined : current}
+              items={puzzle.rounds.map((round, index) => {
+                const value = state.picks[index]
+                return {
+                  id: index,
+                  status: value === undefined ? "pending" : hangisiIsCorrect(round, value) ? "correct" : "wrong",
+                }
+              })}
+            />
+            <GameScore score={score} max={puzzle.rounds.length} />
+          </div>
 
           {(!finished || showing !== null) && puzzle.rounds[current] && (
             <>
@@ -157,7 +163,7 @@ export function HangisiGame() {
             <>
               <ul className="flex flex-col gap-1.5">
                 {puzzle.rounds.map((round, index) => {
-                  const ok = state.picks[index] === hangisiAnswer(round)
+                  const ok = hangisiIsCorrect(round, state.picks[index])
                   return (
                     <li
                       key={index}
@@ -169,14 +175,16 @@ export function HangisiGame() {
                     >
                       <div className="mb-1 flex items-center justify-between gap-2">
                         <span className="text-slate-300">{round.metric}</span>
-                        <StatusIndicator status={ok ? "correct" : "wrong"} label={ok ? "Doğru" : "Yanlış"} variant="pill" size="xs" />
+                        <StatusIndicator status={ok ? "correct" : "wrong"} label={ok ? "+1 puan" : "0 puan"} variant="pill" size="xs" className="shrink-0" />
                       </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="truncate">
-                          {round.a.name} <span className="font-bold">{round.a.value}</span>
+                      <div className="grid grid-cols-2 gap-3">
+                        <span className="flex min-w-0 items-center justify-between gap-1">
+                          <span className="min-w-0 break-words">{round.a.name}</span>
+                          <span className="font-bold tabular-nums">{round.a.value}</span>
                         </span>
-                        <span className="truncate text-right">
-                          <span className="font-bold">{round.b.value}</span> {round.b.name}
+                        <span className="flex min-w-0 items-center justify-between gap-1 text-right">
+                          <span className="font-bold tabular-nums">{round.b.value}</span>
+                          <span className="min-w-0 break-words">{round.b.name}</span>
                         </span>
                       </div>
                     </li>
@@ -186,7 +194,7 @@ export function HangisiGame() {
               <ResultPanel
                 game="hangisi"
                 dateKey={daily.dateKey}
-                score={hangisiScore(puzzle, state)}
+                score={score}
                 shareText={hangisiShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hangisi.path}`)}
                 shareButtonRef={resultShareRef}
               />

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useId, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { GameScore } from "@/components/ui/game-score"
 import { RoundProgressBar, type RoundProgressStatus } from "@/components/ui/round-progress-bar"
 import { StatusIndicator, type StatusKind, getStatusLabel } from "@/components/ui/status-indicator"
 import { useCompletionFocus } from "@/lib/games/use-focus-return"
@@ -12,7 +13,6 @@ import { GameShell } from "@/components/games/game-shell"
 import { ResultPanel } from "@/components/games/result-panel"
 import { useDailyPuzzle, useStoredState } from "@/lib/games/client"
 import {
-  KAC_MARKS,
   type KacState,
   kacFinished,
   kacGuess,
@@ -52,6 +52,7 @@ export function KacGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kacFinished(puzzle, state))
+  const score = puzzle ? kacScore(puzzle, state) : 0
   const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished && showing === null)
   const marks = puzzle ? kacMarks(puzzle, state) : []
   const current = showing ?? state.guesses.length
@@ -85,15 +86,19 @@ export function KacGame() {
     <GameShell game="kac" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && daily && (
         <>
-          <RoundProgressBar
-            currentIndex={finished ? undefined : current}
-            ariaLabel="Soru ilerlemesi"
-            items={puzzle.questions.map((item, index) => ({
-              id: item.id,
-              status: index < marks.length ? MARK_PROGRESS[marks[index]] : "pending",
-              points: index < marks.length ? marks[index] : undefined,
-            }))}
-          />
+          <div className="flex items-center gap-3">
+            <RoundProgressBar
+              className="min-w-0 flex-1 gap-1 sm:gap-1.5"
+              currentIndex={finished ? undefined : current}
+              ariaLabel="Soru ilerlemesi"
+              items={puzzle.questions.map((item, index) => ({
+                id: item.id,
+                status: index < marks.length ? MARK_PROGRESS[marks[index]] : "pending",
+                points: index < marks.length ? marks[index] : undefined,
+              }))}
+            />
+            <GameScore score={score} max={puzzle.questions.length * 2} />
+          </div>
 
           {(!finished || showing !== null) && question && (
             <>
@@ -152,13 +157,13 @@ export function KacGame() {
                 <>
                   <div className={`rounded-2xl p-4 text-center ${CARD_TONES[marks[showing]]}`}>
                     <div className="mb-1.5 flex justify-center">
-                      <StatusIndicator status={MARK_STATUS[marks[showing]]} variant="pill" />
+                      <StatusIndicator status={MARK_STATUS[marks[showing]]} label={marks[showing] ? `+${marks[showing]} puan` : "0 puan"} variant="pill" />
                     </div>
                     <div className="font-mono text-3xl font-extrabold">
                       {question.answer} <span className="text-base font-bold text-slate-300">{question.unit}</span>
                     </div>
                     <div className="mt-1 text-sm text-slate-300">
-                      Tahminin: {state.guesses[showing]} · {KAC_MARKS[marks[showing]]} +{marks[showing]}
+                      Tahminin: {state.guesses[showing]}
                     </div>
                   </div>
                   <Button autoFocus variant="sky" onClick={() => setShowing(null)} className="rounded-xl">
@@ -176,7 +181,7 @@ export function KacGame() {
                   <li key={item.id} className={`rounded-xl px-3 py-2 text-xs ${CARD_TONES[marks[index]]}`}>
                     <div className="mb-1 flex items-start justify-between gap-2">
                       <span className="text-slate-300">{item.text}</span>
-                      <StatusIndicator status={MARK_STATUS[marks[index]]} variant="pill" size="xs" className="shrink-0" />
+                      <StatusIndicator status={MARK_STATUS[marks[index]]} label={marks[index] ? `+${marks[index]} puan` : "0 puan"} variant="pill" size="xs" className="shrink-0" />
                     </div>
                     {item.detail && <div className="text-slate-400">{item.detail}</div>}
                     <div className="mt-0.5 flex justify-between gap-2">
@@ -186,8 +191,7 @@ export function KacGame() {
                       <span>
                         <span className="font-bold">
                           {item.answer} {item.unit}
-                        </span>{" "}
-                        {KAC_MARKS[marks[index]]}
+                        </span>
                       </span>
                     </div>
                   </li>
@@ -197,7 +201,7 @@ export function KacGame() {
                 shareButtonRef={resultShareRef}
                 game="kac"
                 dateKey={daily.dateKey}
-                score={kacScore(puzzle, state)}
+                score={score}
                 shareText={kacShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kac.path}`)}
               />
             </>

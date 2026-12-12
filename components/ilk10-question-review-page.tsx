@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Check, Copy, FileDown, Search, SlidersHorizontal } from "lucide-react"
 import QUESTIONS from "@/data/ilk10/questions.json"
+import { getIlk10Candidates } from "@/lib/ilk10"
 import type { Ilk10Question, Ilk10QuestionStatus } from "@/types/ilk10"
 
 type StatusFilter = Ilk10QuestionStatus | "all"
@@ -128,7 +129,7 @@ export function Ilk10QuestionReviewPage() {
         question.category,
         question.sourceLabel,
         question.note ?? "",
-        ...question.answers.map((answer) => answer.value),
+        ...getIlk10Candidates(question.answers).map((answer) => answer.value),
       ].join(" ").toLocaleLowerCase("tr-TR")
 
       return searchable.includes(normalizedQuery)
@@ -300,7 +301,12 @@ export function Ilk10QuestionReviewPage() {
                     <li key={`${question.id}-${index}`} className="min-w-0 rounded bg-black/20 px-2 py-1">
                       <span className="mr-1 text-slate-600">{index + 1}.</span>
                       <span className="break-words">{answer.displayValue ?? answer.value}</span>
-                      {answer.scoreLabel ? <span className="ml-1 text-slate-600">· {answer.scoreLabel}</span> : null}
+                      {answer.scoreLabel ? <span className="ml-1 text-slate-300">· {answer.scoreLabel}</span> : null}
+                      {answer.cutoffAlternatives && (
+                        <p className="mt-1 text-emerald-300">
+                          Tied through 10th · {answer.cutoffAlternatives.map((extra) => extra.value).join(", ")}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ol>

@@ -9,13 +9,18 @@ export type Ilk10QuestionCategory =
   | "europe"
   | "season-stats"
 
-export interface Ilk10Answer {
+export interface Ilk10Candidate {
   value: string
   displayValue?: string
   scoreLabel?: string
   entityId?: string
   aliases?: string[]
   sourceIds?: Record<string, string>
+}
+
+export interface Ilk10Answer extends Ilk10Candidate {
+  /** Only on the first tied slot. Any of these names can fill a slot from here through #10. */
+  cutoffAlternatives?: Ilk10Candidate[]
 }
 
 export interface Ilk10Question {
@@ -38,6 +43,7 @@ export interface Ilk10GuessEvent {
   entityId?: string
   correct: boolean
   answerIndex?: number
+  candidateIndex?: number
   timestamp: string
 }
 

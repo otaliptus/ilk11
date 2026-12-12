@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest"
+import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
+import {
+  applyIlk10Guess,
+  buildIlk10ShareText,
+  createInitialIlk10State,
+  getIlk10Board,
+  getIlk10Candidates,
+  getIlk10QuestionCacheToken,
+  getRemainingLives,
+  isIlk10Finished,
+  isIlk10Solved,
+  normalizeIlk10Answer,
+  rehydrateIlk10State,
+} from "@/lib/ilk10"
+import { teamTopTen, topTen } from "@/pipeline/ilk10/common"
+import type { Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
+
+const question = (id: string) => ILK10_QUESTIONS.find((item) => item.id === id)!
+const kartal = question("verified-under-coach-goals-under-kartal")
+const kocaman = question("verified-under-coach-goals-under-kocaman")
+const initial = createInitialIlk10State
+
+function play(q: Ilk10Question, guesses: string[]) {
+  return guesses.reduce((state, guess) => applyIlk10Guess(q, state, guess).nextState, initial())
+}
+
+describe("İlk 10 cutoff ties", () => {
+  it("uses the guessed names and allows all orders, including a displaced default answer", () => {
+    const candidates = getIlk10Candidates(kocaman.answers).slice(8)
+    expect(candidates.map((c) => c.value)).toEqual(["Dimitar Rangelov", "Miroslav Stoch", "Semih Şentürk", "Elvir Bolić"])
+    for (const a of candidates) {
+      for (const b of candidates.filter((candidate) => candidate !== a)) {
+        const state = play(kocaman, [a.value, b.value])
+        expect(state.foundIndexes).toEqual([8, 9])
+        const { slots, otherAnswers } = getIlk10Board(kocaman.answers, state)
+        expect(new Set(slots.slice(8))).toEqual(new Set([a, b]))
+        expect(new Set([...slots.slice(8), ...otherAnswers])).toEqual(new Set(candidates))
+        expect(rehydrateIlk10State(kocaman, state)).toEqual(state)
+        for (const c of otherAnswers) {
+          expect(applyIlk10Guess(kocaman, state, c.value)).toMatchObject({ status: "cutoff-full", nextState: state })
+        }
+        expect(applyIlk10Guess(kocaman, state, "Cristian").status).toBe("incorrect")
+      }
+    }
+  })
+
+  it("does not charge a life or score again for a different spelling of the same player", () => {
+    const state = play(kocaman, ["Senturk"])
+    expect(state.foundIndexes).toHaveLength(1)
+    expect(applyIlk10Guess(kocaman, state, "Semih Şentürk")).toMatchObject({ status: "duplicate", nextState: state })
+    expect(applyIlk10Guess(kartal, play(kartal, ["Džeko"]), "Edin Dzeko").status).toBe("duplicate")
+    expect(applyIlk10Guess(kartal, initial(), "Dzeko", new Date(), "player:different").status).toBe("incorrect")
+  })
+
+  it("counts alternate registry entries for the same player just once", () => {
+    const q = question("verified-seasonal-topscorers-2024-25")
+    const first = applyIlk10Guess(q, initial(), "Mame Thiam", undefined, "player:tm-historical-163053-mame-thiam")
+    expect(first.status).toBe("correct")
+    const other = applyIlk10Guess(q, first.nextState, "Mame Baba Thiam", undefined, "player:fbref-ec304819-mame-baba-thiam")
+    expect(other).toMatchObject({ status: "duplicate", nextState: first.nextState })
+  })
+
+  it("restores the selected club when older saves used a single label for a whole tie", () => {
+    const cup = question("turkish-cup-winning-teams")
+    const old = play(cup, ["Sivasspor"])
+    old.guessEvents[0].entityId = "team:AKHISARSPOR"
+    const state = rehydrateIlk10State(cup, old)
+    expect(getIlk10Board(cup.answers, state).slots[9].value).toBe("Akhisarspor")
+    expect(applyIlk10Guess(cup, state, "Akhisarspor").status).toBe("duplicate")
+    expect(applyIlk10Guess(cup, state, "Sivasspor").status).toBe("cutoff-full")
+  })
+
+  it("keeps every eligible answer individually playable, with at most ten points on every board", () => {
+    for (const q of ILK10_QUESTIONS.filter((q) => q.status === "live" || q.answers.some((a) => a.cutoffAlternatives))) {
+      const candidates = getIlk10Candidates(q.answers)
+      const firstTied = q.answers.findIndex((a) => a.cutoffAlternatives?.length)
+      expect(q.answers, q.id).toHaveLength(10)
+      expect(new Set(candidates.map((c) => normalizeIlk10Answer(c.value))).size, q.id).toBe(candidates.length)
+      for (const candidate of candidates) {
+        const outcome = applyIlk10Guess(q, initial(), candidate.value, new Date(), candidate.entityId)
+        expect(outcome.status, q.id + " " + candidate.value).toBe("correct")
+        expect(getIlk10Board(q.answers, outcome.nextState).slots[outcome.guessEvent!.answerIndex!]).toBe(candidate)
+      }
+      if (firstTied >= 0) {
+        // A season or club can be appended after the numeric score.
+        const stat = (label?: string) => label?.split(" (")[0]
+        for (const a of candidates.slice(firstTied)) expect(stat(a.scoreLabel), q.id).toBe(stat(q.answers[9].scoreLabel))
+        const changed = structuredClone(q)
+        delete changed.answers[firstTied].cutoffAlternatives
+        expect(getIlk10QuestionCacheToken(changed)).not.toBe(getIlk10QuestionCacheToken(q))
+      }
+      const state = play(q, candidates.map((a) => a.value).reverse())
+      expect(isIlk10Solved(q, state), q.id).toBe(true)
+      expect(state.foundIndexes, q.id).toHaveLength(10)
+      expect(state.missCount, q.id).toBe(0)
+      expect(buildIlk10ShareText(q, state, 1)).toContain("10/10")
+    }
+  })
+
+  it("keeps the first ten rows and all values level with the cutoff in both ranking directions", () => {
+    const players = getIlk10Candidates(kocaman.answers).map((a, i) => ({
+      id: a.value === "Alex de Souza" ? 18537 : Number(a.entityId!.match(/-(\d+)-/)![1]),
+      name: a.value,
+      value: Math.min(i, 8),
+      score: String(Math.min(i, 8)),
+    }))
+    const ascending = topTen([...players, { ...players[0], value: 9 }], "player", { order: "asc" })!
+    expect(ascending).toHaveLength(10)
+    expect(ascending[8].cutoffAlternatives?.map((a) => a.value)).toEqual(["Semih Şentürk", "Elvir Bolić"])
+    const clubs = getIlk10Candidates(question("turkish-cup-winning-teams").answers)
+    const descending = teamTopTen(clubs.map((a) => ({
+      name: a.value, value: parseInt(a.scoreLabel!, 10), score: a.scoreLabel!,
+    })))!
+    expect(descending).toHaveLength(10)
+    expect(getIlk10Candidates(descending)).toHaveLength(clubs.length)
+    expect(descending[9].cutoffAlternatives).toHaveLength(6)
+  })
+})
+
+describe("İsmail Kartal daily corrections", () => {
+  const saved = (guesses: string[]): Ilk10StoredState => ({
+    foundIndexes: [0],
+    missCount: guesses.length - 1,
+    guessEvents: guesses.map((guess, index) => ({
+      guess,
+      normalizedGuess: normalizeIlk10Answer(guess),
+      entityId: guess === "Michy Batshuayi" ? "player:tm-179184-michy-batshuayi" : undefined,
+      correct: guess === "Edin Džeko",
+      answerIndex: guess === "Edin Džeko" ? 0 : undefined,
+      timestamp: new Date(2026, 11, 13, 1, index).toISOString(),
+    })),
+  })
+
+  it("restores Batshuayi's point and life, leaving only Valencia wrong", () => {
+    const restored = rehydrateIlk10State(kartal, saved(["Michy Batshuayi", "Enner Valencia", "Edin Džeko"]))
+    expect(restored.foundIndexes).toEqual([0, 4])
+    expect(getRemainingLives(restored)).toBe(4)
+    expect(restored.guessEvents.filter((e) => !e.correct).map((e) => e.guess)).toEqual(["Enner Valencia"])
+    expect(kartal.answers[0].scoreLabel).toBe("21 gol")
+    expect(kartal.answers[4].scoreLabel).toBe("12 gol")
+    expect(kartal.answers.slice(8).map((a) => a.scoreLabel)).toEqual(["8 gol", "8 gol"])
+    expect(applyIlk10Guess(kartal, initial(), "Vedat Muriqi").status).toBe("incorrect")
+    expect(applyIlk10Guess(kartal, initial(), "Alihan Kubalas").status).toBe("incorrect")
+  })
+
+  it("replays guesses by name when a generated suggestion pointed at an old row", () => {
+    const old = saved(["Edin Džeko", "Michy Batshuayi"])
+    old.guessEvents[0].entityId = `answer:${kartal.id}:4`
+    const state = rehydrateIlk10State(kartal, old)
+    expect(state.foundIndexes).toEqual([0, 4])
+    expect(state.guessEvents[0].entityId).toBeUndefined()
+  })
+
+  it("reopens a game that incorrectly ended with a fifth miss, and is stable on reload", () => {
+    const old = saved(["Edin Džeko", "Enner Valencia", "A", "B", "C", "Michy Batshuayi"])
+    old.completedAt = old.guessEvents[5].timestamp
+    expect(isIlk10Finished(kartal, old)).toBe(true)
+    const restored = rehydrateIlk10State(kartal, old)
+    expect(isIlk10Finished(kartal, restored)).toBe(false)
+    expect(restored.completedAt).toBeUndefined()
+    expect(getRemainingLives(restored)).toBe(1)
+    expect(rehydrateIlk10State(kartal, restored)).toEqual(restored)
+  })
+})

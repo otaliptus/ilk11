@@ -44,7 +44,7 @@ import {
   kimShareText,
   kimSolved,
 } from "@/lib/games/kim"
-import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import { formatScore, NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
@@ -437,6 +437,7 @@ export function KimGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kimFinished(puzzle, state))
+  const score = puzzle && finished ? kimScore(puzzle, state) : 0
   const resultShareRef = useCompletionFocus(
     Boolean(puzzle && ready && allGuessesLoaded),
     finished
@@ -516,7 +517,7 @@ export function KimGame() {
               <div className="mb-1 flex justify-center">
                 <StatusIndicator
                   status={kimSolved(puzzle, state) ? "correct" : "wrong"}
-                  label={kimSolved(puzzle, state) ? "Kazandın" : "Kaybettin"}
+                  label={`${kimSolved(puzzle, state) ? "Kazandın" : "Kaybettin"} · ${formatScore("kim", score)}`}
                   variant="pill"
                 />
               </div>
@@ -617,7 +618,7 @@ export function KimGame() {
             <ResultPanel
               game="kim"
               dateKey={daily.dateKey}
-              score={kimScore(puzzle, state)}
+              score={score}
               shareText={kimShareText(
                 rows.map(({ mark }) => mark),
                 daily.number,

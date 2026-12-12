@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeAsciiText, normalizeSearchKey, slugify } from "../lib/normalize.mjs";
 import { readJson, writeJson } from "../lib/io.mjs";
+import { tenSlots, throughTenth } from "../../pipeline/ilk10/ranking.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const registryDir = path.resolve(__dirname, "..");
@@ -457,33 +458,18 @@ function buildAggregatedAnswer(group) {
   };
 }
 
-function aggregateHistoricalEntries(entries) {
-  const groups = new Map();
-
-  for (const entry of entries) {
-    const sourceKey = entry.answer.sourceIds?.fbref ?? entry.answer.entityId ?? normalizeSearchKey(entry.answer.value);
-    if (!groups.has(sourceKey)) {
-      groups.set(sourceKey, {
-        total: 0,
-        values: [],
-        entityIds: [],
-        fbrefIds: [],
-        transfermarktIds: [],
-      });
-    }
-
-    const group = groups.get(sourceKey);
-    group.total += Number(entry.statValue ?? 0);
-    group.values.push(entry.answer.value);
-    if (entry.answer.entityId) group.entityIds.push(entry.answer.entityId);
-    if (entry.answer.sourceIds?.fbref) group.fbrefIds.push(entry.answer.sourceIds.fbref);
-    if (entry.answer.sourceIds?.transfermarkt) group.transfermarktIds.push(entry.answer.sourceIds.transfermarkt);
-  }
-
-  return [...groups.values()]
-    .sort((left, right) => right.total - left.total || choosePreferredValue(left.values).localeCompare(choosePreferredValue(right.values)))
-    .slice(0, 10)
-    .map((group) => buildAggregatedAnswer(group));
+function scoredSlots(entries, key) {
+  const units = {
+    goals: "gol", assists: "asist", cards_yellow: "sarı kart", cards_red: "kırmızı kart",
+    gk_clean_sheets: "maç", gk_saves: "kurtarış", minutes: "dk", shots_on_target: "isabetli şut", pens_made: "gol",
+  };
+  return tenSlots(
+    entries.map(({ answer, statValue }) => ({
+      ...answer,
+      scoreLabel: `${statValue.toLocaleString("tr-TR")} ${units[key]}`,
+    })),
+    entries.map((entry) => entry.statValue)
+  );
 }
 
 function findTmLeaderboard(payload, key) {
@@ -530,18 +516,13 @@ function aggregateHistoricalTmEntries(entries) {
     if (transfermarktId) group.transfermarktIds.push(transfermarktId);
   }
 
-  return [...groups.values()]
-    .sort((left, right) => right.total - left.total || choosePreferredValue(left.values).localeCompare(choosePreferredValue(right.values)))
-    .slice(0, 10)
-    .map((group) =>
-      buildAggregatedAnswer({
-        total: group.total,
-        values: group.values,
-        entityIds: group.entityIds,
-        fbrefIds: [],
-        transfermarktIds: group.transfermarktIds,
-      })
-    );
+  const sorted = [...groups.values()].sort((left, right) =>
+    right.total - left.total || choosePreferredValue(left.values).localeCompare(choosePreferredValue(right.values))
+  );
+  return throughTenth(sorted, (group) => group.total).map((group) => ({
+    statValue: group.total,
+    answer: buildAggregatedAnswer({ ...group, fbrefIds: [] }),
+  }));
 }
 
 const files = (await fs.readdir(seasonDir)).filter((name) => name.endsWith(".json")).sort();
@@ -595,12 +576,14 @@ for (const payload of seasonPayloads) {
       continue;
     }
 
-    const topTenEntries = Array.isArray(leaderboard.topTenEntries) ? leaderboard.topTenEntries : [];
-    if (topTenEntries.length !== 10) {
+    const entries = leaderboard.entries?.length ? leaderboard.entries : leaderboard.topTenEntries ?? [];
+    const sorted = [...entries].sort((a, b) => Number(b.statValue) - Number(a.statValue));
+    const topTenEntries = throughTenth(sorted, (entry) => Number(entry.statValue));
+    if (topTenEntries.length < 10) {
       skipped.push({
         season,
         key: config.key,
-        reason: `expected 10 entries, got ${topTenEntries.length}`,
+        reason: `expected at least 10 entries, got ${topTenEntries.length}`,
       });
       continue;
     }
@@ -631,7 +614,7 @@ for (const payload of seasonPayloads) {
         sourceLabel: `FBref ${season} Super Lig leaderboard`,
         sourceUrl: payload.sourceUrl,
         note: `Generated from stored FBref season leaderboard "${leaderboard.title}".`,
-        answers: builtEntries.map((entry) => entry.answer),
+        answers: scoredSlots(builtEntries, config.key),
       });
       continue;
     }
@@ -691,7 +674,7 @@ for (const bucket of HISTORICAL_RANGE_BUCKETS) {
       );
     }
 
-    const answers = aggregateHistoricalTmEntries(entries);
+    const answers = scoredSlots(aggregateHistoricalTmEntries(entries), config.key);
     if (answers.length !== 10) {
       skipped.push({
         season: `${bucket.startYear}-${bucket.endYear + 1}`,

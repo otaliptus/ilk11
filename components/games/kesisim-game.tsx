@@ -23,6 +23,7 @@ import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } fro
 import { findNextUnsolvedIndex, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KESISIM_GUESSES,
+  KESISIM_TARGET,
   type KesisimState,
   kesisimFilled,
   kesisimFinished,
@@ -37,12 +38,39 @@ import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 const RULES = [
   "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
   "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
-  "9 hakkın var. Yanlış tahmin de bir hak harcar.",
-  "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
+  `Hedefin ${KESISIM_TARGET} kutuyu en fazla ${KESISIM_GUESSES} tahminde doldurmak. Her yeni tahmin bir hak harcar.`,
+  "Her oyuncuyu yalnızca bir kez deneyebilirsin. Aynı oyuncuyu tekrar seçersen hak kaybetmezsin.",
 ]
 
 const WRONG_CELL_MS = 1500
 const DUPLICATE_MESSAGE = "Bu oyuncuyu zaten kullandın."
+
+function KesisimCounter({ label, value, max, color }: {
+  label: string
+  value: number
+  max: number
+  color: "emerald" | "sky"
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-1 text-sm text-slate-200">
+        {label}{" "}
+        <span className="font-bold tabular-nums">
+          <span className={color === "emerald" ? "text-emerald-300" : "text-sky-300"}>{value}</span>
+          <span className="text-slate-300">/{max}</span>
+        </span>
+      </div>
+      <div aria-hidden="true" className="flex gap-0.5 sm:gap-1">
+        {Array.from({ length: max }, (_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-sm ${i >= value ? "border border-slate-400 bg-slate-950" : color === "emerald" ? "bg-emerald-400" : "bg-sky-300"}`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function KesisimCellAnswersPanel({
   headingId,
@@ -113,6 +141,7 @@ export function KesisimGame() {
 
   const puzzle = daily?.puzzle
   const finished = ready && kesisimFinished(state)
+  const filled = kesisimFilled(state)
 
   useEffect(() => {
     if (wrongCell === null) return
@@ -166,13 +195,17 @@ export function KesisimGame() {
     <GameShell game="kesisim" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && (
         <>
-          <div className="flex items-center justify-between text-sm text-slate-300">
-            <span>
-              Kalan hak: <span className="font-bold text-white">{KESISIM_GUESSES - state.used}</span>
-            </span>
-            <span>
-              Skor: <span className="font-bold text-emerald-300">{kesisimFilled(state)}/9</span>
-            </span>
+          <div className="space-y-2">
+            {!finished && (
+              <p className="text-center text-sm text-slate-200">
+                <strong className="text-white">{KESISIM_TARGET} kutuyu</strong> en fazla{" "}
+                <strong className="text-white">{KESISIM_GUESSES} tahminde</strong> doldur.
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-5 sm:gap-8">
+              <KesisimCounter label="Dolu kutu" value={filled} max={KESISIM_TARGET} color="emerald" />
+              <KesisimCounter label="Kalan hak" value={KESISIM_GUESSES - state.used} max={KESISIM_GUESSES} color="sky" />
+            </div>
           </div>
 
           <div className="-m-1.5">
@@ -324,7 +357,7 @@ export function KesisimGame() {
             <ResultPanel
               game="kesisim"
               dateKey={daily.dateKey}
-              score={kesisimFilled(state)}
+              score={filled}
               shareText={kesisimShareText(state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kesisim.path}`)}
               shareButtonRef={resultShareRef}
             />

@@ -13,7 +13,7 @@ import {
 } from "@/lib/games/kariyer"
 import { flagCode } from "@/lib/games/flags"
 import { formatScore } from "@/lib/games/meta"
-import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore } from "@/lib/games/hangisi"
+import { hangisiFinished, hangisiPick, hangisiInitialState, hangisiScore, hangisiShareText } from "@/lib/games/hangisi"
 import {
   hocaClues,
   hocaFinished,
@@ -169,12 +169,40 @@ describe("kesisim", () => {
     expect(outcome.state.cells[1]).toBeNull()
   })
 
-  it("ends after nine guesses", () => {
+  it("blocks any second try after a miss, including on a matching square and after reload", () => {
+    const first = kesisimGuess(grid, kesisimInitialState(), 0, { id: 101, name: "A" })
+    expect(first.result).toBe("wrong")
+    const correct = kesisimGuess(grid, first.state, 2, { id: 102, name: "B" })
+    const restored = JSON.parse(JSON.stringify(correct.state))
+    for (const cell of [0, 1, 3]) {
+      const repeat = kesisimGuess(grid, restored, cell, { id: 101, name: "Alias" })
+      expect(repeat.result).toBe("duplicate")
+      expect(repeat.state).toBe(restored)
+      expect(repeat.state.used).toBe(2)
+    }
+    expect(kesisimGuess(grid, restored, 1, { id: 200, name: "A" }).result).toBe("correct")
+  })
+
+  it("allows twelve guesses for nine squares, including after loading a nine-guess game", () => {
     let state = kesisimInitialState()
     for (let index = 0; index < 9; index += 1) state = kesisimGuess(grid, state, index, { id: 999 + index, name: "X" }).state
+    expect(kesisimFinished({ cells: state.cells, used: 9 })).toBe(false)
+    for (let index = 9; index < 12; index += 1) {
+      expect(kesisimFinished(state)).toBe(false)
+      state = kesisimGuess(grid, state, 0, { id: 999 + index, name: "X" }).state
+    }
     expect(kesisimFinished(state)).toBe(true)
     expect(kesisimGuess(grid, state, 0, { id: 100, name: "A" }).result).toBe("over")
     expect(kesisimShareText(state, 3, "u").split("\n")[1]).toBe("0/9")
+  })
+
+  it.each([0, 3])("finishes as soon as all nine squares are filled after %i misses", (misses) => {
+    let state = kesisimInitialState()
+    for (let i = 0; i < misses; i++) state = kesisimGuess(grid, state, 0, { id: 300 + i, name: "X" }).state
+    for (let i = 0; i < 9; i++) state = kesisimGuess(grid, state, i, { id: 100 + i, name: "A" }).state
+    expect(kesisimFinished(state)).toBe(true)
+    expect(state.used).toBe(9 + misses)
+    expect(kesisimShareText(state, 1, "u")).toContain("9/9")
   })
 
   it("gives up with the filled squares as the score", () => {
@@ -246,6 +274,14 @@ describe("hangisi", () => {
       { metric: "m", a: { player: 3, name: "c", detail: "", value: 7 }, b: { player: 4, name: "d", detail: "", value: 2 } },
     ],
   }
+
+  it.each(["a", "b"] as const)("credits side %s if both career totals are equal", (side) => {
+    const round = puzzle.rounds[0]
+    const tied = { rounds: [{ ...round, b: { ...round.b, value: round.a.value } }] }
+    const state = hangisiPick(tied, hangisiInitialState(), side)
+    expect(hangisiScore(tied, state)).toBe(1)
+    expect(hangisiShareText(tied, state, 1, "u")).toContain("1/1\n🟩")
+  })
 
   it("scores picks and stops at the last round", () => {
     let state = hangisiInitialState()

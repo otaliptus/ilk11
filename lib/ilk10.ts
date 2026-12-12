@@ -1,4 +1,4 @@
-import type { Ilk10GuessEvent, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
+import type { Ilk10Answer, Ilk10GuessEvent, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
 import { GAME_TIME_ZONE, getTurkeyDateKey, getTurkeyDayIndex } from "@/lib/date"
 import { ILK10_SHARE_DOMAIN } from "@/lib/routes"
 
@@ -455,6 +455,7 @@ export function getIlk10QuestionCacheToken(question: Ilk10Question): string {
         answer.scoreLabel ?? "",
         answer.entityId ?? "",
         ...(answer.aliases ?? []),
+        ...(answer.cutoffAlternatives ? [JSON.stringify(answer.cutoffAlternatives)] : []),
       ].join("|")
     ),
   ].join("::")
@@ -488,33 +489,41 @@ export function isIlk10Finished(question: Ilk10Question, state: Ilk10StoredState
   return isIlk10Solved(question, state) || getRemainingLives(state) === 0
 }
 
-export function matchIlk10Answer(
-  question: Ilk10Question,
-  rawGuess: string,
-  foundIndexes: number[],
+// The first row tied at the cutoff carries the additional eligible names.
+// Keep ten scoring slots even if more than ten different answers qualify.
+export function getIlk10Candidates(answers: Ilk10Answer[]): Ilk10Answer[] {
+  const extras = answers.find((answer) => answer.cutoffAlternatives?.length)?.cutoffAlternatives
+  return extras ? [...answers, ...extras] : answers
+}
+
+export function getIlk10Board(answers: Ilk10Answer[], state: Ilk10StoredState) {
+  const candidates = getIlk10Candidates(answers)
+  const slots = [...answers]
+  for (const event of state.guessEvents) {
+    if (!event.correct || event.answerIndex === undefined || event.candidateIndex === undefined) continue
+    const candidate = candidates[event.candidateIndex]
+    if (slots[event.answerIndex] && candidate) slots[event.answerIndex] = candidate
+  }
+  return { slots, otherAnswers: candidates.filter((answer) => !slots.includes(answer)) }
+}
+
+export function matchIlk10Candidate(
+  candidates: Ilk10Answer[],
+  normalizedGuess: string,
   guessedEntityId?: string
-): { answerIndex: number; normalizedGuess: string } | null {
-  const normalizedGuess = normalizeIlk10Answer(rawGuess)
-  if (!normalizedGuess) {
-    return null
+): number {
+  if (guessedEntityId) {
+    const byId = candidates.findIndex((answer) => answer.entityId === guessedEntityId)
+    if (byId >= 0) return byId
   }
 
-  const foundSet = new Set(foundIndexes)
-
-  for (let answerIndex = 0; answerIndex < question.answers.length; answerIndex += 1) {
-    if (foundSet.has(answerIndex)) continue
-
-    const answer = question.answers[answerIndex]
-    if (guessedEntityId && answer.entityId === guessedEntityId) {
-      return { answerIndex, normalizedGuess }
-    }
-    const candidates = [answer.value, ...(answer.aliases ?? [])]
-    if (candidates.some((candidate) => normalizeIlk10Answer(candidate) === normalizedGuess)) {
-      return { answerIndex, normalizedGuess }
-    }
-  }
-
-  return null
+  const matches = (answer: Ilk10Answer) => !guessedEntityId || !answer.entityId || answer.entityId === guessedEntityId
+  const byName = candidates.findIndex((answer) => matches(answer) && normalizeIlk10Answer(answer.value) === normalizedGuess)
+  if (byName >= 0) return byName
+  const aliases = candidates.flatMap((answer, index) =>
+    matches(answer) && answer.aliases?.some((alias) => normalizeIlk10Answer(alias) === normalizedGuess) ? [index] : []
+  )
+  return aliases.length === 1 ? aliases[0] : -1
 }
 
 export function applyIlk10Guess(
@@ -526,38 +535,51 @@ export function applyIlk10Guess(
 ): {
   nextState: Ilk10StoredState
   guessEvent: Ilk10GuessEvent | null
-  status: "empty" | "duplicate" | "correct" | "incorrect"
+  status: "empty" | "duplicate" | "cutoff-full" | "correct" | "incorrect"
 } {
   const normalizedGuess = normalizeIlk10Answer(rawGuess)
   if (!normalizedGuess) {
     return { nextState: state, guessEvent: null, status: "empty" }
   }
 
-  const duplicateGuess = state.guessEvents.some(
-    (event) =>
-      event.normalizedGuess === normalizedGuess ||
-      (Boolean(guessedEntityId) && Boolean(event.entityId) && event.entityId === guessedEntityId)
+  const candidates = getIlk10Candidates(question.answers)
+  const candidateIndex = matchIlk10Candidate(candidates, normalizedGuess, guessedEntityId)
+  const duplicateGuess = state.guessEvents.some((event) =>
+    (candidateIndex >= 0 && event.candidateIndex === candidateIndex) ||
+    (guessedEntityId && event.entityId ? event.entityId === guessedEntityId : event.normalizedGuess === normalizedGuess)
   )
   if (duplicateGuess) {
     return { nextState: state, guessEvent: null, status: "duplicate" }
   }
 
-  const match = matchIlk10Answer(question, rawGuess, state.foundIndexes, guessedEntityId)
+  let answerIndex = candidateIndex
+  if (candidateIndex >= question.answers.length || state.foundIndexes.includes(candidateIndex)) {
+    const cutoff = question.answers.findIndex((answer) => answer.cutoffAlternatives?.length)
+    if (cutoff < 0 || candidateIndex < cutoff) {
+      return { nextState: state, guessEvent: null, status: "duplicate" }
+    }
+    answerIndex = question.answers.findIndex((_, index) => index >= cutoff && !state.foundIndexes.includes(index))
+    if (answerIndex < 0) {
+      return { nextState: state, guessEvent: null, status: "cutoff-full" }
+    }
+  }
+
+  const correct = candidateIndex >= 0
   const guessEvent: Ilk10GuessEvent = {
     guess: rawGuess.trim(),
     normalizedGuess,
     entityId: guessedEntityId,
-    correct: Boolean(match),
-    answerIndex: match?.answerIndex,
+    correct,
+    ...(correct ? { answerIndex, candidateIndex } : {}),
     timestamp: date.toISOString(),
   }
 
   const nextState: Ilk10StoredState = {
     ...state,
-    foundIndexes: match
-      ? [...state.foundIndexes, match.answerIndex].sort((left, right) => left - right)
+    foundIndexes: correct
+      ? [...state.foundIndexes, answerIndex].sort((left, right) => left - right)
       : state.foundIndexes,
-    missCount: match ? state.missCount : state.missCount + 1,
+    missCount: correct ? state.missCount : state.missCount + 1,
     guessEvents: [...state.guessEvents, guessEvent],
   }
 
@@ -565,11 +587,32 @@ export function applyIlk10Guess(
     nextState.completedAt = date.toISOString()
   }
 
-  return {
-    nextState,
-    guessEvent,
-    status: match ? "correct" : "incorrect",
+  return { nextState, guessEvent, status: correct ? "correct" : "incorrect" }
+}
+
+// Re-score the actual guesses, since ranks, eligible names and even the
+// outcome of a previously finished game can change after a correction.
+export function rehydrateIlk10State(question: Ilk10Question, storedState: Ilk10StoredState): Ilk10StoredState {
+  let state = createInitialIlk10State()
+  for (const event of storedState.guessEvents) {
+    if (isIlk10Finished(question, state)) break
+    if (typeof event?.guess !== "string") continue
+    const timestamp = Date.parse(event.timestamp)
+    const date = Number.isFinite(timestamp) ? new Date(timestamp) : new Date()
+    // Older synthetic keys identified a row rather than the person. Some team
+    // rows also stored one shared name, but the ID records the club chosen.
+    const entityId = typeof event.entityId === "string" && !event.entityId.startsWith("answer:")
+      ? event.entityId
+      : undefined
+    let guess = event.guess
+    if (question.entityType === "team" && entityId?.startsWith("team:")) {
+      const candidates = getIlk10Candidates(question.answers)
+      const selected = matchIlk10Candidate(candidates, entityId.slice("team:".length))
+      if (selected >= 0) guess = candidates[selected].value
+    }
+    state = applyIlk10Guess(question, state, guess, date, entityId).nextState
   }
+  return state
 }
 
 export function buildIlk10ShareText(
@@ -617,12 +660,14 @@ export function buildIlk10ShareText(
   ].join("\n")
 }
 
-export function getIlk10StatusMessage(status: "empty" | "duplicate" | "correct" | "incorrect"): string {
+export function getIlk10StatusMessage(status: ReturnType<typeof applyIlk10Guess>["status"]): string {
   switch (status) {
     case "empty":
       return "Bir tahmin yaz."
     case "duplicate":
       return "Bu tahmini daha önce yaptın."
+    case "cutoff-full":
+      return "Doğru, ama bu sıradaki tüm yerler dolu."
     case "correct":
       return "Doğru!"
     case "incorrect":

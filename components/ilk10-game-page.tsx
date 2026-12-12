@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GameFooter } from "@/components/ui/game-footer"
 import { PageShell } from "@/components/ui/page-shell"
-import { StatusIndicator } from "@/components/ui/status-indicator"
+import { GameScore } from "@/components/ui/game-score"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 import { LivesIndicator } from "@/components/ui/lives-indicator"
 import { Combobox } from "@/components/ui/combobox"
 import {
@@ -22,13 +23,17 @@ import {
   applyIlk10Guess,
   buildIlk10ShareText,
   createInitialIlk10State,
+  getIlk10Board,
+  getIlk10Candidates,
   getIlk10QuestionCacheToken,
   getIlk10StatusMessage,
   getIlk10StorageKey,
   getRemainingLives,
   isIlk10Finished,
   isIlk10Solved,
+  matchIlk10Candidate,
   normalizeIlk10Answer,
+  rehydrateIlk10State,
 } from "@/lib/ilk10"
 import {
   type Ilk10DailyPayload,
@@ -41,18 +46,14 @@ import {
   buildEntityAutocompletePool,
   buildExactTermSuggestionMap,
   decodeTrimmedAutocomplete,
-  getExactAnswerTerms,
   getExactMatchingSuggestionsFromMap,
   getExactUniqueSuggestionEntityIdFromMap,
-  getMatchingAnswerIndexesBySuggestion,
   getScheduledEntityType,
-  getSuggestionResolvedEntityId,
-  resolveGuessToAnswerValue,
+  resolveIlk10Suggestion,
   searchIlk10Suggestions,
-  uniqueTerms,
 } from "@/lib/ilk10-autocomplete"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { Ilk10Answer, Ilk10EntityType, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
+import type { Ilk10EntityType, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
 import { LeaderboardModal } from "@/components/leaderboard-modal"
 import { LeaderboardSubmit } from "@/components/leaderboard-submit"
 import { Copy, Share2, Trophy } from "lucide-react"
@@ -241,30 +242,6 @@ function parseStoredState(rawValue: string | null): Ilk10StoredState | null {
   }
 }
 
-function rehydrateStoredState(question: Ilk10Question, storedState: Ilk10StoredState): Ilk10StoredState {
-  let nextState = createInitialIlk10State()
-
-  for (const event of storedState.guessEvents) {
-    const outcome = applyIlk10Guess(
-      question,
-      nextState,
-      event.guess,
-      event.timestamp ? new Date(event.timestamp) : new Date(),
-      event.entityId
-    )
-
-    if (outcome.status === "correct" || outcome.status === "incorrect") {
-      nextState = outcome.nextState
-    }
-  }
-
-  if (!nextState.completedAt && storedState.completedAt && isIlk10Finished(question, nextState)) {
-    nextState.completedAt = storedState.completedAt
-  }
-
-  return nextState
-}
-
 function compareStoredStates(
   question: Ilk10Question,
   left: Ilk10StoredState,
@@ -302,28 +279,22 @@ function loadStoredState(
 
   const legacyStorageKey = `${storagePrefix}${getIlk10StorageKey(questionId, dateKey)}`
   const versionedPrefix = `${storagePrefix}ilk10:${questionId}:${dateKey}:`
-  const directCandidateKeys = uniqueTerms([storageKey, legacyStorageKey])
+  const active = parseStoredState(localStorage.getItem(storageKey))
+  if (active?.guessEvents.length) return rehydrateIlk10State(question, active)
 
   let bestState: Ilk10StoredState | null = null
   const considerCandidate = (candidateKey: string) => {
     const parsed = parseStoredState(localStorage.getItem(candidateKey))
     if (!parsed) return
 
-    const rehydrated = rehydrateStoredState(question, parsed)
+    const rehydrated = rehydrateIlk10State(question, parsed)
     if (!bestState || compareStoredStates(question, rehydrated, bestState) > 0) {
       bestState = rehydrated
     }
   }
 
-  for (const candidateKey of directCandidateKeys) {
-    considerCandidate(candidateKey)
-  }
-
-  // Fast path: if we have data under the active key (or legacy key), avoid scanning all localStorage keys.
-  if (bestState) {
-    return bestState
-  }
-
+  // A legacy save can be empty or older than a previous version of this board.
+  considerCandidate(legacyStorageKey)
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index)
     if (!key) continue
@@ -405,6 +376,7 @@ export function Ilk10GamePage({
     pool: IndexedAutocompleteSuggestion[] | null
   } | null>(null)
   const dailyQuestion = dailyPick?.question ?? null
+  const candidates = useMemo(() => getIlk10Candidates(dailyQuestion?.answers ?? []), [dailyQuestion])
   const dailyCacheToken = useMemo(
     () => (dailyQuestion ? getIlk10QuestionCacheToken(dailyQuestion) : null),
     [dailyQuestion]
@@ -459,20 +431,21 @@ export function Ilk10GamePage({
   const scanDataRef = useRef<{
     matchRow: number // answer index on hit, -1 on miss
     outcome: ReturnType<typeof applyIlk10Guess>
+    message: string
   } | null>(null)
   const scanTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (scanRow < 0 || !scanDataRef.current) return
 
-    const { matchRow, outcome } = scanDataRef.current
+    const { matchRow, outcome, message } = scanDataRef.current
 
     // Hit: hold green on the matched row, then resolve
     if (scanRow === matchRow) {
       scanTimerRef.current = window.setTimeout(() => {
         setScanRow(-1)
         setGameState(outcome.nextState)
-        setFeedback(getIlk10StatusMessage(outcome.status))
+        setFeedback(message)
         scanDataRef.current = null
         setBoardFx({ kind: "success", key: Date.now(), answerIndex: matchRow })
         boardFxTimeoutRef.current = window.setTimeout(() => {
@@ -488,7 +461,7 @@ export function Ilk10GamePage({
       if (nextRow < 0 && matchRow === -1) {
         setScanRow(-1)
         setGameState(outcome.nextState)
-        setFeedback(getIlk10StatusMessage(outcome.status))
+        setFeedback(message)
         scanDataRef.current = null
         setBoardFx({ kind: "error", key: Date.now() })
         boardFxTimeoutRef.current = window.setTimeout(() => {
@@ -658,14 +631,7 @@ export function Ilk10GamePage({
     () => gameState.guessEvents.filter((event) => !event.correct).map((event) => event.guess),
     [gameState.guessEvents]
   )
-  const revealedAnswerLabels = useMemo(() => {
-    const labels = new Map<number, string>()
-    for (const event of gameState.guessEvents) {
-      if (!event.correct || event.answerIndex === undefined) continue
-      labels.set(event.answerIndex, event.guess)
-    }
-    return labels
-  }, [gameState.guessEvents])
+  const board = useMemo(() => getIlk10Board(dailyQuestion?.answers ?? [], gameState), [dailyQuestion, gameState])
   const entityAutocompletePool = useMemo(() => {
     if (!dailyQuestion || !activePool) return []
     return buildEntityAutocompletePool(dailyQuestion, activePool)
@@ -688,50 +654,39 @@ export function Ilk10GamePage({
   const feedbackText = isHydratingState ? "Kayitli ilerleme yukleniyor..." : feedback
   const adminDateValue = forcedDateKey ?? targetDateKey
 
-  const getRevealedAnswerLabel = (answer: Ilk10Answer, index: number) => {
-    if (answer.displayValue) {
-      return answer.displayValue
-    }
-
-    return revealedAnswerLabels.get(index) ?? answer.value
-  }
-
   const submitGuess = (rawGuess = guess, guessedEntityId?: string) => {
     if (interactionLocked || !dailyQuestion) return
 
-    const resolvedGuess = resolveGuessToAnswerValue(dailyQuestion.answers, rawGuess)
-    const normalizedRaw = normalizeIlk10Answer(resolvedGuess)
-    const resolvedEntityId =
-      guessedEntityId ?? getExactUniqueSuggestionEntityIdFromMap(exactTermSuggestionMap, normalizedRaw)
-    const matchesAnswerDirectly = dailyQuestion.answers.some((answer) =>
-      getExactAnswerTerms(answer).includes(normalizedRaw)
-    )
+    const normalizedRaw = normalizeIlk10Answer(rawGuess)
+    const match = matchIlk10Candidate(candidates, normalizedRaw, guessedEntityId)
+    const resolvedEntityId = guessedEntityId ?? candidates[match]?.entityId ??
+      getExactUniqueSuggestionEntityIdFromMap(exactTermSuggestionMap, normalizedRaw)
     const isInPool = getExactMatchingSuggestionsFromMap(exactTermSuggestionMap, normalizedRaw).length > 0
-    if (!isInPool && !matchesAnswerDirectly) {
+    if (!isInPool && match < 0) {
       showFeedback("Listeden bir isim seç")
       return
     }
 
-    const outcome = applyIlk10Guess(dailyQuestion, gameState, resolvedGuess, new Date(), resolvedEntityId)
+    const outcome = applyIlk10Guess(dailyQuestion, gameState, rawGuess, new Date(), resolvedEntityId)
 
     // For correct/incorrect guesses, start scan animation (delays state update)
-    if (
-      (outcome.status === "correct" && outcome.guessEvent?.answerIndex !== undefined) ||
-      outcome.status === "incorrect"
-    ) {
+    if (outcome.guessEvent) {
       setGuess("")
       setFeedback("")
       if (boardFxTimeoutRef.current) window.clearTimeout(boardFxTimeoutRef.current)
 
-      const matchRow =
-        outcome.status === "correct" ? (outcome.guessEvent!.answerIndex ?? -1) : -1
-      scanDataRef.current = { matchRow, outcome }
+      const matchRow = outcome.guessEvent.answerIndex ?? -1
+      const answer = candidates[outcome.guessEvent.candidateIndex ?? matchRow]
+      const message = answer
+        ? `${answer.displayValue ?? answer.value} · ${answer.scoreLabel || "+1 puan"} · ${outcome.nextState.foundIndexes.length}/${dailyQuestion.answers.length}`
+        : `Listede yok. ${getRemainingLives(outcome.nextState)}/${ILK10_MAX_LIVES} can kaldı.`
+      scanDataRef.current = { matchRow, outcome, message }
       returnToGuess.current = true
       setScanRow(9) // start from bottom
       return
     }
 
-    // Other statuses (invalid, already_found, etc.) — apply immediately
+    // Empty, repeated and excess tied answers do not spend a life.
     setGameState(outcome.nextState)
     setGuess("")
     showFeedback(getIlk10StatusMessage(outcome.status))
@@ -740,15 +695,8 @@ export function Ilk10GamePage({
 
   const chooseSuggestion = (suggestion: IndexedAutocompleteSuggestion) => {
     if (!dailyQuestion) return
-    const matchingAnswerIndexes = getMatchingAnswerIndexesBySuggestion(dailyQuestion.answers, suggestion)
-    const suggestionEntityId = getSuggestionResolvedEntityId(suggestion)
-
-    if (matchingAnswerIndexes.length === 1) {
-      submitGuess(dailyQuestion.answers[matchingAnswerIndexes[0]].value, suggestionEntityId)
-      return
-    }
-
-    submitGuess(suggestion.label, suggestionEntityId)
+    const { guess, entityId } = resolveIlk10Suggestion(candidates, suggestion)
+    submitGuess(guess, entityId)
   }
 
   const copyShareText = async (): Promise<boolean> => {
@@ -861,9 +809,12 @@ export function Ilk10GamePage({
             </div>
           )}
           {/* Hearts + title at top */}
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center justify-center sm:justify-start">
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <LivesIndicator remaining={remainingLives} max={ILK10_MAX_LIVES} />
+              {dailyQuestion && !isHydratingState && (
+                <GameScore score={foundSet.size} max={dailyQuestion.answers.length} />
+              )}
             </div>
             {!adminMode && (
               <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
@@ -915,7 +866,7 @@ export function Ilk10GamePage({
                     <div className="glass-light rounded-lg p-2">
                       <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
                       <p className="text-xl font-bold font-mono text-emerald-400">
-                        {gameState.foundIndexes.length}/10
+                        {foundSet.size}/{dailyQuestion.answers.length}
                       </p>
                     </div>
                     <div className="glass-light rounded-lg p-2">
@@ -1002,11 +953,10 @@ export function Ilk10GamePage({
           <>
         <div className="glass rounded-2xl p-2 sm:p-3">
           <ul className="flex flex-col gap-2">
-            {dailyQuestion.answers.map((answer, index) => {
+            {board.slots.map((answer, index) => {
               const found = foundSet.has(index)
               const missedReveal = finished && !found
               const revealed = found || missedReveal
-              const revealedScoreLabel = revealed ? answer.scoreLabel : undefined
               const waveDelay = `${(dailyQuestion.answers.length - 1 - index) * 70}ms`
               const slotWaveActive = boardFx?.kind === "success"
               const slotHit = boardFx?.kind === "success" && boardFx.answerIndex === index
@@ -1031,7 +981,7 @@ export function Ilk10GamePage({
 
               return (
                 <li
-                  key={answer.value}
+                  key={dailyQuestion.answers[index].value}
                   style={{ ["--ilk10-wave-delay" as string]: waveDelay }}
                   className={`relative flex items-center gap-3 overflow-hidden rounded-lg px-4 py-3 border transition-colors duration-150 ${slotColor} ${slotWaveActive ? "ilk10-slot-wave" : ""} ${slotHit ? "ilk10-slot-hit" : ""}`}
                 >
@@ -1050,46 +1000,41 @@ export function Ilk10GamePage({
                   >
                     {index + 1}
                   </span>
-                  <span className={`min-w-0 flex-1 text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 break-words text-base ${isScanHit ? "font-bold" : "font-semibold"}`}>
                     {revealed
-                      ? found
-                        ? getRevealedAnswerLabel(answer, index)
-                        : (answer.displayValue ?? answer.value)
+                      ? (answer.displayValue ?? answer.value)
                       : <><span aria-hidden="true">• • •</span><span className="sr-only">Boş</span></>}
                   </span>
-                  {found && (
-                    <StatusIndicator
-                      status="correct"
-                      label="Bulundu"
-                      variant="pill"
-                      size="xs"
-                      className="shrink-0"
-                    />
-                  )}
-                  {missedReveal && (
-                    <StatusIndicator
-                      status="wrong"
-                      label="Kaçırıldı"
-                      variant="pill"
-                      size="xs"
-                      className="shrink-0 bg-yellow-950/60 border-dashed border-yellow-300/80 text-yellow-100"
-                    />
-                  )}
-                  {revealedScoreLabel && (
+                  {revealed && (
                     <span
-                      className={`shrink-0 rounded-md border px-2 py-1 font-mono text-xs font-bold ${
-                        missedReveal
-                          ? "border-dashed border-yellow-300/60 bg-yellow-500/20 text-yellow-100"
-                          : "border-solid border-emerald-300/50 bg-black/25 text-emerald-100"
+                      className={`inline-flex max-w-[46%] shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-right text-xs font-bold tabular-nums ${
+                        found
+                          ? "border-emerald-300/60 bg-black/25 text-emerald-50"
+                          : "border-dashed border-yellow-300/70 bg-yellow-950/60 text-yellow-100"
                       }`}
                     >
-                      {revealedScoreLabel}
+                      <StatusGlyph status={found ? "correct" : "wrong"} size="sm" className="text-current" />
+                      <span className="sr-only">{found ? "Doğru" : "Kaçırıldı"}</span>
+                      <span className="min-w-0 break-words">{answer.scoreLabel?.trim() || (found ? "+1 puan" : "0 puan")}</span>
                     </span>
                   )}
                 </li>
               )
             })}
           </ul>
+          {finished && board.otherAnswers.length > 0 && (
+            <details className="mt-3 px-2 text-sm text-slate-200">
+              <summary className="cursor-pointer font-semibold">Eşitlikten kabul edilen diğer yanıtlar</summary>
+              <ul className="mt-2 space-y-1">
+                {board.otherAnswers.map((answer) => (
+                  <li key={answer.value} className="flex justify-between gap-2">
+                    <span>{answer.displayValue ?? answer.value}</span>
+                    <span className="text-right tabular-nums">{answer.scoreLabel}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
 
         {/* Prompt below board */}
@@ -1133,7 +1078,7 @@ export function Ilk10GamePage({
             as="p"
             variant="status"
             preserveSpace
-            className="text-sm text-center text-slate-400 min-h-[1.25rem]"
+            className="min-h-[1.25rem] text-center text-sm tabular-nums text-slate-200"
           >
             {!finished && !activePool
               ? activePool === null ? "Liste yüklenemedi." : "Liste yükleniyor..."

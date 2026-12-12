@@ -18,6 +18,8 @@ import {
   getScheduledEntityType,
   getSearchTokens,
   getSuggestionMatchRank,
+  resolveIlk10Suggestion,
+  searchIlk10Suggestions,
   trimAutocompleteSuggestion,
 } from "@/lib/ilk10-autocomplete"
 import {
@@ -120,6 +122,27 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
     expect(question.answers).toHaveLength(10)
     expect(buildEntityAutocompletePool(question, [])).toEqual([])
   })
+
+  it("can pick every live and tied answer from the exported autocomplete", () => {
+    for (const entityType of ILK10_ENTITY_TYPES) {
+      const file = path.join(artifactDir, "autocomplete", `${entityType}.json`)
+      const decoded = decodeTrimmedAutocomplete(JSON.parse(fs.readFileSync(file, "utf8")), entityType)
+      for (const q of originalEnrichedQuestions) {
+        if (q.entityType !== entityType) continue
+        if ((q.status ?? "live") !== "live" && !q.answers.some((a) => a.cutoffAlternatives)) continue
+        const pool = buildEntityAutocompletePool(q, decoded)
+        const candidates = ilk10.getIlk10Candidates(q.answers)
+        for (const [index, candidate] of candidates.entries()) {
+          const label = `${q.id} · ${candidate.value}`
+          const [top] = searchIlk10Suggestions(pool, candidate.value, 8)
+          expect(top, label).toBeDefined()
+          const { guess, entityId } = resolveIlk10Suggestion(candidates, top)
+          const result = ilk10.applyIlk10Guess(q, ilk10.createInitialIlk10State(), guess, undefined, entityId)
+          expect(result.guessEvent?.candidateIndex, label).toBe(index)
+        }
+      }
+    }
+  }, 20_000)
 
   it("preserves the full player pool and order across compact files", () => {
     const dir = path.join(artifactDir, "autocomplete")

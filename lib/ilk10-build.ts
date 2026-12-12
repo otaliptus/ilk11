@@ -5,6 +5,7 @@ import { getTurkeyDateKey } from "@/lib/date"
 import {
   ILK10_DATE_INSERTIONS,
   ILK10_DATE_OVERRIDES,
+  getIlk10Candidates,
   getLiveIlk10QuestionsForDate,
   normalizeIlk10Answer,
   pickDailyIlk10Question,
@@ -25,7 +26,7 @@ import {
   trimAutocompleteSuggestion,
   uniqueTerms,
 } from "@/lib/ilk10-autocomplete"
-import type { Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
+import type { Ilk10Answer, Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
 
 export const ILK10_ENTITY_TYPES: Ilk10EntityType[] = ["player", "coach", "referee", "team"]
 export const ILK10_GOLDEN_START_DATE = "2026-02-01"
@@ -81,7 +82,7 @@ export function buildTeamAutocompleteSuggestions(
       continue
     }
 
-    for (const answer of question.answers) {
+    for (const answer of getIlk10Candidates(question.answers)) {
       const candidates = uniqueTerms([answer.value, ...(answer.aliases ?? [])])
       for (const candidate of candidates) {
         const aliases = candidates.filter((value) => value !== candidate)
@@ -150,27 +151,20 @@ export function enrichQuestionsWithEntityIds(
 
   return questions.map((question) => {
     const termLookup = entityLookupByTerm[question.entityType]
+    const enrich = (answer: Ilk10Answer): Ilk10Answer => {
+      if (answer.entityId) return answer
+      const matches = new Set<string>()
+      for (const term of getExactAnswerTerms(answer)) {
+        for (const id of Array.from(termLookup.get(term) ?? [])) matches.add(id)
+      }
+      return matches.size === 1 ? { ...answer, entityId: Array.from(matches)[0] } : answer
+    }
     return {
       ...question,
-      answers: question.answers.map((answer) => {
-        if (answer.entityId) {
-          return answer
-        }
-
-        const matchedEntityIds = new Set<string>()
-        for (const term of getExactAnswerTerms(answer)) {
-          const entityIdsForTerm = termLookup.get(term)
-          if (!entityIdsForTerm) continue
-          for (const entityId of Array.from(entityIdsForTerm)) {
-            matchedEntityIds.add(entityId)
-          }
-        }
-
-        const matchedEntityIdList = Array.from(matchedEntityIds)
-        return matchedEntityIdList.length === 1
-          ? { ...answer, entityId: matchedEntityIdList[0] }
-          : answer
-      }),
+      answers: question.answers.map((answer) => answer.cutoffAlternatives
+        ? { ...enrich(answer), cutoffAlternatives: answer.cutoffAlternatives.map(enrich) }
+        : enrich(answer)
+      ),
     }
   })
 }

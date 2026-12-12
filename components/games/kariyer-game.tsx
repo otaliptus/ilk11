@@ -23,7 +23,7 @@ import {
   kariyerShareText,
   kariyerSolved,
 } from "@/lib/games/kariyer"
-import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import { formatScore, NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
   "1985/86'dan itibaren kaydedilen Süper Lig maçlarına bakarak oyuncuyu bul.",
@@ -41,6 +41,7 @@ export function KariyerGame() {
 
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && kariyerFinished(puzzle, state))
+  const score = puzzle && finished ? kariyerScore(puzzle, state) : 0
   const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
   const revealed = puzzle ? kariyerRevealed(puzzle, state) : 0
 
@@ -80,16 +81,16 @@ export function KariyerGame() {
               .map((item, position) => (
                 <li
                   key={"row" in item ? `${item.from}-${item.row.club}` : `gap-${item.from}`}
-                  className={`flex items-center gap-3 px-3 py-2.5 ${position > 0 ? "border-t border-white/5" : ""}`}
+                  className={`flex items-center gap-2 px-3 py-2.5 sm:gap-3 ${position > 0 ? "border-t border-white/5" : ""}`}
                 >
                   {"row" in item ? (
                     <>
-                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-slate-400">
+                      <span className="w-[4.25rem] shrink-0 font-mono sm:w-[5.5rem] text-xs text-slate-400">
                         {item.row.from}–{item.row.to}
                       </span>
                       {item.index < revealed ? (
                         <>
-                          <span className="flex-1 font-bold text-white truncate">{item.row.club}</span>
+                          <span className="min-w-0 flex-1 break-words text-sm font-bold text-white sm:text-base">{item.row.club}</span>
                           <span className="text-xs text-slate-300 flex-shrink-0">
                             {item.row.apps} maç · {item.row.goals} gol
                           </span>
@@ -100,7 +101,7 @@ export function KariyerGame() {
                     </>
                   ) : (
                     <>
-                      <span className="w-[5.5rem] flex-shrink-0 font-mono text-xs text-muted-foreground">
+                      <span className="w-[4.25rem] shrink-0 font-mono sm:w-[5.5rem] text-xs text-muted-foreground">
                         {item.gap.from}–{item.gap.to}
                       </span>
                       <span className="flex-1 text-sm italic text-slate-400">{item.gap.reason}</span>
@@ -124,6 +125,7 @@ export function KariyerGame() {
           {finished ? (
             <GameOutcomeBanner
               outcome={kariyerSolved(puzzle, state) ? "win" : "loss"}
+              badgeLabel={`${kariyerSolved(puzzle, state) ? "Bildin" : "Bilemedin"} · ${formatScore("kariyer", score)}`}
               answer={puzzle.name}
             />
           ) : (
@@ -171,7 +173,7 @@ export function KariyerGame() {
             <ResultPanel
               game="kariyer"
               dateKey={daily.dateKey}
-              score={kariyerScore(puzzle, state)}
+              score={score}
               shareText={kariyerShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.kariyer.path}`)}
               shareButtonRef={resultShareRef}
             />

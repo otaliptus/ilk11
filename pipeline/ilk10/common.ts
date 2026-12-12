@@ -3,8 +3,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import { ILK11_TEAM_AUTOCOMPLETE } from "@/data/ilk11-team-autocomplete"
-import { normalizeIlk10Answer } from "@/lib/ilk10"
+import { getIlk10Candidates, normalizeIlk10Answer } from "@/lib/ilk10"
 import type { Ilk10Answer, Ilk10Question } from "@/types/ilk10"
+import { tenSlots, throughTenth } from "./ranking.mjs"
 
 export const QUESTIONS_FILE = path.resolve(__dirname, "../../data/ilk10/questions.json")
 const REGISTRY_FILE = path.resolve(__dirname, "../../registry/output/autocomplete-runtime.json")
@@ -29,30 +30,40 @@ export const existingQuestions = JSON.parse(fs.readFileSync(QUESTIONS_FILE, "utf
 
 export type Ranked = { id: number; name: string; value: number; score: string }
 
-const rejected = { short: 0, tie: 0, min: 0, registry: 0, sameName: 0, team: 0 }
+const rejected = { short: 0, min: 0, registry: 0, sameName: 0, team: 0 }
 const missing = new Map<string, number>()
 
 export const fmt = (value: number) => value.toLocaleString("tr-TR")
 
-// Top ten by value. Returns null on a tie at 10th place, a 10th value below min,
-// or an answer missing from the autocomplete registry.
-export function topTen(
-  entries: Ranked[],
-  type: PersonType,
-  options: { order?: "asc" | "desc"; min?: number } = {}
+type RankOptions = { order?: "asc" | "desc"; min?: number }
+
+function rankedTen<T extends TeamRanked>(
+  entries: T[],
+  { order, min }: RankOptions,
+  toAnswers: (eligible: T[]) => Ilk10Answer[] | null
 ): Ilk10Answer[] | null {
-  const asc = options.order === "asc"
+  const asc = order === "asc"
   const sorted = [...entries].sort((a, b) => (asc ? a.value - b.value : b.value - a.value))
   if (sorted.length < 10) return reject("short")
-  if (sorted.length > 10 && sorted[9].value === sorted[10].value) return reject("tie")
-  if (options.min !== undefined && (asc ? sorted[9].value > options.min : sorted[9].value < options.min)) return reject("min")
-  return personAnswers(sorted.slice(0, 10), type)
+  const cutoff = sorted[9].value
+  if (min !== undefined && (asc ? cutoff > min : cutoff < min)) return reject("min")
+
+  const eligible = throughTenth(sorted, (entry) => entry.value)
+  if (new Set(eligible.map((entry) => normalizeIlk10Answer(entry.name))).size !== eligible.length) return reject("sameName")
+  const answers = toAnswers(eligible)
+  return answers && tenSlots(answers, eligible.map((entry) => entry.value))
+}
+
+export function topTen(entries: Ranked[], type: PersonType, options: RankOptions = {}): Ilk10Answer[] | null {
+  return rankedTen(entries, options, (top) => personAnswers(top, type))
 }
 
 // Ordered list of exactly ten, such as the last ten coaches of a club.
 export function listOfTen(entries: Ranked[], type: PersonType): Ilk10Answer[] | null {
   if (entries.length < 10) return null
-  return personAnswers(entries.slice(0, 10), type)
+  const top = entries.slice(0, 10)
+  if (new Set(top.map((entry) => normalizeIlk10Answer(entry.name))).size !== top.length) return reject("sameName")
+  return personAnswers(top, type)
 }
 
 function reject(reason: keyof typeof rejected): null {
@@ -64,7 +75,7 @@ function personAnswers(top: Ranked[], type: PersonType): Ilk10Answer[] | null {
   const unknown = top.filter((entry) => !registry[type].has(entry.id))
   for (const entry of unknown) missing.set(`${entry.id} ${entry.name}`, (missing.get(`${entry.id} ${entry.name}`) ?? 0) + 1)
   if (unknown.length > 0) return reject("registry")
-  if (new Set(top.map((entry) => normalizeIlk10Answer(entry.name))).size !== top.length) return reject("sameName")
+  if (new Set(top.map((entry) => entry.id)).size !== top.length) return reject("sameName")
   const surnames = top.map((entry) => entry.name.split(" ").at(-1) ?? "")
   return top.map((entry, index) => {
     const surname = surnames[index]
@@ -83,24 +94,20 @@ const teamTerms = new Set<string>()
 for (const seed of ILK11_TEAM_AUTOCOMPLETE) teamTerms.add(normalizeIlk10Answer(seed.label))
 for (const question of existingQuestions) {
   if (question.entityType !== "team") continue
-  for (const answer of question.answers) {
+  for (const answer of getIlk10Candidates(question.answers)) {
     for (const term of [answer.value, ...(answer.aliases ?? [])]) teamTerms.add(normalizeIlk10Answer(term))
   }
 }
 
 export type TeamRanked = { name: string; value: number; score: string }
 
-export function teamTopTen(entries: TeamRanked[], options: { min?: number; order?: "asc" | "desc" } = {}): Ilk10Answer[] | null {
-  const asc = options.order === "asc"
-  const sorted = [...entries].sort((a, b) => (asc ? a.value - b.value : b.value - a.value))
-  if (sorted.length < 10) return reject("short")
-  if (sorted.length > 10 && sorted[9].value === sorted[10].value) return reject("tie")
-  if (options.min !== undefined && sorted[9].value < options.min) return reject("min")
-  const top = sorted.slice(0, 10)
-  const unknown = top.filter((entry) => !teamTerms.has(normalizeIlk10Answer(entry.name)))
-  for (const entry of unknown) missing.set(`team ${entry.name}`, (missing.get(`team ${entry.name}`) ?? 0) + 1)
-  if (unknown.length > 0) return reject("team")
-  return top.map((entry) => ({ value: entry.name, scoreLabel: entry.score }))
+export function teamTopTen(entries: TeamRanked[], options: RankOptions = {}): Ilk10Answer[] | null {
+  return rankedTen(entries, options, (top) => {
+    const unknown = top.filter((entry) => !teamTerms.has(normalizeIlk10Answer(entry.name)))
+    for (const entry of unknown) missing.set(`team ${entry.name}`, (missing.get(`team ${entry.name}`) ?? 0) + 1)
+    if (unknown.length > 0) return reject("team")
+    return top.map((entry) => ({ value: entry.name, scoreLabel: entry.score }))
+  })
 }
 
 export type Draft = {
@@ -144,7 +151,7 @@ const shared = (a: Ilk10Answer[], b: Set<string>) => a.filter((answer) => answer
 export function appendDrafts(drafts: Array<Draft | null>, tag: string) {
   const questions = JSON.parse(fs.readFileSync(QUESTIONS_FILE, "utf8")) as Ilk10Question[]
   const ids = new Set(questions.map((question) => question.id))
-  const sets = questions.map((question) => new Set(question.answers.flatMap(answerKeys)))
+  const sets = questions.map((question) => new Set(getIlk10Candidates(question.answers).flatMap(answerKeys)))
   const added: Ilk10Question[] = []
   const styles = new Map<string, number>()
   let similar = 0
@@ -155,12 +162,12 @@ export function appendDrafts(drafts: Array<Draft | null>, tag: string) {
       continue
     }
     if (ids.has(entry.question.id)) continue
-    if (sets.some((other) => shared(entry.question.answers, other) >= 8)) {
+    if (sets.some((other) => shared(getIlk10Candidates(entry.question.answers), other) >= 8)) {
       similar += 1
       continue
     }
     ids.add(entry.question.id)
-    sets.push(new Set(entry.question.answers.flatMap(answerKeys)))
+    sets.push(new Set(getIlk10Candidates(entry.question.answers).flatMap(answerKeys)))
     added.push(entry.question)
     styles.set(entry.style, (styles.get(entry.style) ?? 0) + 1)
   }
