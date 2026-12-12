@@ -874,7 +874,7 @@ export function Ilk10GamePage({
               } else if (revealed) {
                 slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
-                slotColor = "bg-slate-900/40 border-white/5 text-slate-500"
+                slotColor = "bg-slate-900/40 border-white/5 text-muted-foreground"
               }
 
               return (
@@ -893,7 +893,7 @@ export function Ilk10GamePage({
                             ? "bg-yellow-500/30 text-yellow-100"
                           : revealed
                             ? "bg-black/25 text-emerald-100"
-                            : "bg-slate-800/60 text-slate-500"
+                            : "bg-slate-800/60 text-muted-foreground"
                     }`}
                   >
                     {index + 1}

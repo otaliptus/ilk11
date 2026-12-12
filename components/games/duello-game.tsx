@@ -516,8 +516,8 @@ function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
       {view.seats.map((seat, index) => {
         const guess = view.round?.guesses[index]
         let status: ReactNode = null
-        if (!seat) status = <span className="text-slate-500">Boş</span>
-        else if (!seat.online) status = <span className="text-slate-500">Bağlı değil</span>
+        if (!seat) status = <span className="text-muted-foreground">Boş</span>
+        else if (!seat.online) status = <span className="text-muted-foreground">Bağlı değil</span>
         else if (view.phase === "lobby") status = seat.ready ? <span className="text-emerald-400">Hazır</span> : "Bekliyor"
         else if (view.phase === "done") status = seat.ready ? <span className="text-emerald-400">Tekrar istiyor</span> : null
         else if (view.phase === "pick")
@@ -566,7 +566,7 @@ function Lobby({ view, send }: { view: DuelloView; send: Send }) {
         <Button onClick={() => send({ t: "ready", on: !ready })} className={ready ? `${secondary} w-full` : primary}>
           {ready ? "Hazır değilim" : "Hazırım"}
         </Button>
-        <button type="button" onClick={() => send({ t: "stand" })} className="text-xs text-slate-500 hover:text-slate-300">
+        <button type="button" onClick={() => send({ t: "stand" })} className="text-xs text-muted-foreground hover:text-slate-300">
           İzleyici ol
         </button>
       </div>
@@ -700,7 +700,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
         <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[0])}</span>
-        <span className="text-slate-500 font-bold">×</span>
+        <span className="text-muted-foreground font-bold">×</span>
         <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
       </div>
       <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />

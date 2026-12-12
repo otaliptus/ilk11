@@ -116,7 +116,7 @@ function LinkLine({ label, dashed }: { label: string; dashed?: boolean }) {
   return (
     <div
       className={`ml-[5px] border-l-2 pl-4 text-xs ${
-        dashed ? "border-dashed border-slate-600 py-3 text-slate-500" : "border-indigo-400/50 py-1.5 text-slate-400"
+        dashed ? "border-dashed border-slate-600 py-3 text-muted-foreground" : "border-indigo-400/50 py-1.5 text-slate-400"
       }`}
     >
       {label}
