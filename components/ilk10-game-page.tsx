@@ -33,14 +33,15 @@ import {
   type IndexedAutocompleteSuggestion,
   type TrimmedAutocompleteEntry,
   buildEntityAutocompletePool,
+  buildExactTermSuggestionMap,
   decodeTrimmedAutocomplete,
   getExactAnswerTerms,
-  getExactMatchingSuggestions,
-  getExactUniqueSuggestionEntityId,
+  getExactMatchingSuggestionsFromMap,
+  getExactUniqueSuggestionEntityIdFromMap,
   getMatchingAnswerIndexesBySuggestion,
-  getSuggestionMatchRank,
   getSuggestionResolvedEntityId,
   resolveGuessToAnswerValue,
+  searchIlk10Suggestions,
   uniqueTerms,
 } from "@/lib/ilk10-autocomplete"
 import { getTurkeyDateKey } from "@/lib/date"
@@ -575,32 +576,16 @@ export function Ilk10GamePage({
     if (!dailyQuestion || !activePool) return []
     return buildEntityAutocompletePool(dailyQuestion, activePool)
   }, [activePool, dailyQuestion])
+  const exactTermSuggestionMap = useMemo(
+    () => buildExactTermSuggestionMap(entityAutocompletePool),
+    [entityAutocompletePool]
+  )
   const autocompleteSuggestions = useMemo(() => {
-    const normalizedGuess = normalizeIlk10Answer(guess)
-    if (!normalizedGuess || finished) {
+    if (finished) {
       return []
     }
 
-    const ranked = entityAutocompletePool
-      .map((suggestion) => {
-        const rank = getSuggestionMatchRank(suggestion, normalizedGuess)
-        if (rank === null) return null
-
-        return {
-          suggestion,
-          rank,
-        }
-      })
-      .filter((entry): entry is { suggestion: IndexedAutocompleteSuggestion; rank: number } => Boolean(entry))
-      .sort((left, right) => {
-        if (left.rank !== right.rank) return left.rank - right.rank
-        if (left.suggestion.label.length !== right.suggestion.label.length) {
-          return left.suggestion.label.length - right.suggestion.label.length
-        }
-        return left.suggestion.label.localeCompare(right.suggestion.label)
-      })
-
-    return ranked.slice(0, AUTOCOMPLETE_LIMIT).map((entry) => entry.suggestion)
+    return searchIlk10Suggestions(entityAutocompletePool, guess, AUTOCOMPLETE_LIMIT)
   }, [entityAutocompletePool, finished, guess])
   const shareText = useMemo(
     () => (dailyQuestion ? buildIlk10ShareText(dailyQuestion, gameState, dailyGameNumber) : ""),
@@ -622,11 +607,12 @@ export function Ilk10GamePage({
 
     const resolvedGuess = resolveGuessToAnswerValue(dailyQuestion.answers, rawGuess)
     const normalizedRaw = normalizeIlk10Answer(resolvedGuess)
-    const resolvedEntityId = guessedEntityId ?? getExactUniqueSuggestionEntityId(entityAutocompletePool, normalizedRaw)
+    const resolvedEntityId =
+      guessedEntityId ?? getExactUniqueSuggestionEntityIdFromMap(exactTermSuggestionMap, normalizedRaw)
     const matchesAnswerDirectly = dailyQuestion.answers.some((answer) =>
       getExactAnswerTerms(answer).includes(normalizedRaw)
     )
-    const isInPool = getExactMatchingSuggestions(entityAutocompletePool, normalizedRaw).length > 0
+    const isInPool = getExactMatchingSuggestionsFromMap(exactTermSuggestionMap, normalizedRaw).length > 0
     if (!isInPool && !matchesAnswerDirectly) {
       showFeedback("Listeden bir isim seç")
       return
