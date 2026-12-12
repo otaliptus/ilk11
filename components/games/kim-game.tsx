@@ -95,31 +95,181 @@ const CELL_STATUS: Record<"hit" | "near" | "miss", StatusKind> = {
   miss: "absent",
 }
 
+const CELL_TONE_CLASSES: Record<"hit" | "near" | "miss", string> = {
+  hit: "bg-emerald-600/70 border border-solid border-emerald-300/80",
+  near: "bg-amber-500/60 border border-dashed border-amber-200/90",
+  miss: "bg-slate-700/60 border border-solid border-slate-500/70",
+}
+
+const CELL_LABEL_CLASSES: Record<"hit" | "near" | "miss", string> = {
+  hit: "text-emerald-100/90",
+  near: "text-amber-100/90",
+  miss: "text-slate-300",
+}
+
 function Cell({
   tone,
   title,
   srStatus,
+  className = "",
   children,
 }: {
   tone: "hit" | "near" | "miss"
   title?: string
   srStatus?: string
+  className?: string
   children: ReactNode
 }) {
-  const colors = {
-    hit: "bg-emerald-600/70 border border-solid border-emerald-300/80",
-    near: "bg-amber-500/60 border border-dashed border-amber-200/90",
-    miss: "bg-slate-700/60 border border-solid border-slate-500/70",
-  }
   const status = CELL_STATUS[tone]
   return (
     <div
       title={title}
-      className={`relative flex min-h-[2.75rem] min-w-0 items-center justify-center overflow-hidden rounded-lg px-1 pt-2.5 pb-1 text-xs font-bold leading-tight ${colors[tone]}`}
+      className={`relative flex min-h-[2.75rem] min-w-0 flex-wrap items-center justify-center rounded-lg px-1 pt-2.5 pb-1 text-center text-xs font-bold leading-tight break-words ${CELL_TONE_CLASSES[tone]} ${className}`}
     >
       {children}
       <StatusIndicator status={status} label={srStatus} variant="corner" size="xxs" />
     </div>
+  )
+}
+
+function MobileStatTile({
+  label,
+  tone,
+  title,
+  srStatus,
+  spanClass,
+  valueClass = "text-[11px]",
+  children,
+}: {
+  label: string
+  tone: "hit" | "near" | "miss"
+  title?: string
+  srStatus?: string
+  spanClass: string
+  valueClass?: string
+  children: ReactNode
+}) {
+  const status = CELL_STATUS[tone]
+  return (
+    <div
+      title={title}
+      className={`${spanClass} relative flex min-h-[4rem] min-w-0 flex-col items-center justify-between rounded-xl px-1 pt-2 pb-2 text-center ${CELL_TONE_CLASSES[tone]}`}
+    >
+      <dt className={`w-full pr-2 text-[10px] font-medium leading-tight break-words ${CELL_LABEL_CLASSES[tone]}`}>
+        {label}
+      </dt>
+      <dd className={`mt-1 flex w-full flex-wrap items-center justify-center gap-0.5 font-bold leading-tight text-white break-words ${valueClass}`}>
+        {children}
+        <StatusIndicator status={status} label={srStatus} variant="corner" size="xxs" />
+      </dd>
+    </div>
+  )
+}
+
+export function KimGuessCard({ name, row, mark }: { name: string; row: KimRow; mark: KimMarks }) {
+  const tone = (ok: boolean): "hit" | "miss" => (ok || mark.correct ? "hit" : "miss")
+  const natTone = tone(mark.nat)
+  const groupTone = tone(mark.group)
+  const clubsTone: "hit" | "near" | "miss" = mark.correct ? "hit" : mark.clubs.length > 0 ? "near" : "miss"
+
+  const renderNumber = (value: string, arrow: KimArrow) => (
+    <>
+      <span>{value}</span>
+      {ARROWS[arrow] && (
+        <span aria-hidden="true" className="text-xs leading-none">
+          {ARROWS[arrow]}
+        </span>
+      )}
+    </>
+  )
+
+  return (
+    <article className="rounded-2xl border border-white/10 bg-slate-900/75 p-2.5">
+      <h2 className="mb-2.5 px-0.5 text-sm font-bold text-white break-words">{name}</h2>
+      <dl className="grid grid-cols-12 gap-1.5">
+        <MobileStatTile
+          label="Uyruk"
+          tone={natTone}
+          title={row.nat}
+          srStatus={TONE_LABELS[natTone]}
+          spanClass="col-span-3"
+        >
+          <Flag country={row.nat} className="h-3.5 w-5" />
+        </MobileStatTile>
+        <MobileStatTile
+          label="Mevki"
+          tone={groupTone}
+          srStatus={TONE_LABELS[groupTone]}
+          spanClass="col-span-3"
+        >
+          {KIM_GROUPS[row.group]}
+        </MobileStatTile>
+        <MobileStatTile
+          label="İlk sezon"
+          tone={tone(mark.first === "equal")}
+          srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.first]}
+          spanClass="col-span-3"
+        >
+          {renderNumber(kimSeasonLabel(row.first), mark.first)}
+        </MobileStatTile>
+        <MobileStatTile
+          label="Son sezon"
+          tone={tone(mark.last === "equal")}
+          srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.last]}
+          spanClass="col-span-3"
+        >
+          {renderNumber(kimSeasonLabel(row.last), mark.last)}
+        </MobileStatTile>
+        <MobileStatTile
+          label="Takım sayısı"
+          tone={tone(mark.teams === "equal")}
+          srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.teams]}
+          spanClass="col-span-4"
+          valueClass="text-sm"
+        >
+          {renderNumber(String(row.clubs.length), mark.teams)}
+        </MobileStatTile>
+        <MobileStatTile
+          label="Gol"
+          tone={tone(mark.goals === "equal")}
+          srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.goals]}
+          spanClass="col-span-4"
+          valueClass="text-sm"
+        >
+          {renderNumber(String(row.goals), mark.goals)}
+        </MobileStatTile>
+        <MobileStatTile
+          label="Maç"
+          tone={tone(mark.apps === "equal")}
+          srStatus={mark.correct ? TONE_LABELS.hit : ARROW_LABELS[mark.apps]}
+          spanClass="col-span-4"
+          valueClass="text-sm"
+        >
+          {renderNumber(String(row.apps), mark.apps)}
+        </MobileStatTile>
+        <div
+          className={`col-span-12 relative flex min-h-[2.75rem] flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-xl px-3 py-2 text-center text-xs leading-tight ${CELL_TONE_CLASSES[clubsTone]}`}
+        >
+          <dt className={`shrink-0 font-medium ${CELL_LABEL_CLASSES[clubsTone]}`}>Ortak kulüp</dt>
+          <dd className="font-bold text-white break-words">
+            {mark.clubs.length > 0 ? (
+              mark.clubs.map((club) => club.name).join(", ")
+            ) : (
+              <>
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">Ortak kulüp yok</span>
+              </>
+            )}
+            <StatusIndicator
+              status={CELL_STATUS[clubsTone]}
+              label={mark.clubs.length > 0 || mark.correct ? TONE_LABELS[clubsTone] : undefined}
+              variant="corner"
+              size="xxs"
+            />
+          </dd>
+        </div>
+      </dl>
+    </article>
   )
 }
 
@@ -260,7 +410,15 @@ export function KimGame() {
           )}
           {message && <p className="text-sm text-amber-300 text-center">{message}</p>}
 
-          <Table className="table-fixed border-separate border-spacing-0">
+          {rows.length > 0 && (
+            <div className="sm:hidden flex flex-col gap-3">
+              {[...rows].reverse().map(({ guess: entry, row, mark }) => (
+                <KimGuessCard key={entry.player} name={entry.name} row={row} mark={mark} />
+              ))}
+            </div>
+          )}
+
+          <Table className="hidden sm:table table-fixed border-separate border-spacing-0">
             <TableCaption className="sr-only">Kim tahmin tablosu</TableCaption>
             {/* Uyruk, Mevki, İlk sezon, Son sezon, takım sayısı, Gol, Maç — 3/5/6.5/6.5/3.6(sm:6.5)/3.4/3.4 ratios */}
             <colgroup>

@@ -17,7 +17,7 @@ export function DifficultySelectionModal({ onSelect, descriptions }: DifficultyS
 
 export function DifficultySelection({ onSelect, descriptions }: DifficultySelectionProps) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 animate-in fade-in duration-500 motion-reduce:animate-none motion-reduce:duration-0">
+    <div className="relative flex-1 flex flex-col items-center justify-center px-4 pt-14 pb-8 animate-in fade-in duration-500 motion-reduce:animate-none motion-reduce:duration-0">
       {/* Pitch circle decoration */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
         <div className="w-[min(80vw,400px)] aspect-square rounded-full border border-white/[0.04]" />
