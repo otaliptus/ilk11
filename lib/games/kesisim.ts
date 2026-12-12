@@ -4,7 +4,12 @@ export const KESISIM_GUESSES = 9
 
 export type KesisimCell = { player: number; name: string } | null
 
-export type KesisimState = { cells: KesisimCell[]; used: number; done?: boolean }
+export type KesisimState = {
+  cells: KesisimCell[]
+  used: number
+  missedPlayerIds?: number[]
+  done?: boolean
+}
 
 export type KesisimResult = "correct" | "wrong" | "duplicate" | "filled" | "over"
 
@@ -36,12 +41,18 @@ export function kesisimGuess(
 ): { state: KesisimState; result: KesisimResult } {
   if (kesisimFinished(state)) return { state, result: "over" }
   if (state.cells[cell]) return { state, result: "filled" }
-  if (state.cells.some((entry) => entry?.player === player.id)) return { state, result: "duplicate" }
+  if (state.cells.some((entry) => entry?.player === player.id) || state.missedPlayerIds?.includes(player.id)) {
+    return { state, result: "duplicate" }
+  }
 
-  const correct = puzzle.answers[cell]?.includes(player.id) ?? false
+  const used = state.used + 1
+  if (!puzzle.answers[cell]?.includes(player.id)) {
+    const missedPlayerIds = [...(state.missedPlayerIds ?? []), player.id]
+    return { state: { ...state, used, missedPlayerIds }, result: "wrong" }
+  }
   const cells = [...state.cells]
-  if (correct) cells[cell] = { player: player.id, name: player.name }
-  return { state: { cells, used: state.used + 1 }, result: correct ? "correct" : "wrong" }
+  cells[cell] = { player: player.id, name: player.name }
+  return { state: { ...state, cells, used }, result: "correct" }
 }
 
 export function kesisimShareText(state: KesisimState, number: number, url: string): string {

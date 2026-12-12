@@ -38,7 +38,7 @@ const RULES = [
   "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
   "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
   "9 hakkın var. Yanlış tahmin de bir hak harcar.",
-  "Bir oyuncu yalnızca bir kutuda kullanılabilir.",
+  "Her oyuncuyu yalnızca bir kez deneyebilirsin. Aynı oyuncuyu tekrar seçersen hak kaybetmezsin.",
 ]
 
 const WRONG_CELL_MS = 1500

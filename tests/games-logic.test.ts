@@ -169,6 +169,20 @@ describe("kesisim", () => {
     expect(outcome.state.cells[1]).toBeNull()
   })
 
+  it("blocks any second try after a miss, including on a matching square and after reload", () => {
+    const first = kesisimGuess(grid, kesisimInitialState(), 0, { id: 101, name: "A" })
+    expect(first.result).toBe("wrong")
+    const correct = kesisimGuess(grid, first.state, 2, { id: 102, name: "B" })
+    const restored = JSON.parse(JSON.stringify(correct.state))
+    for (const cell of [0, 1, 3]) {
+      const repeat = kesisimGuess(grid, restored, cell, { id: 101, name: "Alias" })
+      expect(repeat.result).toBe("duplicate")
+      expect(repeat.state).toBe(restored)
+      expect(repeat.state.used).toBe(2)
+    }
+    expect(kesisimGuess(grid, restored, 1, { id: 200, name: "A" }).result).toBe("correct")
+  })
+
   it("ends after nine guesses", () => {
     let state = kesisimInitialState()
     for (let index = 0; index < 9; index += 1) state = kesisimGuess(grid, state, index, { id: 999 + index, name: "X" }).state
