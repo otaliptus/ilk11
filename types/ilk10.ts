@@ -31,6 +31,11 @@ export interface Ilk10Question {
   entityType: Ilk10EntityType
   category: Ilk10QuestionCategory
   answers: Ilk10Answer[]
+  /** All nonzero results outside the scoring places, used only after a miss. */
+  belowCutoff?: {
+    zeroLabel: string
+    entries: Ilk10Candidate[]
+  }
   sourceLabel: string
   sourceUrl?: string
   note?: string

@@ -53,6 +53,8 @@ npm run games:kariyer-gaps                                     # label career ga
 
 Keep exactly ten scoring rows on ranked İlk10 boards. Give every ranked answer a `scoreLabel` with its unit. When more names share tenth place, put them in `cutoffAlternatives` on the **first** row tied with tenth. For instance, four players tied for ninth compete for two slots. Each gets a separate entry, even when the displayed scores are identical. Use aliases only for spellings of the same person or club. Rank by the underlying number before formatting it for display.
 
+For goal rankings with a complete scoring table, put the remaining goalscorers and their stable IDs in `belowCutoff.entries`. Set `belowCutoff.zeroLabel` only when the source covers every player with a goal. These entries supply feedback after a miss and never fill a scoring slot. Leave `belowCutoff` out for partial tables.
+
 Keep the question ID stable when correcting a list. Browsers replay saved guesses for that question and date against the revised answers on load. Published leaderboard totals do not include the original guesses.
 
 ## Generated Files

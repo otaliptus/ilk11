@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
+import { ILK10_MERGED_PLAYER_IDS, ILK10_PLAYER_UPDATES } from "@/data/ilk10/player-corrections"
 import { ILK11_TEAM_AUTOCOMPLETE, type TeamAutocompleteSeed } from "@/data/ilk11-team-autocomplete"
 import { getTurkeyDateKey } from "@/lib/date"
 import {
@@ -118,6 +119,29 @@ export function buildExactTermToEntityIdMap(
   return termMap
 }
 
+function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): IndexedAutocompleteSuggestion[] {
+  if (!entries.length) return []
+  const players = new Map(entries.map((player) => [player.id, player]))
+  for (const { id, label, aliases = [] } of ILK10_PLAYER_UPDATES) {
+    const current = players.get(id)
+    players.set(id, {
+      id,
+      entityType: "player",
+      label,
+      labelWithMeta: label,
+      aliases: uniqueTerms([...(current?.aliases ?? []), ...aliases]),
+    })
+  }
+  for (const [oldId, id] of ILK10_MERGED_PLAYER_IDS) {
+    const old = players.get(oldId)
+    const player = players.get(id)
+    if (!old || !player) continue
+    players.delete(oldId)
+    players.set(id, { ...player, aliases: uniqueTerms([...player.aliases, old.label, ...old.aliases]) })
+  }
+  return Array.from(players.values(), toIndexedSuggestion).sort(compareAutocompleteSuggestions)
+}
+
 export function buildAutocompleteByEntity(
   questions: Ilk10Question[],
   rawAutocompleteData: RawAutocompleteRuntimeFile,
@@ -125,9 +149,7 @@ export function buildAutocompleteByEntity(
 ): Record<Ilk10EntityType, IndexedAutocompleteSuggestion[]> {
   const byEntityType = rawAutocompleteData.byEntityType ?? {}
   return {
-    player: (byEntityType.player ?? [])
-      .map((suggestion) => toIndexedSuggestion(suggestion))
-      .sort(compareAutocompleteSuggestions),
+    player: buildPlayerAutocompleteSuggestions(byEntityType.player ?? []),
     coach: (byEntityType.coach ?? [])
       .map((suggestion) => toIndexedSuggestion(suggestion))
       .sort(compareAutocompleteSuggestions),
