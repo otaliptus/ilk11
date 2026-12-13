@@ -333,11 +333,14 @@ export function Start({ invalid, mode, onMode }: { invalid: boolean; mode: Duell
               type="button"
               onClick={() => onMode(option)}
               aria-pressed={mode === option}
-              className={`h-9 rounded-lg px-1.5 text-xs sm:text-sm font-bold transition-colors ${
+              className={`flex min-h-12 flex-col items-center justify-center rounded-lg px-0.5 py-1 text-xs sm:text-sm font-bold leading-tight transition-colors ${
                 mode === option ? "bg-emerald-700 text-white" : "text-slate-200 hover:text-white"
               }`}
             >
-              {MODE_NAME[option]}
+              <span>{MODE_NAME[option]}</span>
+              {option === "ulke" && (
+                <span className="mt-0.5 text-[11px] font-medium leading-tight">Süper Lig</span>
+              )}
             </button>
           ))}
         </div>
