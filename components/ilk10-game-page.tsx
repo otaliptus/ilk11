@@ -362,6 +362,7 @@ export function Ilk10GamePage({
   forcedDateKey = null,
   onForcedDateChange,
 }: Ilk10GamePageProps) {
+  const announce = useAnnounce()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const selectedDate = useMemo(
     () => (adminMode ? parseDateKeyInput(forcedDateKey) ?? currentDate : currentDate),
@@ -462,7 +463,7 @@ export function Ilk10GamePage({
       if (nextRow < 0 && matchRow === -1) {
         setScanRow(-1)
         setGameState(outcome.nextState)
-        setFeedback(message)
+        announce(message, "polite")
         scanDataRef.current = null
         setBoardFx({ kind: "error", key: Date.now() })
         boardFxTimeoutRef.current = window.setTimeout(() => {
@@ -474,7 +475,7 @@ export function Ilk10GamePage({
     }, SCAN_STEP_MS)
 
     return () => { if (scanTimerRef.current) window.clearTimeout(scanTimerRef.current) }
-  }, [scanRow])
+  }, [announce, scanRow])
 
   useEffect(() => {
     let cancelled = false
@@ -635,7 +636,6 @@ export function Ilk10GamePage({
     })),
     [dailyQuestion, gameState.guessEvents]
   )
-  const lastMiss = wrongGuesses.at(-1)?.details
   const board = useMemo(() => getIlk10Board(dailyQuestion?.answers ?? [], gameState), [dailyQuestion, gameState])
   const entityAutocompletePool = useMemo(() => {
     if (!dailyQuestion || !activePool) return []
@@ -688,7 +688,7 @@ export function Ilk10GamePage({
       const miss = getIlk10MissDetails(dailyQuestion, outcome.guessEvent)
       const message = answer
         ? `${answer.displayValue ?? answer.value} · ${answer.scoreLabel || "+1 puan"} · ${outcome.nextState.foundIndexes.length}/${dailyQuestion.answers.length}`
-        : `${miss?.message ?? "Listede yok."} ${getRemainingLives(outcome.nextState)}/${ILK10_MAX_LIVES} can kaldı.`
+        : `Yanlış tahmin. ${miss ? `${miss.name}, ${miss.scoreLabel}` : outcome.guessEvent.guess}. Kalan can ${getRemainingLives(outcome.nextState)}.`
       scanDataRef.current = { matchRow, outcome, message }
       returnToGuess.current = true
       setScanRow(9) // start from bottom
@@ -890,9 +890,6 @@ export function Ilk10GamePage({
                     </div>
                   </div>
 
-                  {!solved && lastMiss && (
-                    <p className="text-balance text-center text-sm text-slate-200">{lastMiss.message}</p>
-                  )}
                   <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {shareText}
                   </pre>
@@ -929,24 +926,17 @@ export function Ilk10GamePage({
     >
 
         {wrongGuesses.length > 0 && (
-          <div className="mb-2 space-y-1.5">
-            <ul aria-label="Yanlış tahminler" className="flex flex-wrap gap-1.5 justify-center">
-              {wrongGuesses.map(({ event, details }) => (
-                <li
-                  key={event.entityId ?? event.normalizedGuess}
-                  className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-1 text-sm text-red-300"
-                >
-                  <span className="line-through">{details?.name ?? event.guess}</span>
-                  {details && <span className="font-semibold tabular-nums text-red-100"> · {details.scoreLabel}</span>}
-                </li>
-              ))}
-            </ul>
-            {lastMiss && (
-              <p className="text-center text-sm text-slate-300">
-                İlk 10 için en az <strong className="text-white">{lastMiss.cutoffLabel}</strong> gerekiyor.
-              </p>
-            )}
-          </div>
+          <ul aria-label="Yanlış tahminler" className="mb-2 flex flex-wrap gap-1.5 justify-center">
+            {wrongGuesses.map(({ event, details }) => (
+              <li
+                key={event.entityId ?? event.normalizedGuess}
+                className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-1 text-sm text-red-300"
+              >
+                <span className="line-through">{details?.name ?? event.guess}</span>
+                {details && <span className="font-semibold tabular-nums text-red-100"> · {details.scoreLabel}</span>}
+              </li>
+            ))}
+          </ul>
         )}
 
         <StatusMessage className="sr-only">

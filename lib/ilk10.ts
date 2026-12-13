@@ -529,8 +529,7 @@ export function matchIlk10Candidate(
 }
 
 export function getIlk10MissDetails(question: Ilk10Question, event: Ilk10GuessEvent) {
-  const cutoffLabel = question.answers.at(-1)?.scoreLabel
-  if (event.correct || !question.belowCutoff || !cutoffLabel) return null
+  if (event.correct || !question.belowCutoff) return null
 
   // Keep the entire scoring pool separate from the rest of the table.
   // Read the current data on reload, including old guesses without an ID.
@@ -539,12 +538,7 @@ export function getIlk10MissDetails(question: Ilk10Question, event: Ilk10GuessEv
   const entry = entries[index]
   const name = entry?.displayValue ?? entry?.value ?? event.guess
   const scoreLabel = entry?.scoreLabel ?? zeroLabel
-  return {
-    name,
-    scoreLabel,
-    cutoffLabel,
-    message: `${name} · ${scoreLabel}. İlk 10 için en az ${cutoffLabel} gerekiyor.`,
-  }
+  return { name, scoreLabel }
 }
 
 export function applyIlk10Guess(

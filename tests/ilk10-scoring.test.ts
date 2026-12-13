@@ -146,7 +146,6 @@ describe("İsmail Kartal daily corrections", () => {
       expect(getRemainingLives(result.nextState)).toBe(4)
       expect(getIlk10MissDetails(kartal, result.guessEvent!)).toMatchObject({
         scoreLabel: player.scoreLabel,
-        cutoffLabel: "8 gol",
       })
     }
   })
@@ -158,8 +157,7 @@ describe("İsmail Kartal daily corrections", () => {
       "1 gol", "7 gol", "4 gol", "4 gol", "0 gol",
     ])
     const talisca = old.guessEvents[0]
-    expect(getIlk10MissDetails(kartal, talisca)?.message).toContain("Talisca · 1 gol")
-    expect(getIlk10MissDetails(kartal, talisca)?.message).toContain("8 gol")
+    expect(getIlk10MissDetails(kartal, talisca)).toEqual({ name: "Talisca", scoreLabel: "1 gol" })
     expect(getIlk10MissDetails(kocaman, talisca)).toBeNull()
     expect(getIlk10MissDetails(kartal, play(kartal, ["Edin Džeko"]).guessEvents[0])).toBeNull()
   })
