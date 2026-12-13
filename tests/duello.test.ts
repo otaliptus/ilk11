@@ -9,18 +9,21 @@ import {
   type DuelloList,
   type DuelloListing,
   type DuelloRoom,
+  type DuelloUlkeData,
   duelloCode,
   duelloGuess,
   duelloList,
   duelloListing,
   duelloMode,
   duelloPick,
+  duelloPickRole,
   duelloQuit,
   duelloReady,
   duelloResign,
   duelloRoom,
   duelloSetMode,
   duelloShared,
+  duelloSharedNation,
   duelloSit,
   duelloStand,
   duelloTick,
@@ -292,9 +295,11 @@ describe("düello room list", () => {
 describe("düello modes", () => {
   it("reads the mode from a link, Süper Lig by default", () => {
     expect(duelloMode("avrupa")).toBe("avrupa")
+    expect(duelloMode("ulke")).toBe("ulke")
     expect(duelloMode("superlig")).toBe("superlig")
     expect(duelloMode(null)).toBe("superlig")
     expect(duelloMode("AVRUPA")).toBe("superlig")
+    expect(duelloMode("ULKE")).toBe("superlig")
   })
 
   it("sets the mode once, from the first visitor of a new room", () => {
@@ -329,19 +334,199 @@ describe("düello modes", () => {
     expect(duelloView(room, A, online, 0, 0).mode).toBe("avrupa")
   })
 
-  it("lists the mode and hides Avrupa rooms from pages that do not ask for them", () => {
+  it("lists the mode and hides Avrupa and Takım × Ülke rooms from older pages", () => {
     const room = duelloRoom()
     duelloSetMode(room, "avrupa")
     duelloSit(room, A, "Ali", online)
     expect(duelloListing(room, "ABCDEF", online, 1, 0)?.mode).toBe("avrupa")
+    const ulkeRoom = duelloRoom()
+    duelloSetMode(ulkeRoom, "ulke")
+    duelloSit(ulkeRoom, A, "Ali", online)
+    expect(duelloListing(ulkeRoom, "ULKE22", online, 1, 0)?.mode).toBe("ulke")
     const base = { names: ["Ali", null] as [string | null, string | null], score: [0, 0] as [number, number], watchers: 0, live: false }
     const rooms = [
       { ...base, code: "AAAAAA", at: 1000 },
       { ...base, code: "BBBBBB", mode: "superlig" as const, at: 2000 },
       { ...base, code: "CCCCCC", mode: "avrupa" as const, at: 3000 },
+      { ...base, code: "DDDDDD", mode: "ulke" as const, at: 4000 },
     ]
-    expect(duelloList(rooms, 5000).open.map((listing) => listing.code)).toEqual(["CCCCCC", "BBBBBB", "AAAAAA"])
+    expect(duelloList(rooms, 5000).open.map((listing) => listing.code)).toEqual(["DDDDDD", "CCCCCC", "BBBBBB", "AAAAAA"])
+    expect(duelloList(rooms, 5000, true, false).open.map((listing) => listing.code)).toEqual(["CCCCCC", "BBBBBB", "AAAAAA"])
     expect(duelloList(rooms, 5000, false).open.map((listing) => listing.code)).toEqual(["BBBBBB", "AAAAAA"])
+  })
+})
+
+describe("düello Takım × Ülke mode", () => {
+  // Deliberately overlap club IDs (1, 2, 3) with nation IDs (1, 2, 3) to test zero ID collision.
+  const ULKE_DATA: DuelloUlkeData = {
+    clubs: {
+      1: [[10, 50], [11, 20], [12, 80]],
+      2: [[10, 15], [13, 40], [14, 60]],
+      3: [[15, 10]],
+      4: [[16, 30]],
+    },
+    nations: {
+      1: [10, 12, 13],
+      2: [11, 14, 16],
+      3: [99], // nobody in clubs 1..4
+      4: [15],
+    },
+  }
+  const sharedUlke = (club: number, nation: number) => duelloSharedNation(ULKE_DATA, club, nation)
+
+  function startedUlke(): DuelloRoom {
+    const room = duelloRoom()
+    duelloSetMode(room, "ulke")
+    duelloSit(room, A, "Ali", online)
+    duelloSit(room, B, "Berk", online)
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    return room
+  }
+
+  it("alternates team and nation roles every round only in ulke mode", () => {
+    expect(duelloPickRole("superlig", 1, 0)).toBe("team")
+    expect(duelloPickRole("superlig", 1, 1)).toBe("team")
+    expect(duelloPickRole("avrupa", 2, 0)).toBe("team")
+    expect(duelloPickRole("avrupa", 2, 1)).toBe("team")
+
+    expect([duelloPickRole("ulke", 1, 0), duelloPickRole("ulke", 1, 1)]).toEqual(["team", "nation"])
+    expect([duelloPickRole("ulke", 2, 0), duelloPickRole("ulke", 2, 1)]).toEqual(["nation", "team"])
+    expect([duelloPickRole("ulke", 3, 0), duelloPickRole("ulke", 3, 1)]).toEqual(["team", "nation"])
+    expect([duelloPickRole("ulke", 4, 0), duelloPickRole("ulke", 4, 1)]).toEqual(["nation", "team"])
+  })
+
+  it("matches club × nation players sorted by club appearances descending", () => {
+    expect(sharedUlke(1, 1)).toEqual([12, 10])
+    expect(sharedUlke(2, 2)).toEqual([14])
+    expect(sharedUlke(1, 3)).toEqual([])
+    expect(sharedUlke(999, 1)).toEqual([])
+  })
+
+  it("alternates roles across rounds 1, 2, 3 without team/nation ID collisions", () => {
+    const room = startedUlke()
+
+    // Round 1 (odd): A picks club 1, B picks nation 1 (same numeric ID 1 -> NOT 'same' notice!)
+    expect(duelloPick(room, A, 1, 1000, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 1, 1500, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("guess")
+    expect(room.notice).toBeNull()
+    expect(room.round?.answers).toEqual([12, 10])
+    expect(room.used).toEqual([[1], []])
+    expect(room.usedNations).toEqual([[], [1]])
+    expect(duelloView(room, A, online, 0, 1500).usedNations).toEqual([[], [1]])
+
+    // Wrong guess by A (11 is nation 2, not nation 1), then right guess by B (10)
+    expect(duelloGuess(room, A, 11, 2000)).toBe(true)
+    expect(room.round?.guesses[0]).toEqual({ player: 11, ok: false })
+    expect(duelloGuess(room, B, 10, 2500)).toBe(true)
+    expect(room.score).toEqual([0, 1])
+    expect(room.phase).toBe("pick")
+    expect(room.round?.number).toBe(2)
+
+    // Round 2 (even): roles swap! A picks nation 1 (allowed even though A used CLUB 1!), B picks club 1 (allowed even though B used NATION 1!)
+    expect(duelloPick(room, A, 1, 3000, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 1, 3500, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("guess")
+    expect(room.round?.answers).toEqual([12, 10])
+    expect(room.used).toEqual([[1], [1]])
+    expect(room.usedNations).toEqual([[1], [1]])
+    expect(duelloGuess(room, A, 12, 4000)).toBe(true)
+    expect(room.score).toEqual([1, 1])
+    expect(room.round?.number).toBe(3)
+
+    // Round 3 (odd): back to A team, B nation. Both club 1 (for A) and nation 1 (for B) are now blocked.
+    expect(duelloPick(room, A, 1, 5000, sharedUlke)).toBe(false)
+    expect(duelloPick(room, B, 1, 5000, sharedUlke)).toBe(false)
+    expect(duelloPick(room, A, 2, 5000, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 2, 5000, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("guess")
+    expect(room.round?.answers).toEqual([14])
+    expect(room.used).toEqual([[1, 2], [1]])
+    expect(room.usedNations).toEqual([[1], [1, 2]])
+  })
+
+  it("rejects pairs with no matching players with notice='none', marks respective role used, and preserves the round number", () => {
+    const room = startedUlke()
+
+    // Round 1 (odd): A picks club 3, B picks nation 3 (same numeric ID 3, 0 matches -> notice must be 'none', not 'same')
+    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 3, 0, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("pick")
+    expect(room.round?.number).toBe(1)
+    expect(room.notice).toBe("none")
+    expect(room.rejected).toEqual([3, 3])
+    expect(room.round?.teams).toEqual([null, null])
+    expect(room.round?.deadline).toBeNull()
+    expect(room.used).toEqual([[3], []])
+    expect(room.usedNations).toEqual([[], [3]])
+
+    // Rejected picks cannot be reused by their pickers
+    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(false)
+    expect(duelloPick(room, B, 3, 0, sharedUlke)).toBe(false)
+
+    // Valid pick in the same round 1
+    expect(duelloPick(room, A, 1, 0, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 1, 0, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("guess")
+    expect(duelloGuess(room, A, 12, 0)).toBe(true)
+    expect(room.round?.number).toBe(2)
+
+    // Round 2 (even): A picks nation 3 (empty), B picks club 2 -> rejected marks A's usedNations and B's used
+    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 2, 0, sharedUlke)).toBe(true)
+    expect(room.phase).toBe("pick")
+    expect(room.round?.number).toBe(2)
+    expect(room.notice).toBe("none")
+    expect(room.rejected).toEqual([3, 2])
+    expect(room.used).toEqual([[3, 1], [2]])
+    expect(room.usedNations).toEqual([[3], [3, 1]])
+    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(false)
+    expect(duelloPick(room, B, 2, 0, sharedUlke)).toBe(false)
+  })
+
+  it("handles pick/guess timeouts and resets used and usedNations on rematch", () => {
+    const room = startedUlke()
+
+    // Round 1 pick timeout: B picks nation 1, A times out -> B wins round 1 and advances to round 2
+    expect(duelloPick(room, B, 1, 0, sharedUlke)).toBe(true)
+    expect(duelloTick(room, DUELLO_PICK_SECONDS * 1000)).toBe(true)
+    expect(room.score).toEqual([0, 1])
+    expect(room.last?.reason).toBe("pick")
+    expect(room.round?.number).toBe(2)
+
+    // Round 2 (even): A picks nation 1, B picks club 1 -> guess timeout skips round and advances to round 3
+    expect(duelloPick(room, A, 1, 1000, sharedUlke)).toBe(true)
+    expect(duelloPick(room, B, 1, 1000, sharedUlke)).toBe(true)
+    expect(duelloTick(room, 1000 + DUELLO_GUESS_SECONDS * 1000)).toBe(true)
+    expect(room.score).toEqual([0, 1])
+    expect(room.last?.winner).toBeNull()
+    expect(room.round?.number).toBe(3)
+
+    // Win 2 more rounds for B to finish the match (3 wins total)
+    expect(duelloPick(room, A, 2, 2000, sharedUlke)).toBe(true) // club 2
+    expect(duelloPick(room, B, 2, 2000, sharedUlke)).toBe(true) // nation 2 -> [14]
+    expect(duelloGuess(room, B, 14, 2100)).toBe(true)
+    expect(room.score).toEqual([0, 2])
+
+    expect(duelloPick(room, A, 4, 3000, sharedUlke)).toBe(true) // nation 4
+    expect(duelloPick(room, B, 3, 3000, sharedUlke)).toBe(true) // club 3 -> [15]
+    expect(duelloGuess(room, B, 15, 3100)).toBe(true)
+    expect(room.phase).toBe("done")
+    expect(room.score).toEqual([0, 3])
+    expect(room.usedNations?.[0].length).toBeGreaterThan(0)
+    expect(room.used?.[0].length).toBeGreaterThan(0)
+
+    // Rematch resets used, usedNations, guessed, score, and preserves mode: "ulke"
+    duelloReady(room, A, true)
+    duelloReady(room, B, true)
+    expect(room.phase).toBe("pick")
+    expect(room.mode).toBe("ulke")
+    expect(room.round?.number).toBe(1)
+    expect(room.score).toEqual([0, 0])
+    expect(room.used).toEqual([[], []])
+    expect(room.usedNations).toEqual([[], []])
+    expect(room.guessed).toEqual([[], []])
   })
 })
 
@@ -529,7 +714,7 @@ async function createDuelloHarness() {
     code: string,
     token: string,
     name: string,
-    options?: { mod?: "superlig" | "avrupa"; ip?: string; spoofedClientIp?: string }
+    options?: { mod?: "superlig" | "avrupa" | "ulke"; ip?: string; spoofedClientIp?: string }
   ) {
     const query = options?.mod ? `oda=${code}&mod=${options.mod}` : `oda=${code}`
     const headers: Record<string, string> = { Origin: "https://play.example.test", Upgrade: "websocket" }
@@ -828,5 +1013,32 @@ describe("düello lobby flood protection", () => {
     expect(persisted.some((r) => r.code === "LVEE22")).toBe(true)
     expect(persisted.some((r) => r.code === makeRoomCode("CP", 0))).toBe(false)
     expect(persisted.some((r) => r.code === makeRoomCode("CP", 504))).toBe(true)
+  })
+
+  it("lists Takım × Ülke rooms only when ulke=1 is requested while keeping older clients isolated", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(600_000)
+
+    const { env, onRequestGet, openAndSit, flushAll } = await createDuelloHarness()
+    expect((await openAndSit("SLGG22", A, "Ali", { mod: "superlig", ip: "198.51.100.1" })).res.status).toBe(101)
+    expect((await openAndSit("AVRP22", B, "Berk", { mod: "avrupa", ip: "198.51.100.2" })).res.status).toBe(101)
+    expect((await openAndSit("ULKE22", C, "Cem", { mod: "ulke", ip: "198.51.100.3" })).res.status).toBe(101)
+    await flushAll()
+
+    const superligOnly = (await (
+      await onRequestGet({ env, request: new Request("https://play.example.test/api/duello?liste=1") })
+    ).json()) as DuelloList
+    expect(superligOnly.open.map((r) => r.code)).toEqual(["SLGG22"])
+
+    const avrupaOnly = (await (
+      await onRequestGet({ env, request: new Request("https://play.example.test/api/duello?liste=1&avrupa=1") })
+    ).json()) as DuelloList
+    expect(avrupaOnly.open.map((r) => r.code).sort()).toEqual(["AVRP22", "SLGG22"])
+
+    const allModes = (await (
+      await onRequestGet({ env, request: new Request("https://play.example.test/api/duello?liste=1&avrupa=1&ulke=1") })
+    ).json()) as DuelloList
+    expect(allModes.open.map((r) => r.code).sort()).toEqual(["AVRP22", "SLGG22", "ULKE22"])
+    expect(allModes.open.find((r) => r.code === "ULKE22")?.mode).toBe("ulke")
   })
 })

@@ -75,7 +75,7 @@ export type PlayerOption = { id: number; name: string; hint: string; duplicate: 
 
 export type IndexedPlayer = PlayerOption & { key: string; words: string[]; order?: number }
 
-export type SearchSource = "players" | "coaches" | "teams" | "duello-players" | "avrupa-players" | "avrupa-teams"
+export type SearchSource = "players" | "coaches" | "teams" | "nations" | "duello-players" | "avrupa-players" | "avrupa-teams"
 export type ShardedSearchSource = "avrupa-players"
 
 export function isShardedSource(source: SearchSource | null): source is ShardedSearchSource {

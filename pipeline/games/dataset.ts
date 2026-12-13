@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { PlayerIndexRow } from "@/lib/games/types"
-import { positionLabel } from "./labels"
+import { countryLabel, positionLabel } from "./labels"
 
 export type Stint = {
   player: number
@@ -137,4 +137,20 @@ export function playerIndex(data: Dataset, ids?: Set<number>): PlayerIndexRow[] 
     }
   }
   return index.sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
+}
+
+export function nationIndex(data: Dataset): { nations: PlayerIndexRow[]; byName: Map<string, number> } {
+  const names = new Set<string>()
+  for (const playerId of data.byPlayer.keys()) {
+    const raw = data.players.get(playerId)?.nat[0]?.trim()
+    if (raw) names.add(countryLabel(raw))
+  }
+  const sorted = [...names].sort((a, b) => a.localeCompare(b, "tr"))
+  const byName = new Map<string, number>()
+  const nations: PlayerIndexRow[] = sorted.map((name, index) => {
+    const id = index + 1
+    byName.set(name, id)
+    return [id, name, ""]
+  })
+  return { nations, byName }
 }

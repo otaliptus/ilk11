@@ -261,6 +261,60 @@ describe("Duello Scoreboard, LastRound, and Countdown", () => {
     expect($n('[role="timer"]').attr("aria-live")).toBe("off")
     expect(normalHtml).not.toContain("Son saniyeler")
   })
+
+  it("renders Takım × Ülke role-aware Scoreboard and LastRound labels without colliding team and nation IDs", () => {
+    const ulkeNames = {
+      ...names,
+      nation: (id: number | null) => (id === 1 ? "Brezilya" : id === 2 ? "Uruguay" : "—"),
+    }
+    const ulkeView: DuelloView = {
+      ...baseView,
+      mode: "ulke",
+      phase: "pick",
+      used: [[1], []],
+      usedNations: [[], [1]],
+      round: {
+        number: 2,
+        teams: [null, null],
+        picked: [true, false],
+        guesses: [null, null],
+        deadline: null,
+      },
+    }
+    const boardHtml = renderToStaticMarkup(React.createElement(Scoreboard, { view: ulkeView, names: ulkeNames }))
+    expect(boardHtml).toContain("Ülke seçti")
+    expect(boardHtml).toContain("Takım seçiyor")
+    expect(boardHtml).toContain("Fenerbahçe")
+    expect(boardHtml).toContain("Brezilya")
+
+    const lastRound: DuelloRound = {
+      number: 1,
+      teams: [1, 2],
+      guesses: [{ player: 20, ok: true }, null],
+      deadline: null,
+      winner: 0,
+      answers: [20],
+    }
+    const lastHtml = renderToStaticMarkup(
+      React.createElement(LastRound, { view: ulkeView, round: lastRound, names: ulkeNames })
+    )
+    expect(lastHtml).toContain("Fenerbahçe × Uruguay")
+    expect(lastHtml).toContain("Geçerli oyuncular (1)")
+
+    const pickTimeoutRound: DuelloRound = {
+      number: 1,
+      teams: [1, null],
+      guesses: [null, null],
+      deadline: null,
+      winner: 0,
+      reason: "pick",
+      answers: [],
+    }
+    const timeoutHtml = renderToStaticMarkup(
+      React.createElement(LastRound, { view: ulkeView, round: pickTimeoutRound, names: ulkeNames })
+    )
+    expect(timeoutHtml).toContain("Veli ülke seçmedi · Ali aldı")
+  })
 })
 
 describe("StatusGlyph for Alfabe letter states", () => {

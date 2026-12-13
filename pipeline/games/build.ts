@@ -7,7 +7,7 @@ import path from "node:path"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import { getTurkeyDateKey } from "@/lib/date"
 import { ILK10_DATE_INSERTIONS, ILK10_DATE_OVERRIDES, getLiveIlk10QuestionsForDate, pickDailyIlk10Question } from "@/lib/ilk10"
-import { DUELLO_AVRUPA_DIR, type DuelloData } from "@/lib/games/duello"
+import { DUELLO_AVRUPA_DIR, type DuelloData, type DuelloUlkeData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import { HOCA_REGIONS } from "@/lib/games/hoca"
 import type {
@@ -27,7 +27,8 @@ import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope, withSuperligAppearances } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
-import { clubName, loadDataset, playerIndex } from "./dataset"
+import { clubName, loadDataset, nationIndex, playerIndex } from "./dataset"
+import { countryLabel } from "./labels"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
@@ -142,6 +143,23 @@ const duello: DuelloData = { clubs: {} }
 for (const [club, players] of members) duello.clubs[club] = [...players]
 for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
+
+const { nations, byName: nationIds } = nationIndex(allSeasons)
+writeJson(path.join(PUBLIC, "games", "nations.json"), nations)
+const duelloUlke: DuelloUlkeData = { clubs: duello.clubs, nations: {} }
+for (const playerId of allSeasons.byPlayer.keys()) {
+  const raw = allSeasons.players.get(playerId)?.nat[0]?.trim()
+  if (!raw) continue
+  const nationId = nationIds.get(countryLabel(raw))
+  if (!nationId) continue
+  const list = duelloUlke.nations[nationId] ?? []
+  list.push(playerId)
+  duelloUlke.nations[nationId] = list
+}
+for (const list of Object.values(duelloUlke.nations)) list.sort((a, b) => a - b)
+for (const [id] of nations) if (!duelloUlke.nations[id]?.length) errors.push(`duello ulke: nation ${id} has no players`)
+writeJson(path.join(PUBLIC, "games", "duello-ulke.json"), duelloUlke)
+console.log(`[games] duello ulke: ${nations.length} nations`)
 // Both pickers use the same players and namesake hints.
 const index = playerIndex(allSeasons)
 writeJson(path.join(PUBLIC, "games", "players.json"), index)

@@ -4,6 +4,7 @@ import {
   type DuelloData,
   type DuelloRoom as RoomState,
   type DuelloServerMessage,
+  type DuelloUlkeData,
   duelloPick,
   duelloReady,
   duelloRoom,
@@ -747,5 +748,140 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
         99: "Lionel Messi",
       })
     }
+  })
+
+  it("runs a full Takım × Ülke WebSocket match with role validation, prewarming, and alternating rounds", async () => {
+    const origin = "https://ulke-mode.example"
+    const ulkeData: DuelloUlkeData = {
+      clubs: {
+        1: [[10, 80], [11, 20]],
+        100: [[10, 40], [12, 60]], // club-only ID (not a nation)
+      },
+      nations: {
+        1: [10, 12],
+        200: [11], // nation-only ID (not a club)
+      },
+    }
+    const fetchSpy = vi.fn((url: string) => {
+      if (url === `${origin}/data/games/duello-ulke.json`) return Promise.resolve(jsonResponse(ulkeData))
+      return Promise.resolve(new Response("Not found", { status: 404 }))
+    })
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const storage = new MockStorage()
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const wsA = await connectPlayer(room, origin, "ULKE22", TOKEN_A, "ulke")
+    const wsB = await connectPlayer(room, origin, "ULKE22", TOKEN_B, "ulke")
+
+    // Pre-modes client (no ?mod= param) cannot sit in an ulke room
+    const legacyWs = await connectPlayer(room, origin, "ULKE22", "cccccccc-cccc-cccc-cccc-cccccccccccc")
+    await room.webSocketMessage(legacyWs, JSON.stringify({ t: "sit", name: "Old" }))
+    expect(storage.peek<RoomState>("room")?.seats).toEqual([null, null])
+
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "sit", name: "Ali" }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "sit", name: "Berk" }))
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "ready", on: true }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "ready", on: true }))
+    await Promise.all(ctx.waitUntilPromises)
+
+    // Prewarm fetched duello-ulke.json once
+    expect(fetchSpy).toHaveBeenCalledWith(`${origin}/data/games/duello-ulke.json`)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+
+    // Round 1 (odd): A must pick a club, B must pick a nation.
+    // Nation-only ID 200 rejected for A; club-only ID 100 rejected for B.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 200 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 100 }))
+    expect(storage.peek<RoomState>("room")?.round?.teams).toEqual([null, null])
+
+    // Valid picks with colliding numeric ID 1 (club 1 × nation 1)
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 1 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 1 }))
+    const round1State = wsA.sent[wsA.sent.length - 1]
+    expect(round1State.t).toBe("state")
+    if (round1State.t === "state") {
+      expect(round1State.view.mode).toBe("ulke")
+      expect(round1State.view.phase).toBe("guess")
+      expect(round1State.view.round?.teams).toEqual([1, 1])
+      expect(round1State.view.used).toEqual([[1], []])
+      expect(round1State.view.usedNations).toEqual([[], [1]])
+    }
+
+    // A guesses 10 -> wins round 1, advances to round 2
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "guess", player: 10 }))
+    expect(storage.peek<RoomState>("room")?.round?.number).toBe(2)
+
+    // Round 2 (even): A must pick a nation, B must pick a club.
+    // Club-only ID 100 rejected for A; nation-only ID 200 rejected for B.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 100 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 200 }))
+    expect(storage.peek<RoomState>("room")?.round?.teams).toEqual([null, null])
+
+    // Valid swapped picks: A picks nation 1 (no collision with A's used club 1), B picks club 100 -> answers [12, 10]
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 1 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 100 }))
+    const round2State = wsB.sent[wsB.sent.length - 1]
+    expect(round2State.t).toBe("state")
+    if (round2State.t === "state") {
+      expect(round2State.view.phase).toBe("guess")
+      expect(round2State.view.round?.number).toBe(2)
+      expect(round2State.view.round?.teams).toEqual([1, 100])
+      expect(round2State.view.used).toEqual([[1], [100]])
+      expect(round2State.view.usedNations).toEqual([[1], [1]])
+    }
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "guess", player: 12 }))
+    expect(storage.peek<RoomState>("room")?.score).toEqual([1, 1])
+    expect(storage.peek<RoomState>("room")?.round?.number).toBe(3)
+  })
+
+  it("drops a stale round-1 nation pick in Takım × Ülke if an alarm advances to round 2 while loading data", async () => {
+    const origin = "https://ulke-race-alarm.example"
+    const ulkeData: DuelloUlkeData = {
+      clubs: { 1: [[10, 50]], 2: [[10, 30]] },
+      nations: { 1: [10], 2: [10] },
+    }
+    const initialRoom = duelloRoom()
+    initialRoom.mode = "ulke"
+    const online = new Set([TOKEN_A, TOKEN_B])
+    duelloSit(initialRoom, TOKEN_A, "Ali", online)
+    duelloSit(initialRoom, TOKEN_B, "Berk", online)
+    duelloReady(initialRoom, TOKEN_A, true)
+    duelloReady(initialRoom, TOKEN_B, true)
+    // Round 1: Seat 0 picked club 1 at t = 1_000 -> deadline = 31_000
+    duelloPick(initialRoom, TOKEN_A, 1, 1_000, () => [10])
+
+    const fetchDeferred = deferred<Response>()
+    vi.stubGlobal("fetch", vi.fn(() => fetchDeferred.promise))
+
+    const storage = new MockStorage({ room: initialRoom, origin, code: "ULKE33" })
+    const ctx = new MockDurableObjectState(storage)
+    const room = new DuelloRoomCtor(ctx, makeLobbyEnv())
+    await ctx.ready
+
+    const wsA = new MockWebSocket()
+    wsA.serializeAttachment({ token: TOKEN_A, modes: true })
+    const wsB = new MockWebSocket()
+    wsB.serializeAttachment({ token: TOKEN_B, modes: true })
+    ctx.acceptWebSocket(wsA)
+    ctx.acceptWebSocket(wsB)
+
+    vi.spyOn(Date, "now").mockReturnValue(35_000)
+
+    // Seat 1 sends a round-1 NATION pick (2) while cold fetch is pending.
+    const pickPromise = room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 2 }))
+    // Alarm fires -> advances to round 2 where Seat 1's role is now TEAM.
+    await room.alarm()
+    expect(storage.peek<RoomState>("room")?.round?.number).toBe(2)
+
+    fetchDeferred.resolve(jsonResponse(ulkeData))
+    await pickPromise
+
+    // Stale round-1 nation pick must NOT be applied to round 2's team slot.
+    const finalRoom = storage.peek<RoomState>("room")
+    expect(finalRoom?.round?.number).toBe(2)
+    expect(finalRoom?.round?.teams).toEqual([null, null])
   })
 })
