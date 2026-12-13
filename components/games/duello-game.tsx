@@ -27,6 +27,7 @@ import {
   type DuelloList,
   type DuelloListing,
   type DuelloMode,
+  type DuelloPickRole,
   type DuelloRound,
   type DuelloServerMessage,
   type DuelloView,
@@ -34,8 +35,10 @@ import {
   duelloCode,
   duelloMode,
   duelloName,
+  duelloPickRole,
   startRoomListPolling,
 } from "@/lib/games/duello"
+import { flagCode } from "@/lib/games/flags"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 
 const RULES = [
@@ -48,19 +51,32 @@ const RULES = [
   `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
   "Maç sırasında pes eden kaybeder.",
 ]
+const ULKE_RULES = [
+  "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
+  "Her turda bir oyuncu gizlice bir takım, diğeri gizlice bir ülke seçer. Her yeni turda roller değişir. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
+  "Her takımı ve her ülkeyi maç boyunca bir kez seçebilirsin. Seçilen takımda o uyruktan oyuncu yoksa bu seçimler tekrar kullanılamaz, aynı rollerle yeniden seçilir.",
+  "Her oyuncuyu maç boyunca bir kez yazabilirsin.",
+  `Takım ve ülke açılınca ${DUELLO_GUESS_SECONDS} saniye içinde o takımda oynamış o uyruktan bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
+  "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
+  `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
+  "Maç sırasında pes eden kaybeder.",
+]
 const SUPERLIG_RULE = "1985/86'dan bu yana iki takımda da en az bir Süper Lig maçı gerekir. Sözleşme tek başına yetmez."
+const ULKE_RULE = "1985/86'dan bu yana seçilen takımda en az bir Süper Lig maçı ve oyuncunun ana uyruğu geçerlidir. Sözleşme tek başına yetmez."
 const POOL_RULE: Record<DuelloMode, string> = {
   superlig: `${SUPERLIG_RULE} Sezonlar farklı olabilir. Örneğin Sergen Yalçın, Siirt Jetpa ile sözleşme imzaladı ama bu takımda maça çıkmadı.`,
   avrupa:
     "1992/93'ten itibaren bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
+  ulke: ULKE_RULE,
 }
-const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa" }
+const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa", ulke: "Takım × Ülke" }
 const SOURCES = {
   superlig: { players: "duello-players", teams: "teams" },
   avrupa: { players: "avrupa-players", teams: "avrupa-teams" },
+  ulke: { players: "duello-players", teams: "teams", nations: "nations" },
 } as const
-// Süper Lig links stay as they were; Avrupa adds the mode.
-const roomUrl = (code: string, mode: DuelloMode) => `/duello?oda=${code}${mode === "avrupa" ? "&mod=avrupa" : ""}`
+// Süper Lig links stay as they were; other modes add &mod=.
+const roomUrl = (code: string, mode: DuelloMode) => `/duello?oda=${code}${mode === "superlig" ? "" : `&mod=${mode}`}`
 
 const TOKEN_KEY = "duello_token"
 const sitKey = (code: string) => `duello_sit:${code}`
@@ -94,7 +110,7 @@ function useRoom(code: string | null, mode: DuelloMode) {
 
     const connect = () => {
       const ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}&mod=${mode}`
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}&mod=${mode}&ulke=1`
       )
       socket.current = ws
       ws.onopen = () => {
@@ -187,8 +203,9 @@ function useNames(mode: DuelloMode | null, view: DuelloView | null) {
     }).catch(() => {})
     return () => { cancelled = true }
   }, [missing, legacy])
-  const { players } = usePlayerIndex(mode === "superlig" ? SOURCES.superlig.players : null)
+  const { players } = usePlayerIndex(mode === "superlig" || mode === "ulke" ? SOURCES.superlig.players : null)
   const { players: teams } = usePlayerIndex(mode && SOURCES[mode].teams)
+  const { players: nations } = usePlayerIndex(mode === "ulke" ? SOURCES.ulke.nations : null)
   const playerNames = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   // Teams list old names too; the row without a hint is the current name.
   const teamNames = useMemo(() => {
@@ -196,9 +213,11 @@ function useNames(mode: DuelloMode | null, view: DuelloView | null) {
     for (const team of teams ?? []) if (!team.hint || !names.has(team.id)) names.set(team.id, team.name)
     return names
   }, [teams])
+  const nationNames = useMemo(() => new Map((nations ?? []).map((nation) => [nation.id, nation.name])), [nations])
   return {
     player: (id: number) => (mode === "avrupa" ? viewPlayerNames?.[id] ?? legacy?.get(id) : playerNames.get(id)) ?? "…",
     team: (id: number | null) => (id === null ? "?" : (teamNames.get(id) ?? "…")),
+    nation: (id: number | null) => (id === null ? "?" : (nationNames.get(id) ?? "…")),
   }
 }
 
@@ -235,7 +254,7 @@ export function DuelloGame() {
               <DialogTitle className="text-white text-lg">Düello</DialogTitle>
             </DialogHeader>
             <ul className="flex flex-col gap-2 text-sm text-slate-200 list-disc pl-5">
-              {[...RULES, POOL_RULE[mode]].map((rule) => (
+              {[...(mode === "ulke" ? ULKE_RULES : RULES), POOL_RULE[mode]].map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
             </ul>
@@ -307,14 +326,14 @@ export function Start({ invalid, mode, onMode }: { invalid: boolean; mode: Duell
         <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
           {invalid ? "Oda kodu geçersiz." : null}
         </StatusMessage>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-800/70 border border-input p-1">
-          {(["superlig", "avrupa"] as const).map((option) => (
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-800/70 border border-input p-1">
+          {(["superlig", "avrupa", "ulke"] as const).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => onMode(option)}
               aria-pressed={mode === option}
-              className={`h-9 rounded-lg text-sm font-bold transition-colors ${
+              className={`h-9 rounded-lg px-1.5 text-xs sm:text-sm font-bold transition-colors ${
                 mode === option ? "bg-emerald-700 text-white" : "text-slate-200 hover:text-white"
               }`}
             >
@@ -444,8 +463,9 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   const prevPhaseRef = useRef<DuelloView["phase"] | null>(null)
 
   useEffect(() => {
-    if (linkMode === "superlig") preloadPlayerIndex(SOURCES.superlig.players)
+    if (linkMode === "superlig" || linkMode === "ulke") preloadPlayerIndex(SOURCES.superlig.players)
     preloadPlayerIndex(SOURCES[linkMode].teams)
+    if (linkMode === "ulke") preloadPlayerIndex(SOURCES.ulke.nations)
   }, [linkMode])
 
   useEffect(() => {
@@ -498,14 +518,14 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-2 font-mono text-slate-300">
           <span>
             Oda <span className="font-bold tracking-widest text-white">{code}</span>
           </span>
           {mode && <ModeTag mode={mode} />}
         </span>
-        <span className="flex items-center gap-2">
+        <span className="ml-auto flex items-center gap-2">
           {view && <span className="text-xs text-slate-400">İzleyici: {view.watchers}</span>}
           <Button onClick={copy} className={`${secondary} h-8 px-3 text-xs`}>
             {copied ? "Kopyalandı" : "Linki kopyala"}
@@ -538,7 +558,12 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
             ref={phaseRef}
             tabIndex={-1}
             role="group"
-            aria-label={{ lobby: "Oda", pick: "Takım seçimi", guess: "Oyuncu tahmini", done: "Maç sonucu" }[view.phase]}
+            aria-label={{
+              lobby: "Oda",
+              pick: mode === "ulke" ? "Takım ve ülke seçimi" : "Takım seçimi",
+              guess: "Oyuncu tahmini",
+              done: "Maç sonucu",
+            }[view.phase]}
           >
             {view.phase === "lobby" && <Lobby view={view} send={send} />}
             {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
@@ -566,22 +591,52 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
   )
 }
 
-type Names = ReturnType<typeof useNames>
+type Names = {
+  player: (id: number) => string
+  team: (id: number | null) => string
+  nation?: (id: number | null) => string
+}
 type Send = (message: DuelloClientMessage) => void
 
+function pickName(names: Names, role: DuelloPickRole, id: number | null): string {
+  if (role === "nation") return names.nation ? names.nation(id) : id === null ? "?" : "…"
+  return names.team(id)
+}
+
+function NationLabel({ name, flagClassName = "h-3.5 w-5" }: { name: string; flagClassName?: string }) {
+  const code = flagCode(name)
+  return (
+    <span className="inline-flex max-w-full items-center justify-center gap-1.5">
+      {code && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/flags/${code}.svg`} alt="" aria-hidden="true" className={`${flagClassName} shrink-0 rounded-[2px] object-cover shadow`} />
+      )}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+    </span>
+  )
+}
+
 export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) {
+  const mode = duelloMode(view.mode)
+  const isUlke = mode === "ulke"
   return (
     <div className="grid grid-cols-2 gap-2">
       {view.seats.map((seat, index) => {
+        const seatIndex = index as SeatIndex
         const guess = view.round?.guesses[index]
+        const usedTeams = view.used[index]
+        const usedNations = isUlke ? (view.usedNations?.[index] ?? []) : []
         let status: ReactNode = null
         if (!seat) status = <span className="text-muted-foreground">Boş</span>
         else if (!seat.online) status = <span className="text-muted-foreground">Bağlı değil</span>
         else if (view.phase === "lobby") status = seat.ready ? <span className="text-emerald-400">Hazır</span> : "Bekliyor"
         else if (view.phase === "done") status = seat.ready ? <span className="text-emerald-400">Tekrar istiyor</span> : null
-        else if (view.phase === "pick")
-          status = view.round?.picked[index] ? <span className="text-emerald-400">Seçti</span> : "Seçiyor"
-        else if (guess)
+        else if (view.phase === "pick") {
+          const role = view.round ? duelloPickRole(mode, view.round.number, seatIndex) : "team"
+          const pickedLabel = isUlke ? (role === "nation" ? "Ülke seçti" : "Takım seçti") : "Seçti"
+          const pickingLabel = isUlke ? (role === "nation" ? "Ülke seçiyor" : "Takım seçiyor") : "Seçiyor"
+          status = view.round?.picked[index] ? <span className="text-emerald-400">{pickedLabel}</span> : pickingLabel
+        } else if (guess)
           status = (
             <span className="inline-flex max-w-full items-center gap-1.5">
               <StatusIndicator
@@ -609,11 +664,16 @@ export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) 
             </span>
             <span className="font-mono text-3xl font-extrabold">{view.score[index]}</span>
             <span className="text-xs text-slate-300 truncate max-w-full min-h-4">{status}</span>
-            {view.phase !== "lobby" && view.used[index].length > 0 && (
+            {view.phase !== "lobby" && (usedTeams.length > 0 || usedNations.length > 0) && (
               <ul className="mt-1 w-full border-t border-white/10 pt-1.5 flex flex-col gap-0.5 text-center text-[11px] text-slate-300">
-                {view.used[index].map((team) => (
-                  <li key={team} className="truncate">
+                {usedTeams.map((team) => (
+                  <li key={`t-${team}`} className="truncate">
                     {names.team(team)}
+                  </li>
+                ))}
+                {usedNations.map((nation) => (
+                  <li key={`n-${nation}`} className="truncate">
+                    <NationLabel name={pickName(names, "nation", nation)} flagClassName="h-2.5 w-3.5" />
                   </li>
                 ))}
               </ul>
@@ -753,42 +813,92 @@ export function Countdown({
 
 function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
+  const mode = duelloMode(view.mode)
+  const isUlke = mode === "ulke"
   const mine = view.you === null ? null : round.teams[view.you]
+  const myRole: DuelloPickRole = view.you === null ? "team" : duelloPickRole(mode, round.number, view.you)
+  const oppRole: DuelloPickRole = view.you === null ? "team" : duelloPickRole(mode, round.number, view.you === 0 ? 1 : 0)
+  const role0 = duelloPickRole(mode, round.number, 0)
+  const role1 = duelloPickRole(mode, round.number, 1)
+  const searchSource = myRole === "nation" ? SOURCES.ulke.nations : SOURCES[mode].teams
+  const excludeIds = view.you === null ? undefined : myRole === "nation" ? (view.usedNations?.[view.you] ?? []) : view.used[view.you]
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
+      {isUlke && (
+        <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
+          {view.you !== null ? (
+            <>
+              <span className="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 font-bold text-emerald-200">
+                {myRole === "nation" ? "Bu tur: Ülke seç" : "Bu tur: Takım seç"}
+              </span>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-slate-300">
+                {oppRole === "nation" ? "Rakip: Ülke" : "Rakip: Takım"}
+              </span>
+              {round.number > 1 && (
+                <span className="rounded-full bg-slate-800/80 border border-white/10 px-2 py-0.5 text-[11px] text-slate-300">
+                  Roller değişti
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-slate-200">
+              {view.seats[0]?.name ?? "—"}: {role0 === "nation" ? "Ülke" : "Takım"} · {view.seats[1]?.name ?? "—"}: {role1 === "nation" ? "Ülke" : "Takım"}
+            </span>
+          )}
+        </div>
+      )}
       <div className="text-center text-sm font-bold text-emerald-400">
         <p>5 tur üzerinden, {DUELLO_WINS}&apos;te biter.</p>
-        <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
-        <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
+        {isUlke ? (
+          <>
+            <p>Her turda takım ve ülke rolleri değişir.</p>
+            <p>Her takım, ülke ve oyuncuyu maç boyunca bir kez kullanabilirsin.</p>
+          </>
+        ) : (
+          <>
+            <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
+            <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
+          </>
+        )}
       </div>
       <StatusMessage variant="alert" className="text-sm text-amber-300 text-center">
         {view.notice ? (
           <>
             {view.rejected && (
               <p className="font-bold">
-                {names.team(view.rejected[0])} × {names.team(view.rejected[1])}
+                {pickName(names, role0, view.rejected[0])} × {pickName(names, role1, view.rejected[1])}
               </p>
             )}
-            <p>{view.notice === "same" ? "Aynı takım. Yeniden seçin." : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}</p>
+            <p>
+              {view.notice === "same"
+                ? "Aynı takım. Yeniden seçin."
+                : isUlke
+                  ? "Bu takımda bu uyruktan Süper Lig oyuncusu yok. Bu seçimler tekrar kullanılamaz, yeniden seçin."
+                  : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}
+            </p>
           </>
         ) : null}
       </StatusMessage>
       {view.you === null ? (
-        <p className="text-center text-sm text-slate-300">Takımlar seçiliyor.</p>
+        <p className="text-center text-sm text-slate-300">{isUlke ? "Takım ve ülke seçiliyor." : "Takımlar seçiliyor."}</p>
       ) : mine === null ? (
         <PlayerSearch
-          source={SOURCES[duelloMode(view.mode)].teams}
+          key={myRole}
+          source={searchSource}
           hints="years"
-          placeholder="Takımını seç"
+          placeholder={myRole === "nation" ? "Ülkeni seç" : "Takımını seç"}
           autoFocus="if-unfocused"
-          exclude={view.used[view.you]}
-          onSelect={(team) => send({ t: "pick", team: team.id })}
+          exclude={excludeIds}
+          onSelect={(pick) => send({ t: "pick", team: pick.id })}
         />
       ) : (
         <p className="text-center text-sm text-slate-300">
-          Seçimin: <span className="font-bold text-white">{names.team(mine)}</span>
+          Seçimin:{" "}
+          <span className="font-bold text-white">
+            {myRole === "nation" ? <NationLabel name={pickName(names, "nation", mine)} flagClassName="h-3 w-4" /> : names.team(mine)}
+          </span>
         </p>
       )}
       {round.deadline !== null && <Countdown deadline={round.deadline} offset={offset} total={DUELLO_PICK_SECONDS} />}
@@ -803,6 +913,10 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   const expired = !deadline || expiredDeadline === deadline || deadline <= Date.now() + offset.current
   const mine = view.you === null ? null : round.guesses[view.you]
   const mode = duelloMode(view.mode)
+  const role0 = duelloPickRole(mode, round.number, 0)
+  const role1 = duelloPickRole(mode, round.number, 1)
+  const label0 = pickName(names, role0, round.teams[0])
+  const label1 = pickName(names, role1, round.teams[1])
 
   useEffect(() => {
     if (!deadline) return
@@ -815,10 +929,14 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
-        <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[0])}</span>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-center [overflow-wrap:anywhere]">
+        <span className="font-extrabold text-lg leading-tight">
+          {role0 === "nation" ? <NationLabel name={label0} /> : label0}
+        </span>
         <span className="text-muted-foreground font-bold">×</span>
-        <span className="font-extrabold text-lg leading-tight">{names.team(round.teams[1])}</span>
+        <span className="font-extrabold text-lg leading-tight">
+          {role1 === "nation" ? <NationLabel name={label1} /> : label1}
+        </span>
       </div>
       <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />
       {view.you !== null && (
@@ -828,6 +946,9 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
               <>
                 Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
                 {mode === "superlig" && <span className="block">İki takımda da Süper Lig maçına çıkmış olmalı.</span>}
+                {mode === "ulke" && (
+                  <span className="block">Seçilen takımda Süper Lig maçına çıkmış bu uyruktan bir oyuncu olmalı.</span>
+                )}
               </>
             ) : null}
           </StatusMessage>
@@ -838,7 +959,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
               autoFocus="if-unfocused"
               exclude={view.guessed?.[view.you]}
               disabled={expired}
-              placeholder="İki takımda da oynayan oyuncu"
+              placeholder={mode === "ulke" ? "Oyuncu ara" : "İki takımda da oynayan oyuncu"}
               onSelect={(player) => send({ t: "guess", player: player.id, name: player.name })}
             />
           )}
@@ -901,17 +1022,23 @@ function Done({ view, send }: { view: DuelloView; send: Send }) {
 
 export function LastRound({ view, round, names }: { view: DuelloView; round: DuelloRound; names: Names }) {
   const answersId = useId()
+  const mode = duelloMode(view.mode)
+  const isUlke = mode === "ulke"
+  const role0 = duelloPickRole(mode, round.number, 0)
+  const role1 = duelloPickRole(mode, round.number, 1)
   const seatName = (index: SeatIndex) => view.seats[index]?.name ?? "—"
   let result: string
   if (round.winner === null) result = "Kimse bulamadı"
-  else if (round.reason === "pick")
-    result = `${seatName(round.winner === 0 ? 1 : 0)} takım seçmedi · ${seatName(round.winner)} aldı`
-  else result = `${seatName(round.winner)} aldı`
+  else if (round.reason === "pick") {
+    const loser: SeatIndex = round.winner === 0 ? 1 : 0
+    const loserRole = duelloPickRole(mode, round.number, loser)
+    result = `${seatName(loser)} ${loserRole === "nation" ? "ülke" : "takım"} seçmedi · ${seatName(round.winner)} aldı`
+  } else result = `${seatName(round.winner)} aldı`
 
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-2 text-sm">
       <p className="text-xs text-slate-400 text-center">
-        Tur {round.number} · {names.team(round.teams[0])} × {names.team(round.teams[1])}
+        Tur {round.number} · {pickName(names, role0, round.teams[0])} × {pickName(names, role1, round.teams[1])}
       </p>
       <p className="text-center font-bold">{result}</p>
       {round.guesses.map((guess, index) =>
@@ -931,12 +1058,14 @@ export function LastRound({ view, round, names }: { view: DuelloView; round: Due
           </p>
         ) : null,
       )}
-      {view.mode === "superlig" && round.guesses.some((guess) => guess && !guess.ok) && (
-        <p className="text-center text-xs text-slate-300">{SUPERLIG_RULE}</p>
+      {(view.mode === "superlig" || view.mode === "ulke") && round.guesses.some((guess) => guess && !guess.ok) && (
+        <p className="text-center text-xs text-slate-300">{isUlke ? ULKE_RULE : SUPERLIG_RULE}</p>
       )}
       {round.answers.length > 0 && (
         <div className="mt-1">
-          <p id={answersId} className="text-xs text-slate-400 mb-1">Ortak oyuncular ({round.answers.length})</p>
+          <p id={answersId} className="text-xs text-slate-400 mb-1">
+            {isUlke ? `Geçerli oyuncular (${round.answers.length})` : `Ortak oyuncular (${round.answers.length})`}
+          </p>
           <div role="region" aria-labelledby={answersId} tabIndex={0} className="max-h-32 overflow-y-auto rounded-md text-xs text-slate-200 leading-relaxed">
             <ul className="grid grid-cols-2 gap-1">
               {round.answers.map((id) => <li key={id}>{names.player(id)}</li>)}

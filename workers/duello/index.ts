@@ -13,17 +13,20 @@ import {
   type DuelloListing,
   type DuelloRoom as Room,
   type DuelloServerMessage,
+  type DuelloUlkeData,
   duelloAvrupaClubFile,
   duelloGuess,
   duelloList,
   duelloListing,
   duelloPick,
+  duelloPickRole,
   duelloQuit,
   duelloReady,
   duelloResign,
   duelloRoom,
   duelloSetMode,
   duelloShared,
+  duelloSharedNation,
   duelloSharedRosters,
   duelloSit,
   duelloStand,
@@ -80,6 +83,7 @@ function sameListing(a: DuelloListing, b: Omit<DuelloListing, "at">): boolean {
 }
 
 let superligDataCache: { origin: string; data: Promise<DuelloData> } | null = null
+let ulkeDataCache: { origin: string; data: Promise<DuelloUlkeData> } | null = null
 const avrupaClubCache = new Map<string, Promise<DuelloClubRow[] | null>>()
 const avrupaClubResolved = new Map<string, DuelloClubRow[]>()
 
@@ -94,6 +98,20 @@ function loadSuperligData(origin: string): Promise<DuelloData> {
     if (superligDataCache?.data === data) superligDataCache = null
   })
   superligDataCache = { origin, data }
+  return data
+}
+
+function loadUlkeData(origin: string): Promise<DuelloUlkeData> {
+  if (ulkeDataCache && ulkeDataCache.origin === origin) return ulkeDataCache.data
+  const file = DUELLO_DATA.ulke
+  const data = fetch(`${origin}/data/games/${file}`).then((res) => {
+    if (!res.ok) throw new Error(`${file} ${res.status}`)
+    return res.json() as Promise<DuelloUlkeData>
+  })
+  data.catch(() => {
+    if (ulkeDataCache?.data === data) ulkeDataCache = null
+  })
+  ulkeDataCache = { origin, data }
   return data
 }
 
@@ -130,8 +148,8 @@ function findCachedAvrupaPlayerName(origin: string, teams: [number | null, numbe
   return undefined
 }
 
-// modes: the page sends its mode, so it can play Avrupa rooms. Pages from before modes cannot sit in one.
-type Attachment = { token: string | null; modes?: boolean; clientIp?: string | null }
+// Joining by code defaults to mod=superlig, so clients also advertise support for nation picks.
+type Attachment = { token: string | null; modes?: boolean; ulke?: boolean; clientIp?: string | null }
 type Env = { LOBBY: DurableObjectNamespace }
 
 export class DuelloRoom {
@@ -174,9 +192,12 @@ export class DuelloRoom {
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
     const clientIp = request.headers.get(CLIENT_IP_HEADER)?.trim() || null
-    const attachment: Attachment = clientIp
-      ? { token: null, modes: url.searchParams.has("mod"), clientIp }
-      : { token: null, modes: url.searchParams.has("mod") }
+    const attachment: Attachment = {
+      token: null,
+      modes: url.searchParams.has("mod"),
+      ulke: url.searchParams.get("mod") === "ulke" || url.searchParams.has("ulke"),
+      ...(clientIp ? { clientIp } : {}),
+    }
     server.serializeAttachment(attachment)
     const pending: Promise<unknown>[] = [this.schedule()]
     if (Object.keys(updates).length > 0) pending.push(this.ctx.storage.put(updates))
@@ -219,14 +240,21 @@ export class DuelloRoom {
     }
     const mode = this.room.mode ?? "superlig"
     let superligData: DuelloData | null = null
+    let ulkeData: DuelloUlkeData | null = null
     let avrupaRosters: Map<number, DuelloClubRow[]> | null = null
+    let pickRoundNumber: number | null = null
     if (message.t === "pick") {
       const round = this.room.round
+      const role = round && own !== null ? duelloPickRole(mode, round.number, own) : "team"
+      const seatUsed = own !== null ? (role === "nation" ? this.room.usedNations?.[own] : this.room.used?.[own]) : undefined
       if (own === null || this.room.phase !== "pick" || !round || round.teams[own] !== null ||
-          !Number.isSafeInteger(message.team) || message.team <= 0 || this.room.used?.[own].includes(message.team)) return
+          !Number.isSafeInteger(message.team) || message.team <= 0 || seatUsed?.includes(message.team)) return
+      pickRoundNumber = round.number
       try {
         if (mode === "superlig") {
           superligData = await loadSuperligData(this.origin)
+        } else if (mode === "ulke") {
+          ulkeData = await loadUlkeData(this.origin)
         } else if (message.team > 0) {
           avrupaRosters = new Map()
           const needed = new Set<number>([message.team])
@@ -255,7 +283,11 @@ export class DuelloRoom {
     try {
       switch (message.t) {
         case "sit":
-          if (this.room.mode === "avrupa" && !attachment?.modes) break
+          if (mode === "ulke" && !attachment.ulke) {
+            this.send(ws, { t: "error", text: "Takım × Ülke oynamak için sayfayı yenile." })
+            break
+          }
+          if (mode === "avrupa" && !attachment.modes) break
           changed = duelloSit(this.room, token, message.name, this.online(), attachment.clientIp ?? undefined)
           break
         case "stand":
@@ -275,6 +307,15 @@ export class DuelloRoom {
           if (mode === "superlig") {
             if (!superligData || !superligData.clubs[message.team]) break
             changed = duelloPick(this.room, token, message.team, now, (a, b) => duelloShared(superligData, a, b))
+          } else if (mode === "ulke") {
+            const currentRound = this.room.round
+            if (!ulkeData || !currentRound || currentRound.number !== pickRoundNumber || own === null) break
+            const currentRole = duelloPickRole("ulke", currentRound.number, own)
+            const valid = currentRole === "nation"
+              ? Boolean(ulkeData.nations[message.team])
+              : Boolean(ulkeData.clubs[message.team])
+            if (!valid) break
+            changed = duelloPick(this.room, token, message.team, now, (club, nation) => duelloSharedNation(ulkeData, club, nation))
           } else {
             if (!avrupaRosters || !avrupaRosters.has(message.team)) break
             changed = duelloPick(this.room, token, message.team, now, (a, b) => {
@@ -353,9 +394,15 @@ export class DuelloRoom {
   }
 
   private prewarm() {
-    if (!this.origin || (this.room.mode ?? "superlig") !== "superlig") return
-    const work = loadSuperligData(this.origin).catch(() => {})
-    this.ctx.waitUntil(work)
+    if (!this.origin) return
+    const mode = this.room.mode ?? "superlig"
+    if (mode === "superlig") {
+      const work = loadSuperligData(this.origin).catch(() => {})
+      this.ctx.waitUntil(work)
+    } else if (mode === "ulke") {
+      const work = loadUlkeData(this.origin).catch(() => {})
+      this.ctx.waitUntil(work)
+    }
   }
 
   private async save() {
@@ -453,10 +500,7 @@ export class DuelloLobby {
   private rooms = new Map<string, StoredLobbyRoom>()
   private dirty = false
   private pendingFlush?: Promise<void>
-  private listCache: { avrupa: CachedList | null; superlig: CachedList | null } = {
-    avrupa: null,
-    superlig: null,
-  }
+  private listCache = new Map<string, CachedList>()
 
   constructor(
     private ctx: DurableObjectState,
@@ -471,7 +515,7 @@ export class DuelloLobby {
     const url = new URL(request.url)
     const now = Date.now()
     if (request.method === "GET" && url.pathname === "/list") {
-      return this.getListResponse(now, url.searchParams.has("avrupa"))
+      return this.getListResponse(now, url.searchParams.has("avrupa"), url.searchParams.has("ulke"))
     }
     if (request.method !== "POST" || url.pathname !== "/update") return new Response("Not found", { status: 404 })
     const { code, listing, ownerToken, clientIp } = (await request.json()) as LobbyUpdatePayload
@@ -573,27 +617,28 @@ export class DuelloLobby {
   }
 
   private invalidateCache() {
-    this.listCache.avrupa = null
-    this.listCache.superlig = null
+    this.listCache.clear()
   }
 
-  private getListResponse(now: number, avrupa: boolean): Response {
-    const key = avrupa ? "avrupa" : "superlig"
-    const cached = this.listCache[key]
+  private getListResponse(now: number, avrupa: boolean, ulke: boolean): Response {
+    const key = `${avrupa ? 1 : 0}:${ulke ? 1 : 0}`
+    const cached = this.listCache.get(key)
     if (cached && now < cached.expiresAt) {
       return new Response(cached.body, {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       })
     }
     const all = [...this.rooms.values()].map(toPublicListing)
-    const body = JSON.stringify(duelloList(all, now, avrupa))
+    const body = JSON.stringify(duelloList(all, now, avrupa, ulke))
     let expiresAt = Number.POSITIVE_INFINITY
     for (const room of all) {
-      if (!avrupa && (room.mode ?? "superlig") !== "superlig") continue
+      const mode = room.mode ?? "superlig"
+      if (mode === "avrupa" && !avrupa) continue
+      if (mode === "ulke" && !ulke) continue
       const roomExpiresAt = room.at + DUELLO_LIST_TTL_MS
       if (roomExpiresAt > now && roomExpiresAt < expiresAt) expiresAt = roomExpiresAt
     }
-    this.listCache[key] = { body, expiresAt }
+    this.listCache.set(key, { body, expiresAt })
     return new Response(body, {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
     })

@@ -345,6 +345,16 @@ describe("functions/api/duello.ts edge caching", () => {
     })
     expect(r4.status).toBe(200)
     expect(lobbyCalls).toHaveLength(2)
+
+    // Takım × Ülke caller (&avrupa=1&ulke=1) uses its own cache key and forwards ulke=1
+    const r5 = await onRequestGet({
+      env,
+      request: new Request("https://ilk11.com/api/duello?liste=1&avrupa=1&ulke=1"),
+      waitUntil,
+    })
+    await Promise.all(waitPromises)
+    expect(r5.status).toBe(200)
+    expect(lobbyCalls).toEqual(["https://lobby/list?avrupa=1", "https://lobby/list", "https://lobby/list?avrupa=1&ulke=1"])
   })
 })
 

@@ -44,24 +44,28 @@ function checkWsRateLimit(key: string, now: number): { allowed: boolean; retryAf
   return { allowed: true, retryAfterSeconds: 0 }
 }
 
-// /api/duello?liste=1: the public room list, with Avrupa rooms when &avrupa=1. /api/duello?oda=CODE: a room's WebSocket.
+// /api/duello?liste=1: the public room list, with Avrupa (&avrupa=1) and Takım × Ülke (&ulke=1) rooms. /api/duello?oda=CODE: a room's WebSocket.
 export const onRequestGet: PagesFunction<Env> = async ({ env, request, waitUntil }) => {
   const url = new URL(request.url)
   const params = url.searchParams
   if (params.has("liste")) {
     if (!env.DUELLO_LOBBY) return new Response("Not found", { status: 404 })
     const avrupa = params.has("avrupa")
+    const ulke = params.has("ulke")
     const cacheUrl = new URL(`${url.origin}${url.pathname}`)
     cacheUrl.searchParams.set("liste", "1")
     if (avrupa) cacheUrl.searchParams.set("avrupa", "1")
+    if (ulke) cacheUrl.searchParams.set("ulke", "1")
     const cacheKey = new Request(cacheUrl.toString(), { method: "GET" })
     const cache = typeof caches !== "undefined" ? (caches as CacheStorage & { default?: Cache }).default : undefined
     if (cache) {
       const cached = await cache.match(cacheKey)
       if (cached) return cached
     }
-    const list = avrupa ? "https://lobby/list?avrupa=1" : "https://lobby/list"
-    const res = await env.DUELLO_LOBBY.get(env.DUELLO_LOBBY.idFromName("lobby")).fetch(list)
+    const lobbyUrl = new URL("https://lobby/list")
+    if (avrupa) lobbyUrl.searchParams.set("avrupa", "1")
+    if (ulke) lobbyUrl.searchParams.set("ulke", "1")
+    const res = await env.DUELLO_LOBBY.get(env.DUELLO_LOBBY.idFromName("lobby")).fetch(lobbyUrl.toString())
     const response = new Response(res.body, {
       status: res.status,
       headers: {

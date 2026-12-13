@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import type { PlayerIndexRow } from "@/lib/games/types"
-import { positionLabel } from "./labels"
+import { countryLabel, positionLabel } from "./labels"
 
 export type Stint = {
   player: number
@@ -137,4 +138,42 @@ export function playerIndex(data: Dataset, ids?: Set<number>): PlayerIndexRow[] 
     }
   }
   return index.sort((a, b) => a[1].localeCompare(b[1], "tr") || a[0] - b[0])
+}
+
+// Keep historic puzzle labels intact while using Turkish names for the picker.
+const nationLabels: Record<string, string> = {
+  Bahrain: "Bahreyn",
+  Indonesia: "Endonezya",
+  "Jugoslawien (SFR)": "Yugoslavya",
+  Luxembourg: "Lüksemburg",
+  Malaysia: "Malezya",
+  Philippines: "Filipinler",
+  "Sao Tome and Principe": "São Tomé ve Príncipe",
+  "The Gambia": "Gambiya",
+  "Trinidad and Tobago": "Trinidad ve Tobago",
+  "United Arab Emirates": "Birleşik Arap Emirlikleri",
+}
+
+export function nationIndex(data: Dataset) {
+  const groups = new Map<string, number[]>()
+  for (const playerId of data.byPlayer.keys()) {
+    const raw = data.players.get(playerId)?.nat[0]?.trim()
+    if (!raw) continue
+    const name = nationLabels[raw] ?? countryLabel(raw)
+    const group = groups.get(name) ?? []
+    group.push(playerId)
+    groups.set(name, group)
+  }
+
+  const playersByNation: Record<number, number[]> = {}
+  const nations: PlayerIndexRow[] = []
+  for (const [name, players] of groups) {
+    // Rooms and cached clients outlive a build. Adding a nation must not renumber existing picks.
+    const id = createHash("sha256").update(name).digest().readUInt32BE(0) + 1
+    if (playersByNation[id]) throw new Error(`duello: duplicate nation ID for ${name}`)
+    playersByNation[id] = players.sort((a, b) => a - b)
+    nations.push([id, name, ""])
+  }
+  nations.sort((a, b) => a[1].localeCompare(b[1], "tr"))
+  return { nations, playersByNation }
 }
