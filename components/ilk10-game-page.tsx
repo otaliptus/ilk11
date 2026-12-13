@@ -25,6 +25,7 @@ import {
   createInitialIlk10State,
   getIlk10Board,
   getIlk10Candidates,
+  getIlk10MissDetails,
   getIlk10QuestionCacheToken,
   getIlk10StatusMessage,
   getIlk10StorageKey,
@@ -628,9 +629,13 @@ export function Ilk10GamePage({
 
   const foundSet = useMemo(() => new Set(gameState.foundIndexes), [gameState.foundIndexes])
   const wrongGuesses = useMemo(
-    () => gameState.guessEvents.filter((event) => !event.correct).map((event) => event.guess),
-    [gameState.guessEvents]
+    () => gameState.guessEvents.filter((event) => !event.correct).map((event) => ({
+      event,
+      details: dailyQuestion && getIlk10MissDetails(dailyQuestion, event),
+    })),
+    [dailyQuestion, gameState.guessEvents]
   )
+  const lastMiss = wrongGuesses.at(-1)?.details
   const board = useMemo(() => getIlk10Board(dailyQuestion?.answers ?? [], gameState), [dailyQuestion, gameState])
   const entityAutocompletePool = useMemo(() => {
     if (!dailyQuestion || !activePool) return []
@@ -658,8 +663,11 @@ export function Ilk10GamePage({
     if (interactionLocked || !dailyQuestion) return
 
     const normalizedRaw = normalizeIlk10Answer(rawGuess)
-    const match = matchIlk10Candidate(candidates, normalizedRaw, guessedEntityId)
-    const resolvedEntityId = guessedEntityId ?? candidates[match]?.entityId ??
+    // Free-text submissions can use the same short names as the picker.
+    // Only the ten scoring slots and their ties are eligible in applyIlk10Guess.
+    const names = dailyQuestion.belowCutoff ? [...candidates, ...dailyQuestion.belowCutoff.entries] : candidates
+    const match = matchIlk10Candidate(names, normalizedRaw, guessedEntityId)
+    const resolvedEntityId = guessedEntityId ?? names[match]?.entityId ??
       getExactUniqueSuggestionEntityIdFromMap(exactTermSuggestionMap, normalizedRaw)
     const isInPool = getExactMatchingSuggestionsFromMap(exactTermSuggestionMap, normalizedRaw).length > 0
     if (!isInPool && match < 0) {
@@ -677,9 +685,10 @@ export function Ilk10GamePage({
 
       const matchRow = outcome.guessEvent.answerIndex ?? -1
       const answer = candidates[outcome.guessEvent.candidateIndex ?? matchRow]
+      const miss = getIlk10MissDetails(dailyQuestion, outcome.guessEvent)
       const message = answer
         ? `${answer.displayValue ?? answer.value} · ${answer.scoreLabel || "+1 puan"} · ${outcome.nextState.foundIndexes.length}/${dailyQuestion.answers.length}`
-        : `Listede yok. ${getRemainingLives(outcome.nextState)}/${ILK10_MAX_LIVES} can kaldı.`
+        : `${miss?.message ?? "Listede yok."} ${getRemainingLives(outcome.nextState)}/${ILK10_MAX_LIVES} can kaldı.`
       scanDataRef.current = { matchRow, outcome, message }
       returnToGuess.current = true
       setScanRow(9) // start from bottom
@@ -851,17 +860,17 @@ export function Ilk10GamePage({
           {/* Summary dialog */}
           {dailyPick && dailyQuestion && (
             <Dialog open={showSummary} onOpenChange={setShowSummary}>
-              <DialogContent fallbackFocusRef={summaryRef} className="glass border-white/10 text-white sm:max-w-sm">
+              <DialogContent fallbackFocusRef={summaryRef} className="glass grid-cols-1 border-white/10 p-4 text-white sm:max-w-sm sm:p-6">
                 <DialogHeader>
                   <DialogTitle className="text-2xl font-extrabold font-mono text-center">
                     {solved ? "Çözüldü!" : "Oyun bitti"}
                   </DialogTitle>
-                  <DialogDescription className="text-sm text-slate-400 text-center">
+                  <DialogDescription className="text-balance text-sm text-slate-400 text-center">
                     {dailyQuestion.prompt}
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex flex-col gap-3 mt-2">
+                <div className="flex min-w-0 flex-col gap-3 sm:mt-2">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="glass-light rounded-lg p-2">
                       <p className="text-[10px] uppercase tracking-wider text-slate-400">Skor</p>
@@ -881,7 +890,10 @@ export function Ilk10GamePage({
                     </div>
                   </div>
 
-                  <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap">
+                  {!solved && lastMiss && (
+                    <p className="text-balance text-center text-sm text-slate-200">{lastMiss.message}</p>
+                  )}
+                  <pre className="rounded-lg glass-light p-3 text-xs text-slate-200 font-mono whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {shareText}
                   </pre>
 
@@ -916,18 +928,25 @@ export function Ilk10GamePage({
       }
     >
 
-        {/* Wrong guesses */}
         {wrongGuesses.length > 0 && (
-          <ul aria-label="Yanlış tahminler" className="flex flex-wrap gap-1.5 justify-center mb-2">
-            {wrongGuesses.map((wrongGuess) => (
-              <li
-                key={wrongGuess}
-                className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-1 text-sm text-red-300 line-through"
-              >
-                {wrongGuess}
-              </li>
-            ))}
-          </ul>
+          <div className="mb-2 space-y-1.5">
+            <ul aria-label="Yanlış tahminler" className="flex flex-wrap gap-1.5 justify-center">
+              {wrongGuesses.map(({ event, details }) => (
+                <li
+                  key={event.entityId ?? event.normalizedGuess}
+                  className="rounded-lg bg-red-900/30 border border-red-500/30 px-3 py-1 text-sm text-red-300"
+                >
+                  <span className="line-through">{details?.name ?? event.guess}</span>
+                  {details && <span className="font-semibold tabular-nums text-red-100"> · {details.scoreLabel}</span>}
+                </li>
+              ))}
+            </ul>
+            {lastMiss && (
+              <p className="text-center text-sm text-slate-300">
+                İlk 10 için en az <strong className="text-white">{lastMiss.cutoffLabel}</strong> gerekiyor.
+              </p>
+            )}
+          </div>
         )}
 
         <StatusMessage className="sr-only">
@@ -1038,7 +1057,7 @@ export function Ilk10GamePage({
         </div>
 
         {/* Prompt below board */}
-        <p className="text-slate-300 text-base text-center px-2 leading-snug mx-auto pt-3 pb-1">
+        <p className="text-balance text-slate-300 text-base text-center px-2 leading-snug mx-auto pt-3 pb-1">
           {dailyQuestion.prompt}
         </p>
 
@@ -1078,7 +1097,7 @@ export function Ilk10GamePage({
             as="p"
             variant="status"
             preserveSpace
-            className="min-h-[1.25rem] text-center text-sm tabular-nums text-slate-200"
+            className="min-h-[1.25rem] text-balance text-center text-sm tabular-nums text-slate-200"
           >
             {!finished && !activePool
               ? activePool === null ? "Liste yüklenemedi." : "Liste yükleniyor..."

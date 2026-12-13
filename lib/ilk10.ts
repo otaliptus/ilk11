@@ -1,5 +1,6 @@
 import type { Ilk10Answer, Ilk10GuessEvent, Ilk10Question, Ilk10StoredState } from "@/types/ilk10"
 import { GAME_TIME_ZONE, getTurkeyDateKey, getTurkeyDayIndex } from "@/lib/date"
+import { ILK10_MERGED_PLAYER_IDS } from "@/data/ilk10/player-corrections"
 import { ILK10_SHARE_DOMAIN } from "@/lib/routes"
 
 const MAX_LIVES = 5
@@ -448,6 +449,7 @@ export function getIlk10QuestionCacheToken(question: Ilk10Question): string {
     question.prompt,
     question.entityType,
     question.category,
+    ...(question.belowCutoff ? [JSON.stringify(question.belowCutoff)] : []),
     ...question.answers.map((answer) =>
       [
         answer.value,
@@ -526,6 +528,25 @@ export function matchIlk10Candidate(
   return aliases.length === 1 ? aliases[0] : -1
 }
 
+export function getIlk10MissDetails(question: Ilk10Question, event: Ilk10GuessEvent) {
+  const cutoffLabel = question.answers.at(-1)?.scoreLabel
+  if (event.correct || !question.belowCutoff || !cutoffLabel) return null
+
+  // Keep the entire scoring pool separate from the rest of the table.
+  // Read the current data on reload, including old guesses without an ID.
+  const { entries, zeroLabel } = question.belowCutoff
+  const index = matchIlk10Candidate(entries, event.normalizedGuess, event.entityId)
+  const entry = entries[index]
+  const name = entry?.displayValue ?? entry?.value ?? event.guess
+  const scoreLabel = entry?.scoreLabel ?? zeroLabel
+  return {
+    name,
+    scoreLabel,
+    cutoffLabel,
+    message: `${name} · ${scoreLabel}. İlk 10 için en az ${cutoffLabel} gerekiyor.`,
+  }
+}
+
 export function applyIlk10Guess(
   question: Ilk10Question,
   state: Ilk10StoredState,
@@ -542,8 +563,15 @@ export function applyIlk10Guess(
     return { nextState: state, guessEvent: null, status: "empty" }
   }
 
+  if (guessedEntityId) guessedEntityId = ILK10_MERGED_PLAYER_IDS.get(guessedEntityId) ?? guessedEntityId
   const candidates = getIlk10Candidates(question.answers)
   const candidateIndex = matchIlk10Candidate(candidates, normalizedGuess, guessedEntityId)
+  // Older saves can have only the typed name. Recover an ID for below-cutoff
+  // guesses so trying the same player under a different name costs no life.
+  if (candidateIndex < 0 && !guessedEntityId && question.belowCutoff) {
+    const { entries } = question.belowCutoff
+    guessedEntityId = entries[matchIlk10Candidate(entries, normalizedGuess)]?.entityId
+  }
   const duplicateGuess = state.guessEvents.some((event) =>
     (candidateIndex >= 0 && event.candidateIndex === candidateIndex) ||
     (guessedEntityId && event.entityId ? event.entityId === guessedEntityId : event.normalizedGuess === normalizedGuess)

@@ -57,6 +57,10 @@ if (!Array.isArray(questions)) {
 
 const seenIds = new Map();
 
+function hasText(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 function candidates(question) {
   return question.answers.flatMap((answer) => [
     answer,
@@ -122,9 +126,24 @@ for (let index = 0; index < rows.length; index += 1) {
     }
   }
 
+  const results = candidates(question);
+  if (question.belowCutoff !== undefined) {
+    const { entries, zeroLabel } = question.belowCutoff ?? {};
+    if (!Array.isArray(entries) || !hasText(zeroLabel) || !hasText(question.answers.at(-1)?.scoreLabel)) {
+      errors.push(`${where} needs a cutoff score, a zero label and below-cutoff entries`);
+    } else {
+      for (const entry of entries) {
+        if (!hasText(entry?.scoreLabel) || !hasText(entry?.entityId) || entry.cutoffAlternatives !== undefined) {
+          errors.push(`${where} has an invalid below-cutoff entry`);
+        }
+        results.push(entry);
+      }
+    }
+  }
+
   const values = new Set();
   const ids = new Set();
-  for (const answer of candidates(question)) {
+  for (const answer of results) {
     if (!answer || typeof answer.value !== "string" || answer.value.trim() === "") {
       errors.push(`${where} contains an empty answer value`);
       continue;

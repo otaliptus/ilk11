@@ -6,6 +6,7 @@ import {
   createInitialIlk10State,
   getIlk10Board,
   getIlk10Candidates,
+  getIlk10MissDetails,
   getIlk10QuestionCacheToken,
   getRemainingLives,
   isIlk10Finished,
@@ -130,6 +131,60 @@ describe("İsmail Kartal daily corrections", () => {
       answerIndex: guess === "Edin Džeko" ? 0 : undefined,
       timestamp: new Date(2026, 11, 13, 1, index).toISOString(),
     })),
+  })
+
+  it("counts the 2026/27 league games once and keeps below-cutoff totals separate from answers", () => {
+    expect(kartal.prompt).toContain("2026/27")
+    expect(kartal.answers[1]).toMatchObject({ value: "İrfan Can Kahveci", scoreLabel: "18 gol" })
+    const otherScorers = kartal.belowCutoff!.entries
+    expect(otherScorers).toHaveLength(76)
+    expect(getIlk10Candidates(kartal.answers)).toHaveLength(10)
+    for (const player of otherScorers) {
+      expect(parseInt(player.scoreLabel!, 10)).toBeLessThan(8)
+      const result = applyIlk10Guess(kartal, initial(), player.value, undefined, player.entityId)
+      expect(result.status, player.value).toBe("incorrect")
+      expect(getRemainingLives(result.nextState)).toBe(4)
+      expect(getIlk10MissDetails(kartal, result.guessEvent!)).toMatchObject({
+        scoreLabel: player.scoreLabel,
+        cutoffLabel: "8 gol",
+      })
+    }
+  })
+
+  it("shows a real zero or a missed player's goals, including old guesses without an ID", () => {
+    const guesses = ["Anderson Talisca", "Vedat Muriç", "Mason Greenwood", "Enner Valencia", "Nathan Aké"]
+    const old = rehydrateIlk10State(kartal, saved(guesses))
+    expect(old.guessEvents.map((e) => getIlk10MissDetails(kartal, e)?.scoreLabel)).toEqual([
+      "1 gol", "7 gol", "4 gol", "4 gol", "0 gol",
+    ])
+    const talisca = old.guessEvents[0]
+    expect(getIlk10MissDetails(kartal, talisca)?.message).toContain("Talisca · 1 gol")
+    expect(getIlk10MissDetails(kartal, talisca)?.message).toContain("8 gol")
+    expect(getIlk10MissDetails(kocaman, talisca)).toBeNull()
+    expect(getIlk10MissDetails(kartal, play(kartal, ["Edin Džeko"]).guessEvents[0])).toBeNull()
+  })
+
+  it("does not charge for the same missed player again after restoring an older name-only guess", () => {
+    const restored = rehydrateIlk10State(kartal, saved(["Talisca"]))
+    expect(getRemainingLives(restored)).toBe(4)
+    expect(applyIlk10Guess(kartal, restored, "Anderson Talisca")).toMatchObject({
+      status: "duplicate",
+      nextState: restored,
+    })
+  })
+
+  it("credits the older Kahveci entry on replay and never gives the same player two points", () => {
+    const old = saved(["İrfan Kahveci", "İrfan Can Kahveci", "Nihat Kahveci"])
+    old.guessEvents[0].entityId = "player:fbref-d2800f47-irfan-kahveci"
+    old.guessEvents[1].entityId = kartal.answers[1].entityId
+    old.guessEvents[2].entityId = "player:tm-historical-6569-nihat-kahveci"
+    const state = rehydrateIlk10State(kartal, old)
+    expect(state.foundIndexes).toEqual([1])
+    expect(state.guessEvents).toHaveLength(2)
+    expect(state.guessEvents[0].entityId).toBe(kartal.answers[1].entityId)
+    expect(state.guessEvents[1].guess).toBe("Nihat Kahveci")
+    expect(getRemainingLives(state)).toBe(4)
+    expect(rehydrateIlk10State(kartal, state)).toEqual(state)
   })
 
   it("restores Batshuayi's point and life, leaving only Valencia wrong", () => {

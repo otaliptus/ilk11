@@ -144,6 +144,36 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
     }
   }, 20_000)
 
+  it("finds Kartal's new players and returns one identity for both forms of a name", () => {
+    const q = originalEnrichedQuestions.find((item) => item.id === "verified-under-coach-goals-under-kartal")!
+    const entries = JSON.parse(fs.readFileSync(path.join(artifactDir, "autocomplete", "player.json"), "utf8"))
+    const pool = buildEntityAutocompletePool(q, decodeTrimmedAutocomplete(entries, "player"))
+    const lookup = (query: string) => {
+      const [top] = searchIlk10Suggestions(pool, query, 8)
+      expect(top, query).toBeDefined()
+      return resolveIlk10Suggestion(ilk10.getIlk10Candidates(q.answers), top)
+    }
+
+    expect(lookup("irfan kahveci")).toEqual(lookup("İrfan Can Kahveci"))
+    expect(lookup("irfan kahveci").entityId).toBe(q.answers[1].entityId)
+    expect(lookup("nihat kahveci").entityId).not.toBe(q.answers[1].entityId)
+    expect(lookup("Vedat Muric")).toEqual(lookup("Vedat Muriqi"))
+    expect(lookup("anderson talisca")).toEqual(lookup("talisca"))
+    expect(searchIlk10Suggestions(pool, "anderson", 8).map((s) => s.label)).toContain("Anderson Talisca")
+    for (const entry of q.belowCutoff!.entries) {
+      expect(lookup(entry.value).entityId, entry.value).toBe(entry.entityId)
+    }
+    for (const [query, expected] of [
+      ["anderson talisca", "1 gol"], ["Vedat Muriç", "7 gol"], ["Mason Greenwood", "4 gol"],
+      ["Romelu Lukaku", "1 gol"], ["Nathan Ake", "0 gol"], ["Kojo Peprah Oppong", "0 gol"],
+    ]) {
+      const { guess, entityId } = lookup(query)
+      const result = ilk10.applyIlk10Guess(q, ilk10.createInitialIlk10State(), guess, undefined, entityId)
+      expect(result.status, query).toBe("incorrect")
+      expect(ilk10.getIlk10MissDetails(q, result.guessEvent!)?.scoreLabel, query).toBe(expected)
+    }
+  })
+
   it("preserves the full player pool and order across compact files", () => {
     const dir = path.join(artifactDir, "autocomplete")
     const legacy = fs.readFileSync(path.join(dir, "player.json"), "utf8")
