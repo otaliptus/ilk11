@@ -110,7 +110,7 @@ function useRoom(code: string | null, mode: DuelloMode) {
 
     const connect = () => {
       const ws = new WebSocket(
-        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}&mod=${mode}`
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/duello?oda=${code}&mod=${mode}&ulke=1`
       )
       socket.current = ws
       ws.onopen = () => {
@@ -518,14 +518,14 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-2 font-mono text-slate-300">
           <span>
             Oda <span className="font-bold tracking-widest text-white">{code}</span>
           </span>
           {mode && <ModeTag mode={mode} />}
         </span>
-        <span className="flex items-center gap-2">
+        <span className="ml-auto flex items-center gap-2">
           {view && <span className="text-xs text-slate-400">İzleyici: {view.watchers}</span>}
           <Button onClick={copy} className={`${secondary} h-8 px-3 text-xs`}>
             {copied ? "Kopyalandı" : "Linki kopyala"}
@@ -611,7 +611,7 @@ function NationLabel({ name, flagClassName = "h-3.5 w-5" }: { name: string; flag
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/flags/${code}.svg`} alt="" aria-hidden="true" className={`${flagClassName} shrink-0 rounded-[2px] object-cover shadow`} />
       )}
-      <span className="truncate">{name}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
     </span>
   )
 }
@@ -929,7 +929,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
   return (
     <div className="glass rounded-2xl p-4 flex flex-col gap-3">
       <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-center [overflow-wrap:anywhere]">
         <span className="font-extrabold text-lg leading-tight">
           {role0 === "nation" ? <NationLabel name={label0} /> : label0}
         </span>
@@ -959,7 +959,7 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
               autoFocus="if-unfocused"
               exclude={view.guessed?.[view.you]}
               disabled={expired}
-              placeholder={mode === "ulke" ? "Bu takımda oynayan bu uyruktan oyuncu" : "İki takımda da oynayan oyuncu"}
+              placeholder={mode === "ulke" ? "Oyuncu ara" : "İki takımda da oynayan oyuncu"}
               onSelect={(player) => send({ t: "guess", player: player.id, name: player.name })}
             />
           )}

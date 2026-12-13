@@ -774,11 +774,15 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     await ctx.ready
 
     const wsA = await connectPlayer(room, origin, "ULKE22", TOKEN_A, "ulke")
-    const wsB = await connectPlayer(room, origin, "ULKE22", TOKEN_B, "ulke")
+    // Joining by code does not know the room mode yet.
+    const wsB = await connectPlayer(room, origin, "ULKE22", TOKEN_B, "superlig&ulke=1")
 
     // Pre-modes client (no ?mod= param) cannot sit in an ulke room
     const legacyWs = await connectPlayer(room, origin, "ULKE22", "cccccccc-cccc-cccc-cccc-cccccccccccc")
     await room.webSocketMessage(legacyWs, JSON.stringify({ t: "sit", name: "Old" }))
+    const oldTab = await connectPlayer(room, origin, "ULKE22", "dddddddd-dddd-dddd-dddd-dddddddddddd", "superlig")
+    await room.webSocketMessage(oldTab, JSON.stringify({ t: "sit", name: "Old tab" }))
+    expect(oldTab.sent.at(-1)).toMatchObject({ t: "error", text: expect.stringContaining("yenile") })
     expect(storage.peek<RoomState>("room")?.seats).toEqual([null, null])
 
     await room.webSocketMessage(wsA, JSON.stringify({ t: "sit", name: "Ali" }))

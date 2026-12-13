@@ -298,7 +298,7 @@ describe("search index prefetch", () => {
     renderToStaticMarkup(React.createElement(SuperLigDuello))
     flushEffects()
 
-    expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=superlig"])
+    expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=superlig&ulke=1"])
     const superligUrls = fetchMock.mock.calls.map((call) => String(call[0]))
     expect(superligUrls).toHaveLength(2)
     expect(superligUrls.some((url) => url.startsWith("/data/games/duello-players.json?"))).toBe(true)
@@ -314,11 +314,24 @@ describe("search index prefetch", () => {
     renderToStaticMarkup(React.createElement(AvrupaDuello))
     flushEffects()
 
-    expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=avrupa"])
+    expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=avrupa&ulke=1"])
     const avrupaUrls = fetchMock.mock.calls.map((call) => String(call[0]))
     expect(avrupaUrls).toHaveLength(1)
     expect(avrupaUrls[0]).toMatch(/^\/data\/games\/avrupa-teams\.json\?v=/)
     expect(avrupaUrls.some((url) => url.includes("avrupa-players"))).toBe(false)
+
+    vi.resetModules()
+    pendingEffects.length = 0
+    fetchMock.mockClear()
+    wsUrls.length = 0
+    searchParamsState.query = "oda=ABCDEF&mod=ulke"
+    const { DuelloGame: UlkeDuello } = await import("@/components/games/duello-game")
+    renderToStaticMarkup(React.createElement(UlkeDuello))
+    flushEffects()
+    expect(wsUrls).toEqual(["wss://play.otaliptus.com/api/duello?oda=ABCDEF&mod=ulke&ulke=1"])
+    expect(fetchMock.mock.calls.map(([url]) => String(url).split("?")[0]).sort()).toEqual([
+      "/data/games/duello-players.json", "/data/games/nations.json", "/data/games/teams.json",
+    ])
   })
 
   it("keeps all matches in Turkish order when an older player export is unsorted", async () => {

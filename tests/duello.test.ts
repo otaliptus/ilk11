@@ -30,6 +30,26 @@ import {
   duelloView,
 } from "@/lib/games/duello"
 
+import { nationIndex, type Dataset } from "@/pipeline/games/dataset"
+
+it("keeps country picks stable when a new nationality sorts before them", () => {
+  const data: Dataset = {
+    clubs: new Map(), seasons: [], stints: [],
+    players: new Map([[1, { name: "A", nat: ["The Gambia", "Germany"], pos: "" }]]),
+    byPlayer: new Map([[1, []]]),
+  }
+  const first = nationIndex(data)
+  expect(first.nations).toHaveLength(1)
+  const [id, label] = first.nations[0]
+  expect(label).toBe("Gambiya")
+  data.players.set(2, { name: "B", nat: ["Germany"], pos: "" })
+  data.byPlayer.set(2, [])
+  const next = nationIndex(data)
+  expect(next.nations.map(row => row[1])).toEqual(["Almanya", "Gambiya"])
+  expect(next.nations[1][0]).toBe(id)
+  expect(next.playersByNation[id]).toEqual([1])
+})
+
 const A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
 const B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
 const C = "cccccccc-cccc-cccc-cccc-cccccccccccc"

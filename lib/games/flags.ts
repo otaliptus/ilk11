@@ -23,6 +23,8 @@ const COUNTRY_ISO: Record<string, string> = {
   Estonya: "EE", Luxembourg: "LU", "Yeni Zelanda": "NZ", "Sao Tome and Principe": "ST",
   "Kuzey İrlanda": "GB", Liechtenstein: "LI", Pakistan: "PK", Etiyopya: "ET", Çin: "CN",
   Philippines: "PH", Panama: "PA",
+  Bahreyn: "BH", Endonezya: "ID", Lüksemburg: "LU", Malezya: "MY", Filipinler: "PH",
+  "São Tomé ve Príncipe": "ST", Gambiya: "GM", "Trinidad ve Tobago": "TT",
 }
 
 // Lowercase file name in public/flags, or "" when there is no flag for the country.

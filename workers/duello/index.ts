@@ -148,8 +148,8 @@ function findCachedAvrupaPlayerName(origin: string, teams: [number | null, numbe
   return undefined
 }
 
-// modes: the page sends its mode, so it can play Avrupa rooms. Pages from before modes cannot sit in one.
-type Attachment = { token: string | null; modes?: boolean; clientIp?: string | null }
+// Joining by code defaults to mod=superlig, so clients also advertise support for nation picks.
+type Attachment = { token: string | null; modes?: boolean; ulke?: boolean; clientIp?: string | null }
 type Env = { LOBBY: DurableObjectNamespace }
 
 export class DuelloRoom {
@@ -192,9 +192,12 @@ export class DuelloRoom {
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
     const clientIp = request.headers.get(CLIENT_IP_HEADER)?.trim() || null
-    const attachment: Attachment = clientIp
-      ? { token: null, modes: url.searchParams.has("mod"), clientIp }
-      : { token: null, modes: url.searchParams.has("mod") }
+    const attachment: Attachment = {
+      token: null,
+      modes: url.searchParams.has("mod"),
+      ulke: url.searchParams.get("mod") === "ulke" || url.searchParams.has("ulke"),
+      ...(clientIp ? { clientIp } : {}),
+    }
     server.serializeAttachment(attachment)
     const pending: Promise<unknown>[] = [this.schedule()]
     if (Object.keys(updates).length > 0) pending.push(this.ctx.storage.put(updates))
@@ -280,7 +283,11 @@ export class DuelloRoom {
     try {
       switch (message.t) {
         case "sit":
-          if ((this.room.mode ?? "superlig") !== "superlig" && !attachment?.modes) break
+          if (mode === "ulke" && !attachment.ulke) {
+            this.send(ws, { t: "error", text: "Takım × Ülke oynamak için sayfayı yenile." })
+            break
+          }
+          if (mode === "avrupa" && !attachment.modes) break
           changed = duelloSit(this.room, token, message.name, this.online(), attachment.clientIp ?? undefined)
           break
         case "stand":
