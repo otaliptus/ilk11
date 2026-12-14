@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { getTurkeyDateKey } from "@/lib/date"
-import type { AlfabePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaPuzzle, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
+import type { AlfabePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaEntry, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { alfabeContext, generateAlfabe } from "./alfabe"
 import { type BulmacaEntry, bulmacaContext, generateBulmaca } from "./bulmaca"
 import { currentSeason, loadDataset } from "./dataset"
@@ -76,7 +76,7 @@ extend<HangisiPuzzle>("hangisi", (dateKey) => ({ rounds: generateHangisi(data, d
 
 const hoca = hocaCandidates(data, readCoaches(), readLineups(), today)
 console.log(`[schedule] hoca candidates: ${hoca.stats.valid} of ${hoca.stats.rows} lineups (${hoca.stats.mapped} fully mapped)`)
-extend<HocaPuzzle>("hoca", (dateKey, schedule) => {
+extend<HocaEntry>("hoca", (dateKey, schedule) => {
   const used = new Set(Object.values(schedule.days).map((entry) => entry.match))
   return generateHoca(dateKey, hoca.candidates, used)
 })

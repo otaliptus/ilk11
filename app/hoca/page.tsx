@@ -1,8 +1,2 @@
-import type { Metadata } from "next"
-import { HocaGame } from "@/components/games/hoca-game"
-
-export const metadata: Metadata = { title: "Hoca" }
-
-export default function HocaPage() {
-  return <HocaGame />
-}
+// Keep existing links and bookmarks playable.
+export { default, metadata } from "@/app/kadro/page"

@@ -415,7 +415,7 @@ const hocaPuzzle: HocaPuzzle = {
   home: true,
   coach: { id: 10, name: "Fatih Terim" },
   formation: "4-4-2",
-  players: Array.from({ length: 11 }, (_, i) => ({ number: i + 1, country: "Türkiye" })),
+  players: Array.from({ length: 11 }, (_, i) => ({ number: i + 1, country: "Türkiye", name: `Futbolcu ${i + 1}` })),
 }
 
 const kopruPuzzle: KopruPuzzle = {
@@ -914,12 +914,14 @@ describe("StatusMessage and useAnnounce integration across views", () => {
     })
     expect(container.findAll((el) => el.tagName === "P" && el.getAttribute("role") === "alert")).toHaveLength(1)
     act(() => lastPlayerSelect!({ id: 2, name: "Fenerbahçe", hint: "", duplicate: false }))
+    expect(container.textContent).not.toContain("Futbolcu")
     expect(announceCalls.at(-1)).toEqual({ message: "Yanlış tahmin: Fenerbahçe. Kalan hak: 5.", politeness: "polite" })
     act(() => lastPlayerSelect!({ id: 2, name: "Fenerbahçe", hint: "", duplicate: false }))
     act(() => lastPlayerSelect!({ id: 2, name: "Fenerbahçe", hint: "", duplicate: false }))
     expect(announceCalls.at(-1)).toEqual({ message: "Bu takımı zaten denedin.", politeness: "assertive" })
     act(() => lastPlayerSelect!({ id: 1, name: "Galatasaray", hint: "", duplicate: false }))
     expect(announceCalls.at(-1)).toEqual({ message: "Kazandın. Galatasaray.", politeness: "polite" })
+    for (const player of hocaPuzzle.players) expect(container.textContent).toContain(player.name)
     act(() => root!.unmount())
 
     // KopruGame

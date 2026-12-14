@@ -32,7 +32,7 @@ Tracked data scripts are intentionally limited to the scripts required by build/
 
 Other local scraper/backfill helpers stay ignored unless they become part of the normal build.
 
-## Daily games (Kesişim, Kariyer, Hangisi, Hoca, Köprü, Fazlalık, Kaç, Hedef, Bulmaca, Kim, Alfabe)
+## Daily games (Kesişim, Kariyer, Hangisi, Kadro, Köprü, Fazlalık, Kaç, Hedef, Bulmaca, Kim, Alfabe)
 
 Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Daily puzzle selection generally starts in 2000/01. Player search and club matching use every recorded Süper Lig appearance from 1985/86, including players who retired before 2000. A contract alone does not count. Köprü requires 10 or more appearances per player for the same club in the same season. Köprü links, Hedef totals and Kim stats run through 2025/26. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
 

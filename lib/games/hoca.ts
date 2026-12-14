@@ -1,3 +1,4 @@
+import { NEW_GAMES } from "@/lib/games/meta"
 import type { HocaPuzzle } from "@/lib/games/types"
 import { TEAM_CONFIGS, type TeamConfig } from "@/lib/teams"
 
@@ -6,7 +7,7 @@ export const HOCA_GUESSES = 6
 // Opened one per wrong guess, in this order.
 export const HOCA_CLUES = ["Forma numaraları", "Sezon", "Bölge", "Teknik direktör", "Rakip"] as const
 
-// Geographic region of every club that can be a Hoca team, by Transfermarkt club id.
+// Geographic region of every club that can be a Kadro team, by Transfermarkt club id.
 export const HOCA_REGIONS: Record<number, string> = {
   141: "Marmara", 36: "Marmara", 114: "Marmara", 6890: "Marmara", 10484: "Marmara", 924: "Marmara",
   6646: "Marmara", 7160: "Marmara", 24245: "Marmara", 3209: "Marmara", 20: "Marmara", 120: "Marmara",
@@ -71,7 +72,7 @@ export function hocaScore(puzzle: HocaPuzzle, state: HocaState): number {
 export function hocaShareText(puzzle: HocaPuzzle, state: HocaState, number: number, url: string): string {
   const used = hocaSolved(puzzle, state) ? state.guesses.length : "X"
   const squares = state.guesses.map((guess) => (guess.id === puzzle.team.id ? "🟩" : "🟥")).join("")
-  return [`Hoca #${number}`, `${used}/${HOCA_GUESSES}`, squares, url].join("\n")
+  return [`${NEW_GAMES.hoca.title} #${number}`, `${used}/${HOCA_GUESSES}`, squares, url].join("\n")
 }
 
 export const HOCA_GREY_KIT: TeamConfig = { primary: "#64748B", secondary: "#475569", pattern: "solid" }

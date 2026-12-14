@@ -302,7 +302,7 @@ describe("hoca", () => {
     date: "2000-08-11",
     season: 2000,
     formation: "3-5-2",
-    players: Array.from({ length: 11 }, (_, index) => ({ number: index + 1, country: "Türkiye" })),
+    players: Array.from({ length: 11 }, (_, index) => ({ number: index + 1, country: "Türkiye", name: `Oyuncu ${index + 1}` })),
     coach: { id: 9, name: "Mustafa Denizli" },
   }
 
@@ -323,7 +323,7 @@ describe("hoca", () => {
     expect(hocaClues(puzzle, state)).toBe(5)
     expect(hocaGuess(puzzle, state, { id: 1, name: "x" }).result).toBe("over")
     expect(hocaScore(puzzle, state)).toBe(4)
-    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Hoca #4\n3/6\n🟥🟥🟩\nu")
+    expect(hocaShareText(puzzle, state, 4, "u")).toBe("Kadro #4\n3/6\n🟥🟥🟩\nu")
   })
 
   it("ends after six wrong guesses", () => {
@@ -343,7 +343,7 @@ describe("hoca", () => {
     expect(hocaClues(puzzle, state)).toBe(5)
     expect(hocaGuess(puzzle, state, { id: 36, name: "Fenerbahçe" }).result).toBe("over")
     expect(formatScore("hoca", hocaScore(puzzle, state))).toBe("X/6")
-    expect(hocaShareText(puzzle, state, 1, "u")).toBe("Hoca #1\nX/6\n🟥\nu")
+    expect(hocaShareText(puzzle, state, 1, "u")).toBe("Kadro #1\nX/6\n🟥\nu")
   })
 
   it("draws flags", () => {
