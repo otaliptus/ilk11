@@ -4,7 +4,7 @@ import { bothClubNames } from "@/lib/games/club-names"
 import { HOCA_KITS } from "@/lib/games/hoca"
 import { foldName, searchKey } from "@/lib/games/normalize"
 import { seededRandom } from "@/lib/games/rng"
-import type { ClubRef, HocaPuzzle, PlayerIndexRow } from "@/lib/games/types"
+import type { ClubRef, HocaEntry, HocaPuzzle, PlayerIndexRow } from "@/lib/games/types"
 import { type Dataset, type Stint, clubName } from "./dataset"
 import { countryLabel } from "./labels"
 
@@ -140,6 +140,41 @@ export function mapLineup(data: Dataset, squad: Stint[], lineup: string[], numbe
   return players
 }
 
+// Keep the schedule stable and resolve the names in shirt order when publishing each puzzle.
+export function createHocaResolver(data: Dataset, rows: LineupRow[]) {
+  const resolve = clubResolver(data)
+  const bySquad = squads(data)
+  const lineups = new Map<string, LineupRow>()
+  for (const row of rows) {
+    const team = resolve(row.team)
+    if (team) lineups.set(`${row.match}:${team.id}`, row)
+  }
+
+  return (entry: HocaEntry): HocaPuzzle => {
+    const key = `${entry.match}:${entry.team.id}`
+    const row = lineups.get(key)
+    if (!row || row.date !== entry.date || row.formation !== entry.formation || row.lineup.length !== 11) {
+      throw new Error(`hoca ${key}: missing or changed lineup`)
+    }
+    const squad = bySquad.get(`${entry.team.id}:${entry.season}`) ?? []
+    const ids = mapLineup(data, squad, row.lineup, row.numbers)
+    if (!ids) throw new Error(`hoca ${key}: cannot resolve starters`)
+    const players = entry.players.map((slot, index) => {
+      const player = data.players.get(ids[index])
+      if (
+        !player?.name.trim() ||
+        !player.nat[0] ||
+        countryLabel(player.nat[0]) !== slot.country ||
+        row.numbers[index] !== slot.number
+      ) {
+        throw new Error(`hoca ${key}: player mismatch for shirt ${slot.number}`)
+      }
+      return { ...slot, name: player.name }
+    })
+    return { ...entry, players }
+  }
+}
+
 // Rows for the club whose spell covers the date, latest start first.
 export function coachesAt(coaches: CoachRow[], club: number, date: string, today: string): CoachRow[] {
   return coaches
@@ -154,10 +189,10 @@ export function hocaCandidates(
   coaches: CoachRow[],
   rows: LineupRow[],
   today: string
-): { candidates: HocaPuzzle[]; stats: HocaStats } {
+): { candidates: HocaEntry[]; stats: HocaStats } {
   const resolve = clubResolver(data)
   const bySquad = squads(data)
-  const candidates: HocaPuzzle[] = []
+  const candidates: HocaEntry[] = []
   let mapped = 0
   for (const row of rows) {
     if (!row.date || row.lineup.length !== 11 || row.numbers.length !== 11) continue
@@ -190,7 +225,7 @@ export function hocaCandidates(
 }
 
 // Half of the days go to the big clubs; a match is never used twice.
-export function generateHoca(dateKey: string, candidates: HocaPuzzle[], used: Set<number>): HocaPuzzle {
+export function generateHoca(dateKey: string, candidates: HocaEntry[], used: Set<number>): HocaEntry {
   const random = seededRandom(`hoca:${dateKey}`)
   const open = candidates.filter((candidate) => !used.has(candidate.match))
   const big = open.filter((candidate) => BIG.includes(candidate.team.id))

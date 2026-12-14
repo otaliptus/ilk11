@@ -29,7 +29,7 @@ export type HangisiRound = { metric: string; a: HangisiSide; b: HangisiSide }
 
 export type HangisiPuzzle = { rounds: HangisiRound[] }
 
-export type HocaPuzzle = {
+export type HocaEntry = {
   match: number
   team: ClubRef
   opponent: ClubRef
@@ -40,6 +40,10 @@ export type HocaPuzzle = {
   // games.csv order: goalkeeper first, then each formation row
   players: Array<{ number: number; country: string }>
   coach: { id: number; name: string }
+}
+
+export type HocaPuzzle = Omit<HocaEntry, "players"> & {
+  players: Array<HocaEntry["players"][number] & { name: string }>
 }
 
 export type KopruPlayer = { id: number; name: string }

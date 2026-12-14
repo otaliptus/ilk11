@@ -16,7 +16,7 @@ import type {
   FazlalikPuzzle,
   HangisiPuzzle,
   HedefPuzzle,
-  HocaPuzzle,
+  HocaEntry,
   KacPuzzle,
   KariyerPuzzle,
   KimPuzzle,
@@ -31,7 +31,7 @@ import { clubName, loadDataset, nationIndex, playerIndex } from "./dataset"
 import { fazlalikCheck, fazlalikContext } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
-import { coachIndex, readCoaches, teamIndex } from "./hoca"
+import { coachIndex, createHocaResolver, readCoaches, readLineups, teamIndex } from "./hoca"
 import { kacPool, readKacSources } from "./kac"
 import { kimCheck, kimContext, kimPlayers, kimPlayerShards } from "./kim"
 import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
@@ -104,7 +104,8 @@ const coachIds = new Set(coaches.map(([id]) => id))
 const teams = teamIndex(allSeasons)
 const teamIds = new Set(teams.map(([id]) => id))
 
-emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
+const resolveHoca = createHocaResolver(data, readLineups())
+emit("hoca", load<HocaEntry>("hoca"), (entry, dateKey) => {
   const rows = entry.formation.split("-").map(Number)
   if (entry.players.length !== 11 || rows.reduce((sum, count) => sum + count, 1) !== 11) {
     errors.push(`hoca ${dateKey}: lineup does not fit ${entry.formation}`)
@@ -115,7 +116,7 @@ emit("hoca", load<HocaPuzzle>("hoca"), (entry, dateKey) => {
   if (!coachIds.has(entry.coach.id)) errors.push(`hoca ${dateKey}: coach ${entry.coach.id} not in index`)
   if (!HOCA_REGIONS[entry.team.id]) errors.push(`hoca ${dateKey}: no region for ${entry.team.name}`)
   if (!teamIds.has(entry.team.id) || !teamIds.has(entry.opponent.id)) errors.push(`hoca ${dateKey}: unknown team`)
-  return entry
+  return resolveHoca(entry)
 })
 
 // Upcoming answers must still match the data.

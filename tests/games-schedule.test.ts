@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest"
 import { buildPlayerIndex, searchPlayers } from "@/lib/games/client"
 import { duelloShared, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
-import type { HangisiPuzzle, HocaPuzzle, KariyerPuzzle } from "@/lib/games/types"
+import type { HangisiPuzzle, HocaEntry, KariyerPuzzle } from "@/lib/games/types"
 import { loadDataset, playerIndex, totals } from "@/pipeline/games/dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "@/pipeline/games/generate"
-import { coachIndex, matchSeason, readCoaches, teamIndex } from "@/pipeline/games/hoca"
+import { coachIndex, createHocaResolver, matchSeason, readCoaches, readLineups, teamIndex } from "@/pipeline/games/hoca"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const data = loadDataset()
@@ -129,7 +129,7 @@ describe("hangisi schedule", () => {
 })
 
 describe("hoca schedule", () => {
-  const schedule = readSchedule<HocaPuzzle>("hoca")!
+  const schedule = readSchedule<HocaEntry>("hoca")!
   const entries = Object.values(schedule.days)
   const coaches = new Set(coachIndex(data, readCoaches(), "2026-12-08").map(([id]) => id))
   const teams = new Set(teamIndex(data).map(([id]) => id))
@@ -143,6 +143,21 @@ describe("hoca schedule", () => {
   it("never repeats a match", () => {
     const matches = entries.map((entry) => entry.match)
     expect(new Set(matches).size).toBe(matches.length)
+  })
+
+  it("resolves all starters in the original shirt order without changing the clues", () => {
+    const resolve = createHocaResolver(data, readLineups())
+    for (const entry of entries) {
+      const { players } = resolve(entry)
+      expect(players.map(({ number, country }) => ({ number, country }))).toEqual(entry.players)
+      expect(players.every((player) => player.name.trim())).toBe(true)
+    }
+    const { players } = resolve(schedule.days["2026-12-14"])
+    expect(players[0]).toMatchObject({ number: 21, name: "Muammer Yıldırım" })
+    expect(players[10]).toMatchObject({ number: 58, name: "Ricardo Pedriel" })
+    const changed = structuredClone(schedule.days["2026-12-14"])
+    changed.players[0].number = 99
+    expect(() => resolve(changed)).toThrow("player mismatch")
   })
 
   it("has eleven numbered, flagged players, known teams and a known coach", () => {

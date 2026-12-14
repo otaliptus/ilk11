@@ -77,14 +77,19 @@ function Shirt({ number, kit }: { number: number | null; kit: TeamConfig }) {
   )
 }
 
-function Pitch({ puzzle, kit, numbers }: { puzzle: HocaPuzzle; kit: TeamConfig; numbers: boolean }) {
+function Pitch({ puzzle, kit, numbers, finished }: {
+  puzzle: HocaPuzzle
+  kit: TeamConfig
+  numbers: boolean
+  finished: boolean
+}) {
   const counts = [1, ...puzzle.formation.split("-").map(Number)]
   const rows = counts.map((count, index) => {
     const start = counts.slice(0, index).reduce((sum, value) => sum + value, 0)
     return puzzle.players.slice(start, start + count)
   })
   return (
-    <div className="relative w-full aspect-square overflow-hidden rounded-xl bg-slate-900 shadow-2xl">
+    <div className="relative w-full overflow-hidden rounded-xl bg-slate-900 shadow-2xl">
       <div className="absolute inset-0 gradient-pitch m-[1%] rounded" />
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
         <g fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="0.6">
@@ -95,13 +100,20 @@ function Pitch({ puzzle, kit, numbers }: { puzzle: HocaPuzzle; kit: TeamConfig; 
           <rect x="22" y="101" width="56" height="17" />
         </g>
       </svg>
-      <div className="relative z-10 grid h-full py-2" style={{ gridTemplateRows: `repeat(${rows.length}, 1fr)` }}>
+      <div
+        className={`relative z-10 grid w-full px-2 py-3 ${finished ? "gap-y-3" : "aspect-square min-h-min auto-rows-fr gap-y-1"}`}
+      >
         {[...rows].reverse().map((row, rowIndex) => (
-          <div key={rowIndex} className="flex items-center justify-around px-1">
+          <div key={rowIndex} className={`flex justify-around gap-1 ${finished ? "items-start" : "items-center"}`}>
             {row.map((player, index) => (
-              <div key={index} className="flex flex-col items-center">
+              <div key={index} className="flex min-w-0 flex-1 flex-col items-center">
                 <Shirt number={numbers ? player.number : null} kit={kit} />
                 <Flag country={player.country} className="mt-1 h-3.5 w-5" />
+                {finished && (
+                  <span className="mt-1 max-w-full rounded bg-slate-950/80 px-0.5 py-0.5 text-balance text-center font-sans text-[clamp(10px,3vw,12px)] font-semibold leading-tight text-white [overflow-wrap:anywhere] min-[360px]:px-1">
+                    {player.name}
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -134,7 +146,7 @@ export function HocaGame() {
   const puzzle = daily?.puzzle
   const finished = Boolean(puzzle && ready && hocaFinished(puzzle, state))
   const score = puzzle && finished ? hocaScore(puzzle, state) : 0
-  const resultShareRef = useCompletionFocus(Boolean(puzzle && ready), finished)
+  const resultRef = useCompletionFocus<HTMLDivElement>(Boolean(puzzle && ready), finished)
   const open = puzzle ? hocaClues(puzzle, state) : 0
   const kit = puzzle && finished ? HOCA_KITS[puzzle.team.id] ?? DEFAULT_TEAM_CONFIG : HOCA_GREY_KIT
 
@@ -165,7 +177,22 @@ export function HocaGame() {
     <GameShell game="hoca" number={daily?.number} rules={RULES} finished={finished} error={error} loading={!daily || !ready}>
       {puzzle && daily && (
         <>
-          <Pitch puzzle={puzzle} kit={kit} numbers={open > 0} />
+          <div
+            ref={resultRef}
+            tabIndex={finished ? -1 : undefined}
+            role="group"
+            aria-label={finished ? `${puzzle.team.name} ilk 11'i` : "İlk 11"}
+            className="flex scroll-mt-16 flex-col gap-3 rounded-xl"
+          >
+            {finished && (
+              <GameOutcomeBanner
+                outcome={hocaSolved(puzzle, state) ? "win" : "loss"}
+                badgeLabel={`${hocaSolved(puzzle, state) ? "Bildin" : "Bilemedin"} · ${formatScore("hoca", score)}`}
+                answer={puzzle.team.name}
+              />
+            )}
+            <Pitch puzzle={puzzle} kit={kit} numbers={open > 0} finished={finished} />
+          </div>
 
           <ol aria-label="Takım ipuçları" className="glass rounded-2xl overflow-hidden text-sm">
             {HOCA_CLUES.map((label, index) => {
@@ -193,13 +220,7 @@ export function HocaGame() {
             })}
           </ol>
 
-          {finished ? (
-            <GameOutcomeBanner
-              outcome={hocaSolved(puzzle, state) ? "win" : "loss"}
-              badgeLabel={`${hocaSolved(puzzle, state) ? "Bildin" : "Bilemedin"} · ${formatScore("hoca", score)}`}
-              answer={puzzle.team.name}
-            />
-          ) : (
+          {!finished && (
             <>
               <div className="text-sm text-slate-300">
                 Kalan hak: <span className="font-bold text-white">{HOCA_GUESSES - state.guesses.length}</span>
@@ -246,7 +267,6 @@ export function HocaGame() {
               dateKey={daily.dateKey}
               score={score}
               shareText={hocaShareText(puzzle, state, daily.number, `${SHARE_ORIGIN}${NEW_GAMES.hoca.path}`)}
-              shareButtonRef={resultShareRef}
             />
           )}
         </>

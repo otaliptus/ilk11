@@ -42,8 +42,8 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     tile: "bg-rose-700/50 hover:bg-rose-600/60 border-rose-400/30 hover:border-rose-400/50",
   },
   hoca: {
-    title: "Hoca",
-    path: "/hoca",
+    title: "Kadro",
+    path: "/kadro",
     subtitle: "Kadrodan takımı bul",
     maxScore: 6,
     scoreAs: "tries",
