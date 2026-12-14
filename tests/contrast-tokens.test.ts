@@ -30,11 +30,11 @@ describe("STATUS_META swatch tokens", () => {
     expect(STATUS_META.correct.surfaceClass).toContain("text-white")
 
     expect(STATUS_META.present.surfaceClass).toContain("bg-amber-700")
-    expect(STATUS_META.present.surfaceClass).toContain("border-dashed")
+    expect(STATUS_META.present.surfaceClass).toContain("border-solid")
     expect(STATUS_META.present.surfaceClass).toContain("text-white")
 
     expect(STATUS_META.near.surfaceClass).toContain("bg-amber-700")
-    expect(STATUS_META.near.surfaceClass).toContain("border-dashed")
+    expect(STATUS_META.near.surfaceClass).toContain("border-solid")
     expect(STATUS_META.near.surfaceClass).toContain("text-white")
 
     expect(STATUS_META.absent.surfaceClass).toContain("bg-slate-600")
@@ -61,7 +61,7 @@ describe("STATUS_META swatch tokens", () => {
       React.createElement(StatusIndicator, { status: "present", variant: "swatch", size: "xs" })
     )
     expect(presentHtml).toContain("bg-amber-700")
-    expect(presentHtml).toContain("border-dashed")
+    expect(presentHtml).toContain("border-solid")
     expect(presentHtml).toContain("Yanlış yerde")
 
     const absentHtml = renderToStaticMarkup(

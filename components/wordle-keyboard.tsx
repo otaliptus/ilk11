@@ -19,7 +19,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
   // Use normalized word for all status calculations
   const normalizedWord = normalizePlayerName(word)
   // Mobile-first: 44px min height for proper touch targets, scales up on larger screens
-  const keyHeight = "clamp(2.6rem, 6.5vh, 3.4rem)"
+  const keyHeight = "clamp(44px, 6.5dvh, 3.4rem)"
   const keyGap = "clamp(3px, 0.8vw, 5px)"
   const keyFont = "clamp(0.75rem, 2vw, 1rem)"
   const gridStyle = { rowGap: "clamp(4px, 1vh, 8px)" } as CSSProperties
@@ -84,7 +84,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
             <button
               key={key}
               className={`
-                relative flex items-center justify-center
+                grid grid-rows-[1fr_auto_1fr] place-items-center
                 ${key === "Enter" || key === "Backspace"
                   ? "flex-[1.5]"
                   : "flex-1"
@@ -103,7 +103,7 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
                     : status === "absent"
                       ? "bg-slate-800 text-slate-300 border border-solid border-slate-500/70"
                       : status === "present"
-                        ? "bg-amber-700 text-white border border-dashed border-amber-200 shadow-sm shadow-amber-700/30"
+                        ? "bg-amber-700 text-white border border-solid border-amber-200 shadow-sm shadow-amber-700/30"
                         : "bg-emerald-700 text-white border border-solid border-emerald-300 shadow-sm shadow-emerald-700/30"
                 }
               `}
@@ -112,12 +112,12 @@ export function WordleKeyboard({ word, guesses, onKeyPress }: WordleKeyboardProp
               type="button"
               aria-label={buildWordleKeyLabel(key, status)}
             >
-              {key === "Backspace" ? "⌫" : key}
+              <span className="row-start-2">{key === "Backspace" ? "⌫" : key}</span>
               {status !== "default" && (
                 <StatusGlyph
                   status={status}
                   size={status === "correct" ? "xs" : "xxs"}
-                  className="pointer-events-none absolute top-0.5 right-0.5"
+                  className="pointer-events-none row-start-3"
                 />
               )}
             </button>

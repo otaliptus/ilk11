@@ -40,7 +40,7 @@ describe("StatusIndicator", () => {
 })
 
 describe("RoundProgressBar", () => {
-  it("renders role=list with distinct borders, icons, and accessible summaries", () => {
+  it("renders role=list with solid borders, icons, and accessible summaries", () => {
     const html = renderToStaticMarkup(
       React.createElement(RoundProgressBar, {
         currentIndex: 3,
@@ -58,8 +58,8 @@ describe("RoundProgressBar", () => {
     expect(html).toContain("Tur 3: Yanlış (0 puan)")
     expect(html).toContain("Tur 4: Mevcut tur")
     expect(html).toContain('aria-current="step"')
-    expect(html).toContain("border-dashed")
-    expect(html).toContain("border-solid")
+    expect(html.match(/\bborder-solid\b/g)).toHaveLength(4)
+    expect(html).not.toMatch(/border-(dashed|dotted)/)
   })
 })
 
@@ -84,7 +84,7 @@ describe("FilterGroup and FilterButton", () => {
 })
 
 describe("WordleGrid and WordleKeyboard", () => {
-  it("renders corner glyphs, dashed/solid borders, and sr-only text on evaluated tiles", () => {
+  it("stacks status glyphs below evaluated letters and preserves their accessible text", () => {
     const html = renderToStaticMarkup(
       React.createElement(WordleGrid, {
         word: "ALEX",
@@ -94,13 +94,15 @@ describe("WordleGrid and WordleKeyboard", () => {
       })
     )
     expect(html).toContain("border-solid border-emerald-300")
-    expect(html).toContain("border-dashed border-amber-200")
+    expect(html).toContain("border-solid border-amber-200")
     expect(html).toContain("Doğru")
     expect(html).toContain("Yanlış yerde")
     expect(html).toContain("<svg")
+    expect(html).toContain("flex-col")
+    expect(html).not.toContain("absolute")
   })
 
-  it("omits corner glyphs on ultra-dense >22-box names while keeping sr-only labels and borders", () => {
+  it("keeps a separate status glyph and accessible label for each letter in long names", () => {
     const html = renderToStaticMarkup(
       React.createElement(WordleGrid, {
         word: "ABCDEFGHIJKLMNOPQRSTUVWX",
@@ -109,15 +111,17 @@ describe("WordleGrid and WordleKeyboard", () => {
         maxGuesses: 1,
       })
     )
-    expect(html).not.toContain("<svg")
-    expect(html).toContain("border-solid")
-    expect(html).toContain("border-dashed")
-    expect(html).toContain("border-dotted")
+    expect(html.match(/<svg\b/g)).toHaveLength(24)
+    expect(html).not.toContain("absolute")
+    expect(html).toContain("border-solid border-emerald-300")
+    expect(html).toContain("border-solid border-amber-200")
+    expect(html).toContain("border-solid border-slate-300")
+    expect(html).not.toMatch(/border-(dashed|dotted)/)
     expect(html).toContain("Doğru")
     expect(html).toContain("Yok")
   })
 
-  it("includes Turkish status in WordleKeyboard aria-labels and renders corner glyphs", () => {
+  it("keeps keyboard glyphs in a separate row and includes Turkish status in aria-labels", () => {
     const html = renderToStaticMarkup(
       React.createElement(WordleKeyboard, {
         word: "UMUT",
@@ -128,11 +132,13 @@ describe("WordleGrid and WordleKeyboard", () => {
     expect(html).toContain('aria-label="A harfi, kelimede yok"')
     expect(html).toContain('aria-label="U harfi, doğru yerde"')
     expect(html).toContain('aria-label="M harfi, yanlış yerde"')
+    expect(html).toContain("row-start-2")
+    expect(html).toContain("row-start-3")
     expect(html).toContain('aria-label="Sil"')
     expect(html).toContain(">Enter<")
     expect(html).toContain('aria-label="Enter, tahmini gönder"')
     expect(html).not.toContain('aria-label="Gönder"')
-    expect(html).toContain("border-dashed border-amber-200")
+    expect(html).toContain("border-solid border-amber-200")
     expect(html).toContain("<svg")
   })
 })

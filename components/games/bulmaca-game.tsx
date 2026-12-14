@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { StatusGlyph, StatusIndicator } from "@/components/ui/status-indicator"
+import { StatusGlyph } from "@/components/ui/status-indicator"
 import { useAnnounce } from "@/components/live-announcer"
 import {
   InteractiveGrid,
@@ -199,11 +199,11 @@ export function Grid({
             const tone = isRight
               ? "bg-emerald-600/80 border-solid border-emerald-300 text-white"
               : isWrongRevealed
-                ? "bg-red-900/50 border-dashed border-red-300/80 text-red-100"
+                ? "bg-red-900/50 border-solid border-red-300/80 text-red-100"
                 : selected
                   ? "bg-lime-500/80 border-2 border-solid border-lime-100 ring-2 ring-white/80 text-slate-950"
                   : isActiveWord
-                    ? "bg-lime-800/70 border-dashed border-lime-300/80 text-white"
+                    ? "bg-lime-800/70 border-solid border-lime-300/80 text-white"
                     : "bg-slate-800 border-slate-400 text-white"
             const shown = bulmacaShown(cells, state, cell, locked)
             const label = buildBulmacaCellLabel({
@@ -227,16 +227,13 @@ export function Grid({
                   aria-label={label}
                   aria-current={selected ? "true" : undefined}
                   onClick={() => onTap(cell)}
-                  className={`relative h-full w-full rounded-md border focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background font-mono text-lg sm:text-xl font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
+                  className={`relative grid grid-rows-[12px_1fr] h-full w-full rounded-md border focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background font-mono text-[clamp(12px,4.5vw,20px)] font-extrabold leading-none select-none touch-manipulation transition-colors ${tone}`}
                 >
-                  {starts.has(cell) && (
-                    <span aria-hidden="true" className="absolute left-[3px] top-[2px] text-[9px] font-bold leading-none opacity-80">
-                      {starts.get(cell)}
-                    </span>
-                  )}
-                  {shown}
-                  {isRight && <StatusIndicator status="correct" variant="corner" size="xxs" srOnly={false} />}
-                  {isWrongRevealed && <StatusIndicator status="wrong" variant="corner" size="xxs" srOnly={false} />}
+                  <span aria-hidden="true" className="flex items-center justify-between px-1 pt-0.5">
+                    <span className="text-[9px] font-bold opacity-80">{starts.get(cell)}</span>
+                    {(isRight || isWrongRevealed) && <StatusGlyph status={isRight ? "correct" : "wrong"} size="xxs" />}
+                  </span>
+                  <span className="place-self-center">{shown}</span>
                 </button>
               </InteractiveGridCell>
             )

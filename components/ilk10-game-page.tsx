@@ -979,9 +979,9 @@ export function Ilk10GamePage({
               if (isScanHit) {
                 slotColor = "bg-emerald-500/30 border-solid border-emerald-400/60 text-white"
               } else if (isScanTarget) {
-                slotColor = "bg-yellow-500/20 border-dashed border-yellow-400/50 text-yellow-200"
+                slotColor = "bg-yellow-500/20 border-solid border-yellow-400/50 text-yellow-200"
               } else if (missedReveal) {
-                slotColor = "bg-yellow-500/20 border-dashed border-yellow-300/70 text-yellow-100"
+                slotColor = "bg-yellow-500/20 border-solid border-yellow-300/70 text-yellow-100"
               } else if (revealed) {
                 slotColor = "gradient-card-success border-solid border-emerald-400/60 text-white"
               } else {
@@ -1019,7 +1019,7 @@ export function Ilk10GamePage({
                       className={`inline-flex max-w-[46%] shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-right text-xs font-bold tabular-nums ${
                         found
                           ? "border-emerald-300/60 bg-black/25 text-emerald-50"
-                          : "border-dashed border-yellow-300/70 bg-yellow-950/60 text-yellow-100"
+                          : "border-solid border-yellow-300/70 bg-yellow-950/60 text-yellow-100"
                       }`}
                     >
                       <StatusGlyph status={found ? "correct" : "wrong"} size="sm" className="text-current" />
