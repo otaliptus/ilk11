@@ -12,16 +12,16 @@ import type { DuelloRound, DuelloView } from "@/lib/games/duello"
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 describe("StatusIndicator outcome and warning kinds", () => {
-  it("exposes Turkish labels and distinct border styles for win, loss, overflow, and urgent", () => {
+  it("exposes Turkish labels and solid borders for win, loss, overflow, and urgent", () => {
     expect(getStatusLabel("win")).toBe("Bildin")
     expect(getStatusLabel("loss")).toBe("Bilemedin")
     expect(getStatusLabel("overflow")).toBe("Hedef aşıldı")
     expect(getStatusLabel("urgent")).toBe("Son saniyeler")
 
     expect(getStatusMeta("win").borderClass).toContain("border-solid")
-    expect(getStatusMeta("loss").borderClass).toContain("border-dashed")
-    expect(getStatusMeta("overflow").borderClass).toContain("border-dashed")
-    expect(getStatusMeta("urgent").borderClass).toContain("border-dashed")
+    expect(getStatusMeta("loss").borderClass).toContain("border-solid")
+    expect(getStatusMeta("overflow").borderClass).toContain("border-solid")
+    expect(getStatusMeta("urgent").borderClass).toContain("border-solid")
   })
 
   it("renders inline StatusIndicator with decorative glyph and visible Turkish text", () => {
@@ -95,14 +95,14 @@ describe("GameOutcomeBanner", () => {
     expect($("svg").attr("aria-hidden")).toBe("true")
   })
 
-  it("renders loss banner with Bilemedin pill, dashed border, cross glyph, and answer", () => {
+  it("renders loss banner with Bilemedin pill, solid border, cross glyph, and answer", () => {
     const html = renderToStaticMarkup(
       React.createElement(GameOutcomeBanner, { outcome: "loss", answer: "Fenerbahçe" })
     )
     const $ = cheerio.load(html)
     const live = $('[role="status"]')
     expect(live.length).toBe(1)
-    expect(live.attr("class")).toContain("border-dashed")
+    expect(live.attr("class")).toContain("border-solid")
     expect(live.text()).toContain("Bilemedin")
     expect(live.text()).toContain("Fenerbahçe")
     expect($("svg").attr("aria-hidden")).toBe("true")
@@ -133,7 +133,7 @@ describe("MeterBar", () => {
     expect(html).not.toContain("Hedef aşıldı")
   })
 
-  it("renders overflow warning pill, dashed border, and clamped aria-valuenow when value exceeds max", () => {
+  it("renders overflow warning pill, solid border, and clamped aria-valuenow when value exceeds max", () => {
     const html = renderToStaticMarkup(
       React.createElement(MeterBar, {
         value: 125,
@@ -149,7 +149,7 @@ describe("MeterBar", () => {
     const bar = $('[role="progressbar"]')
     expect(bar.attr("aria-valuenow")).toBe("100")
     expect(bar.attr("aria-valuetext")).toBe("125 / 100, hedef aşıldı")
-    expect(bar.attr("class")).toContain("border-dashed")
+    expect(bar.attr("class")).toContain("border-solid")
     expect(html).toContain("Hedef aşıldı")
     expect($("svg").attr("aria-hidden")).toBe("true")
   })
@@ -241,7 +241,7 @@ describe("Duello Scoreboard, LastRound, and Countdown", () => {
     expect(bar.attr("aria-label")).toBe("Kalan süre")
     expect(bar.attr("aria-valuemin")).toBe("0")
     expect(bar.attr("aria-valuemax")).toBe("30")
-    expect(bar.attr("class")).toContain("border-dashed")
+    expect(bar.attr("class")).toContain("border-solid")
 
     const timer = $u('[role="timer"]')
     expect(timer.length).toBe(1)

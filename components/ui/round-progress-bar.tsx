@@ -19,9 +19,9 @@ export interface RoundProgressBarProps {
 
 const SEGMENT_STYLES: Record<RoundProgressStatus, string> = {
   correct: "bg-emerald-500/90 border border-solid border-emerald-200 text-slate-950",
-  near: "bg-amber-400/90 border border-dashed border-amber-100 text-slate-950",
-  wrong: "bg-red-600/85 border border-dashed border-red-200 text-white",
-  pending: "bg-slate-800/70 border border-dotted border-slate-500/80 text-slate-400",
+  near: "bg-amber-400/90 border border-solid border-amber-100 text-slate-950",
+  wrong: "bg-red-600/85 border border-solid border-red-200 text-white",
+  pending: "bg-slate-800/70 border border-solid border-slate-500/80 text-slate-400",
 }
 
 const STATUS_TO_GLYPH: Partial<Record<RoundProgressStatus, StatusKind>> = {
@@ -64,7 +64,7 @@ export function RoundProgressBar({
             className={cn(
               "flex h-5 flex-1 min-w-0 items-center justify-center rounded-md transition-colors",
               SEGMENT_STYLES[item.status],
-              isCurrent && "border-solid border-white/90 ring-1 ring-white/70"
+              isCurrent && "border-white/90 ring-1 ring-white/70"
             )}
           >
             {glyphStatus ? (

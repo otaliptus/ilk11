@@ -229,7 +229,7 @@ export function WordleDialog({
           transition: isDragging.current ? 'none' : 'transform 0.2s ease-out',
         }}
         className="
-        font-mono glass text-white overflow-hidden focus:outline-none
+        flex flex-col gap-0 font-mono glass text-white overflow-hidden focus:outline-none
         /* Mobile: bottom-sheet anchored to bottom, full width */
         fixed left-0 right-0 bottom-0 top-auto translate-x-0 translate-y-0
         w-full max-w-none rounded-t-2xl rounded-b-none
@@ -252,7 +252,7 @@ export function WordleDialog({
           <div className="w-10 h-1 rounded-full bg-white/25" />
         </div>
 
-        <div className="flex flex-col gap-2 sm:gap-4 min-h-0">
+        <div className="flex flex-col gap-2 sm:gap-4 min-h-0 [@media(max-height:500px)]:gap-1">
           {/* Attempt counter */}
           <StatusMessage
             variant="status"
@@ -277,14 +277,12 @@ export function WordleDialog({
           </div>
 
           {/* Grid section - stable layout, no dynamic resizing */}
-          <div className="w-full min-h-0 overflow-y-auto flex-shrink" style={{ overscrollBehavior: 'contain' }}>
-            <WordleGrid
-              word={player.name}
-              guesses={guesses}
-              currentGuess={currentGuess}
-              maxGuesses={MAX_GUESSES}
-            />
-          </div>
+          <WordleGrid
+            word={player.name}
+            guesses={guesses}
+            currentGuess={currentGuess}
+            maxGuesses={MAX_GUESSES}
+          />
 
           <StatusMessage
             variant="status"

@@ -33,8 +33,8 @@ const RULES = [
 ]
 
 const CARD_TONES = [
-  "bg-red-900/30 border border-dashed border-red-400/50",
-  "bg-amber-900/30 border border-dashed border-amber-300/60",
+  "bg-red-900/30 border border-solid border-red-400/50",
+  "bg-amber-900/30 border border-solid border-amber-300/60",
   "bg-emerald-900/40 border border-solid border-emerald-400/50",
 ]
 const MARK_STATUS: StatusKind[] = ["wrong", "near", "correct"]

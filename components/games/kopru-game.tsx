@@ -115,11 +115,11 @@ function Dot({ end }: { end: boolean }) {
   return <span className={`h-3 w-3 flex-shrink-0 rounded-full ${end ? "bg-indigo-400" : "bg-slate-300"}`} />
 }
 
-function LinkLine({ label, dashed }: { label: string; dashed?: boolean }) {
+function LinkLine({ label, unresolved }: { label: string; unresolved?: boolean }) {
   return (
     <div
       className={`ml-[5px] border-l-2 pl-4 text-xs ${
-        dashed ? "border-dashed border-slate-600 py-3 text-muted-foreground" : "border-indigo-400/50 py-1.5 text-slate-400"
+        unresolved ? "border-solid border-slate-600 py-3 text-muted-foreground" : "border-indigo-400/50 py-1.5 text-slate-400"
       }`}
     >
       {label}
@@ -172,7 +172,7 @@ function Chain({
           {row(player, index === 0, index > 0 && index === top.length - 1)}
         </div>
       ))}
-      {solved ? <LinkLine label={label(top.at(-1)!, bottom[0])} /> : <LinkLine label="?" dashed />}
+      {solved ? <LinkLine label={label(top.at(-1)!, bottom[0])} /> : <LinkLine label="?" unresolved />}
       {bottom.map((player, index) => (
         <div key={player}>
           {index > 0 && <LinkLine label={label(bottom[index - 1], player)} />}

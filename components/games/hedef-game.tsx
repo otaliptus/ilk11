@@ -144,7 +144,7 @@ export function HedefGame() {
                 <li
                   key={index}
                   className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
-                    entry ? "border-white/10 bg-slate-800/70" : "border-dashed border-slate-600"
+                    entry ? "border-white/10 bg-slate-800/70" : "border-solid border-slate-600"
                   }`}
                 >
                   <span className="w-5 font-mono text-sm text-slate-400">{index + 1}</span>

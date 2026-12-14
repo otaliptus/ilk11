@@ -263,7 +263,7 @@ export function AlfabeGame() {
                         cell
                           ? "bg-emerald-600/70 border-solid border-emerald-300/80"
                           : isSelected
-                            ? "bg-yellow-700/60 border-dashed border-yellow-300 ring-1 ring-yellow-200/70"
+                            ? "bg-yellow-700/60 border-solid border-yellow-300 ring-1 ring-yellow-200/70"
                             : finished
                               ? "bg-slate-800 border-solid border-slate-400"
                               : "bg-slate-800 border-solid border-slate-400 hover:bg-slate-700/60"

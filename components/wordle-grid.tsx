@@ -7,7 +7,7 @@ import {
   buildWordleTileLabel,
   getWordleLetterStatus,
 } from "@/lib/ilk11-a11y"
-import { StatusIndicator } from "@/components/ui/status-indicator"
+import { getStatusLabel, StatusGlyph } from "@/components/ui/status-indicator"
 
 interface WordleGridProps {
   word: string
@@ -22,7 +22,27 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
   const displayBoxes = getDisplayBoxes(word)
   const normalizedWord = normalizePlayerName(word)
   const prevGuessesLengthRef = useRef(guesses.length)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const activeRowRef = useRef<HTMLDivElement>(null)
   const [liveAnnouncement, setLiveAnnouncement] = useState("")
+
+  // On short screens scroll just the grid, keeping the keyboard and the next guess visible.
+  const activeRow = Math.min(guesses.length, maxGuesses - 1)
+  useEffect(() => {
+    const viewport = viewportRef.current
+    const row = activeRowRef.current
+    if (!viewport || !row) return
+    const reveal = () => {
+      const bottom = row.offsetTop + row.offsetHeight
+      if (bottom > viewport.scrollTop + viewport.clientHeight) viewport.scrollTop = bottom - viewport.clientHeight
+      else if (row.offsetTop < viewport.scrollTop) viewport.scrollTop = row.offsetTop
+    }
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(viewport)
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [activeRow])
 
   useEffect(() => {
     if (guesses.length > prevGuessesLengthRef.current) {
@@ -36,36 +56,18 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
   }, [guesses, word])
 
   const boxCount = displayBoxes.length
-  const denseGrid = boxCount > 18
-  const gapPx = boxCount > 26 ? 2 : boxCount > 20 ? 3 : boxCount > 14 ? 4 : 5
-  const sizeConfig =
-    boxCount > 26
-      ? { min: 14, vmin: 2.8, max: 22 }
-      : boxCount > 22
-        ? { min: 15, vmin: 3.2, max: 24 }
-        : boxCount > 18
-          ? { min: 16, vmin: 3.6, max: 26 }
-          : boxCount > 14
-            ? { min: 18, vmin: 4, max: 30 }
-            : boxCount > 10
-              ? { min: 22, vmin: 4.5, max: 34 }
-              : { min: 24, vmin: 5.2, max: 38 }
-  // Cap cell size to prevent horizontal overflow on long multi-word names
+  const gapPx = boxCount > 22 ? 1 : boxCount > 18 ? 2 : boxCount > 10 ? 3 : 5
+  // Long names can narrow the columns without squeezing the letter and its status together.
   const spaceCount = displayBoxes.filter(b => b.isSpecial && b.char === ' ').length
   const effectiveCols = (boxCount - spaceCount) + spaceCount * 0.4
   const totalGapPx = (boxCount - 1) * gapPx
-  const baseClamp = `clamp(${sizeConfig.min}px, ${sizeConfig.vmin}vmin, ${sizeConfig.max}px)`
   const containerMax = `calc((100cqi - ${totalGapPx}px) / ${effectiveCols})`
-  const cellSize = `min(${baseClamp}, ${containerMax})`
-  const letterSizeClass = boxCount > 26
-    ? "text-[clamp(0.55rem,1.8vw,0.9rem)]"
-    : denseGrid
-      ? "text-[clamp(0.65rem,2vw,1rem)]"
-      : "text-[clamp(0.75rem,2.6vw,1.125rem)]"
   const gridStyle = {
-    "--cell": cellSize,
+    "--cell": `min(clamp(30px, 5dvh, 42px), ${containerMax})`,
+    "--row": "max(28px, var(--cell))",
     "--gap": `${gapPx}px`,
-    rowGap: `${gapPx + 1}px`,
+    rowGap: "4px",
+    fontSize: "min(18px, calc(var(--row) * 0.46), calc(var(--cell) * 0.9))",
   } as CSSProperties
   const rowStyle = {
     gridTemplateColumns: displayBoxes.map(box => 
@@ -75,11 +77,13 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
   } as CSSProperties
   const cellStyle = {
     width: "var(--cell)",
-    height: "var(--cell)",
+    height: "var(--row)",
+    borderRadius: "min(7px, calc(var(--cell) * 0.22))",
+    borderWidth: "clamp(1px, calc(var(--cell) / 14), 2px)",
   } as CSSProperties
 
   return (
-    <div style={{ containerType: 'inline-size' } as CSSProperties}>
+    <div ref={viewportRef} className="relative min-h-0 w-full overflow-y-auto overscroll-contain" style={{ containerType: "inline-size" }}>
     <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
       {liveAnnouncement}
     </div>
@@ -92,6 +96,7 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
         return (
           <div
             key={rowIndex}
+            ref={rowIndex === activeRow ? activeRowRef : null}
             role="group"
             aria-label={`Tahmin ${rowIndex + 1}`}
             className="mx-auto grid w-fit justify-center"
@@ -104,8 +109,7 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
                 return (
                   <span
                     key={colIndex}
-                    className={`flex items-center justify-center font-bold text-slate-400 ${letterSizeClass} ${isSpace ? '' : 'px-0.5 sm:px-1'}`}
-                    style={isSpace ? { width: 'calc(var(--cell) * 0.4)', height: 'var(--cell)' } : cellStyle}
+                    className="flex items-center justify-center font-bold text-slate-400"
                     aria-hidden="true"
                   >
                     {isSpace ? '' : box.char}
@@ -127,25 +131,25 @@ export function WordleGrid({ word, guesses, currentGuess, maxGuesses = 8 }: Word
                   key={colIndex}
                   role="img"
                   aria-label={buildWordleTileLabel(letter, status)}
-                  className={`relative flex items-center justify-center rounded-lg font-bold transition-all duration-200 shadow-md ${letterSizeClass} ${
+                  className={`flex flex-col items-center justify-center gap-px font-bold leading-none transition-colors duration-200 shadow-md ${
                     status === "empty"
-                      ? "bg-slate-800 border-2 border-solid border-slate-400"
+                      ? "bg-slate-800 border-solid border-slate-400"
                       : status === "absent"
-                        ? "bg-slate-700 border-2 border-dotted border-slate-300 text-white"
+                        ? "bg-slate-700 border-solid border-slate-300 text-white"
                         : status === "present"
-                          ? "bg-amber-700 border-2 border-dashed border-amber-200 text-white shadow-amber-700/30"
-                          : "bg-emerald-700 border-2 border-solid border-emerald-300 text-white shadow-emerald-700/30"
+                          ? "bg-amber-700 border-solid border-amber-200 text-white shadow-amber-700/30"
+                          : "bg-emerald-700 border-solid border-emerald-300 text-white shadow-emerald-700/30"
                   } ${letter ? 'animate-pop' : ''}`}
                   style={cellStyle}
                 >
-                  {letter}
+                  <span>{letter}</span>
                   {status !== "empty" && (
-                    <StatusIndicator
-                      status={status}
-                      variant="corner"
-                      size={denseGrid ? "xxs" : "xs"}
-                      hideGlyph={boxCount > 22}
-                    />
+                    <>
+                      <span className="flex h-[8px] w-full shrink-0 items-center justify-center">
+                        <StatusGlyph status={status} size="xxs" className="max-h-full max-w-full" />
+                      </span>
+                      <span className="sr-only">{getStatusLabel(status)}</span>
+                    </>
                   )}
                 </div>
               )

@@ -149,7 +149,7 @@ const CELL_STATUS: Record<"hit" | "near" | "miss", StatusKind> = {
 
 const CELL_TONE_CLASSES: Record<"hit" | "near" | "miss", string> = {
   hit: "bg-emerald-700/80 border border-solid border-emerald-300/80",
-  near: "bg-amber-700/80 border border-dashed border-amber-200/90",
+  near: "bg-amber-700/80 border border-solid border-amber-200/90",
   miss: "bg-slate-700/60 border border-solid border-slate-500/70",
 }
 
@@ -511,7 +511,7 @@ export function KimGame() {
               className={`rounded-xl border px-4 py-3 text-center ${
                 kimSolved(puzzle, state)
                   ? "bg-emerald-700/80 border-solid border-emerald-300/80"
-                  : "bg-red-700/60 border-dashed border-red-300/80"
+                  : "bg-red-700/60 border-solid border-red-300/80"
               }`}
             >
               <div className="mb-1 flex justify-center">

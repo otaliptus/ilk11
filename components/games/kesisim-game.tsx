@@ -278,9 +278,9 @@ export function KesisimGame() {
                               isWrong
                                 ? "bg-yellow-300 border-yellow-100"
                                 : cell
-                                  ? `bg-emerald-800 ${isSelected ? "border-dashed border-sky-200" : "border-emerald-300"}`
+                                  ? `bg-emerald-800 ${isSelected ? "border-solid border-sky-200" : "border-emerald-300"}`
                                   : isSelected
-                                    ? "bg-sky-800 border-dashed border-sky-200"
+                                    ? "bg-sky-800 border-solid border-sky-200"
                                     : "bg-slate-800 border-slate-400 hover:bg-slate-700"
                             }`}
                           >

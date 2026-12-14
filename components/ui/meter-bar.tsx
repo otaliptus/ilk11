@@ -20,8 +20,8 @@ export interface MeterBarProps {
 
 const TRACK_STATUS_CLASSES: Record<MeterBarStatus, string> = {
   normal: "border-solid border-slate-400 bg-slate-950",
-  overflow: "border-dashed border-amber-300/80 bg-amber-950/40",
-  urgent: "border-dashed border-red-300/80 bg-red-950/40",
+  overflow: "border-solid border-amber-300/80 bg-amber-950/40",
+  urgent: "border-solid border-red-300/80 bg-red-950/40",
 }
 
 const FILL_STATUS_CLASSES: Record<MeterBarStatus, string> = {

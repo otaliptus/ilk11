@@ -119,7 +119,7 @@ export function FazlalikGame() {
                       : isOdd
                         ? "bg-emerald-600/60 border-2 border-solid border-emerald-300"
                         : picked
-                          ? "bg-red-700/50 border-2 border-dashed border-red-300"
+                          ? "bg-red-700/50 border-2 border-solid border-red-300"
                           : "bg-orange-900/30 border-orange-400/20"
                   return (
                     <button
@@ -176,7 +176,7 @@ export function FazlalikGame() {
                       className={`rounded-xl border px-3 py-2 text-xs ${
                         ok
                           ? "bg-emerald-900/40 border-solid border-emerald-400/50"
-                          : "bg-red-900/30 border-dashed border-red-400/50"
+                          : "bg-red-900/30 border-solid border-red-400/50"
                       }`}
                     >
                       <div className="mb-1 flex items-center justify-between gap-2">
