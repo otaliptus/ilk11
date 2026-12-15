@@ -121,6 +121,11 @@ export function buildExactTermToEntityIdMap(
   return termMap
 }
 
+function transfermarktId(id: string): number | undefined {
+  const match = id.match(/^player:tm-(?:historical-)?(\d+)(?:-|$)/)
+  return match ? Number(match[1]) : undefined
+}
+
 function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): IndexedAutocompleteSuggestion[] {
   if (!entries.length) return []
   const players = new Map(entries.map((player) => [player.id, player]))
@@ -144,21 +149,35 @@ function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): 
   // The registry predates some current-season arrivals. Prefer its IDs so saved guesses
   // and explicit answer IDs keep resolving, including players with a different spelling.
   const byTm = new Map<number, AutocompleteSuggestion>()
-  const labels = new Set<string>()
+  const labels = new Map<string, AutocompleteSuggestion>()
   for (const entry of players.values()) {
-    const tm = entry.id.match(/^player:tm-(?:historical-)?(\d+)(?:-|$)/)
-    if (tm) byTm.set(Number(tm[1]), entry)
-    labels.add(normalizeIlk10Answer(entry.label))
+    const tm = transfermarktId(entry.id)
+    if (tm) byTm.set(tm, entry)
+    labels.set(normalizeIlk10Answer(entry.label), entry)
   }
-  const season = loadDataset(STATS_SEASON)
-  for (const player of season.byPlayer.keys()) {
-    const label = season.players.get(player)!.name
+  const league = loadDataset(0)
+  const clubLabel = (label: string, player: number) => {
+    const club = league.byPlayer.get(player)?.at(-1)?.club
+    return club ? `${label} · ${league.clubs.get(club)!.name}` : label
+  }
+  for (const [player, stints] of league.byPlayer) {
+    if (stints.at(-1)?.season !== STATS_SEASON) continue
+    const label = league.players.get(player)!.name
     const existing = byTm.get(player)
     if (existing) {
       if (label !== existing.label) players.set(existing.id, { ...existing, aliases: uniqueTerms([...existing.aliases, label]) })
-    } else if (!labels.has(normalizeIlk10Answer(label))) {
+    } else {
+      const other = labels.get(normalizeIlk10Answer(label))
+      const otherTm = other && transfermarktId(other.id)
+      // A matching FBref record can stand in for a missing ID. Distinct TM IDs are namesakes.
+      if (other && !otherTm) continue
+      if (other && otherTm) {
+        players.set(other.id, { ...other, labelWithMeta: clubLabel(other.label, otherTm) })
+      }
       const id = `player:tm-${player}`
-      players.set(id, { id, entityType: "player", label, labelWithMeta: label, aliases: [] })
+      const entry = { id, entityType: "player" as const, label, labelWithMeta: other ? clubLabel(label, player) : label, aliases: [] }
+      players.set(id, entry)
+      labels.set(normalizeIlk10Answer(label), entry)
     }
   }
   return Array.from(players.values(), toIndexedSuggestion).sort(compareAutocompleteSuggestions)

@@ -5,6 +5,7 @@ import {
   buildIlk10ShareText,
   createInitialIlk10State,
   getIlk10Board,
+  getLiveIlk10QuestionsForDate,
   getIlk10Candidates,
   getIlk10MissDetails,
   getIlk10QuestionCacheToken,
@@ -120,6 +121,29 @@ describe("İlk 10 cutoff ties", () => {
 })
 
 describe("2026/27 updates", () => {
+  const featured = question("verified-seasonal-topscorers-2026-27")
+
+  it("features the 15-round snapshot for one Istanbul day only", () => {
+    const active = (iso: string) => getLiveIlk10QuestionsForDate(ILK10_QUESTIONS, new Date(iso)).includes(featured)
+    expect(active("2026-12-15T20:59:59Z")).toBe(false)
+    expect(active("2026-12-15T21:00:00Z")).toBe(true)
+    expect(active("2026-12-16T20:59:59Z")).toBe(true)
+    expect(active("2026-12-16T21:00:00Z")).toBe(false)
+  })
+
+  it("accepts every scorer in the top ten and gives the right goals to namesakes", () => {
+    const all = [...featured.answers, ...featured.belowCutoff!.entries]
+    expect(new Set(all.map((row) => row.entityId)).size).toBe(163)
+    expect(all.reduce((sum, row) => sum + parseInt(row.scoreLabel!, 10), 0)).toBe(403)
+    const result = featured.answers.reduce((state, row) =>
+      applyIlk10Guess(featured, state, row.value, new Date(), row.entityId).nextState, initial())
+    expect(isIlk10Solved(featured, result)).toBe(true)
+    for (const [id, label] of [["player:tm-1053933", "2 gol"], ["player:tm-520491-ruan", "0 gol"]]) {
+      const miss = applyIlk10Guess(featured, initial(), "Ruan", new Date(), id)
+      expect(getIlk10MissDetails(featured, miss.guessEvent!)?.scoreLabel).toBe(label)
+    }
+  })
+
   it("counts both October derby goals and preserves the three-goal tie", () => {
     const derby = question("fb-gs-derby-scorers-since-2000")
     const players = getIlk10Candidates(derby.answers)

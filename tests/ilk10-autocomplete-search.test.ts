@@ -64,6 +64,17 @@ describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", ()
     }
   })
 
+  it("distinguishes different players called Ruan and resolves every featured scorer", () => {
+    const pool = poolsByEntity.player
+    expect(pool.filter((entry) => entry.label === "Ruan").map((entry) => entry.labelWithMeta).sort())
+      .toEqual(["Ruan · Alanyaspor", "Ruan · Göztepe"])
+    const featured = ILK10_QUESTIONS.find((item) => item.id === "verified-seasonal-topscorers-2026-27")!
+    const ids = new Set(pool.map((entry) => entry.id))
+    for (const row of [...featured.answers, ...featured.belowCutoff!.entries]) {
+      expect(ids.has(row.entityId!), row.value).toBe(true)
+    }
+  })
+
   it("pre-sorts all four entity pools by (label.length, Turkish Intl.Collator)", () => {
     for (const entityType of ILK10_ENTITY_TYPES) {
       const pool = poolsByEntity[entityType]
