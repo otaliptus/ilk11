@@ -5,12 +5,12 @@ import type { KopruPuzzle } from "@/lib/games/types"
 export const KOPRU_GUESSES = 6
 export const KOPRU_FIRST_SEASON = 1985
 export const KOPRU_LAST_SEASON = STATS_SEASON
-export const KOPRU_MIN_APPS = 10
+export const KOPRU_MIN_APPS = 1
 
-// public/data/games/squads.json: club names, then [club, season, ...players with 10+ apps] per club-season.
-export type KopruSquads = { clubs: Record<string, string>; squads: number[][] }
+// Rows are [club, season, ...league players, ...Cup-only players]. Older files omit leagueCounts.
+export type KopruSquads = { clubs: Record<string, string>; squads: number[][]; leagueCounts?: number[] }
 
-export type KopruLink = { club: string; season: number }
+export type KopruLink = { club: string; season: number; viaCup?: true }
 
 // Squads by player, in season order.
 export type KopruTeams = { squads: KopruSquads; byPlayer: Map<number, number[]> }
@@ -32,8 +32,12 @@ export function kopruLink(teams: KopruTeams, a: number, b: number): KopruLink | 
   const other = new Set(teams.byPlayer.get(b) ?? [])
   const index = (teams.byPlayer.get(a) ?? []).find((squad) => other.has(squad))
   if (index === undefined) return null
-  const [club, season] = teams.squads.squads[index]
-  return { club: eraClubName(club, season) ?? teams.squads.clubs[club] ?? String(club), season }
+  const squad = teams.squads.squads[index]
+  const [club, season] = squad
+  const leagueCount = teams.squads.leagueCounts?.[index]
+  const viaCup = leagueCount !== undefined && (squad.indexOf(a, 2) >= leagueCount + 2 || squad.indexOf(b, 2) >= leagueCount + 2)
+  const name = eraClubName(club, season) ?? teams.squads.clubs[club] ?? String(club)
+  return { club: name, season, ...(viaCup ? { viaCup: true } : {}) }
 }
 
 function mates(teams: KopruTeams, player: number): Set<number> {
@@ -64,7 +68,7 @@ export function kopruShortest(puzzle: KopruPuzzle, teams: KopruTeams): number {
 }
 
 export function kopruLinkLabel(link: KopruLink): string {
-  return `${link.club} ${link.season}/${String(link.season + 1).slice(-2)}`
+  return `${link.club} ${link.season}/${String(link.season + 1).slice(-2)}${link.viaCup ? " · Türkiye Kupası" : ""}`
 }
 
 // miss: he played with nobody in the chain when guessed, which costs a try.

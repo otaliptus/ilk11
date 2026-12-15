@@ -32,6 +32,13 @@ export type Dataset = {
   seasons: number[]
 }
 
+// Only the fields used for club membership. A Cup appearance must never change league stats.
+export type Appearance = Pick<Stint, "player" | "club" | "season" | "apps"> & { cupOnly?: true }
+export type Rosters = Pick<Dataset, "players" | "clubs"> & {
+  stints: Appearance[]
+  byPlayer: Map<number, Appearance[]>
+}
+
 const DATA_DIR = process.env.SUPERLIG_DIR ?? path.resolve(__dirname, "../../data/superlig")
 
 function read<T>(file: string): T {
@@ -78,6 +85,38 @@ export function loadDataset(from = GAMES_FROM): Dataset {
   return { players, clubs, stints, byPlayer, seasons }
 }
 
+type CupData = { rows: [number, number, number, number][]; players: Record<string, Player> }
+
+// Combine appearances for the same club and season once. League-only consumers keep using loadDataset.
+export function withCup(league: Dataset, cup = read<CupData>("cup.json")): Rosters {
+  const players = new Map(league.players)
+  for (const [id, info] of Object.entries(cup.players)) {
+    if (!players.has(Number(id))) players.set(Number(id), info)
+  }
+  const key = (player: number, season: number, club: number) => `${player}:${season}:${club}`
+  const combined = new Map<string, Appearance>()
+  for (const { player, season, club, apps } of league.stints) {
+    if (apps > 0) combined.set(key(player, season, club), { player, season, club, apps })
+  }
+  const seasons = new Set(league.seasons)
+  for (const [player, season, club, apps] of cup.rows) {
+    if (!seasons.has(season) || apps < 1) continue
+    const id = key(player, season, club)
+    if (!players.has(player) || !league.clubs.has(club)) throw new Error(`Unknown Cup appearance: ${id}`)
+    const existing = combined.get(id)
+    if (existing) existing.apps += apps
+    else combined.set(id, { player, season, club, apps, cupOnly: true })
+  }
+  const stints = [...combined.values()].sort((a, b) => a.season - b.season)
+  const byPlayer = new Map<number, Appearance[]>()
+  for (const stint of stints) {
+    const list = byPlayer.get(stint.player) ?? []
+    list.push(stint)
+    byPlayer.set(stint.player, list)
+  }
+  return { players, clubs: league.clubs, stints, byPlayer }
+}
+
 // Season ids follow Transfermarkt: 2024 = 2024/25.
 export function seasonLabel(season: number): string {
   return `${season}/${String(season + 1).slice(-2)}`
@@ -88,7 +127,7 @@ export function currentSeason(dateKey: string): number {
   return month >= 7 ? year : year - 1
 }
 
-export function clubName(data: Dataset, club: number): string {
+export function clubName(data: Rosters, club: number): string {
   return data.clubs.get(club)?.name ?? String(club)
 }
 
@@ -105,7 +144,7 @@ export function mainClub(stints: Stint[]): number {
   return [...apps].sort((a, b) => b[1] - a[1])[0][0]
 }
 
-export function careerSpan(stints: Stint[]): string {
+export function careerSpan(stints: Appearance[]): string {
   const first = Math.min(...stints.map((stint) => stint.season))
   const last = Math.max(...stints.map((stint) => stint.season))
   if (first === last) return seasonLabel(first)
@@ -117,7 +156,7 @@ export function playerHint(data: Dataset, stints: Stint[]): string {
   return `${clubName(data, mainClub(stints))} · ${careerSpan(stints)}`
 }
 
-export function playerIndex(data: Dataset, ids?: Set<number>): PlayerIndexRow[] {
+export function playerIndex(data: Rosters, ids?: Set<number>): PlayerIndexRow[] {
   const rows = [...data.byPlayer]
     .filter(([id]) => !ids || ids.has(id))
     .map(([id, stints]) => ({ id, name: data.players.get(id)?.name ?? String(id), stints }))
@@ -157,7 +196,7 @@ const nationLabels: Record<string, string> = {
   "United Arab Emirates": "Birleşik Arap Emirlikleri",
 }
 
-export function nationIndex(data: Dataset) {
+export function nationIndex(data: Rosters) {
   const groups = new Map<string, number[]>()
   for (const playerId of data.byPlayer.keys()) {
     const raw = data.players.get(playerId)?.nat[0]?.trim()

@@ -1,7 +1,7 @@
 import { ALFABE_LETTERS, nameLetters, surnameLetter } from "@/lib/games/alfabe"
 import { seededRandom } from "@/lib/games/rng"
 import type { AlfabeLetter, AlfabePuzzle } from "@/lib/games/types"
-import { type Dataset, clubName } from "./dataset"
+import { type Dataset, type Rosters, clubName } from "./dataset"
 import { addDays, dayNumber } from "./schedule-file"
 
 // Galatasaray, Fenerbahçe, Beşiktaş and Trabzonspor: every other day.
@@ -44,7 +44,7 @@ export function alfabeClubs(data: Dataset): number[] {
 }
 
 // Use all appearances for answers. Keep letter difficulty and examples tied to the schedule window.
-export function alfabeTable(data: Dataset, club: number, everyone: Dataset = data): AlfabeTable {
+export function alfabeTable(data: Dataset, club: number, everyone: Rosters = data): AlfabeTable {
   const all = new Set<number>()
   for (const stint of everyone.stints) {
     if (stint.club === club && stint.apps >= 1) all.add(stint.player)
@@ -74,7 +74,7 @@ export function alfabeTable(data: Dataset, club: number, everyone: Dataset = dat
   return { club, ids, known, letters, hard }
 }
 
-export function alfabeContext(data: Dataset, everyone: Dataset = data): AlfabeContext {
+export function alfabeContext(data: Dataset, everyone: Rosters = data): AlfabeContext {
   return { data, tables: alfabeClubs(data).map((club) => alfabeTable(data, club, everyone)) }
 }
 

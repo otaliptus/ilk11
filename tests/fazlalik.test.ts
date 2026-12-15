@@ -10,7 +10,7 @@ import {
 } from "@/lib/games/fazlalik"
 import { formatScore } from "@/lib/games/meta"
 import type { FazlalikPuzzle, FazlalikRound } from "@/lib/games/types"
-import { loadDataset } from "@/pipeline/games/dataset"
+import { loadDataset, withCup } from "@/pipeline/games/dataset"
 import { FAZLALIK_BIG, fazlalikCheck, fazlalikContext, fazlalikFresh, fazlalikThrees } from "@/pipeline/games/fazlalik"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
@@ -51,11 +51,18 @@ describe("fazlalik", () => {
 describe("fazlalik schedule", () => {
   const data = loadDataset()
   const everyone = loadDataset(0)
-  const context = fazlalikContext(data, everyone)
+  const rosters = withCup(everyone)
+  const context = fazlalikContext(data, everyone, rosters)
   const schedule = readSchedule<FazlalikPuzzle>("fazlalik")!
   const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
   const apps = (player: number, club: number, season: number) =>
-    data.byPlayer.get(player)?.find((stint) => stint.club === club && stint.season === season)?.apps ?? 0
+    rosters.byPlayer.get(player)?.find((stint) => stint.club === club && stint.season === season)?.apps ?? 0
+
+  it("includes a teammate whose only game that season was in the Cup", () => {
+    // Kerem Şeras at Kasımpaşa in 2015/16.
+    expect(everyone.byPlayer.get(33797)?.some((s) => s.club === 10484 && s.season === 2015)).toBe(false)
+    expect(context.eligible.get(2015)).toContainEqual({ player: 33797, club: 10484, season: 2015, apps: 1, cupOnly: true })
+  })
 
   it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
     expect(schedule.start).toBe("2026-12-08")
@@ -80,18 +87,18 @@ describe("fazlalik schedule", () => {
     }
   })
 
-  it("has three teammates with 15+ apps and an odd one elsewhere that season who never played for the club", () => {
+  it("accepts one league or Cup game and excludes anyone who played for the club from being the odd one", () => {
     const clubSeasons = new Map<number, Set<string>>()
-    for (const stint of everyone.stints) {
+    for (const stint of rosters.stints) {
       clubSeasons.set(stint.player, (clubSeasons.get(stint.player) ?? new Set<string>()).add(`${stint.club}:${stint.season}`))
     }
     for (const [dateKey, puzzle] of days) {
       for (const entry of puzzle.rounds) {
         const trio = entry.players.map((player) => player.id).filter((id) => id !== entry.odd)
         expect(trio, dateKey).toHaveLength(3)
-        for (const player of trio) expect(apps(player, entry.club.id, entry.season), dateKey).toBeGreaterThanOrEqual(15)
-        expect(apps(entry.odd, entry.oddClub.id, entry.season), dateKey).toBeGreaterThanOrEqual(15)
-        expect(everyone.byPlayer.get(entry.odd)!.some((stint) => stint.club === entry.club.id), dateKey).toBe(false)
+        for (const player of trio) expect(apps(player, entry.club.id, entry.season), dateKey).toBeGreaterThanOrEqual(1)
+        expect(apps(entry.odd, entry.oddClub.id, entry.season), dateKey).toBeGreaterThanOrEqual(1)
+        expect(rosters.byPlayer.get(entry.odd)!.some((stint) => stint.club === entry.club.id), dateKey).toBe(false)
         // No other three of the four ever shared a club-season.
         for (const player of trio) {
           const [a, b, c] = entry.players.map((other) => other.id).filter((id) => id !== player)
@@ -135,7 +142,7 @@ describe("fazlalik schedule", () => {
         expect(apps >= 120 && apps * 2 > total, `${entry.odd} at ${club}`).toBe(false)
       }
     }
-    const seasons = (player: number) => new Set(everyone.byPlayer.get(player)!.map((stint) => `${stint.club}:${stint.season}`))
+    const seasons = (player: number) => new Set(rosters.byPlayer.get(player)!.map((stint) => `${stint.club}:${stint.season}`))
     const herrings = rounds.filter((entry) => {
       const odd = seasons(entry.odd)
       return entry.players.some((player) => player.id !== entry.odd && [...seasons(player.id)].some((key) => odd.has(key)))

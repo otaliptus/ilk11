@@ -7,6 +7,7 @@ import {
   type Ref,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react"
@@ -87,7 +88,8 @@ export function Combobox<T>({
   const isOpen = !disabled && open && options.length > 0
   const getOptionId = (index: number) => `${listboxId}-option-${index}`
 
-  useEffect(() => {
+  // Reset the selection before showing new results. A late reset can undo a touch scroll.
+  useLayoutEffect(() => {
     setActiveIndex(options.length ? 0 : -1)
     setRenderLimit(OPTION_BATCH)
     if (listRef.current) listRef.current.scrollTop = 0
@@ -114,11 +116,20 @@ export function Combobox<T>({
     }
   }, [fitViewport, open, options])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen && activeIndex >= 0) {
       optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" })
     }
   }, [isOpen, activeIndex])
+
+  const activeOutsideList = () => {
+    const list = listRef.current
+    const active = optionRefs.current[activeIndex]
+    if (!fitViewport || !list || !active) return false
+    const row = active.getBoundingClientRect()
+    const box = list.getBoundingClientRect()
+    return row.bottom <= box.top || row.top >= box.bottom
+  }
 
   const selectOption = (option: T) => {
     setOpen(false)
@@ -167,7 +178,9 @@ export function Combobox<T>({
     if (event.key === "Enter") {
       if (isOpen && activeIndex >= 0 && options[activeIndex]) {
         event.preventDefault()
-        selectOption(options[activeIndex])
+        // Enter can arrive before the browser delivers the scroll event.
+        if (activeOutsideList()) setActiveIndex(-1)
+        else selectOption(options[activeIndex])
         return
       }
       if (onSubmitFreeText) {
@@ -252,13 +265,7 @@ export function Combobox<T>({
         hidden={!isOpen}
         onScroll={(event) => {
           const list = event.currentTarget
-          // A touch scroll can leave the keyboard selection offscreen. Don't submit it on Enter.
-          const active = optionRefs.current[activeIndex]
-          if (fitViewport && active) {
-            const row = active.getBoundingClientRect()
-            const box = list.getBoundingClientRect()
-            if (row.bottom <= box.top || row.top >= box.bottom) setActiveIndex(-1)
-          }
+          if (activeOutsideList()) setActiveIndex(-1)
           if (renderLimit < options.length && list.scrollHeight - list.scrollTop - list.clientHeight < 120) {
             setRenderLimit(renderLimit + OPTION_BATCH)
           }

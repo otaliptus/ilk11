@@ -27,7 +27,7 @@ import type { FazlalikRound } from "@/lib/games/types"
 
 const RULES = [
   "Her turda dört oyuncudan üçü aynı sezon aynı kulüpte oynadı. Fazlalık olanı seç.",
-  "Üçü o sezon kulüpte en az 15 Süper Lig maçına çıktı. Fazlalık o kulüpte hiç Süper Lig maçına çıkmadı.",
+  "Bir Süper Lig veya Türkiye Kupası maçı yeterli. Fazlalık, o kulüpte iki turnuvada da hiç oynamadı.",
   `Sezonlar 2000/01–${STATS_LABEL} arasından seçilir.`,
   "5 tur var.",
 ]

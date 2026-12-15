@@ -16,6 +16,10 @@ type GameMeta = {
   off?: boolean
 }
 
+// Shared by Düello, Kesişim, Köprü and Alfabe. The existing URL also works for older clients.
+export const CLUB_PLAYERS = "duello-players"
+export const CUP_RULE = "Türkiye Kupası'nda takımın ligi fark etmez."
+
 export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
   kesisim: {
     title: "Kesişim",
@@ -23,7 +27,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "İki takımda da oynayan oyuncu",
     maxScore: 9,
     tile: "bg-violet-700/50 hover:bg-violet-600/60 border-violet-400/30 hover:border-violet-400/50",
-    searchSource: "players",
+    searchSource: CLUB_PLAYERS,
   },
   kariyer: {
     title: "Kariyer",
@@ -56,7 +60,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "İki oyuncuyu takım arkadaşlarıyla bağla",
     maxScore: 6,
     tile: "bg-indigo-700/50 hover:bg-indigo-600/60 border-indigo-400/30 hover:border-indigo-400/50",
-    searchSource: "players",
+    searchSource: CLUB_PLAYERS,
   },
   fazlalik: {
     title: "Fazlalık",
@@ -103,7 +107,7 @@ export const NEW_GAMES: Record<NewGameKey, GameMeta> = {
     subtitle: "Her harfe kulübün bir oyuncusu",
     maxScore: 10,
     tile: "bg-blue-700/50 hover:bg-blue-600/60 border-blue-400/30 hover:border-blue-400/50",
-    searchSource: "players",
+    searchSource: CLUB_PLAYERS,
   },
 }
 

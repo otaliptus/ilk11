@@ -39,41 +39,44 @@ import {
   startRoomListPolling,
 } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
+import { CLUB_PLAYERS, CUP_RULE } from "@/lib/games/meta"
 import { getStoredNickname, setStoredNickname } from "@/lib/leaderboard"
 
+const PICK_RULE = "Her takımı ve futbolcuyu ikiniz de birer kez kullanabilirsiniz."
+const ULKE_PICK_RULE = "Her takımı, ülkeyi ve futbolcuyu ikiniz de birer kez kullanabilirsiniz."
 const RULES = [
   "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
   "Her turda iki oyuncu da gizlice bir takım seçer. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
-  "Her takımı maç boyunca bir kez seçebilirsin. Ortak oyuncusu olmayan iki takım seçilirse ikisi de tekrar seçilemez.",
-  "Her oyuncuyu maç boyunca bir kez yazabilirsin.",
+  PICK_RULE,
+  "Ortak futbolcu yoksa seçimleriniz kullanılmış sayılır. Aynı takımı seçerseniz hakkınız yanmaz.",
   `Takımlar açılınca ${DUELLO_GUESS_SECONDS} saniye içinde iki takımda da oynamış bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
-  `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
+  `${DUELLO_WINS} tur kazanan maçı alır.`,
   "Maç sırasında pes eden kaybeder.",
 ]
 const ULKE_RULES = [
   "İki kişilik. Oda kurup linki gönder ya da listeden bir odaya katıl. Oyuncu olmayanlar izler.",
   "Her turda bir oyuncu gizlice bir takım, diğeri gizlice bir ülke seçer. Her yeni turda roller değişir. Rakip seçtikten sonra 30 saniye içinde seçmeyen turu kaybeder.",
-  "Her takımı ve her ülkeyi maç boyunca bir kez seçebilirsin. Seçilen takımda o uyruktan oyuncu yoksa bu seçimler tekrar kullanılamaz, aynı rollerle yeniden seçilir.",
-  "Her oyuncuyu maç boyunca bir kez yazabilirsin.",
+  ULKE_PICK_RULE,
+  "Uygun futbolcu yoksa seçimleriniz kullanılmış sayılır ve roller değişir.",
   `Takım ve ülke açılınca ${DUELLO_GUESS_SECONDS} saniye içinde o takımda oynamış o uyruktan bir oyuncu yaz. Her oyuncunun turda tek tahmini var.`,
   "İlk doğru tahmin turu alır. Yanlış tahmin rakibe görünür. İkisi de bulamazsa tur geçilir.",
-  `5 tur üzerinden oynanır, ${DUELLO_WINS}'te biter. Geçilen turlar sayılmaz.`,
+  `${DUELLO_WINS} tur kazanan maçı alır.`,
   "Maç sırasında pes eden kaybeder.",
 ]
-const SUPERLIG_RULE = "1985/86'dan bu yana iki takımda da en az bir Süper Lig maçı gerekir. Sözleşme tek başına yetmez."
-const ULKE_RULE = "1985/86'dan bu yana seçilen takımda en az bir Süper Lig maçı ve oyuncunun ana uyruğu geçerlidir. Sözleşme tek başına yetmez."
+const SUPERLIG_RULE = "1985/86'dan beri iki takımda da birer Süper Lig veya Türkiye Kupası maçı yeterli."
+const ULKE_RULE = "1985/86'dan beri bir Süper Lig veya Türkiye Kupası maçı yeterli. Oyuncunun ana uyruğu geçerli."
 const POOL_RULE: Record<DuelloMode, string> = {
-  superlig: `${SUPERLIG_RULE} Sezonlar farklı olabilir. Örneğin Sergen Yalçın, Siirt Jetpa ile sözleşme imzaladı ama bu takımda maça çıkmadı.`,
+  superlig: `${SUPERLIG_RULE} ${CUP_RULE} Sezonlar farklı olabilir. Sergen Yalçın, Siirt Jetpa ile sözleşme imzaladı ama maça çıkmadı.`,
   avrupa:
     "1992/93'ten itibaren bu 100 Avrupa kulübünden birinde oynamış oyuncular geçer, bu kulüplerdeki kariyerlerinin tamamı sayılır. Aynı sezon olması gerekmez.",
-  ulke: ULKE_RULE,
+  ulke: `${ULKE_RULE} ${CUP_RULE}`,
 }
 const MODE_NAME: Record<DuelloMode, string> = { superlig: "Süper Lig", avrupa: "Avrupa", ulke: "Takım × Ülke" }
 const SOURCES = {
-  superlig: { players: "duello-players", teams: "teams" },
+  superlig: { players: CLUB_PLAYERS, teams: "teams" },
   avrupa: { players: "avrupa-players", teams: "avrupa-teams" },
-  ulke: { players: "duello-players", teams: "teams", nations: "nations" },
+  ulke: { players: CLUB_PLAYERS, teams: "teams", nations: "nations" },
 } as const
 // Süper Lig links stay as they were; other modes add &mod=.
 const roomUrl = (code: string, mode: DuelloMode) => `/duello?oda=${code}${mode === "superlig" ? "" : `&mod=${mode}`}`
@@ -823,6 +826,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
   const oppRole: DuelloPickRole = view.you === null ? "team" : duelloPickRole(mode, round.number, view.you === 0 ? 1 : 0)
   const role0 = duelloPickRole(mode, round.number, 0)
   const role1 = duelloPickRole(mode, round.number, 1)
+  const rejectedRound = view.rejectedRound ?? round.number
   const searchSource = myRole === "nation" ? SOURCES.ulke.nations : SOURCES[mode].teams
   const excludeIds = view.you === null ? undefined : myRole === "nation" ? (view.usedNations?.[view.you] ?? []) : view.used[view.you]
 
@@ -839,7 +843,7 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-slate-300">
                 {oppRole === "nation" ? "Rakip: Ülke" : "Rakip: Takım"}
               </span>
-              {round.number > 1 && (
+              {round.number > 1 && !view.notice && (
                 <span className="rounded-full bg-slate-800/80 border border-white/10 px-2 py-0.5 text-[11px] text-slate-300">
                   Roller değişti
                 </span>
@@ -853,33 +857,24 @@ function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; nam
         </div>
       )}
       <div className="text-center text-sm font-bold text-emerald-400">
-        <p>5 tur üzerinden, {DUELLO_WINS}&apos;te biter.</p>
-        {isUlke ? (
-          <>
-            <p>Her turda takım ve ülke rolleri değişir.</p>
-            <p>Her takım, ülke ve oyuncuyu maç boyunca bir kez kullanabilirsin.</p>
-          </>
-        ) : (
-          <>
-            <p>Her takımı maç boyunca bir kez seçebilirsin.</p>
-            <p>Her oyuncuyu maç boyunca bir kez yazabilirsin.</p>
-          </>
-        )}
+        <p>{DUELLO_WINS} tur kazanan maçı alır.</p>
+        <p>{isUlke ? ULKE_PICK_RULE : PICK_RULE}</p>
       </div>
       <StatusMessage variant="alert" className="text-sm text-amber-300 text-center">
         {view.notice ? (
           <>
             {view.rejected && (
               <p className="font-bold">
-                {pickName(names, role0, view.rejected[0])} × {pickName(names, role1, view.rejected[1])}
+                {pickName(names, duelloPickRole(mode, rejectedRound, 0), view.rejected[0])} ×{" "}
+                {pickName(names, duelloPickRole(mode, rejectedRound, 1), view.rejected[1])}
               </p>
             )}
             <p>
               {view.notice === "same"
                 ? "Aynı takım. Yeniden seçin."
                 : isUlke
-                  ? "Bu takımda bu uyruktan Süper Lig oyuncusu yok. Bu seçimler tekrar kullanılamaz, yeniden seçin."
-                  : "İki takımda da oynamış oyuncu yok. Bu takımlar tekrar seçilemez, yeniden seçin."}
+                  ? rejectedRound !== round.number ? "Uygun futbolcu yok. Roller değişti." : "Uygun futbolcu yok. Yeniden seçin."
+                  : "Ortak futbolcu yok. Yeni takımlar seçin."}
             </p>
           </>
         ) : null}
@@ -948,9 +943,9 @@ function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; na
             {mine ? (
               <>
                 Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
-                {mode === "superlig" && <span className="block">İki takımda da Süper Lig maçına çıkmış olmalı.</span>}
+                {mode === "superlig" && <span className="block">İki takımda da Süper Lig veya Türkiye Kupası maçına çıkmış olmalı.</span>}
                 {mode === "ulke" && (
-                  <span className="block">Seçilen takımda Süper Lig maçına çıkmış bu uyruktan bir oyuncu olmalı.</span>
+                  <span className="block">Takımda lig veya kupa maçı ve seçilen ülkenin uyruğu gerekir.</span>
                 )}
               </>
             ) : null}

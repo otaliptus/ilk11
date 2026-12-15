@@ -2,13 +2,13 @@ import { STATS_SEASON } from "@/lib/games/season"
 import { eraClubName } from "@/lib/games/club-names"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { ClubRef, FazlalikPuzzle, FazlalikRound } from "@/lib/games/types"
-import { type Dataset, type Stint, clubName } from "./dataset"
+import { type Appearance, type Dataset, type Rosters, type Stint, clubName } from "./dataset"
 import { addDays } from "./schedule-file"
 
 export const FAZLALIK_BIG = [141, 36, 114, 449]
 const FIRST_SEASON = 2000
 const LAST_SEASON = STATS_SEASON
-const MIN_APPS = 15
+const MIN_APPS = 1
 // Trios come from clubs with 6+ Süper Lig seasons since 2000/01.
 const MIN_CLUB_SEASONS = 6
 // One round per era a day.
@@ -61,7 +61,7 @@ function isKnown({ apps, goals, big, bigTotal, top }: Stats): boolean {
 type Trio = { club: number; players: number[]; seasons: number[] }
 
 export type FazlalikContext = {
-  data: Dataset
+  data: Rosters
   stats: Map<number, Stats>
   known: Set<number>
   // Every club, and club:season, each player played for since 1985/86.
@@ -69,8 +69,8 @@ export type FazlalikContext = {
   clubSeasons: Map<number, Set<string>>
   // 120+ apps for a big club that has most of their Süper Lig apps.
   icons: Set<number>
-  // Known players with 15+ apps, by season.
-  regulars: Map<number, Stint[]>
+  // Recognizable players who made a league or Cup appearance that season.
+  eligible: Map<number, Appearance[]>
   trios: Trio[]
 }
 
@@ -90,30 +90,33 @@ function bigIcons(everyone: Dataset): Set<number> {
   return icons
 }
 
-// everyone: the dataset with all seasons, so the odd one never played for the club and no other three ever shared a club.
-export function fazlalikContext(data: Dataset, everyone: Dataset): FazlalikContext {
+// Fame uses league stats. Test club history and ambiguous trios against both competitions.
+export function fazlalikContext(data: Dataset, everyone: Dataset, rosters: Rosters): FazlalikContext {
   const stats = playerStats(data)
   const known = new Set([...stats].filter(([, entry]) => isKnown(entry)).map(([player]) => player))
   const clubs = new Map<number, Set<number>>()
   const clubSeasonsOf = new Map<number, Set<string>>()
-  for (const stint of everyone.stints) {
+  for (const stint of rosters.stints) {
+    if (stint.apps < MIN_APPS) continue
     clubs.set(stint.player, (clubs.get(stint.player) ?? new Set<number>()).add(stint.club))
     clubSeasonsOf.set(stint.player, (clubSeasonsOf.get(stint.player) ?? new Set<string>()).add(`${stint.club}:${stint.season}`))
   }
-  const regulars = new Map<number, Stint[]>()
+  const eligible = new Map<number, Appearance[]>()
   const clubSeasons = new Map<number, Set<number>>()
   for (const stint of done(data)) {
     clubSeasons.set(stint.club, (clubSeasons.get(stint.club) ?? new Set<number>()).add(stint.season))
-    if (stint.apps < MIN_APPS || !known.has(stint.player)) continue
-    regulars.set(stint.season, [...(regulars.get(stint.season) ?? []), stint])
+  }
+  for (const stint of rosters.stints) {
+    if (stint.season < FIRST_SEASON || stint.season > LAST_SEASON || stint.apps < MIN_APPS || !known.has(stint.player)) continue
+    eligible.set(stint.season, [...(eligible.get(stint.season) ?? []), stint])
   }
   const found = new Map<string, Trio>()
   const away = new Set<string>()
-  for (const [season, stints] of regulars) {
+  for (const [season, stints] of eligible) {
     const squads = new Map<number, number[]>()
     for (const stint of stints) squads.set(stint.club, [...(squads.get(stint.club) ?? []), stint.player])
     for (const [club, squad] of squads) {
-      if (clubSeasons.get(club)!.size < MIN_CLUB_SEASONS) continue
+      if ((clubSeasons.get(club)?.size ?? 0) < MIN_CLUB_SEASONS) continue
       squad.sort((a, b) => a - b)
       for (let i = 0; i < squad.length; i += 1) {
         for (let j = i + 1; j < squad.length; j += 1) {
@@ -133,7 +136,7 @@ export function fazlalikContext(data: Dataset, everyone: Dataset): FazlalikConte
   // Three who were teammates at two clubs are left out.
   const trios = [...found].filter(([key]) => !away.has(key)).map(([, trio]) => trio)
   for (const trio of trios) trio.seasons.sort((a, b) => a - b)
-  return { data, stats, known, clubs, clubSeasons: clubSeasonsOf, icons: bigIcons(everyone), regulars, trios }
+  return { data: rosters, stats, known, clubs, clubSeasons: clubSeasonsOf, icons: bigIcons(everyone), eligible, trios }
 }
 
 function fame(context: FazlalikContext, player: number): number {
@@ -141,18 +144,19 @@ function fame(context: FazlalikContext, player: number): number {
   return apps + 2 * big + 2 * goals
 }
 
-function sharedClub(context: FazlalikContext, players: number[]): boolean {
-  const [first, ...rest] = players.map((player) => context.clubs.get(player) ?? new Set<number>())
-  return [...first].some((club) => rest.every((clubs) => clubs.has(club)))
+// An alternative trio is a match only when all three played for the club in the same season.
+function sharedSquad(context: FazlalikContext, players: number[]): boolean {
+  const [first, ...rest] = players.map((player) => context.clubSeasons.get(player) ?? new Set<string>())
+  return [...first].some((key) => rest.every((seasons) => seasons.has(key)))
 }
 
 // Recorded seasons since 2000/01 in which all three played for club.
-function sharedSeasons(data: Dataset, club: number, players: number[]): number[] {
+function sharedSeasons(data: Rosters, club: number, players: number[]): number[] {
   const seasons = players.map(
     (player) =>
       new Set(
         (data.byPlayer.get(player) ?? [])
-          .filter((stint) => stint.club === club && stint.season >= FIRST_SEASON && stint.season <= LAST_SEASON)
+          .filter((stint) => stint.club === club && stint.apps >= MIN_APPS && stint.season >= FIRST_SEASON && stint.season <= LAST_SEASON)
           .map((stint) => stint.season)
       )
   )
@@ -190,13 +194,13 @@ type Used = {
   oddUses: Map<number, number>
 }
 
-// The odd one: known, 15+ apps elsewhere that season, never at the club, no club shared with two of the three,
+// The odd one: known, played elsewhere that season, never at the club, no squad shared with two of the three,
 // not a second goalkeeper, not an icon of a big club. For a big club: a rival big club or a position one of
 // the three plays. Otherwise: a position one of the three plays, at a club that is not big.
-function oddOptions(context: FazlalikContext, trio: Trio, season: number, { used, taken }: Used): Stint[] {
+function oddOptions(context: FazlalikContext, trio: Trio, season: number, { used, taken }: Used): Appearance[] {
   const groups = trio.players.map((player) => group(context.data.players.get(player)?.pos))
   const big = FAZLALIK_BIG.includes(trio.club)
-  return (context.regulars.get(season) ?? []).filter((stint) => {
+  return (context.eligible.get(season) ?? []).filter((stint) => {
     if (taken.has(stint.player) || context.icons.has(stint.player) || context.clubs.get(stint.player)?.has(trio.club)) return false
     const own = group(context.data.players.get(stint.player)?.pos)
     if (own === "GK" && groups.includes("GK")) return false
@@ -204,7 +208,7 @@ function oddOptions(context: FazlalikContext, trio: Trio, season: number, { used
     if (big ? !rival && !groups.includes(own) : rival || !groups.includes(own)) return false
     for (let i = 0; i < 3; i += 1) {
       const three = [stint.player, ...trio.players.filter((_, index) => index !== i)]
-      if (used.has(trioKey(three)) || sharedClub(context, three)) return false
+      if (used.has(trioKey(three)) || sharedSquad(context, three)) return false
     }
     return true
   })
@@ -344,12 +348,12 @@ export function fazlalikCheck(context: FazlalikContext, puzzle: FazlalikPuzzle):
     const apps = (player: number, club: number) =>
       context.data.byPlayer.get(player)?.find((stint) => stint.season === round.season && stint.club === club)?.apps ?? 0
     if (round.season < FIRST_SEASON || round.season > LAST_SEASON) fail(`season ${round.season}`)
-    if (trio.some((player) => apps(player, round.club.id) < MIN_APPS)) fail("the three did not all play 15+ that season")
+    if (trio.some((player) => apps(player, round.club.id) < MIN_APPS)) fail("the three did not all play for that club that season")
     if (sharedSeasons(context.data, round.club.id, trio).join() !== round.seasons.join()) fail("wrong shared seasons")
     if (round.oddClub.id === round.club.id || apps(round.odd, round.oddClub.id) < MIN_APPS) fail("odd club")
     if (context.clubs.get(round.odd)?.has(round.club.id)) fail("the odd one played for the club")
     for (const player of trio) {
-      if (sharedClub(context, ids.filter((id) => id !== player))) fail("another three shared a club")
+      if (sharedSquad(context, ids.filter((id) => id !== player))) fail("another three shared a club-season")
     }
     if (round.club.name !== clubRef(context, round.club.id, round.season).name) fail("club name")
     if (round.oddClub.name !== clubRef(context, round.oddClub.id, round.season).name) fail("odd club name")

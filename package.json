@@ -37,6 +37,8 @@
     "test:golden:update": "tsx tests/golden/update.ts",
     "games:fetch": "node pipeline/superlig/fetch.mjs",
     "games:data": "node pipeline/superlig/build.mjs",
+    "cup:fetch": "node pipeline/superlig/fetch-cup.mjs",
+    "cup:data": "node pipeline/superlig/build-cup.mjs",
     "europe:fetch": "node pipeline/europe/fetch.mjs",
     "europe:data": "node pipeline/europe/build.mjs",
     "europe:footballsquads": "node pipeline/europe/footballsquads.mjs",

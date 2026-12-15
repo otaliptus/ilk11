@@ -61,8 +61,9 @@ export type DuelloRoom = {
   round: DuelloRound | null
   last: DuelloRound | null
   notice: DuelloNotice
-  // The two clubs behind the notice, by seat.
+  // Rejected IDs stay in seat order. A skipped Takım × Ülke round has the previous roles.
   rejected?: [number, number] | null
+  rejectedRound?: number
   // Clubs each player has already played this match; a club can be picked once.
   used?: [number[], number[]]
   // Nations each player has already played this match in Takım × Ülke; kept separate from club IDs.
@@ -93,6 +94,7 @@ export type DuelloView = {
   playerNames?: Record<number, string>
   notice: DuelloNotice
   rejected: [number, number] | null
+  rejectedRound?: number
   used: [number[], number[]]
   usedNations?: [number[], number[]]
   guessed: [number[], number[]]
@@ -272,13 +274,20 @@ export function duelloPick(
       room.used = [[...used[0], a], [...used[1], b]]
     }
   }
-  if (!answers.length) {
+  // A footballer used by only one seat is still playable by the other.
+  const exhausted = isUlke && answers.every((id) => room.guessed?.[0].includes(id) && room.guessed[1].includes(id))
+  if (!answers.length || exhausted) {
     room.notice = same ? "same" : "none"
     room.rejected = [a, b]
     // Picks with no matching player are used up; picking the same club twice is not.
     if (!same) markUsed()
-    round.teams = [null, null]
-    round.deadline = null
+    if (isUlke) {
+      room.rejectedRound = round.number
+      room.round = newRound(round.number + 1)
+    } else {
+      round.teams = [null, null]
+      round.deadline = null
+    }
     return true
   }
   room.notice = null
@@ -375,6 +384,7 @@ export function duelloView(room: DuelloRoom, token: string | null, online: Set<s
     ...(hasNames ? { playerNames } : {}),
     notice: room.notice,
     rejected: room.notice ? room.rejected ?? null : null,
+    ...(room.notice && room.rejectedRound ? { rejectedRound: room.rejectedRound } : {}),
     used: room.used ?? [[], []],
     ...(mode === "ulke" ? { usedNations: room.usedNations ?? [[], []] } : {}),
     guessed: room.guessed ?? [[], []],

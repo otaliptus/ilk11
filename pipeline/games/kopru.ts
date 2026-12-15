@@ -1,7 +1,7 @@
 import { KOPRU_FIRST_SEASON, KOPRU_LAST_SEASON, KOPRU_MIN_APPS, type KopruSquads } from "@/lib/games/kopru"
 import { seededRandom } from "@/lib/games/rng"
 import type { KopruPlayer, KopruPuzzle } from "@/lib/games/types"
-import { type Dataset, clubName } from "./dataset"
+import { type Dataset, type Rosters, clubName } from "./dataset"
 import { addDays } from "./schedule-file"
 
 const BIG = [141, 36, 114, 449]
@@ -9,18 +9,24 @@ const MIN_ROUTES = 10
 const NOTABLE_APPS = 100
 const REPEAT_DAYS = 60
 
-export function kopruSquads(data: Dataset): KopruSquads {
-  const squads = new Map<string, number[]>()
-  for (const stint of data.stints) {
-    if (stint.season < KOPRU_FIRST_SEASON || stint.season > KOPRU_LAST_SEASON || stint.apps < KOPRU_MIN_APPS) continue
-    const key = `${stint.club}:${stint.season}`
-    squads.set(key, [...(squads.get(key) ?? [stint.club, stint.season]), stint.player])
+export function kopruSquads(data: Rosters): KopruSquads {
+  const groups = new Map<string, { club: number; season: number; league: number[]; cup: number[] }>()
+  for (const { club, season, player, apps, cupOnly } of data.stints) {
+    if (season < KOPRU_FIRST_SEASON || season > KOPRU_LAST_SEASON || apps < KOPRU_MIN_APPS) continue
+    const key = `${club}:${season}`
+    const group = groups.get(key) ?? { club, season, league: [], cup: [] }
+    if (cupOnly) group.cup.push(player)
+    else group.league.push(player)
+    groups.set(key, group)
   }
-  const rows = [...squads.values()]
-    .map(([club, season, ...players]) => [club, season, ...players.sort((a, b) => a - b)])
-    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
-  const clubs = Object.fromEntries([...new Set(rows.map(([club]) => club))].map((club) => [club, clubName(data, club)]))
-  return { clubs, squads: rows }
+  const rows = [...groups.values()].sort((a, b) => a.season - b.season || a.club - b.club)
+  const clubs = Object.fromEntries([...new Set(rows.map(({ club }) => club))].map((club) => [club, clubName(data, club)]))
+  const numeric = (a: number, b: number) => a - b
+  return {
+    clubs,
+    squads: rows.map(({ club, season, league, cup }) => [club, season, ...league.sort(numeric), ...cup.sort(numeric)]),
+    leagueCounts: rows.map(({ league }) => league.length),
+  }
 }
 
 export type KopruGraph = Map<number, Set<number>>
@@ -59,13 +65,21 @@ export function kopruRoutesFrom(graph: KopruGraph, a: number): (b: number) => nu
 }
 
 // A historical teammate can shorten a scheduled two-player route without changing either endpoint.
-export function kopruFresh(data: Dataset, graph: KopruGraph, puzzle: KopruPuzzle): KopruPuzzle {
+export function kopruFresh(data: Rosters, graph: KopruGraph, puzzle: KopruPuzzle): KopruPuzzle {
   if (puzzle.route.length !== 2) return puzzle
   const other = graph.get(puzzle.b.id)
+  // Show the most experienced new bridge first. Every matching player is still a valid answer.
+  let best: KopruPlayer | undefined
+  let mostApps = -1
   for (const id of graph.get(puzzle.a.id) ?? []) {
-    if (other?.has(id)) return { ...puzzle, route: [{ id, name: data.players.get(id)!.name }] }
+    if (!other?.has(id)) continue
+    const apps = data.byPlayer.get(id)!.reduce((sum, stint) => sum + stint.apps, 0)
+    if (apps > mostApps) {
+      best = { id, name: data.players.get(id)!.name }
+      mostApps = apps
+    }
   }
-  return puzzle
+  return best ? { ...puzzle, route: [best] } : puzzle
 }
 
 // The puzzle's route must still be one of the shortest routes.
@@ -94,7 +108,7 @@ function playerStats(data: Dataset): Map<number, Stats> {
 }
 
 export type KopruContext = {
-  data: Dataset
+  data: Rosters
   graph: KopruGraph
   stats: Map<number, Stats>
   pool: number[]
@@ -102,12 +116,12 @@ export type KopruContext = {
   seasons: Map<number, Set<string>>
 }
 
-// everyone: the dataset with all seasons, so endpoints who shared a squad before 2000 are never paired.
-export function kopruContext(data: Dataset, everyone: Dataset): KopruContext {
-  const graph = kopruGraph(kopruSquads(data))
+// Pick familiar endpoints using league statistics, but check links in the full playable graph.
+export function kopruContext(data: Dataset, everyone: Rosters): KopruContext {
+  const graph = kopruGraph(kopruSquads(everyone))
   const stats = playerStats(data)
   // Endpoints: 80+ apps for one big club, 60+ goals or 250+ apps.
-  const pool = [...graph.keys()]
+  const pool = [...stats.keys()]
     .filter((player) => {
       const { apps, goals, big } = stats.get(player)!
       return big >= 80 || goals >= 60 || apps >= 250
@@ -122,7 +136,7 @@ export function kopruContext(data: Dataset, everyone: Dataset): KopruContext {
     }
     seasons.set(player, set)
   }
-  return { data, graph, stats, pool, seasons }
+  return { data: everyone, graph, stats, pool, seasons }
 }
 
 function playedTogether(context: KopruContext, a: number, b: number): boolean {

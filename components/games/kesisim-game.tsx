@@ -33,11 +33,11 @@ import {
   kesisimPuzzleId,
   kesisimShareText,
 } from "@/lib/games/kesisim"
-import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import { CUP_RULE, NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
-  "Her kutuya, satır ve sütundaki iki takımda da Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
+  "Her kutuya, satır ve sütundaki iki takımda da en az bir Süper Lig veya Türkiye Kupası maçına çıkmış bir oyuncu yaz.",
+  `1985/86'dan beri oynanan maçlar sayılır. ${CUP_RULE} Kadroda olmak yetmez.`,
   `Hedefin ${KESISIM_TARGET} kutuyu en fazla ${KESISIM_GUESSES} tahminde doldurmak. Her yeni tahmin bir hak harcar.`,
   "Her oyuncuyu yalnızca bir kez deneyebilirsin. Aynı oyuncuyu tekrar seçersen hak kaybetmezsin.",
 ]
@@ -136,7 +136,7 @@ export function KesisimGame() {
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([])
   const resultShareRef = useRef<HTMLButtonElement | null>(null)
   const restoreFocus = useFocusReturn()
-  const { players } = usePlayerIndex()
+  const { players } = usePlayerIndex(NEW_GAMES.kesisim.searchSource)
   const names = useMemo(() => new Map(players?.map((player) => [player.id, player.name]) ?? []), [players])
 
   const puzzle = daily?.puzzle
@@ -319,7 +319,7 @@ export function KesisimGame() {
                   {puzzle.rows[Math.floor(selected / 3)].name} × {puzzle.cols[selected % 3].name}
                 </span>
               </p>
-              <PlayerSearch onSelect={guess} hints="years" autoFocus />
+              <PlayerSearch source={NEW_GAMES.kesisim.searchSource} onSelect={guess} hints="years" autoFocus />
             </div>
           )}
           {!finished && selected === null && <p className="text-sm text-slate-400 text-center">Bir kutu seç.</p>}

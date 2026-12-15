@@ -73,12 +73,12 @@ describe("search index prefetch", () => {
   it("declares searchSource metadata for all search-based games", async () => {
     const { NEW_GAMES } = await import("@/lib/games/meta")
     const expected: Record<NewGameKey, string | undefined> = {
-      kesisim: "players",
+      kesisim: "duello-players",
       kariyer: "players",
-      kopru: "players",
+      kopru: "duello-players",
       hedef: "players",
       kim: "players",
-      alfabe: "players",
+      alfabe: "duello-players",
       hoca: "teams",
       hangisi: undefined,
       fazlalik: undefined,
@@ -175,11 +175,11 @@ describe("search index prefetch", () => {
     const { NEW_GAMES } = await import("@/lib/games/meta")
 
     const activeSearchGames: Array<[NewGameKey, string]> = [
-      ["alfabe", "players"],
+      ["alfabe", "duello-players"],
       ["kim", "players"],
-      ["kopru", "players"],
+      ["kopru", "duello-players"],
       ["kariyer", "players"],
-      ["kesisim", "players"],
+      ["kesisim", "duello-players"],
       ["hoca", "teams"],
     ]
 

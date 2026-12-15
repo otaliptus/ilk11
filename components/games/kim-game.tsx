@@ -51,7 +51,8 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
-  "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, Süper Lig'de oynadığı takım sayısı, golü ve maçı gösterilir.",
+  "Her tahminde uyruk, mevki, ortak kulüpler ve istatistikler karşılaştırılır.",
+  "Takım sayısı ve ortak kulüpler için bir Süper Lig veya Türkiye Kupası maçı yeterli. İlk ve son sezon, gol ve maç sayısı yalnızca Süper Lig'e ait.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
   `1985/86 sezonundan ${STATS_THROUGH} tarihine kadar Süper Lig maçına çıkmış herkesi tahmin edebilirsin. Tüm istatistikler bu dönemi kapsar.`,
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
@@ -584,8 +585,7 @@ export function KimGame() {
                   Son sezon
                 </TableHead>
                 <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
-                  <span className="sm:hidden">Takım sayısı</span>
-                  <span className="hidden sm:inline">Süper Lig&apos;de oynadığı takım sayısı</span>
+                  Takım sayısı
                 </TableHead>
                 <TableHead scope="col" className="bg-white/5 px-1 py-1.5 text-center font-normal">
                   Gol

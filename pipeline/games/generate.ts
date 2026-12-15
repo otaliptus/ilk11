@@ -1,7 +1,7 @@
 import type { HangisiPuzzle, HangisiRound, HangisiSide, KariyerGap, KariyerPuzzle, KariyerRow } from "@/lib/games/types"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import { eraClubName } from "@/lib/games/club-names"
-import { type Dataset, type Stint, GAMES_FROM, clubName, seasonLabel, totals } from "./dataset"
+import { type Dataset, type Rosters, type Stint, GAMES_FROM, clubName, seasonLabel, totals } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
 
 const BIG_FOUR = [141, 36, 114, 449]
@@ -25,7 +25,7 @@ export const KESISIM_MIN_ANSWERS = 4
 // The same appearances define Kesişim answers and Süper Lig Düello rosters.
 type ClubMembers = Map<number, Map<number, number>>
 
-export function clubMembers(data: Dataset): ClubMembers {
+export function clubMembers(data: Rosters): ClubMembers {
   const members: ClubMembers = new Map()
   for (const { club, player, apps } of data.stints) {
     if (apps < 1) continue
