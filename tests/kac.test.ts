@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { getTurkeyDateKey } from "@/lib/date"
+import { STATS_THROUGH } from "@/lib/games/season"
 import { kacFinished, kacGuess, kacInitialState, kacMark, kacScore, kacShareText } from "@/lib/games/kac"
 import type { KacPuzzle } from "@/lib/games/types"
-import { kacPool, readKacSources } from "@/pipeline/games/kac"
+import { kacFresh, kacPool, readKacSources } from "@/pipeline/games/kac"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 describe("kac logic", () => {
@@ -100,10 +101,26 @@ describe("kac schedule", () => {
     }
   })
 
+  it("counts the current derby once, retains the saved ID and leaves past decades closed", () => {
+    const id = "derby:141:36:2020:2025:goals"
+    const scheduled = questions.find((q) => q.id === id)!
+    const fresh = kacFresh(pool, scheduled)
+    const games = readKacSources(today).fixtures.filter((game) =>
+      game.season >= 2020 && ((game.home === 141 && game.away === 36) || (game.home === 36 && game.away === 141))
+    )
+    expect(fresh.id).toBe(id)
+    expect(fresh.answer).toBe(games.reduce((sum, game) => sum + game.hg + game.ag, 0))
+    expect(fresh.text).toContain(STATS_THROUGH)
+    const historic = questions.find((q) => q.id === "derby:141:36:2000:2009:goals")!
+    expect(kacFresh(pool, historic)).toEqual(historic)
+  })
+
   it("matches the data for upcoming days", () => {
     for (const [dateKey, entry] of days) {
       if (dateKey < today) continue
-      for (const q of entry.questions) {
+      for (const scheduled of entry.questions) {
+        const q = kacFresh(pool, scheduled)
+        expect(q.id).toBe(scheduled.id)
         expect(pool.get(q.id)?.answer, `${dateKey} ${q.id}`).toBe(q.answer)
         expect(pool.get(q.id)?.text, `${dateKey} ${q.id}`).toBe(q.text)
       }

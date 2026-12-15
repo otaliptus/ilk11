@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import fixtures from "@/data/superlig/fixtures.json"
+import snapshot from "@/data/superlig/snapshot.json"
+import tables from "@/data/superlig/tables.json"
 import { buildPlayerIndex, searchPlayers } from "@/lib/games/client"
 import { duelloShared, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
@@ -16,6 +19,25 @@ function continuous(days: Record<string, unknown>, start: string) {
   expect(keys[0]).toBe(start)
   keys.forEach((key, index) => expect(key).toBe(addDays(start, index)))
 }
+
+describe("current Süper Lig snapshot", () => {
+  it("matches completed fixtures, standings and all eleven starters for every club", () => {
+    const current = tables.at(-1)!
+    const matches = fixtures.filter((game) => game.season === snapshot.season)
+    expect(current.season).toBe(snapshot.season)
+    expect(matches.map((game) => game.date).sort().at(-1)).toBe(snapshot.through)
+    expect(new Set(matches.map((game) => game.match)).size).toBe(matches.length)
+    expect(matches.length).toBeGreaterThanOrEqual(135)
+    for (const row of current.rows) {
+      const club = Number(row.club)
+      const games = matches.filter((game) => game.home === club || game.away === club)
+      expect(games).toHaveLength(row.p)
+      expect(games.reduce((sum, game) => sum + (game.home === club ? game.hg : game.ag), 0)).toBe(row.gf)
+      const appearances = data.stints.filter((s) => s.season === current.season && s.club === club)
+      expect(appearances.reduce((sum, s) => sum + s.apps - s.subsOn, 0)).toBe(11 * row.p)
+    }
+  })
+})
 
 describe("historical Süper Lig rosters", () => {
   const members = clubMembers(everyone)

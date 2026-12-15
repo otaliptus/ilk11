@@ -7,7 +7,7 @@ import type { BulmacaPuzzle, BulmacaWord } from "@/lib/games/types"
 import { type Dataset, type Stint, clubName, seasonLabel } from "./dataset"
 import { addDays } from "./schedule-file"
 
-// Answers: players from 2000/01 on with this many Süper Lig apps in their whole career to BULMACA_LAST_SEASON.
+// Answers: players from 2000/01 on with this many Süper Lig apps in their whole career.
 // Fame: apps, plus apps for a big club and goals counted extra. Grids prefer the better known.
 export const BULMACA_MIN_APPS = 80
 export const BULMACA_MIN_FAME = 130
@@ -433,7 +433,7 @@ export function bulmacaContext(data: Dataset, everyone: Dataset): BulmacaContext
   }
   const context: BulmacaContext = { data, everyone, members, squads, leaders, kings, active, keys, seasons, pool: new Map(), weights: new Map(), numbersOnly: new Set() }
   for (const player of [...data.byPlayer.keys()].sort((a, b) => a - b)) {
-    const career = (everyone.byPlayer.get(player) ?? []).filter((stint) => stint.season <= BULMACA_LAST_SEASON)
+    const career = everyone.byPlayer.get(player) ?? []
     const sum = (list: Stint[], field: "apps" | "goals") => list.reduce((total, stint) => total + stint[field], 0)
     const apps = sum(career, "apps")
     const answer = bulmacaAnswer(data.players.get(player)?.name ?? "")

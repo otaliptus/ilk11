@@ -104,7 +104,7 @@ export type BulmacaWord = {
 export type BulmacaPuzzle = { rows: number; cols: number; words: BulmacaWord[] }
 
 
-// Süper Lig 1985/86–2025/26. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
+// Süper Lig since 1985/86. group: index of KIM_GROUPS. clubs: in career order, named as in the player's last season there.
 export type KimPuzzle = {
   player: number
   name: string

@@ -1,5 +1,6 @@
 "use client"
 
+import { STATS_LABEL } from "@/lib/games/season"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { GameShell } from "@/components/games/game-shell"
 import { Button } from "@/components/ui/button"
@@ -42,7 +43,7 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
-  `Takım arkadaşı sayılmaları için iki oyuncunun da 1985/86–2025/26 arasında aynı sezonda aynı takımda en az ${KOPRU_MIN_APPS} Süper Lig maçına çıkması gerekir.`,
+  `Takım arkadaşı sayılmaları için iki oyuncunun da 1985/86–${STATS_LABEL} arasında aynı sezonda aynı takımda en az ${KOPRU_MIN_APPS} Süper Lig maçına çıkması gerekir.`,
   "Tahmin zincirdeki herhangi bir oyuncuyla oynamışsa zincire eklenir ve hak harcamaz. Ortadaki bir oyuncuya bağlanırsa ondan sonrakiler yedeğe döner.",
   "Kimseyle oynamamışsa yedeğe gider ve bir hak harcar.",
   "Yedekteki oyuncuya dokunursan zincire eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",

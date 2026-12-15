@@ -1,5 +1,6 @@
 "use client"
 
+import { STATS_THROUGH } from "@/lib/games/season"
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { Flag } from "@/components/games/flag"
 import { GameShell } from "@/components/games/game-shell"
@@ -52,7 +53,7 @@ const RULES = [
   `Gizli Süper Lig oyuncusunu bul. ${KIM_GUESSES} hakkın var.`,
   "Her tahminde oyuncunun uyruğu, mevkisi (kaleci, defans, orta saha, forvet), gizli oyuncuyla ortak kulüpleri, ilk ve son Süper Lig sezonu, Süper Lig'de oynadığı takım sayısı, golü ve maçı gösterilir.",
   "Yeşil aynı demek. ↑ gizli oyuncununki daha yüksek ya da daha geç, ↓ daha düşük ya da daha erken.",
-  "1985/86'dan bu yana Süper Lig maçına çıkmış herkesi tahmin edebilirsin. Son sezon, takım sayısı, gol ve maç toplamları 2025/26 sonuna kadardır.",
+  `1985/86 sezonundan ${STATS_THROUGH} tarihine kadar Süper Lig maçına çıkmış herkesi tahmin edebilirsin. Tüm istatistikler bu dönemi kapsar.`,
   "Gizli oyuncunun ilk Süper Lig sezonu 2001/02 ya da sonrası.",
 ]
 

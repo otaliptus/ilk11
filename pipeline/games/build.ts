@@ -28,12 +28,12 @@ import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope, withSuperligAppearances } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
 import { clubName, loadDataset, nationIndex, playerIndex } from "./dataset"
-import { fazlalikCheck, fazlalikContext } from "./fazlalik"
+import { fazlalikCheck, fazlalikContext, fazlalikFresh } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
 import { coachIndex, createHocaResolver, readCoaches, readLineups, teamIndex } from "./hoca"
-import { kacPool, readKacSources } from "./kac"
-import { kimCheck, kimContext, kimPlayers, kimPlayerShards } from "./kim"
+import { kacFresh, kacPool, readKacSources } from "./kac"
+import { kimCheck, kimContext, kimPlayers, kimPlayerShards, kimPuzzle } from "./kim"
 import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
@@ -124,7 +124,8 @@ const kacQuestions = new Map(kacPool(readKacSources(today)).map((question) => [q
 const kacUsed = new Set<string>()
 emit("kac", load<KacPuzzle>("kac"), (entry, dateKey) => {
   if (entry.questions.length !== 5) errors.push(`kac ${dateKey}: ${entry.questions.length} questions`)
-  for (const question of entry.questions) {
+  const questions = entry.questions.map((question) => kacFresh(kacQuestions, question))
+  for (const question of questions) {
     if (kacUsed.has(question.id)) errors.push(`kac ${dateKey}: ${question.id} repeats`)
     kacUsed.add(question.id)
     const fresh = kacQuestions.get(question.id)
@@ -132,7 +133,7 @@ emit("kac", load<KacPuzzle>("kac"), (entry, dateKey) => {
       errors.push(`kac ${dateKey}: ${question.id} is now ${fresh ? `${fresh.answer} · ${fresh.text}` : "gone"}`)
     }
   }
-  return entry
+  return { questions }
 })
 
 writeJson(path.join(PUBLIC, "games", "coaches.json"), coaches)
@@ -196,14 +197,16 @@ console.log(`[games] squads: ${squads.squads.length}`)
 
 const fazlalik = fazlalikContext(data, allSeasons)
 emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
-  for (const error of fazlalikCheck(fazlalik, entry)) errors.push(`fazlalik ${dateKey}: ${error}`)
-  return entry
+  const puzzle = fazlalikFresh(fazlalik, entry)
+  for (const error of fazlalikCheck(fazlalik, puzzle)) errors.push(`fazlalik ${dateKey}: ${error}`)
+  return puzzle
 })
 
 const hedef = hedefContext(data, allSeasons)
 emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
-  for (const problem of hedefCheck(hedef, entry)) errors.push(`hedef ${dateKey}: ${problem}`)
-  return hedefFresh(hedef, entry)
+  const puzzle = hedefFresh(hedef, entry)
+  for (const problem of hedefCheck(hedef, puzzle)) errors.push(`hedef ${dateKey}: ${problem}`)
+  return puzzle
 })
 
 // Upcoming clues must still have one answer in the data.
@@ -218,8 +221,9 @@ emit("bulmaca", bulmacaSchedule, (entry, dateKey) => {
 const kim = kimContext(data, allSeasons)
 const kimSchedule = load<KimPuzzle>("kim")
 emit("kim", kimSchedule, (entry, dateKey) => {
-  for (const error of kimCheck(kim, dateKey, entry, kimSchedule.days, dateKey >= today)) errors.push(`kim ${dateKey}: ${error}`)
-  return entry
+  const puzzle = kimPuzzle(kim, entry.player)
+  for (const error of kimCheck(kim, dateKey, puzzle, kimSchedule.days, true)) errors.push(`kim ${dateKey}: ${error}`)
+  return puzzle
 })
 const kimFile = kimPlayers(kim)
 // Existing tabs and cached client bundles still request the original URL.

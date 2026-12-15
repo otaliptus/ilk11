@@ -1,9 +1,10 @@
+import { STATS_SEASON } from "@/lib/games/season"
 import { eraClubName } from "@/lib/games/club-names"
 import type { KopruPuzzle } from "@/lib/games/types"
 
 export const KOPRU_GUESSES = 6
 export const KOPRU_FIRST_SEASON = 1985
-export const KOPRU_LAST_SEASON = 2025
+export const KOPRU_LAST_SEASON = STATS_SEASON
 export const KOPRU_MIN_APPS = 10
 
 // public/data/games/squads.json: club names, then [club, season, ...players with 10+ apps] per club-season.

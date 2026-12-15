@@ -152,10 +152,10 @@ function careerBreaks(rows: KariyerRow[]) {
   return breaks
 }
 
-// Restore missing early spells without guessing why a player went seasons without a league appearance.
+// Refresh the whole career, preserving researched reasons for gaps that still exist.
 export function kariyerFresh(data: Dataset, puzzle: KariyerPuzzle): KariyerPuzzle {
   const stints = data.byPlayer.get(puzzle.player)
-  if (!stints?.some((stint) => stint.season < puzzle.rows[0].from)) return puzzle
+  if (!stints?.length) throw new Error(`No Süper Lig appearances for ${puzzle.name}`)
   const rows = careerRows(data, stints)
   if (!rows) throw new Error(`Cannot order the full career of ${puzzle.name}`)
   const gaps = careerBreaks(rows).map(({ from, to }) =>

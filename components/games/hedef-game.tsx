@@ -1,5 +1,6 @@
 "use client"
 
+import { STATS_LABEL, STATS_THROUGH } from "@/lib/games/season"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GameScore } from "@/components/ui/game-score"
@@ -31,7 +32,7 @@ import type { HedefPlayer } from "@/lib/games/types"
 
 const RULES = [
   `En fazla ${HEDEF_PICKS} oyuncu seç. Her seçim, oyuncunun o kulüpteki toplamını gösterir.`,
-  "Toplamlar 1985/86 ile 2025/26 arasındaki Süper Lig maçlarını kapsar. Daha eski sezonlar dahil değildir.",
+  `Toplamlara 1985/86 sezonundan ${STATS_THROUGH} tarihine kadar oynanan Süper Lig maçları dahildir.`,
   "Bu dönemde kulüp formasıyla Süper Lig maçına çıkmayan oyuncu 0 getirir ve bir hak harcar.",
   "Hedefi aşmak serbest. Puan hedefe yakınlığa göre: tam isabet 100, her %1 sapma 1 puan.",
   "Hedefe ulaşınca ya da geçince oyun biter. İstediğin an durabilirsin.",
@@ -110,7 +111,7 @@ export function HedefGame() {
         <>
           <div className="text-center">
             <div className="text-xl font-extrabold">{puzzle.club.name}</div>
-            <div className="text-sm text-slate-300">{HEDEF_STAT_LABELS[puzzle.stat]} · 1985/86–2025/26</div>
+            <div className="text-sm text-slate-300">{HEDEF_STAT_LABELS[puzzle.stat]} · 1985/86–{STATS_LABEL} · {STATS_THROUGH}</div>
             <div className="mt-1 font-mono text-3xl font-extrabold text-cyan-300">Hedef {puzzle.target}</div>
           </div>
 

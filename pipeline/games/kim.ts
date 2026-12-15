@@ -38,7 +38,7 @@ export type KimContext = {
   pool: number[]
 }
 
-// Every searchable player's recorded career through 2025/26. For a 2026/27 debut, first and last are both 2026.
+// Every searchable player's recorded career through the current snapshot, including debutants.
 function playerStats(everyone: Dataset): Map<number, Stats> {
   const stats = new Map<number, Stats>()
   for (const [player, stints] of everyone.byPlayer) {

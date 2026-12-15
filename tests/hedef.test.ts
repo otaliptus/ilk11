@@ -143,7 +143,7 @@ describe("hedef schedule", () => {
   })
 
   it("matches the data with a valid target and an exact combo", () => {
-    for (const [dateKey, entry] of days) expect([dateKey, hedefCheck(context, entry)]).toEqual([dateKey, []])
+    for (const [dateKey, entry] of days) expect([dateKey, hedefCheck(context, hedefFresh(context, entry))]).toEqual([dateKey, []])
   })
 
   it("counts pre-2000 transfers and returning players, with no points for an unused contract", () => {
@@ -153,11 +153,20 @@ describe("hedef schedule", () => {
     }
   })
 
-  it("scores every recorded Süper Lig season through 2025/26 and refreshes the top 10", () => {
+  it("counts a new arrival’s appearances, goals and assists at his actual club", () => {
+    const besiktas = hedefTotals(everyone, 114)
+    const arrival = everyone.stints.find((s) => s.player === 357498 && s.season === 2026 && s.club === 114)!
+    expect(arrival.goals).toBeGreaterThanOrEqual(14)
+    for (const stat of ["apps", "goals", "assists"] as const) {
+      expect(besiktas[stat].get(arrival.player)).toBe(arrival[stat])
+    }
+  })
+
+  it("scores every recorded Süper Lig season through 2026/27 and refreshes the top 10", () => {
     for (const [dateKey, entry] of days.filter((_, index) => index % 20 === 0)) {
       const values: Record<string, number> = {}
       for (const stint of everyone.stints) {
-        if (stint.club !== entry.club.id || stint.season < 1985 || stint.season > 2025) continue
+        if (stint.club !== entry.club.id || stint.season < 1985 || stint.season > 2026) continue
         values[stint.player] = (values[stint.player] ?? 0) + stint[entry.stat]
       }
       const expected = Object.fromEntries(Object.entries(values).filter(([, value]) => value > 0))

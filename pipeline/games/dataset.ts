@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
+import { STATS_SEASON } from "@/lib/games/season"
 import type { PlayerIndexRow } from "@/lib/games/types"
 import { countryLabel, positionLabel } from "./labels"
 
@@ -107,7 +108,9 @@ export function mainClub(stints: Stint[]): number {
 export function careerSpan(stints: Stint[]): string {
   const first = Math.min(...stints.map((stint) => stint.season))
   const last = Math.max(...stints.map((stint) => stint.season))
-  return first === last ? seasonLabel(first) : `${first}-${last + 1}`
+  if (first === last) return seasonLabel(first)
+  if (last === STATS_SEASON) return `${seasonLabel(first)}–${seasonLabel(last)}`
+  return `${first}-${last + 1}`
 }
 
 export function playerHint(data: Dataset, stints: Stint[]): string {

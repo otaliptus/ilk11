@@ -119,6 +119,16 @@ describe("İlk 10 cutoff ties", () => {
   })
 })
 
+describe("2026/27 updates", () => {
+  it("counts both October derby goals and preserves the three-goal tie", () => {
+    const derby = question("fb-gs-derby-scorers-since-2000")
+    const players = getIlk10Candidates(derby.answers)
+    expect(players.find((entry) => entry.value === "Victor Osimhen")?.scoreLabel).toBe("5 gol")
+    expect(players.filter((entry) => entry.scoreLabel === "3 gol")).toHaveLength(7)
+    expect(play(derby, ["Osimhen", "Sneijder"]).foundIndexes).toHaveLength(2)
+  })
+})
+
 describe("İsmail Kartal daily corrections", () => {
   const saved = (guesses: string[]): Ilk10StoredState => ({
     foundIndexes: [0],

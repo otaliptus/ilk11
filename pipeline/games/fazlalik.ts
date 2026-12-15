@@ -1,3 +1,4 @@
+import { STATS_SEASON } from "@/lib/games/season"
 import { eraClubName } from "@/lib/games/club-names"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { ClubRef, FazlalikPuzzle, FazlalikRound } from "@/lib/games/types"
@@ -6,7 +7,7 @@ import { addDays } from "./schedule-file"
 
 export const FAZLALIK_BIG = [141, 36, 114, 449]
 const FIRST_SEASON = 2000
-const LAST_SEASON = 2025
+const LAST_SEASON = STATS_SEASON
 const MIN_APPS = 15
 // Trios come from clubs with 6+ Süper Lig seasons since 2000/01.
 const MIN_CLUB_SEASONS = 6
@@ -27,7 +28,7 @@ function group(pos: string | undefined): Group {
   return "FW"
 }
 
-// Completed seasons since 2000/01.
+// Recorded seasons since 2000/01.
 function done(data: Dataset): Stint[] {
   return data.stints.filter((stint) => stint.season >= FIRST_SEASON && stint.season <= LAST_SEASON)
 }
@@ -145,7 +146,7 @@ function sharedClub(context: FazlalikContext, players: number[]): boolean {
   return [...first].some((club) => rest.every((clubs) => clubs.has(club)))
 }
 
-// Completed seasons since 2000/01 in which all three played for club.
+// Recorded seasons since 2000/01 in which all three played for club.
 function sharedSeasons(data: Dataset, club: number, players: number[]): number[] {
   const seasons = players.map(
     (player) =>
@@ -312,6 +313,16 @@ export function generateFazlalik(
     return round
   })
   return { rounds: shuffle(rounds, random) }
+}
+
+// A trio can play another season together after the round was scheduled.
+export function fazlalikFresh(context: FazlalikContext, puzzle: FazlalikPuzzle): FazlalikPuzzle {
+  return {
+    rounds: puzzle.rounds.map((round) => {
+      const trio = round.players.map(({ id }) => id).filter((id) => id !== round.odd)
+      return { ...round, seasons: sharedSeasons(context.data, round.club.id, trio) }
+    }),
+  }
 }
 
 // Problems with a day's puzzle; empty when valid.

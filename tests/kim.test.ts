@@ -21,7 +21,7 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import type { KimPuzzle } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
-import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayerShards, kimPlayers } from "@/pipeline/games/kim"
+import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayerShards, kimPlayers, kimPuzzle } from "@/pipeline/games/kim"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const puzzle: KimPuzzle = {
@@ -121,6 +121,7 @@ describe("kim logic", () => {
     expect(kimSeasonLabel(1985)).toBe("≤1985/86")
     expect(kimSeasonLabel(1985, "last")).toBe("1985/86")
     expect(kimSeasonLabel(2009)).toBe("2009/10")
+    expect(kimLine({ ...puzzle, last: 2026 })).toContain("2006/07–2026/27")
     expect(kimLine(puzzle)).toBe("Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol")
   })
 
@@ -153,7 +154,7 @@ describe("kim schedule", () => {
   const context = kimContext(data, everyone)
   const file = kimPlayers(context)
   const schedule = readSchedule<KimPuzzle>("kim")!
-  const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
+  const days = Object.entries(schedule.days).map(([key, entry]) => [key, kimPuzzle(context, entry.player)] as const).sort(([a], [b]) => a.localeCompare(b))
 
   it("runs every day from 2026-12-08 to at least 2027-12-31", () => {
     expect(schedule.start).toBe("2026-12-08")
@@ -165,11 +166,16 @@ describe("kim schedule", () => {
     for (const [dateKey, entry] of days) expect(kimCheck(context, dateKey, entry, schedule.days, true), dateKey).toEqual([])
   })
 
-  it("picks well-known players who started in 2001/02 or later, with totals up to 2025/26", () => {
+  it("gives a debutant his first club, season and match instead of an empty career", () => {
+    expect(kimRow(file, 1583414)).toMatchObject({ first: 2026, last: 2026, clubs: [12382] })
+    expect(kimRow(file, 1583414)!.apps).toBeGreaterThanOrEqual(1)
+  })
+
+  it("picks well-known players who started in 2001/02 or later, with totals up to 2026/27", () => {
     for (const [dateKey, entry] of days) {
       const all = everyone.byPlayer.get(entry.player)!
       expect(Math.min(...all.map((stint) => stint.season)), dateKey).toBeGreaterThanOrEqual(2001)
-      const done = all.filter((stint) => stint.season <= 2025)
+      const done = all.filter((stint) => stint.season <= KIM_LAST_SEASON)
       const apps = done.reduce((sum, stint) => sum + stint.apps, 0)
       const goals = done.reduce((sum, stint) => sum + stint.goals, 0)
       const big = KIM_BIG.map((club) => {
@@ -224,7 +230,7 @@ describe("kim schedule", () => {
     }
   })
 
-  it("gives every player the last season and the number of clubs to 2025/26", () => {
+  it("gives every player the last season and the number of clubs to 2026/27", () => {
     for (const id of Object.keys(file.players)) {
       const row = kimRow(file, Number(id))!
       const all = everyone.byPlayer.get(Number(id))!

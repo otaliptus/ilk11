@@ -155,6 +155,9 @@ describe("kopru schedule", () => {
   const context = kopruContext(data, everyone)
   const squads = kopruSquads(data)
   const graph = kopruGraph(squads)
+  // The schedule was selected from finished seasons. Extra routes may change the
+  // fraction of familiar players without taking away any of the original options.
+  const originalGraph = kopruGraph({ ...squads, squads: squads.squads.filter(([, season]) => season <= 2025) })
   const schedule = readSchedule<KopruPuzzle>("kopru")!
   const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
 
@@ -169,7 +172,7 @@ describe("kopru schedule", () => {
     expect(kopruLink(kopruTeams(all), 114619, 84880)).toEqual({ club: "Trabzonspor", season: 1985 })
     const actual = all.squads.flatMap(([club, season, ...players]) => players.map((id) => [club, season, id].join(":")))
     const expected = everyone.stints
-      .filter(({ season, apps }) => season <= 2025 && apps >= 10)
+      .filter(({ season, apps }) => season <= 2026 && apps >= 10)
       .map(({ club, season, player }) => [club, season, player].join(":"))
     expect(actual.sort()).toEqual(expected.sort())
   })
@@ -184,10 +187,10 @@ describe("kopru schedule", () => {
     expect(kopruFresh(everyone, graph, schedule.days["2027-03-04"]).route).toHaveLength(1)
   })
 
-  it("only uses completed seasons and 10+ apps in squads", () => {
+  it("includes current squads with 10+ apps", () => {
     for (const [, season, ...players] of squads.squads) {
       expect(season).toBeGreaterThanOrEqual(2000)
-      expect(season).toBeLessThanOrEqual(2025)
+      expect(season).toBeLessThanOrEqual(2026)
       expect(players.length).toBeGreaterThan(0)
     }
   })
@@ -210,7 +213,14 @@ describe("kopru schedule", () => {
       expect([1, 2]).toContain(puzzle.route.length)
       expect(pool.has(puzzle.a.id) && pool.has(puzzle.b.id), dateKey).toBe(true)
       expect([...seasons.get(puzzle.a.id)!].some((key) => seasons.get(puzzle.b.id)!.has(key)), dateKey).toBe(false)
-      expect(kopruRoutesOk(context, kopruRoutesFrom(graph, puzzle.a.id)(puzzle.b.id)!), dateKey).toBe(true)
+      const original = kopruRoutesFrom(originalGraph, puzzle.a.id)(puzzle.b.id)!
+      const current = kopruRoutesFrom(graph, puzzle.a.id)(puzzle.b.id)!
+      expect(kopruRoutesOk(context, original), dateKey).toBe(true)
+      if (original[0].length === current[0].length) {
+        expect(current.map((route) => route.join("-")), dateKey).toEqual(expect.arrayContaining(original.map((route) => route.join("-"))))
+      } else {
+        expect(current[0].length, dateKey).toBeLessThan(original[0].length)
+      }
       for (const player of [puzzle.a, puzzle.b, ...puzzle.route]) expect(player.name).toBe(data.players.get(player.id)?.name)
     }
   })

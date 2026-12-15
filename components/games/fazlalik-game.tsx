@@ -1,5 +1,6 @@
 "use client"
 
+import { STATS_LABEL } from "@/lib/games/season"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { GameScore } from "@/components/ui/game-score"
@@ -27,7 +28,7 @@ import type { FazlalikRound } from "@/lib/games/types"
 const RULES = [
   "Her turda dört oyuncudan üçü aynı sezon aynı kulüpte oynadı. Fazlalık olanı seç.",
   "Üçü o sezon kulüpte en az 15 Süper Lig maçına çıktı. Fazlalık o kulüpte hiç Süper Lig maçına çıkmadı.",
-  "Sezonlar 2000/01–2025/26 arasından seçilir.",
+  `Sezonlar 2000/01–${STATS_LABEL} arasından seçilir.`,
   "5 tur var.",
 ]
 
