@@ -11188,68 +11188,865 @@
   },
   {
     "id": "verified-seasonal-topscorers-2026-27",
-    "shortLabel": "2026-27 Gol Krallığı (devam eden sezon)",
-    "prompt": "2026-27 Süper Lig gol krallığı (devam eden sezon)",
+    "shortLabel": "2026/27 Gol Krallığı · İlk 15 Hafta",
+    "prompt": "2026/27 Süper Lig sezonunda ilk 15 haftada en çok gol atan futbolcular",
     "entityType": "player",
     "category": "season-stats",
-    "sourceLabel": "Research verified (Transfermarkt 2026-27, in progress)",
+    "sourceLabel": "Research verified (Transfermarkt, Süper Lig 2026/27)",
     "sourceUrl": "https://www.transfermarkt.com/super-lig/torschuetzenliste/wettbewerb/TR1/saison_id/2026",
-    "note": "Through 14 December 2026, 135 matches. Keep as a draft while the season is in progress.",
+    "note": "First 15 rounds through 14 December 2026. All 163 goalscorers across 135 matches. Store this snapshot unchanged for the 16 December feature.",
     "answers": [
       {
         "value": "Dušan Vlahović",
-        "scoreLabel": "14 gol"
+        "entityId": "player:tm-357498",
+        "scoreLabel": "14 gol",
+        "aliases": [
+          "Vlahović"
+        ]
       },
       {
         "value": "Gift Orban",
-        "scoreLabel": "14 gol"
+        "entityId": "player:tm-1018259",
+        "scoreLabel": "14 gol",
+        "aliases": [
+          "Orban"
+        ]
       },
       {
         "value": "Mohamed Salah",
-        "scoreLabel": "11 gol"
+        "entityId": "player:tm-148455",
+        "scoreLabel": "11 gol",
+        "aliases": [
+          "Salah"
+        ]
       },
       {
         "value": "Mason Greenwood",
-        "scoreLabel": "10 gol"
+        "entityId": "player:tm-532826-mason-greenwood",
+        "scoreLabel": "10 gol",
+        "aliases": [
+          "Greenwood"
+        ]
       },
       {
         "value": "Eldor Shomurodov",
+        "entityId": "player:tm-historical-358166-eldor-shomurodov",
+        "scoreLabel": "9 gol",
         "aliases": [
           "Shomurodov"
-        ],
-        "scoreLabel": "9 gol"
+        ]
       },
       {
         "value": "Victor Osimhen",
+        "entityId": "player:tm-401923-victor-osimhen",
+        "scoreLabel": "9 gol",
         "aliases": [
           "Osimhen"
-        ],
-        "scoreLabel": "9 gol"
+        ]
       },
       {
         "value": "Adrian Benedyczak",
+        "entityId": "player:tm-historical-454386-adrian-benedyczak",
+        "scoreLabel": "9 gol",
         "aliases": [
           "Benedyczak"
-        ],
-        "scoreLabel": "9 gol"
+        ]
       },
       {
         "value": "Juan",
+        "entityId": "player:tm-historical-662332-juan",
         "scoreLabel": "9 gol"
       },
       {
         "value": "Vedat Muriqi",
+        "entityId": "player:tm-historical-256267-vedat-muriqi",
+        "scoreLabel": "8 gol",
         "aliases": [
-          "Muriqi"
-        ],
-        "scoreLabel": "8 gol"
+          "Muriqi",
+          "Muriç",
+          "Vedat Muriç"
+        ]
       },
       {
         "value": "Jesús Ramírez",
-        "scoreLabel": "7 gol"
+        "entityId": "player:tm-419936",
+        "scoreLabel": "7 gol",
+        "aliases": [
+          "Ramírez"
+        ]
       }
     ],
-    "status": "draft"
+    "status": "live",
+    "belowCutoff": {
+      "zeroLabel": "0 gol",
+      "entries": [
+        {
+          "value": "Dia Saba",
+          "entityId": "player:tm-historical-193928-dia-saba",
+          "scoreLabel": "6 gol"
+        },
+        {
+          "value": "Ali Sowe",
+          "entityId": "player:tm-historical-229817-ali-sowe",
+          "scoreLabel": "6 gol"
+        },
+        {
+          "value": "Samuel Ballet",
+          "entityId": "player:tm-historical-309977-samuel-ballet",
+          "scoreLabel": "6 gol"
+        },
+        {
+          "value": "Berkan Kutlu",
+          "entityId": "player:tm-historical-469787-berkan-kutlu",
+          "scoreLabel": "6 gol"
+        },
+        {
+          "value": "André Henrique",
+          "entityId": "player:tm-1024605",
+          "scoreLabel": "6 gol"
+        },
+        {
+          "value": "İrfan Can Kahveci",
+          "entityId": "player:tm-historical-216603-irfan-can-kahveci",
+          "scoreLabel": "5 gol"
+        },
+        {
+          "value": "Gennaro Borrelli",
+          "entityId": "player:tm-459988",
+          "scoreLabel": "5 gol"
+        },
+        {
+          "value": "Barış Alper Yılmaz",
+          "entityId": "player:tm-historical-541537-baris-alper-yilmaz",
+          "scoreLabel": "5 gol"
+        },
+        {
+          "value": "Mohamed Bayo",
+          "entityId": "player:tm-historical-594991-mohamed-bayo",
+          "scoreLabel": "5 gol"
+        },
+        {
+          "value": "Hyeon-gyu Oh",
+          "entityId": "player:tm-historical-639246-hyeon-gyu-oh",
+          "scoreLabel": "5 gol"
+        },
+        {
+          "value": "Eren Tozlu",
+          "entityId": "player:tm-historical-136212-eren-tozlu",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Milan Škriniar",
+          "entityId": "player:tm-204069-milan-skriniar",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Qazim Laci",
+          "entityId": "player:tm-historical-290552-qazim-laci",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Cengiz Ünder",
+          "entityId": "player:tm-historical-341647-cengiz-under",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Oğuz Aydın",
+          "entityId": "player:tm-historical-563749-oguz-aydin",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Ernest Muci",
+          "entityId": "player:tm-583917-ernest-muci",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Alexandros Kyziridis",
+          "entityId": "player:tm-586538",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Tanguy Coulibaly",
+          "entityId": "player:tm-historical-618425-tanguy-coulibaly",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Bertuğ Yıldırım",
+          "entityId": "player:tm-historical-672803-bertug-yildirim",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Franculino",
+          "entityId": "player:tm-929090",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Emrecan Bulut",
+          "entityId": "player:tm-historical-1050797-emrecan-bulut",
+          "scoreLabel": "4 gol"
+        },
+        {
+          "value": "Leandro Trossard",
+          "entityId": "player:tm-144028",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Davie Selke",
+          "entityId": "player:tm-historical-178459-davie-selke",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Cláudio Winck",
+          "entityId": "player:tm-historical-181783-claudio-winck",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Vaclav Cerny",
+          "entityId": "player:tm-historical-242063-vaclav-cerny",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Paul Onuachu",
+          "entityId": "player:tm-historical-272855-paul-onuachu",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Efkan Bekiroğlu",
+          "entityId": "player:tm-historical-327402-efkan-bekiroglu",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Miguel Cardoso",
+          "entityId": "player:tm-348425-miguel-cardoso",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Dan Agyei",
+          "entityId": "player:tm-historical-367195-dan-agyei",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Florian Ayé",
+          "entityId": "player:tm-372713",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Yunus Akgün",
+          "entityId": "player:tm-historical-396908-yunus-akgun",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Andreas Skov Olsen",
+          "entityId": "player:tm-432982",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Gaius Makouta",
+          "entityId": "player:tm-historical-450173-gaius-makouta",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Franco Tongya",
+          "entityId": "player:tm-historical-530851-franco-tongya",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Gabriel Sara",
+          "entityId": "player:tm-historical-553469-gabriel-sara",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Fabio Miretti",
+          "entityId": "player:tm-571607",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Aleksey Batrakov",
+          "entityId": "player:tm-720286",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Ermin Mahmić",
+          "entityId": "player:tm-803049",
+          "scoreLabel": "3 gol"
+        },
+        {
+          "value": "Serdar Dursun",
+          "entityId": "player:tm-historical-80059-serdar-dursun",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Edin Visca",
+          "entityId": "player:tm-109217-edin-visca",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Abdülkerim Bardakcı",
+          "entityId": "player:tm-historical-199316-abdulkerim-bardakci",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Haris Hajradinovic",
+          "entityId": "player:tm-215592-haris-hajradinovic",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Ozan Tufan",
+          "entityId": "player:tm-historical-236471-ozan-tufan",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Mbaye Diagne",
+          "entityId": "player:tm-historical-271966-mbaye-diagne",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Ianis Hagi",
+          "entityId": "player:tm-282076-ianis-hagi",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Marco Asensio",
+          "entityId": "player:tm-296622-marco-asensio",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Lucas Torreira",
+          "entityId": "player:tm-historical-318077-lucas-torreira",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Makana Baku",
+          "entityId": "player:tm-historical-336974-makana-baku",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Güven Yalçın",
+          "entityId": "player:tm-historical-341019-guven-yalcin",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Rafael Leão",
+          "entityId": "player:tm-357164",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Chidozie Awaziem",
+          "entityId": "player:tm-historical-358143-chidozie-awaziem",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Adama Traoré",
+          "entityId": "player:tm-364405",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Deian Sorescu",
+          "entityId": "player:tm-historical-379209-deian-sorescu",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Matej Maglica",
+          "entityId": "player:tm-433388",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Oğulcan Ülgün",
+          "entityId": "player:tm-historical-440653-ogulcan-ulgun",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Orkun Kökçü",
+          "entityId": "player:tm-454567-orkun-kokcu",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Mattéo Guendouzi",
+          "entityId": "player:tm-historical-465830-matteo-guendouzi",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Logi Tómasson",
+          "entityId": "player:tm-historical-472873-logi-tomasson",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Tiago Gouveia",
+          "entityId": "player:tm-479638",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Pedro Mendes",
+          "entityId": "player:tm-498235",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Jackson Muleka",
+          "entityId": "player:tm-historical-549966-jackson-muleka",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Kacper Kozłowski",
+          "entityId": "player:tm-historical-554284-kacper-kozlowski",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Ibrahim Diabate",
+          "entityId": "player:tm-620696",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Metehan Altunbaş",
+          "entityId": "player:tm-historical-621603-metehan-altunbas",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Noah Saviolo",
+          "entityId": "player:tm-671669",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Yira Sor",
+          "entityId": "player:tm-673382",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Sinclair Armstrong",
+          "entityId": "player:tm-724532",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Novatus Miroshi",
+          "entityId": "player:tm-historical-833315-novatus-miroshi",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Amar Gerxhaliu",
+          "entityId": "player:tm-historical-866177-amar-gerxhaliu",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Arda Usluoğlu",
+          "entityId": "player:tm-historical-981928-arda-usluoglu",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Ahmed Abdullahi",
+          "entityId": "player:tm-1015619",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "İlhan Fakılı",
+          "entityId": "player:tm-1047101",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Ruan",
+          "entityId": "player:tm-1053933",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Deniz Gül",
+          "entityId": "player:tm-1063292",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Adem Arous",
+          "entityId": "player:tm-historical-1071742-adem-arous",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Antoine Sekongo",
+          "entityId": "player:tm-1178476",
+          "scoreLabel": "2 gol"
+        },
+        {
+          "value": "Romelu Lukaku",
+          "entityId": "player:tm-96341-romelu-lukaku",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Stefan Savić",
+          "entityId": "player:tm-historical-107010-stefan-savic",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Onur Bulut",
+          "entityId": "player:tm-historical-152733-onur-bulut",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Massadio Haïdara",
+          "entityId": "player:tm-historical-170929-massadio-haidara",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Mario Lemina",
+          "entityId": "player:tm-historical-170934-mario-lemina",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Emre Kılınç",
+          "entityId": "player:tm-208848-emre-kilinc",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Deniz Türüç",
+          "entityId": "player:tm-historical-216662-deniz-turuc",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Furkan Soyalp",
+          "entityId": "player:tm-historical-221285-furkan-soyalp",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Florent Hadergjonaj",
+          "entityId": "player:tm-238809-florent-hadergjonaj",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Myenty Abena",
+          "entityId": "player:tm-historical-254003-myenty-abena",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Marko Jevtović",
+          "entityId": "player:tm-historical-256000-marko-jevtovic",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Talisca",
+          "entityId": "player:tm-historical-258626-talisca",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Umut Bozok",
+          "entityId": "player:tm-259025-umut-bozok",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Gökhan Gül",
+          "entityId": "player:tm-historical-269171-gokhan-gul",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Melih Kabasakal",
+          "entityId": "player:tm-historical-275683-melih-kabasakal",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Paolo Fernandes",
+          "entityId": "player:tm-284876",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Jean-Luc Dompé",
+          "entityId": "player:tm-291222",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Zak Jules",
+          "entityId": "player:tm-309041",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Caglar Söyüncü",
+          "entityId": "player:tm-historical-320141-caglar-soyuncu",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Thalisson",
+          "entityId": "player:tm-historical-323876-thalisson",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Guram Giorbelidze",
+          "entityId": "player:tm-330277",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Roland Sallai",
+          "entityId": "player:tm-historical-332798-roland-sallai",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Celil Yüksel",
+          "entityId": "player:tm-336074-celil-yuksel",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Davinson Sánchez",
+          "entityId": "player:tm-historical-341429-davinson-sanchez",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Alexis Antunes",
+          "entityId": "player:tm-historical-346898-alexis-antunes",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Amir Murillo",
+          "entityId": "player:tm-historical-354482-amir-murillo",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Fousseni Diabaté",
+          "entityId": "player:tm-historical-364861-fousseni-diabate",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Fatih Kaya",
+          "entityId": "player:tm-368825",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Kerem Aktürkoğlu",
+          "entityId": "player:tm-historical-382528-kerem-akturkoglu",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Sékou Koïta",
+          "entityId": "player:tm-historical-402010-sekou-koita",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Umut Güneş",
+          "entityId": "player:tm-historical-422203-umut-gunes",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Elayis Tavsan",
+          "entityId": "player:tm-historical-462086-elayis-tavsan",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Mostafa Mohamed",
+          "entityId": "player:tm-historical-462348-mostafa-mohamed",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Tayyip Talha Sanuç",
+          "entityId": "player:tm-historical-462772-tayyip-talha-sanuc",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Halil Dervişoğlu",
+          "entityId": "player:tm-historical-465606-halil-dervisoglu",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Youssoufa Moukoko",
+          "entityId": "player:tm-467720",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Christopher Operi",
+          "entityId": "player:tm-historical-469976-christopher-operi",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Rıdvan Yılmaz",
+          "entityId": "player:tm-historical-477930-ridvan-yilmaz",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Sontje Hansen",
+          "entityId": "player:tm-485582",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Aral Şimşir",
+          "entityId": "player:tm-514887",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Markus Karlsbakk",
+          "entityId": "player:tm-519882",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ousseynou Ba",
+          "entityId": "player:tm-historical-520815-ousseynou-ba",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Emirhan Topçu",
+          "entityId": "player:tm-historical-531332-emirhan-topcu",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Kerim Calhanoglu",
+          "entityId": "player:tm-553905",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Yusuf Barası",
+          "entityId": "player:tm-historical-566271-yusuf-barasi",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ebrima Colley",
+          "entityId": "player:tm-historical-567217-ebrima-colley",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Show",
+          "entityId": "player:tm-historical-568216-show",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Joe Mendes",
+          "entityId": "player:tm-historical-579284-joe-mendes",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Jesurun Rak-Sakyi",
+          "entityId": "player:tm-586834-jesurun-rak-sakyi",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Marius Mouandilmadji",
+          "entityId": "player:tm-historical-598399-marius-mouandilmadji",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ermal Krasniqi",
+          "entityId": "player:tm-606893",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Eren Elmalı",
+          "entityId": "player:tm-historical-616894-eren-elmali",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Rafael Luís",
+          "entityId": "player:tm-637803",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Rhaldney",
+          "entityId": "player:tm-638269-rhaldney",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Emin Bayram",
+          "entityId": "player:tm-historical-655902-emin-bayram",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Mohamed Diomandé",
+          "entityId": "player:tm-658531",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Alex Matos",
+          "entityId": "player:tm-670850",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Dorgeles Nene",
+          "entityId": "player:tm-historical-671591-dorgeles-nene",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ibrahim Olawoyin",
+          "entityId": "player:tm-historical-672597-ibrahim-olawoyin",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Enis Destan",
+          "entityId": "player:tm-699980-enis-destan",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Arda Okan Kurtulan",
+          "entityId": "player:tm-historical-700031-arda-okan-kurtulan",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ernest Poku",
+          "entityId": "player:tm-718303",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Andrei Borza",
+          "entityId": "player:tm-723826",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Abbosbek Fayzullaev",
+          "entityId": "player:tm-historical-754037-abbosbek-fayzullaev",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Emir Bars",
+          "entityId": "player:tm-775978",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Nuno Lima",
+          "entityId": "player:tm-historical-836336-nuno-lima",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ali Habeşoğlu",
+          "entityId": "player:tm-892611",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Junior Olaitan",
+          "entityId": "player:tm-historical-900938-junior-olaitan",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Thiemoko Diarra",
+          "entityId": "player:tm-922828",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Marcus Rafferty",
+          "entityId": "player:tm-944822",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Chibuike Nwaiwu",
+          "entityId": "player:tm-historical-985825-chibuike-nwaiwu",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Iustin Doicaru",
+          "entityId": "player:tm-1050693",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Wagner Pina",
+          "entityId": "player:tm-historical-1072017-wagner-pina",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Rajmund Tóth",
+          "entityId": "player:tm-1138547",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Elson Mendes",
+          "entityId": "player:tm-1173606",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Renato Nhaga",
+          "entityId": "player:tm-historical-1396595-renato-nhaga",
+          "scoreLabel": "1 gol"
+        },
+        {
+          "value": "Ousmane Diabate",
+          "entityId": "player:tm-historical-1489506-ousmane-diabate",
+          "scoreLabel": "1 gol"
+        }
+      ]
+    }
   },
   {
     "id": "verified-teammate-of-teammates-alex",

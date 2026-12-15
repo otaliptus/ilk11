@@ -17,7 +17,14 @@ const ILK10_FUTURE_QUESTION_IDS = new Set([
   "verified-transfers-big4-to-europe-top5-record-departures",
 ])
 
+// One-day features replace a single pick without entering the regular rotation.
+const ILK10_FEATURES: Record<string, string> = {
+  "2026-12-16": "verified-seasonal-topscorers-2026-27",
+}
+const FEATURE_IDS = new Set(Object.values(ILK10_FEATURES))
+
 export const ILK10_DATE_OVERRIDES: Record<string, string> = {
+  ...ILK10_FEATURES,
   "2026-04-12": "super-lig-title-coaches",
   "2026-04-16": "fbref-range-2016-2022-goals",
   "2026-04-17": "turkish-cup-winning-teams",
@@ -132,6 +139,10 @@ export function getLiveIlk10QuestionsForDate(
   return questions.filter((question) => {
     if (enforceQuestionStatus && (question.status ?? "live") !== "live") {
       return false
+    }
+
+    if (enforceQuestionStatus && FEATURE_IDS.has(question.id)) {
+      return !question.designExample && ILK10_FEATURES[dateKey] === question.id
     }
 
     if (!includeFutureQuestionIds && ILK10_FUTURE_QUESTION_IDS.has(question.id)) {
