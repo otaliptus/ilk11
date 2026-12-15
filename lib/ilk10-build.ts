@@ -2,6 +2,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { ILK10_MERGED_PLAYER_IDS, ILK10_PLAYER_UPDATES } from "@/data/ilk10/player-corrections"
 import { ILK11_TEAM_AUTOCOMPLETE, type TeamAutocompleteSeed } from "@/data/ilk11-team-autocomplete"
+import { STATS_SEASON } from "@/lib/games/season"
+import { loadDataset } from "@/pipeline/games/dataset"
 import { getTurkeyDateKey } from "@/lib/date"
 import {
   ILK10_DATE_INSERTIONS,
@@ -138,6 +140,26 @@ function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): 
     if (!old || !player) continue
     players.delete(oldId)
     players.set(id, { ...player, aliases: uniqueTerms([...player.aliases, old.label, ...old.aliases]) })
+  }
+  // The registry predates some current-season arrivals. Prefer its IDs so saved guesses
+  // and explicit answer IDs keep resolving, including players with a different spelling.
+  const byTm = new Map<number, AutocompleteSuggestion>()
+  const labels = new Set<string>()
+  for (const entry of players.values()) {
+    const tm = entry.id.match(/^player:tm-(?:historical-)?(\d+)(?:-|$)/)
+    if (tm) byTm.set(Number(tm[1]), entry)
+    labels.add(normalizeIlk10Answer(entry.label))
+  }
+  const season = loadDataset(STATS_SEASON)
+  for (const player of season.byPlayer.keys()) {
+    const label = season.players.get(player)!.name
+    const existing = byTm.get(player)
+    if (existing) {
+      if (label !== existing.label) players.set(existing.id, { ...existing, aliases: uniqueTerms([...existing.aliases, label]) })
+    } else if (!labels.has(normalizeIlk10Answer(label))) {
+      const id = `player:tm-${player}`
+      players.set(id, { id, entityType: "player", label, labelWithMeta: label, aliases: [] })
+    }
   }
   return Array.from(players.values(), toIndexedSuggestion).sort(compareAutocompleteSuggestions)
 }

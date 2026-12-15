@@ -16,6 +16,7 @@ import {
   getSuggestionMatchRank,
   searchIlk10Suggestions,
 } from "@/lib/ilk10-autocomplete"
+import { loadDataset } from "@/pipeline/games/dataset"
 import { ILK10_ENTITY_TYPES, buildAutocompleteByEntity } from "@/lib/ilk10-build"
 import type { Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
 
@@ -50,6 +51,18 @@ function legacySearchSuggestions(
 describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", () => {
   const rawAutocomplete = JSON.parse(fs.readFileSync(AUTOCOMPLETE_RUNTIME_PATH, "utf8"))
   const poolsByEntity = buildAutocompleteByEntity(ILK10_QUESTIONS, rawAutocomplete)
+
+  it("indexes all current Süper Lig players without duplicating registry entries", () => {
+    const season = loadDataset(2026)
+    const terms = new Set(poolsByEntity.player.flatMap((entry) => [entry.normalizedLabel, ...entry.normalizedAliases]))
+    for (const id of season.byPlayer.keys()) {
+      const name = season.players.get(id)!.name
+      expect(terms.has(normalizeIlk10Answer(name)), name).toBe(true)
+    }
+    for (const name of ["İsmail Duyu", "Dušan Vlahović", "Gift Orban", "Mason Greenwood", "İrfan Can Kahveci"]) {
+      expect(poolsByEntity.player.filter((entry) => entry.normalizedLabel === normalizeIlk10Answer(name)), name).toHaveLength(1)
+    }
+  })
 
   it("pre-sorts all four entity pools by (label.length, Turkish Intl.Collator)", () => {
     for (const entityType of ILK10_ENTITY_TYPES) {

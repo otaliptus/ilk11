@@ -2,7 +2,7 @@
 // Parses cached Transfermarkt pages into data/europe/{players,stints}.json.
 // With --partial, club seasons without a page take everyone the transfermarkt-datasets export (2012/13 on),
 // FootballSquads squads or Wikidata club stints have there; data/europe/coverage.json lists them by source.
-// Usage: node pipeline/europe/build.mjs [--partial]
+// Usage: node pipeline/europe/build.mjs [--partial | --refresh 2026]
 
 import fs from "node:fs/promises"
 import path from "node:path"
@@ -147,9 +147,40 @@ async function footballsquadsGaps(gaps, pages, dataset, wikidata) {
   return listed
 }
 
+async function writeData(players, stints) {
+  await fs.writeFile(path.join(OUT, "players.json"), `${JSON.stringify(players)}\n`)
+  await fs.writeFile(
+    path.join(OUT, "stints.json"),
+    `{"fields":["player","season","club","apps"],"rows":[\n${stints.map((stint) => JSON.stringify(stint)).join(",\n")}\n]}\n`
+  )
+}
+
+// All club pages must be present. Keep the historical sources and undated stints intact.
+async function refreshSeason(clubs, season) {
+  if (season !== EUROPE_LAST) throw new Error(`Expected season ${EUROPE_LAST}`)
+  const players = JSON.parse(await fs.readFile(path.join(OUT, "players.json"), "utf8"))
+  const { rows } = JSON.parse(await fs.readFile(path.join(OUT, "stints.json"), "utf8"))
+  const pages = []
+  for (const club of clubs) {
+    const squad = parseSquad(await readPage(pageFile(CACHE, club, season)))
+    const prior = rows.filter((row) => row[1] === season && row[2] === club)
+    if (prior.some(([id]) => !squad.some((player) => player.id === id))) {
+      throw new Error(`Missing prior appearances at club ${club}`)
+    }
+    pages.push({ club, season, squad })
+  }
+  const fresh = europeData(pages)
+  const stints = [...rows.filter((row) => row[1] !== season), ...fresh.stints]
+  stints.sort((a, b) => a[0] - b[0] || (a[1] ?? 0) - (b[1] ?? 0) || a[2] - b[2])
+  await writeData({ ...players, ...fresh.players }, stints)
+  console.log(`[europe] refreshed ${season}: ${fresh.stints.length} player-club records`)
+}
+
 async function main() {
   const partial = process.argv.includes("--partial")
   const clubs = Object.keys(JSON.parse(await fs.readFile(path.join(OUT, "clubs.json"), "utf8"))).map(Number)
+  const index = process.argv.indexOf("--refresh")
+  if (index >= 0) return refreshSeason(clubs, Number(process.argv[index + 1]))
   const pages = []
   const gaps = []
   const known = new Set()
@@ -199,11 +230,7 @@ async function main() {
       .join(",")}\n}\n`
   )
   const { players, stints } = europeData(pages)
-  await fs.writeFile(path.join(OUT, "players.json"), `${JSON.stringify(players)}\n`)
-  await fs.writeFile(
-    path.join(OUT, "stints.json"),
-    `{"fields":["player","season","club","apps"],"rows":[\n${stints.map((stint) => JSON.stringify(stint)).join(",\n")}\n]}\n`
-  )
+  await writeData(players, stints)
   console.log(`[europe] pages=${pages.length} players=${Object.keys(players).length} stints=${stints.length}`)
 }
 

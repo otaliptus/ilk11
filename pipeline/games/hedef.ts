@@ -71,10 +71,10 @@ export function hedefTotals(data: Dataset, club: number): Record<HedefStat, Map<
 }
 
 // Every set of 1 to 3 known players whose values add up to target.
-export function hedefCombos(known: Array<[number, number]>, target: number): number[][] {
+export function hedefCombos(known: Array<[number, number]>, target: number, limit = Infinity): number[][] {
   const combos: number[][] = []
   const pick = (start: number, ids: number[], sum: number) => {
-    for (let index = start; index < known.length; index += 1) {
+    for (let index = start; index < known.length && combos.length < limit; index += 1) {
       const [id, value] = known[index]
       if (sum + value === target) combos.push([...ids, id])
       else if (sum + value < target && ids.length + 1 < HEDEF_PICKS) pick(index + 1, [...ids, id], sum + value)
@@ -89,13 +89,16 @@ export function hedefRange(known: Array<[number, number]>): [number, number] {
   return [Math.ceil((HEDEF_TARGET_FROM * top) / 5) * 5, Math.floor((HEDEF_TARGET_TO * top) / 5) * 5]
 }
 
-export function hedefProblems(table: HedefTable, target: number): string[] {
+export function hedefProblems(table: HedefTable, target: number, published = false): string[] {
   const problems: string[] = []
   const [from, to] = hedefRange(table.known)
   if (target % 5 !== 0 || target < from || target > to) problems.push(`target ${target} is outside ${from}-${to}`)
   const known = table.known.filter(([, value]) => value >= target / 6).length
   if (known < HEDEF_MIN_KNOWN) problems.push(`${known} known players with ${target / 6}+`)
-  const combos = hedefCombos(table.known, target).length
+  // New targets need twelve familiar solutions. When totals move, keep a published
+  // target if it still has a familiar example and twelve playable solutions.
+  let combos = hedefCombos(table.known, target, HEDEF_MIN_COMBOS).length
+  if (published && combos > 0 && combos < HEDEF_MIN_COMBOS) combos = hedefCombos([...table.values], target, HEDEF_MIN_COMBOS).length
   if (combos < HEDEF_MIN_COMBOS) problems.push(`${combos} exact combinations`)
   return problems
 }
@@ -159,20 +162,25 @@ function scores(context: HedefContext, table: HedefTable) {
   return { values: Object.fromEntries(table.values), top: hedefTop(context, table) }
 }
 
-// Preserve the scheduled target and example solution, including for schedules written with the old window.
+// Keep the target. An active player's new totals can invalidate the scheduled example.
 export function hedefFresh(context: HedefContext, puzzle: HedefPuzzle): HedefPuzzle {
   const table = context.tables.find((entry) => entry.club === puzzle.club.id && entry.stat === puzzle.stat)
   if (!table) throw new Error(`Unknown Hedef table for ${puzzle.club.name} ${puzzle.stat}`)
+  if (puzzle.combo.some(({ id, value }) => table.values.get(id) !== value)) {
+    return hedefPuzzle(context, table, puzzle.target)
+  }
   return { ...puzzle, ...scores(context, table) }
 }
 
 export function hedefPuzzle(context: HedefContext, table: HedefTable, target: number): HedefPuzzle {
+  const combos = hedefCombos(table.known, target)
+  if (!combos.length) throw new Error(`No exact solution for ${table.club} ${table.stat} ${target}`)
   return {
     club: { id: table.club, name: clubName(context.data, table.club) },
     stat: table.stat,
     target,
     ...scores(context, table),
-    combo: bestCombo(context, table, target, hedefCombos(table.known, target)).map((id) => player(context, table, id)),
+    combo: bestCombo(context, table, target, combos).map((id) => player(context, table, id)),
   }
 }
 
@@ -180,15 +188,11 @@ export function hedefPuzzle(context: HedefContext, table: HedefTable, target: nu
 export function hedefCheck(context: HedefContext, puzzle: HedefPuzzle): string[] {
   const table = context.tables.find((entry) => entry.club === puzzle.club.id && entry.stat === puzzle.stat)
   if (!table) return [`${puzzle.club.id} ${puzzle.stat} has no valid targets`]
-  const problems = hedefProblems(table, puzzle.target)
+  const problems = hedefProblems(table, puzzle.target, true)
   const name = clubName(context.data, table.club)
   if (puzzle.club.name !== name) problems.push(`club name ${puzzle.club.name} is not ${name}`)
-  // Older schedules froze both values and top 10 from 2000/01. Validate the pair against the same window.
-  const snapshot = JSON.stringify(puzzle.values) === JSON.stringify(Object.fromEntries(table.values))
-    ? table
-    : { ...table, values: hedefTotals(context.data, table.club)[table.stat] }
-  if (JSON.stringify(puzzle.values) !== JSON.stringify(Object.fromEntries(snapshot.values))) problems.push("values do not match the data")
-  if (JSON.stringify(puzzle.top) !== JSON.stringify(hedefTop(context, snapshot))) problems.push("top 10 does not match the data")
+  if (JSON.stringify(puzzle.values) !== JSON.stringify(Object.fromEntries(table.values))) problems.push("values do not match the data")
+  if (JSON.stringify(puzzle.top) !== JSON.stringify(hedefTop(context, table))) problems.push("top 10 does not match the data")
   const ids = puzzle.combo.map((entry) => entry.id)
   const known = new Map(table.known)
   if (ids.length < 1 || ids.length > HEDEF_PICKS || new Set(ids).size !== ids.length) problems.push("combo needs 1-3 players")

@@ -1,10 +1,11 @@
+import { STATS_SEASON } from "@/lib/games/season"
 import type { ClubRef, KimPuzzle } from "@/lib/games/types"
 
 export const KIM_GUESSES = 8
 // Answers start after KIM_FIRST_SEASON. Guesses count their whole career from KIM_DATA_FROM (1985/86).
 export const KIM_FIRST_SEASON = 2000
 export const KIM_DATA_FROM = 1985
-export const KIM_LAST_SEASON = 2025
+export const KIM_LAST_SEASON = STATS_SEASON
 export const KIM_GROUPS = ["Kaleci", "Defans", "Orta saha", "Forvet"]
 
 // Transfermarkt position to a KIM_GROUPS index.
@@ -22,9 +23,8 @@ export function kimPlayerShard(id: number): number {
 }
 
 // public/data/games/kim-players/meta.json ({ nats }) and <bucket>.json (0..31), all recorded players through
-// 2025/26: nationalities as [name, flag file code or ""], and by player id [first season, goals, apps, nationality
-// index, group, last season, ...club ids]. First season 1985 is 1985/86 or earlier; 2026 comes with no apps and no
-// clubs. Old clients read the last season as a club id; no club id is a season number, so it matches nothing.
+// the latest match. Nationalities are [name, flag file code or ""] and player rows are
+// [first season, goals, apps, nationality index, group, last season, ...club ids].
 export type KimPlayerMeta = { nats: Array<[string, string]> }
 export type KimPlayerShard = Record<string, number[]>
 export type KimPlayers = { nats: Array<[string, string]>; players: Record<string, number[]> }
@@ -147,6 +147,10 @@ export function kimSeasonLabel(season: number, field: "first" | "last" = "first"
 
 // "Trabzonspor, Galatasaray · 2006–2021 · 412 maç · 187 gol"
 export function kimLine(puzzle: KimPuzzle): string {
-  const span = puzzle.first === puzzle.last ? kimSeasonLabel(puzzle.first) : `${puzzle.first}–${puzzle.last + 1}`
+  const span = puzzle.first === puzzle.last
+    ? kimSeasonLabel(puzzle.first)
+    : puzzle.last === KIM_LAST_SEASON
+      ? `${kimSeasonLabel(puzzle.first)}–${kimSeasonLabel(puzzle.last)}`
+      : `${puzzle.first}–${puzzle.last + 1}`
   return [puzzle.clubs.map((club) => club.name).join(", "), span, `${puzzle.apps} maç`, `${puzzle.goals} gol`].join(" · ")
 }

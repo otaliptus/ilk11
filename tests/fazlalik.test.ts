@@ -11,7 +11,7 @@ import {
 import { formatScore } from "@/lib/games/meta"
 import type { FazlalikPuzzle, FazlalikRound } from "@/lib/games/types"
 import { loadDataset } from "@/pipeline/games/dataset"
-import { FAZLALIK_BIG, fazlalikCheck, fazlalikContext, fazlalikThrees } from "@/pipeline/games/fazlalik"
+import { FAZLALIK_BIG, fazlalikCheck, fazlalikContext, fazlalikFresh, fazlalikThrees } from "@/pipeline/games/fazlalik"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 function round(odd: number): FazlalikRound {
@@ -64,13 +64,13 @@ describe("fazlalik schedule", () => {
   })
 
   it("passes the build check", () => {
-    for (const [dateKey, puzzle] of days) expect(fazlalikCheck(context, puzzle), dateKey).toEqual([])
+    for (const [dateKey, puzzle] of days) expect(fazlalikCheck(context, fazlalikFresh(context, puzzle)), dateKey).toEqual([])
   })
 
-  it("uses players with 100+ apps or 80+ for one big club, in completed seasons since 2000/01", () => {
+  it("uses players with 100+ apps or 80+ for one big club, including the current season since 2000/01", () => {
     for (const [dateKey, puzzle] of days) {
       for (const player of puzzle.rounds.flatMap((entry) => entry.players)) {
-        const stints = data.byPlayer.get(player.id)!.filter((stint) => stint.season <= 2025)
+        const stints = data.byPlayer.get(player.id)!.filter((stint) => stint.season <= 2026)
         const total = stints.reduce((sum, stint) => sum + stint.apps, 0)
         const big = Math.max(
           ...FAZLALIK_BIG.map((club) => stints.filter((stint) => stint.club === club).reduce((sum, stint) => sum + stint.apps, 0))

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Downloads Süper Lig tables and club league stats from Transfermarkt into pipeline/.cache.
-// Usage: node pipeline/superlig/fetch.mjs [--from 1985] [--to 2026] [--refresh 2026]
+// Usage: node pipeline/superlig/fetch.mjs [--from 1985] [--to 2026] [--refresh 2026] [--fixtures]
 
 import fs from "node:fs/promises"
 import path from "node:path"
@@ -30,7 +30,7 @@ async function exists(file) {
   }
 }
 
-async function get(url, file, season) {
+async function get(url, file, season, marker = '<table class="items">') {
   if (!refresh.has(season) && (await exists(file))) return fs.readFile(file, "utf8")
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     await sleep(DELAY_MS + Math.random() * 1000)
@@ -40,7 +40,7 @@ async function get(url, file, season) {
         signal: AbortSignal.timeout(30_000),
       })
       const body = await res.text()
-      if (res.ok && body.includes('<table class="items">')) {
+      if (res.ok && body.includes(marker)) {
         await fs.mkdir(path.dirname(file), { recursive: true })
         await fs.writeFile(file, body)
         return body
@@ -64,6 +64,14 @@ function tableClubs(html, season) {
 for (let season = from; season <= to; season += 1) {
   const tableFile = path.join(CACHE, `table-${season}.html`)
   const html = await get(`${BASE}/super-lig/tabelle/wettbewerb/TR1/saison_id/${season}`, tableFile, season)
+  if (process.argv.includes("--fixtures")) {
+    await get(
+      `${BASE}/super-lig/gesamtspielplan/wettbewerb/TR1/saison_id/${season}`,
+      path.join(CACHE, `fixtures-${season}.html`),
+      season,
+      "spielbericht"
+    )
+  }
   const clubs = tableClubs(html, season)
   console.log(`[fetch] ${season}: ${clubs.length} clubs`)
   for (const club of clubs) {

@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { eraClubName } from "@/lib/games/club-names"
+import { STATS_SEASON, STATS_THROUGH } from "@/lib/games/season"
 import { seededRandom, shuffle } from "@/lib/games/rng"
 import type { KacQuestion } from "@/lib/games/types"
 import { type Dataset, type Stint, GAMES_FROM, careerSpan, clubName, loadDataset, mainClub, seasonLabel, totals } from "./dataset"
@@ -15,17 +16,17 @@ const CLUBS = [
   ...TOP,
   20, 2381, 3205, 820, 589, 2293, 126, 524, 868, 10484, 833, 152, 11282, 1467, 825, 120, 1264, 1506, 19771,
 ]
-// Last completed season. Totals of players still playing stop here and say so.
-const LAST = 2025
-const UNTIL = `${seasonLabel(LAST)} sezonu sonuna kadar`
+// Full-season records stay closed. Running counts include all completed fixtures.
+const LAST_COMPLETED = STATS_SEASON - 1
+const UNTIL = `${STATS_THROUGH} tarihine kadar`
 // In 2011/12 the top eight went on to play-offs; tables, fixtures and stints have the regular season only.
 const PLAYOFF_SEASON = 2011
 const NO_PLAYOFF = `${seasonLabel(PLAYOFF_SEASON)} play-off hariç`
 // Clubs that withdrew mid-season; their rows count forfeits.
 const WITHDRAWN = ["2009:2944", "2022:7775", "2022:2832"]
-const ALL_SEASONS: [number, number] = [GAMES_FROM, LAST]
+const ALL_SEASONS: [number, number] = [GAMES_FROM, STATS_SEASON]
 // All seasons, then the 2000s, the 2010s and the 2020s so far.
-const DERBY_WINDOWS: Array<[number, number]> = [ALL_SEASONS, [2000, 2009], [2010, 2019], [2020, LAST]]
+const DERBY_WINDOWS: Array<[number, number]> = [ALL_SEASONS, [2000, 2009], [2010, 2019], [2020, STATS_SEASON]]
 // Smaller counts make a percentage guess a coin toss.
 const MIN_COUNT = 5
 const DAY_SIZE = 5
@@ -235,7 +236,7 @@ const CLUB_STATS = [
 function clubQuestions({ data, tables }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
   for (const table of tables) {
-    if (table.season < GAMES_FROM || table.season > LAST) continue
+    if (table.season < GAMES_FROM || table.season > LAST_COMPLETED) continue
     for (const row of table.rows) {
       const club = Number(row.club)
       if (WITHDRAWN.includes(`${table.season}:${club}`) || (table.season === PLAYOFF_SEASON && row.pos <= 8)) continue
@@ -261,15 +262,15 @@ function clubQuestions({ data, tables }: KacSources): KacCandidate[] {
 }
 
 // Apps and goals for one club: 80+ apps at a top club, 100+ at a long-time club for a known player; a top-club
-// striker needs 20+ goals from 50+ apps. Then the whole Süper Lig career. Players still playing get totals up to LAST.
+// striker needs 20+ goals from 50+ apps. Then the whole Süper Lig career. Players still playing get totals through the snapshot.
 function playerQuestions({ data }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
   for (const [player, all] of data.byPlayer) {
-    const done = all.filter((stint) => stint.season <= LAST)
+    const done = all.filter((stint) => stint.season <= STATS_SEASON)
     if (done.length === 0) continue
     const name = playerName(data, player)
     const tags = [`p${player}`]
-    const until = (stints: Stint[]) => (stints.some((stint) => stint.season >= LAST) ? `${UNTIL} ` : "")
+    const until = (stints: Stint[]) => (stints.some((stint) => stint.season >= STATS_SEASON) ? `${UNTIL} ` : "")
     const career = totals(done)
     const famous = appsAt(done, TOP) >= 30 || career.apps >= 200 || career.goals >= 50
     // The largest one-club total, so a career question doesn't repeat it.
@@ -278,7 +279,7 @@ function playerQuestions({ data }: KacSources): KacCandidate[] {
     for (const club of new Set(done.map((stint) => stint.club))) {
       const at = all.filter((stint) => stint.club === club)
       if (Math.min(...at.map((stint) => stint.season)) < GAMES_FROM) continue
-      const atDone = at.filter((stint) => stint.season <= LAST)
+      const atDone = at.filter((stint) => stint.season <= STATS_SEASON)
       const sum = totals(atDone)
       const top = TOP.includes(club)
       const apps = top ? sum.apps >= 80 : famous && CLUBS.includes(club) && sum.apps >= 100
@@ -320,7 +321,7 @@ function seasonQuestions({ data, tables }: KacSources): KacCandidate[] {
     const bySeason = new Map<number, Stint[]>()
     for (const stint of stints) bySeason.set(stint.season, [...(bySeason.get(stint.season) ?? []), stint])
     for (const [season, list] of bySeason) {
-      if (season < GAMES_FROM || season > LAST) continue
+      if (season < GAMES_FROM || season > LAST_COMPLETED) continue
       const goals = list.reduce((sum, stint) => sum + stint.goals, 0)
       const at = (clubs: number[]) => list.some((stint) => clubs.includes(stint.club))
       const ok = goals >= 20 || (goals >= 15 && at(CLUBS)) || (goals >= 12 && known) || (goals >= 10 && at(TOP))
@@ -373,6 +374,7 @@ function transferQuestions({ data, transfers }: KacSources): KacCandidate[] {
 }
 
 function windowLabel([from, to]: [number, number]): string {
+  if (to === STATS_SEASON) return `${seasonLabel(from)} sezonundan ${UNTIL}`
   return `${seasonLabel(from)}–${seasonLabel(to)} arasında`
 }
 
@@ -414,7 +416,8 @@ function pairQuestions({ data, fixtures }: KacSources): KacCandidate[] {
       const detail = playoff ? `${games.length} maç · ${NO_PLAYOFF}` : `${games.length} maç`
       const base = { kind: "derby" as const, detail, tags: [`d${a}-${b}`] }
       const prefix = `${windowLabel(window)} Süper Lig'deki ${name(a)}–${name(b)} maçlarında`
-      const id = `derby:${a}:${b}:${from}:${to}`
+      // The original upper bound is part of the saved question ID.
+      const id = `derby:${a}:${b}:${from}:${to === STATS_SEASON ? 2025 : to}`
       const questions = [
         { ...base, id: `${id}:${a}`, text: `${prefix} ${name(a)} kaç kez kazandı?`, answer: wins(games, a), unit: "galibiyet" },
         { ...base, id: `${id}:${b}`, text: `${prefix} ${name(b)} kaç kez kazandı?`, answer: wins(games, b), unit: "galibiyet" },
@@ -438,7 +441,7 @@ function sharedQuestions({ data }: KacSources): KacCandidate[] {
   const out: KacCandidate[] = []
   const members = new Map<number, Set<number>>()
   for (const stint of data.stints) {
-    if (stint.season < GAMES_FROM || stint.season > LAST || stint.apps === 0) continue
+    if (stint.season < GAMES_FROM || stint.season > STATS_SEASON || stint.apps === 0) continue
     members.set(stint.club, (members.get(stint.club) ?? new Set()).add(stint.player))
   }
   for (const { a, b } of pairs()) {
@@ -462,7 +465,7 @@ function sharedQuestions({ data }: KacSources): KacCandidate[] {
 function coachQuestions({ data, tables, coaches, today }: KacSources): KacCandidate[] {
   const league = new Set(tables.flatMap((table) => table.rows.map((row) => `${table.season}:${row.club}`)))
   const inLeague = (row: CoachRow) => {
-    for (let season = GAMES_FROM; season <= LAST; season += 1) {
+    for (let season = GAMES_FROM; season <= LAST_COMPLETED; season += 1) {
       if (row.from <= `${season + 1}-06-30` && (row.to ?? today) >= `${season}-07-01` && league.has(`${season}:${row.club}`)) return true
     }
     return false
@@ -490,6 +493,15 @@ function coachQuestions({ data, tables, coaches, today }: KacSources): KacCandid
     })
   }
   return out
+}
+
+// Preserve the scheduled IDs and order while refreshing questions that count active careers or fixtures.
+export function kacFresh(pool: Map<string, KacCandidate>, question: KacQuestion): KacQuestion {
+  const fresh = pool.get(question.id)
+  if (!fresh) throw new Error(`Missing Kaç question: ${question.id}`)
+  if (!/^(player|career|shared|derby):/.test(question.id)) return question
+  const { id, text, detail, answer, unit } = fresh
+  return { id, text, detail, answer, unit }
 }
 
 // Every question Kaç can ask.

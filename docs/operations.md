@@ -34,16 +34,17 @@ Other local scraper/backfill helpers stay ignored unless they become part of the
 
 ## Daily games (Kesişim, Kariyer, Hangisi, Kadro, Köprü, Fazlalık, Kaç, Hedef, Bulmaca, Kim, Alfabe)
 
-Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Daily puzzle selection generally starts in 2000/01. Player search and club matching use every recorded Süper Lig appearance from 1985/86, including players who retired before 2000. A contract alone does not count. Köprü requires 10 or more appearances per player for the same club in the same season. Köprü links, Hedef totals and Kim stats run through 2025/26. `node pipeline/superlig/fixtures.mjs --to <season>` adds a finished season's fixtures.
+Source data is Transfermarkt Süper Lig tables, club league stats (from 1985/86) and fixtures with scores (from 2000/01), stored in `data/superlig/`, plus coach histories and transfers in `data/ilk10-sources/`. Daily puzzle selection generally starts in 2000/01. Player search and club matching use every recorded Süper Lig appearance from 1985/86, including players who retired before 2000. A contract alone does not count. Köprü requires 10 or more appearances per player for the same club in the same season. Career totals, teammate links and running fixture counts include the current season through the last verified match in `data/superlig/snapshot.json`. Questions about individual past seasons and titles still use completed seasons.
 
 ```bash
-npm run games:fetch -- --from 2026 --to 2026 --refresh 2026   # re-download a season into pipeline/.cache
-npm run games:data                                             # parse the cache into data/superlig/*.json
+npm run games:fetch -- --from 2026 --to 2026 --refresh 2026 --fixtures
+npm run games:data -- --refresh 2026                          # check fixtures, standings and starts, then merge
+npm run games:build                                           # validate and publish daily puzzles locally
 npm run games:schedule -- --until 2028-06-30                   # append days to data/schedule/*.json
 npm run games:kariyer-gaps                                     # label career gaps for new Kariyer days
 ```
 
-`data/schedule/*.json` is append-only: existing days are never regenerated. Kesişim stores the clubs. The build computes the intersections and refreshes Alfabe answers, earlier Kariyer spells, Hangisi career totals, shortest Köprü examples and Hedef values and rankings from the full dataset. It preserves the scheduled players, clubs, season questions and targets. Hedef also checks older snapshots against the original 2000/01 window. Kariyer gap labels come from Transfermarkt transfer and injury histories. Newly restored gaps without a documented reason are labelled “Süper Lig maçı yok”. The build requires a gaps list for today and later days.
+`data/schedule/*.json` is append-only: existing days are never regenerated. Kesişim stores the clubs. The build preserves scheduled players, clubs, question IDs and targets. It refreshes club intersections, Alfabe answers, Kariyer spells, Hangisi career totals, Köprü routes, Fazlalık shared seasons, Kim careers, Kaç running counts and Hedef rankings. Hedef replaces example solutions when player totals change. For an existing target it checks that a familiar example and at least twelve playable solutions remain. New targets require twelve solutions using familiar players. Kariyer gap labels come from Transfermarkt transfer and injury histories. Newly restored gaps without a documented reason are labelled “Süper Lig maçı yok”. The build requires a gaps list for today and later days.
 
 `npm run build` runs `games:build`, which writes `public/data/games/` and `public/data/home/`. It fails when a schedule has fewer than 30 days left.
 
@@ -132,11 +133,11 @@ The first visitor's link sets the room mode. Süper Lig is the default. Avrupa (
 Deploy Pages before upgrading the Worker. Keep `duello-avrupa.json` and `avrupa-players.json` available while older Workers, open rooms and cached clients still use them. The updated client only requests the full Avrupa index if a visible name is missing from an older room. To refresh Avrupa data (pages cached in `pipeline/.cache/tm-europe`, one request every 6–8 s; a full fetch takes about 7 hours, and Transfermarkt blocks faster clients):
 
 ```bash
-npm run europe:fetch -- --refresh 2026
-npm run europe:data
+npm run europe:fetch -- --from 2026 --to 2026 --refresh 2026
+npm run europe:data -- --refresh 2026
 ```
 
-`europe:data` fails while pages are missing. `npm run europe:data -- --partial` builds anyway: a club season without a page takes every player the [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) export (unzipped into `pipeline/.cache/transfermarkt-datasets`, 2012/13 on), FootballSquads or Wikidata club stints (`node pipeline/europe/wikidata.mjs`, cached in `pipeline/.cache/wikidata-europe`) have there. `data/europe/coverage.json` lists those club seasons by source.
+The season refresh reads all 100 club pages and preserves earlier seasons and undated records. A full `europe:data` build fails while pages are missing. `npm run europe:data -- --partial` builds anyway: a club season without a page takes every player the [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) export (unzipped into `pipeline/.cache/transfermarkt-datasets`, 2012/13 on), FootballSquads or Wikidata club stints (`node pipeline/europe/wikidata.mjs`, cached in `pipeline/.cache/wikidata-europe`) have there. `data/europe/coverage.json` lists those club seasons by source.
 
 FootballSquads has squads for 1993/94–2017/18 where the site has the club's league (not Serbia, Cyprus, Bulgaria, Romania, Israel, Belarus, Azerbaijan or Croatia). `npm run europe:footballsquads` maps the clubs to squad pages (`data/europe/footballsquads.json`) and fetches them into `pipeline/.cache/footballsquads` (one request every 4–6 s, resumable, about 3 hours). Players are matched to Transfermarkt ids by date of birth and name, with dates from the dataset and from Wikidata (`node pipeline/europe/wikidata.mjs --births` after the fetch, cached in `pipeline/.cache/wikidata-births`). Unmatched players at two or more of the clubs get a negative id. The Düello rules credit FootballSquads in Avrupa mode.
 

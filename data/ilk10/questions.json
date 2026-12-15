@@ -463,9 +463,9 @@
     "prompt": "1 Ocak 2000'den beri Fenerbahçe-Galatasaray derbilerinde en çok gol atan oyuncular",
     "entityType": "player",
     "category": "derby",
-    "sourceLabel": "Transfermarkt fixture pages + 26 Apr 2026 post-match scorer update",
+    "sourceLabel": "Transfermarkt fixture pages and Galatasaray match report, 26 October 2026",
     "sourceUrl": "https://www.transfermarkt.com/vergleich/bilanzdetail/verein/141/gegner_id/36",
-    "note": "All Fenerbahçe–Galatasaray derbies, 1 Jan 2000 to 26 Apr 2026. Penalties included, own goals excluded. Eight players share the last seven spots on three goals.",
+    "note": "All Fenerbahçe–Galatasaray derbies, 1 Jan 2000 to 14 Dec 2026. Penalties included, own goals excluded. Seven players share the last six spots on three goals. Osimhen scored twice on 26 October 2026 (https://www.galatasaray.org/haber/futbol/derbide-uc-puan-bizim/61231).",
     "answers": [
       {
         "value": "Alex de Souza",
@@ -487,6 +487,13 @@
         "scoreLabel": "5 gol",
         "aliases": [
           "Karan"
+        ]
+      },
+      {
+        "value": "Victor Osimhen",
+        "scoreLabel": "5 gol",
+        "aliases": [
+          "Osimhen"
         ]
       },
       {
@@ -518,13 +525,6 @@
         "aliases": [
           "Mert Nobre",
           "Nobre"
-        ]
-      },
-      {
-        "value": "Victor Osimhen",
-        "scoreLabel": "3 gol",
-        "aliases": [
-          "Osimhen"
         ]
       },
       {
@@ -1117,27 +1117,27 @@
     "prompt": "Süper Lig Tarihinin En Çok Puan Toplayan Takımları (1959'dan Bu Yana)",
     "entityType": "team",
     "category": "title-race",
-    "sourceLabel": "Research verified",
-    "sourceUrl": "https://en.wikipedia.org/wiki/Football_records_and_statistics_in_Turkey",
-    "note": "Draft. Wikipedia Süper Lig all-time table (3 points per win), including the start of the 2026-27 season — checked 2026-10-11. Ranked by total points.",
+    "sourceLabel": "Research verified (Transfermarkt Süper Lig all-time standings)",
+    "sourceUrl": "https://www.transfermarkt.com/super-lig/ewigeTabelle/wettbewerb/TR1",
+    "note": "Three points per win and one per draw through 14 December 2026. Checked against the 2025/26 all-time totals plus the first 15 rounds of 2026/27.",
     "answers": [
       {
         "value": "Fenerbahçe",
-        "scoreLabel": "4.536 puan",
+        "scoreLabel": "4.539 puan",
         "aliases": [
           "Fenerbahçe SK"
         ]
       },
       {
         "value": "Galatasaray",
-        "scoreLabel": "4.513 puan",
+        "scoreLabel": "4.516 puan",
         "aliases": [
           "Galatasaray SK"
         ]
       },
       {
         "value": "Beşiktaş",
-        "scoreLabel": "4.304 puan",
+        "scoreLabel": "4.307 puan",
         "aliases": [
           "Beşiktaş JK"
         ]
@@ -1148,7 +1148,7 @@
       },
       {
         "value": "Bursaspor",
-        "scoreLabel": "2.189 puan"
+        "scoreLabel": "2.191 puan"
       },
       {
         "value": "Ankaragücü",
@@ -1166,14 +1166,14 @@
       },
       {
         "value": "Altay",
-        "scoreLabel": "1.686 puan",
+        "scoreLabel": "1.687 puan",
         "aliases": [
           "Altay SK"
         ]
       },
       {
         "value": "Samsunspor",
-        "scoreLabel": "1.379 puan"
+        "scoreLabel": "1.382 puan"
       },
       {
         "value": "Gaziantepspor",
@@ -1361,11 +1361,11 @@
     "entityType": "player",
     "category": "all-time",
     "sourceLabel": "User curated",
-    "note": "Current club tenure per Transfermarkt. Sort by years, months and days, including ties on the same date.",
+    "note": "Transfermarkt club tenure as of 15 December 2026. Mert Hakan Yandaş and Alexandru Maxim share tenth place.",
     "answers": [
       {
         "value": "Volkan Babacan",
-        "scoreLabel": "12 yıl 5 ay 1 gün",
+        "scoreLabel": "12 yıl 5 ay 4 gün",
         "entityId": "player:tm-historical-52261-volkan-babacan",
         "aliases": [
           "Babacan"
@@ -1373,7 +1373,7 @@
       },
       {
         "value": "Yunus Akgün",
-        "scoreLabel": "8 yıl 5 ay 11 gün",
+        "scoreLabel": "8 yıl 5 ay 14 gün",
         "entityId": "player:tm-historical-396908-yunus-akgun",
         "aliases": [
           "Akgun"
@@ -1381,12 +1381,12 @@
       },
       {
         "value": "Sefa Akgün",
-        "scoreLabel": "8 yıl 4 ay 12 gün",
+        "scoreLabel": "8 yıl 4 ay 15 gün",
         "entityId": "player:tm-historical-321705-sefa-akgun"
       },
       {
         "value": "Haris Hajradinović",
-        "scoreLabel": "7 yıl 10 ay 28 gün",
+        "scoreLabel": "7 yıl 11 ay 1 gün",
         "entityId": "player:tm-215592-haris-hajradinovic",
         "aliases": [
           "Hajradinovic"
@@ -1394,7 +1394,7 @@
       },
       {
         "value": "Muhammed Şengezer",
-        "scoreLabel": "7 yıl 3 ay 10 gün",
+        "scoreLabel": "7 yıl 3 ay 13 gün",
         "entityId": "player:tm-historical-330871-muhammed-sengezer",
         "aliases": [
           "Şengezer"
@@ -1402,7 +1402,7 @@
       },
       {
         "value": "Mithat Pala",
-        "scoreLabel": "6 yıl 11 ay 8 gün",
+        "scoreLabel": "6 yıl 11 ay 11 gün",
         "entityId": "player:tm-historical-703720-mithat-pala",
         "aliases": [
           "Pala"
@@ -1410,7 +1410,7 @@
       },
       {
         "value": "Taşkın İlter",
-        "scoreLabel": "6 yıl 11 ay 4 gün",
+        "scoreLabel": "6 yıl 11 ay 7 gün",
         "entityId": "player:tm-historical-200082-taskin-ilter",
         "aliases": [
           "İlter"
@@ -1418,7 +1418,7 @@
       },
       {
         "value": "Kartal Yılmaz",
-        "scoreLabel": "6 yıl 7 ay 22 gün",
+        "scoreLabel": "6 yıl 7 ay 25 gün",
         "entityId": "player:tm-historical-461951-kartal-yilmaz",
         "aliases": [
           "Yılmaz"
@@ -1426,14 +1426,14 @@
       },
       {
         "value": "Cengizhan Bayrak",
-        "scoreLabel": "6 yıl 4 ay 8 gün",
+        "scoreLabel": "6 yıl 4 ay 11 gün",
         "aliases": [
           "Bayrak"
         ]
       },
       {
         "value": "Mert Hakan Yandaş",
-        "scoreLabel": "6 yıl 4 ay 1 gün",
+        "scoreLabel": "6 yıl 4 ay 4 gün",
         "entityId": "player:tm-306462-mert-hakan-yandas",
         "aliases": [
           "Yandaş"
@@ -1441,7 +1441,7 @@
         "cutoffAlternatives": [
           {
             "value": "Alexandru Maxim",
-            "scoreLabel": "6 yıl 4 ay 1 gün",
+            "scoreLabel": "6 yıl 4 ay 4 gün",
             "entityId": "player:tm-historical-129513-alexandru-maxim",
             "aliases": [
               "Maxim"
@@ -11194,49 +11194,59 @@
     "category": "season-stats",
     "sourceLabel": "Research verified (Transfermarkt 2026-27, in progress)",
     "sourceUrl": "https://www.transfermarkt.com/super-lig/torschuetzenliste/wettbewerb/TR1/saison_id/2026",
-    "note": "Draft snapshot: 2026-10-11. Season still in progress; ties at 4 goals (Dia Saba, Juan) can still enter the top 10. Promote to live after the season ends.",
+    "note": "Through 14 December 2026, 135 matches. Keep as a draft while the season is in progress.",
     "answers": [
       {
-        "value": "Mohamed Salah"
+        "value": "Dušan Vlahović",
+        "scoreLabel": "14 gol"
       },
       {
-        "value": "Gift Orban"
+        "value": "Gift Orban",
+        "scoreLabel": "14 gol"
       },
       {
-        "value": "Victor Osimhen",
-        "aliases": [
-          "Osimhen"
-        ]
+        "value": "Mohamed Salah",
+        "scoreLabel": "11 gol"
       },
       {
-        "value": "Vedat Muriqi",
-        "aliases": [
-          "Muriqi"
-        ]
+        "value": "Mason Greenwood",
+        "scoreLabel": "10 gol"
       },
       {
         "value": "Eldor Shomurodov",
         "aliases": [
           "Shomurodov"
-        ]
+        ],
+        "scoreLabel": "9 gol"
       },
       {
-        "value": "Dušan Vlahović"
-      },
-      {
-        "value": "Alexandros Kyziridis"
-      },
-      {
-        "value": "Mason Greenwood"
-      },
-      {
-        "value": "Jesús Ramírez"
+        "value": "Victor Osimhen",
+        "aliases": [
+          "Osimhen"
+        ],
+        "scoreLabel": "9 gol"
       },
       {
         "value": "Adrian Benedyczak",
         "aliases": [
           "Benedyczak"
-        ]
+        ],
+        "scoreLabel": "9 gol"
+      },
+      {
+        "value": "Juan",
+        "scoreLabel": "9 gol"
+      },
+      {
+        "value": "Vedat Muriqi",
+        "aliases": [
+          "Muriqi"
+        ],
+        "scoreLabel": "8 gol"
+      },
+      {
+        "value": "Jesús Ramírez",
+        "scoreLabel": "7 gol"
       }
     ],
     "status": "draft"

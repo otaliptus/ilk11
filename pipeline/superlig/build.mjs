@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Parses cached Transfermarkt pages into data/superlig/*.json.
-// Usage: node pipeline/superlig/build.mjs
+// Usage: node pipeline/superlig/build.mjs [--refresh 2026]
 
 import fs from "node:fs/promises"
 import path from "node:path"
+import { parseFixtures } from "./fixtures.mjs"
 import * as cheerio from "cheerio"
 
 const CACHE = path.resolve(process.env.TM_CACHE ?? "pipeline/.cache/tm")
@@ -110,12 +111,64 @@ export function parseClub(html) {
   return players
 }
 
+// Refresh only the latest season. Validate the three feeds together before replacing any data.
+async function mergeSeason(season, clubs, players, stints, tables) {
+  const read = async (name) => JSON.parse(await fs.readFile(path.join(OUT, name), "utf8"))
+  const history = await read("tables.json")
+  if (history.at(-1).season !== season || tables.length !== 1) throw new Error("Expected the latest season only")
+  const fixtures = parseFixtures(await fs.readFile(path.join(CACHE, `fixtures-${season}.html`), "utf8"), season)
+  const previous = await read("fixtures.json")
+  const ids = new Set(fixtures.map((game) => game.match))
+  const lostFixture = previous.some((game) => game.season === season && !ids.has(game.match))
+  if (!fixtures.length || ids.size !== fixtures.length || lostFixture || fixtures.some((game) => !game.date)) {
+    throw new Error("Missing, undated or repeated fixtures")
+  }
+  const rows = tables[0].rows
+  const clubsInTable = new Set(rows.map((row) => row.club))
+  if (
+    clubsInTable.size !== rows.length ||
+    history.at(-1).rows.some((row) => !clubsInTable.has(row.club)) ||
+    rows.reduce((n, row) => n + row.p, 0) !== fixtures.length * 2
+  ) {
+    throw new Error("Incomplete table or fixtures")
+  }
+  for (const row of rows) {
+    const club = Number(row.club)
+    const games = fixtures.filter((game) => game.home === club || game.away === club)
+    const starts = stints.filter((s) => s[2] === club).reduce((sum, s) => sum + s[3] - s[11], 0)
+    const scores = games.map((g) => g.home === club ? [g.hg, g.ag] : [g.ag, g.hg])
+    if (
+      starts !== row.p * 11 ||
+      games.length !== row.p ||
+      scores.filter(([a, b]) => a > b).length !== row.w ||
+      scores.filter(([a, b]) => a === b).length !== row.d ||
+      scores.filter(([a, b]) => a < b).length !== row.l ||
+      scores.reduce((sum, [a]) => sum + a, 0) !== row.gf ||
+      scores.reduce((sum, [, b]) => sum + b, 0) !== row.ga
+    ) {
+      throw new Error(`Incomplete or inconsistent results for ${club}`)
+    }
+  }
+  const previousStints = (await read("stints.json")).rows
+  const appearances = new Set(stints.map(([id, , club]) => `${id}:${club}`))
+  const missing = previousStints.some(([id, year, club]) => year === season && !appearances.has(`${id}:${club}`))
+  if (appearances.size !== stints.length || missing) throw new Error("Missing or duplicate player-club records")
+  stints.push(...previousStints.filter((row) => row[1] < season))
+  tables.unshift(...history.slice(0, -1))
+  for (const [id, info] of Object.entries(await read("clubs.json"))) clubs[id] ??= info
+  for (const [id, info] of Object.entries(await read("players.json"))) players[id] ??= info
+  return [...previous.filter((game) => game.season < season), ...fixtures]
+}
+
 async function main() {
+  const index = process.argv.indexOf("--refresh")
+  const refresh = index < 0 ? null : Number(process.argv[index + 1])
   const files = await fs.readdir(CACHE)
   const seasons = files
     .map((file) => file.match(/^table-(\d{4})\.html$/)?.[1])
     .filter(Boolean)
     .map(Number)
+    .filter((season) => refresh === null || season === refresh)
     .sort((a, b) => a - b)
 
   const clubs = {}
@@ -174,6 +227,15 @@ async function main() {
     }
   }
 
+  if (!tables.length) throw new Error("No cached season tables")
+  if (refresh !== null) {
+    if (warnings.length) throw new Error(warnings.join("\n"))
+    const fixtures = await mergeSeason(refresh, clubs, players, stints, tables)
+    const through = fixtures.filter((game) => game.season === refresh).map((game) => game.date).sort().at(-1)
+    if (!through) throw new Error("Missing match date")
+    await fs.writeFile(path.join(OUT, "snapshot.json"), `${JSON.stringify({ season: refresh, through })}\n`)
+    await fs.writeFile(path.join(OUT, "fixtures.json"), `[\n${fixtures.map((row) => JSON.stringify(row)).join(",\n")}\n]\n`)
+  }
   const usedPlayers = new Set(stints.map((stint) => String(stint[0])))
   const playerList = Object.fromEntries(
     Object.entries(players)
