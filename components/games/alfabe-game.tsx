@@ -28,11 +28,11 @@ import {
   alfabeStart,
   alfabeStop,
 } from "@/lib/games/alfabe"
-import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import { CUP_RULE, NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 
 const RULES = [
-  "Her harfe, adı ya da soyadı o harfle başlayan ve bu kulüpte Süper Lig maçına çıkmış bir oyuncu yaz.",
-  "1985/86'dan itibaren oynanan maçlar sayılır. Sadece sözleşme imzalamak veya kadroda yer almak yetmez.",
+  "Her harfe, adı ya da soyadı o harfle başlayan ve bu kulüpte en az bir Süper Lig veya Türkiye Kupası maçına çıkmış bir oyuncu yaz.",
+  `1985/86'dan beri oynanan maçlar sayılır. ${CUP_RULE} Kadroda olmak yetmez.`,
   "İsminin her kelimesi sayılır: İrfan Can Kahveci → I, C ya da K. Tek isimli oyuncularda o isim: Alex → A.",
   "Ç, Ş, İ, Ö, Ü harfleri C, S, I, O, U sayılır.",
   `Başla'ya bastığında ${ALFABE_SECONDS} saniyen başlar. İstersen başlamadan önce ya da oyun sırasında süreyi kapatıp süresiz oynayabilirsin; süresiz turlar günlük sıralamaya gönderilmez.`,
@@ -40,7 +40,7 @@ const RULES = [
 
 function message(result: AlfabeResult, letter: string, club: string): string | null {
   if (result === "letter") return `Adı da soyadı da ${letter} ile başlamıyor.`
-  if (result === "club") return `Kayıtlarımızda bu oyuncunun ${club} formasıyla oynadığı bir Süper Lig maçı yok (1985/86'dan itibaren).`
+  if (result === "club") return `${club} formasıyla kayıtlı Süper Lig veya Türkiye Kupası maçı yok.`
   if (result === "duplicate") return "Bu oyuncuyu zaten kullandın."
   return null
 }
@@ -289,6 +289,7 @@ export function AlfabeGame() {
                     <p className="text-sm text-slate-400 text-center">Bir harf seç.</p>
                   ) : (
                     <PlayerSearch
+                      source={NEW_GAMES.alfabe.searchSource}
                       key={selected}
                       label={`${puzzle.letters[selected].letter} harfi · Oyuncu ara`}
                       onSelect={guess}

@@ -24,7 +24,7 @@ import {
   alfabeContext,
   alfabeFresh,
 } from "@/pipeline/games/alfabe"
-import { loadDataset } from "@/pipeline/games/dataset"
+import { loadDataset, withCup } from "@/pipeline/games/dataset"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 const LETTERS = "ABCDEFGHIK".split("")
@@ -189,7 +189,7 @@ describe("alfabe", () => {
 
 describe("alfabe schedule", () => {
   const data = loadDataset()
-  const everyone = loadDataset(0)
+  const everyone = withCup(loadDataset(0))
   const context = alfabeContext(data, everyone)
   const schedule = readSchedule<AlfabePuzzle>("alfabe")!
   const days = Object.entries(schedule.days)

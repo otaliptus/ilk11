@@ -11,7 +11,7 @@ import {
 } from "@/lib/games/kim"
 import { seededRandom } from "@/lib/games/rng"
 import type { KimPuzzle } from "@/lib/games/types"
-import { type Dataset, clubName } from "./dataset"
+import { type Dataset, type Rosters, clubName } from "./dataset"
 import { countryLabel } from "./labels"
 import { addDays } from "./schedule-file"
 
@@ -39,13 +39,15 @@ export type KimContext = {
 }
 
 // Every searchable player's recorded career through the current snapshot, including debutants.
-function playerStats(everyone: Dataset): Map<number, Stats> {
+function playerStats(everyone: Dataset, rosters: Rosters): Map<number, Stats> {
   const stats = new Map<number, Stats>()
   for (const [player, stints] of everyone.byPlayer) {
     const done = stints.filter((stint) => stint.season <= KIM_LAST_SEASON).sort((a, b) => a.season - b.season)
-    // Clubs in order of the first season there, with the last season there.
+    // Only club membership includes the Cup. Keep the league dates and all totals unchanged.
     const left = new Map<number, number>()
-    for (const stint of done) left.set(stint.club, stint.season)
+    for (const stint of rosters.byPlayer.get(player) ?? []) {
+      if (stint.season <= KIM_LAST_SEASON) left.set(stint.club, stint.season)
+    }
     const at = (club: number) => done.filter((stint) => stint.club === club)
     const first = Math.min(...stints.map((stint) => stint.season))
     stats.set(player, {
@@ -66,8 +68,8 @@ function playerStats(everyone: Dataset): Map<number, Stats> {
 
 // Answers started in 2001/02 or later and are well known: 250+ apps, 60+ goals, 80+ apps for one big club or
 // 45+ apps and 15+ goals for one big club.
-export function kimContext(data: Dataset, everyone: Dataset): KimContext {
-  const stats = playerStats(everyone)
+export function kimContext(data: Dataset, everyone: Dataset, rosters: Rosters): KimContext {
+  const stats = playerStats(everyone, rosters)
   const pool = [...stats]
     .filter(
       ([, { first, apps, goals, big }]) =>

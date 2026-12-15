@@ -13,7 +13,6 @@ import { type PlayerOption, useDailyPuzzle, usePlayerIndex, useStoredState } fro
 import { isFocusableElement, useCompletionFocus, useFocusReturn } from "@/lib/games/use-focus-return"
 import {
   KOPRU_GUESSES,
-  KOPRU_MIN_APPS,
   type KopruSquads,
   type KopruState,
   type KopruTeams,
@@ -36,14 +35,15 @@ import {
   kopruTeams,
   kopruToBench,
 } from "@/lib/games/kopru"
-import { NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
+import { CUP_RULE, NEW_GAMES, SHARE_ORIGIN } from "@/lib/games/meta"
 import type { KopruPuzzle } from "@/lib/games/types"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 
 const RULES = [
   "Üstteki oyuncuyu alttaki oyuncuya takım arkadaşlarından bir zincirle bağla. En kısa yoldan uzun zincir de olur.",
-  `Takım arkadaşı sayılmaları için iki oyuncunun da 1985/86–${STATS_LABEL} arasında aynı sezonda aynı takımda en az ${KOPRU_MIN_APPS} Süper Lig maçına çıkması gerekir.`,
+  `İki oyuncunun aynı sezon aynı takımda birer maça çıkması yeterli. Süper Lig ve Türkiye Kupası maçları sayılır (1985/86–${STATS_LABEL}).`,
+  CUP_RULE,
   "Tahmin zincirdeki herhangi bir oyuncuyla oynamışsa zincire eklenir ve hak harcamaz. Ortadaki bir oyuncuya bağlanırsa ondan sonrakiler yedeğe döner.",
   "Kimseyle oynamamışsa yedeğe gider ve bir hak harcar.",
   "Yedekteki oyuncuya dokunursan zincire eklenir, uçtaki oyuncuya dokunursan yedeğe döner. Bunlar hak harcamaz.",
@@ -79,7 +79,7 @@ function useTeams() {
 // Every shortest route, the puzzle's own first.
 export function AllRoutes({ puzzle, teams, paths }: { puzzle: KopruPuzzle; teams: KopruTeams; paths?: number[][] }) {
   const headingId = useId()
-  const { players } = usePlayerIndex("players")
+  const { players } = usePlayerIndex(NEW_GAMES.kopru.searchSource)
   const names = useMemo(() => new Map((players ?? []).map((player) => [player.id, player.name])), [players])
   const routes = useMemo(() => {
     const own = puzzle.route.map((player) => player.id).join("-")
@@ -208,7 +208,7 @@ export function KopruGame() {
       outcome.result === "duplicate"
         ? "Bu oyuncu zaten kullanıldı."
         : outcome.result === "bench"
-          ? `${player.name} yedeğe alındı. Aynı takımda ve aynı sezonda iki oyuncunun da en az ${KOPRU_MIN_APPS} maçı olmalı.`
+          ? `${player.name} yedeğe alındı. Aynı sezon aynı takımda birer lig veya kupa maçı yeterli.`
           : null
     setState(outcome.state)
     if (nextMessage && nextMessage === message) {
@@ -236,7 +236,7 @@ export function KopruGame() {
         })
       }
     }
-    const nextMessage = next ? null : `${name} için aynı takımda ve aynı sezonda ${KOPRU_MIN_APPS} maç şartını karşılayan bir bağlantı yok.`
+    const nextMessage = next ? null : `${name} henüz zincirdeki kimseyle takım arkadaşı değil.`
     if (nextMessage && nextMessage === message) {
       announce(nextMessage, "assertive")
     }
@@ -295,7 +295,7 @@ export function KopruGame() {
           </div>
 
           {!finished && kopruMisses(puzzle, state, teams) < KOPRU_GUESSES && (
-            <PlayerSearch onSelect={guess} hints="years" inputRef={searchInputRef} />
+            <PlayerSearch source={NEW_GAMES.kopru.searchSource} onSelect={guess} hints="years" inputRef={searchInputRef} />
           )}
           <StatusMessage as="p" variant="alert" className="text-sm text-amber-300 text-center">
             {!finished ? message : null}

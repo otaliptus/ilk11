@@ -5234,15 +5234,15 @@
        "name": "Deniz Barış"
       },
       {
-       "id": 8491,
-       "name": "Olcan Adın"
+       "id": 1081,
+       "name": "Souleymane Youla"
       },
       {
        "id": 21488,
        "name": "Tita"
       }
      ],
-     "odd": 8491,
+     "odd": 1081,
      "club": {
       "id": 589,
       "name": "Antalyaspor"
@@ -5253,8 +5253,8 @@
      ],
      "season": 2010,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 833,
+      "name": "Denizlispor"
      }
     },
     {
@@ -9411,8 +9411,8 @@
     {
      "players": [
       {
-       "id": 7033,
-       "name": "Kemal Aslan"
+       "id": 6911,
+       "name": "Gökhan Zan"
       },
       {
        "id": 7041,
@@ -9427,7 +9427,7 @@
        "name": "Mustafa Keçeli"
       }
      ],
-     "odd": 7033,
+     "odd": 6911,
      "club": {
       "id": 833,
       "name": "Denizlispor"
@@ -9438,8 +9438,8 @@
      ],
      "season": 2002,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 1507,
+      "name": "Dardanelspor"
      }
     },
     {
@@ -11747,15 +11747,15 @@
        "name": "Caner Erkin"
       },
       {
-       "id": 1294,
-       "name": "Cenk İşler"
+       "id": 3059,
+       "name": "Ekrem Dag"
       },
       {
        "id": 10200,
        "name": "Zafer Demiray"
       }
      ],
-     "odd": 1294,
+     "odd": 3059,
      "club": {
       "id": 1267,
       "name": "Manisaspor"
@@ -11765,8 +11765,8 @@
      ],
      "season": 2005,
      "oddClub": {
-      "id": 6894,
-      "name": "Kayseri Erciyesspor"
+      "id": 524,
+      "name": "Gaziantepspor"
      }
     },
     {
@@ -12097,15 +12097,15 @@
        "name": "Serdar Gürler"
       },
       {
-       "id": 76386,
-       "name": "Mustapha Yatabaré"
+       "id": 263267,
+       "name": "Riad Bajic"
       },
       {
        "id": 172163,
        "name": "Uğur Çiftçi"
       }
      ],
-     "odd": 76386,
+     "odd": 263267,
      "club": {
       "id": 820,
       "name": "Gençlerbirliği"
@@ -12116,8 +12116,8 @@
      ],
      "season": 2016,
      "oddClub": {
-      "id": 1506,
-      "name": "Kardemir Karabükspor"
+      "id": 2293,
+      "name": "Konyaspor"
      }
     },
     {
@@ -16194,8 +16194,8 @@
     {
      "players": [
       {
-       "id": 8491,
-       "name": "Olcan Adın"
+       "id": 7394,
+       "name": "Gökhan Ünal"
       },
       {
        "id": 33797,
@@ -16210,7 +16210,7 @@
        "name": "Necati Ateş"
       }
      ],
-     "odd": 8491,
+     "odd": 7394,
      "club": {
       "id": 589,
       "name": "Antalyaspor"
@@ -16221,8 +16221,8 @@
      ],
      "season": 2010,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 6890,
+      "name": "İstanbul BB"
      }
     },
     {
@@ -17278,11 +17278,11 @@
        "name": "Volkan Şen"
       },
       {
-       "id": 45004,
-       "name": "Özer Hurmacı"
+       "id": 6884,
+       "name": "Volkan Arslan"
       }
      ],
-     "odd": 45004,
+     "odd": 6884,
      "club": {
       "id": 20,
       "name": "Bursaspor"
@@ -17292,8 +17292,8 @@
      ],
      "season": 2007,
      "oddClub": {
-      "id": 2944,
-      "name": "Ankaraspor"
+      "id": 524,
+      "name": "Gaziantepspor"
      }
     },
     {
@@ -20554,11 +20554,11 @@
        "name": "Veysel Sarı"
       },
       {
-       "id": 933,
-       "name": "Uğur İnceman"
+       "id": 204176,
+       "name": "Taylan Antalyalı"
       }
      ],
-     "odd": 933,
+     "odd": 204176,
      "club": {
       "id": 825,
       "name": "Eskişehirspor"
@@ -20569,8 +20569,8 @@
      ],
      "season": 2013,
      "oddClub": {
-      "id": 589,
-      "name": "Antalyaspor"
+      "id": 2750,
+      "name": "Bucaspor"
      }
     },
     {
@@ -21275,8 +21275,8 @@
     {
      "players": [
       {
-       "id": 1294,
-       "name": "Cenk İşler"
+       "id": 7388,
+       "name": "Zafer Biryol"
       },
       {
        "id": 21369,
@@ -21291,7 +21291,7 @@
        "name": "Zafer Demiray"
       }
      ],
-     "odd": 1294,
+     "odd": 7388,
      "club": {
       "id": 1267,
       "name": "Manisaspor"
@@ -21301,8 +21301,8 @@
      ],
      "season": 2005,
      "oddClub": {
-      "id": 6894,
-      "name": "Kayseri Erciyesspor"
+      "id": 2293,
+      "name": "Konyaspor"
      }
     },
     {
@@ -29848,15 +29848,15 @@
        "name": "Serhat Gülpınar"
       },
       {
-       "id": 7033,
-       "name": "Kemal Aslan"
+       "id": 6911,
+       "name": "Gökhan Zan"
       },
       {
        "id": 7035,
        "name": "Ersen Martin"
       }
      ],
-     "odd": 7033,
+     "odd": 6911,
      "club": {
       "id": 833,
       "name": "Denizlispor"
@@ -29867,8 +29867,8 @@
      ],
      "season": 2002,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 1507,
+      "name": "Dardanelspor"
      }
     },
     {
@@ -37504,8 +37504,8 @@
     {
      "players": [
       {
-       "id": 7063,
-       "name": "Serhat Gülpınar"
+       "id": 6963,
+       "name": "Ayman Abdelaziz"
       },
       {
        "id": 7194,
@@ -37520,7 +37520,7 @@
        "name": "Mehmet Yılmaz"
       }
      ],
-     "odd": 7063,
+     "odd": 6963,
      "club": {
       "id": 868,
       "name": "Ankaragücü"
@@ -37530,8 +37530,8 @@
      ],
      "season": 2008,
      "oddClub": {
-      "id": 6890,
-      "name": "İstanbul BB"
+      "id": 2293,
+      "name": "Konyaspor"
      }
     },
     {
@@ -43930,11 +43930,11 @@
        "name": "Ali Tandoğan"
       },
       {
-       "id": 7033,
-       "name": "Kemal Aslan"
+       "id": 6860,
+       "name": "Orhan Ak"
       }
      ],
-     "odd": 7033,
+     "odd": 6860,
      "club": {
       "id": 833,
       "name": "Denizlispor"
@@ -43944,8 +43944,8 @@
      ],
      "season": 2001,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 120,
+      "name": "Kocaelispor"
      }
     },
     {
@@ -51140,8 +51140,8 @@
        "name": "Musa Aydın"
       },
       {
-       "id": 33570,
-       "name": "Mehmet Yıldız"
+       "id": 29387,
+       "name": "Hasan Kabze"
       },
       {
        "id": 18547,
@@ -51152,7 +51152,7 @@
        "name": "Tita"
       }
      ],
-     "odd": 33570,
+     "odd": 29387,
      "club": {
       "id": 589,
       "name": "Antalyaspor"
@@ -51162,8 +51162,8 @@
      ],
      "season": 2011,
      "oddClub": {
-      "id": 825,
-      "name": "Eskişehirspor"
+      "id": 2323,
+      "name": "Orduspor"
      }
     },
     {
@@ -58344,11 +58344,11 @@
        "name": "Mert Günok"
       },
       {
-       "id": 7319,
-       "name": "Egemen Korkmaz"
+       "id": 341549,
+       "name": "Umut Meraş"
       }
      ],
-     "odd": 7319,
+     "odd": 341549,
      "club": {
       "id": 6890,
       "name": "Başakşehir"
@@ -58360,8 +58360,8 @@
      ],
      "season": 2018,
      "oddClub": {
-      "id": 39722,
-      "name": "BB Erzurumspor"
+      "id": 20,
+      "name": "Bursaspor"
      }
     },
     {
@@ -59941,11 +59941,11 @@
        "name": "Ali Tandoğan"
       },
       {
-       "id": 7033,
-       "name": "Kemal Aslan"
+       "id": 6911,
+       "name": "Gökhan Zan"
       }
      ],
-     "odd": 7033,
+     "odd": 6911,
      "club": {
       "id": 833,
       "name": "Denizlispor"
@@ -59955,8 +59955,8 @@
      ],
      "season": 2002,
      "oddClub": {
-      "id": 524,
-      "name": "Gaziantepspor"
+      "id": 1507,
+      "name": "Dardanelspor"
      }
     },
     {

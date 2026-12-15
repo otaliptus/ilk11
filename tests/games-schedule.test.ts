@@ -6,7 +6,7 @@ import { buildPlayerIndex, searchPlayers } from "@/lib/games/client"
 import { duelloShared, type DuelloData } from "@/lib/games/duello"
 import { flagCode } from "@/lib/games/flags"
 import type { HangisiPuzzle, HocaEntry, KariyerPuzzle } from "@/lib/games/types"
-import { loadDataset, playerIndex, totals } from "@/pipeline/games/dataset"
+import { loadDataset, playerIndex, totals, withCup } from "@/pipeline/games/dataset"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "@/pipeline/games/generate"
 import { coachIndex, createHocaResolver, matchSeason, readCoaches, readLineups, teamIndex } from "@/pipeline/games/hoca"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
@@ -39,23 +39,28 @@ describe("current Süper Lig snapshot", () => {
   })
 })
 
-describe("historical Süper Lig rosters", () => {
-  const members = clubMembers(everyone)
+const rosters = withCup(everyone)
+describe("historical Süper Lig and Turkish Cup rosters", () => {
+  const members = clubMembers(rosters)
   const duello: DuelloData = { clubs: {} }
   for (const [club, players] of members) duello.clubs[club] = [...players]
 
   it("makes every player and club searchable, including careers completed before 2000", () => {
-    const index = buildPlayerIndex(playerIndex(everyone), { presorted: true })
-    expect(new Set(index.map(({ id }) => id))).toEqual(new Set(everyone.stints.map(({ player }) => player)))
+    const index = buildPlayerIndex(playerIndex(rosters), { presorted: true })
+    expect(new Set(index.map(({ id }) => id))).toEqual(new Set(rosters.stints.map(({ player }) => player)))
     expect(new Set(teamIndex(everyone).map(([id]) => id))).toEqual(new Set(members.keys()))
     const senol = { id: 114619, name: "Şenol Güneş" }
     for (const query of ["senol", "Şenol Güneş", "senol gunes", "gunes senol"]) {
       expect(searchPlayers(index, query, Infinity)).toContainEqual(expect.objectContaining(senol))
     }
     const namesakes = searchPlayers(index, "ali turan")
-    expect(namesakes).toContainEqual(expect.objectContaining({ id: 723884, hint: "1998/99", duplicate: true }))
-    expect(namesakes).toContainEqual(expect.objectContaining({ id: 18547, hint: "2004-2020", duplicate: true }))
-    expect(members.get(3207)?.get(573875)).toBe(194) // Salih Yorulmaz at Boluspor
+    // Cup matches extend the older Ali Turan's career to 2001/02 and the younger one's back to 2002/03.
+    const leagueNamesakes = playerIndex(everyone).filter(([, name]) => name === "Ali Turan")
+    expect(leagueNamesakes).toContainEqual([723884, "Ali Turan", "1998/99"])
+    expect(leagueNamesakes).toContainEqual([18547, "Ali Turan", "2004-2020"])
+    expect(namesakes).toContainEqual(expect.objectContaining({ id: 723884, hint: "1998-2002", duplicate: true }))
+    expect(namesakes).toContainEqual(expect.objectContaining({ id: 18547, hint: "2002-2020", duplicate: true }))
+    expect(clubMembers(everyone).get(3207)?.get(573875)).toBe(194) // Salih Yorulmaz at Boluspor
   })
 
   it("uses the same played-a-match rule for Kesişim and Düello, including the two sides of 2000", () => {
@@ -66,7 +71,7 @@ describe("historical Süper Lig rosters", () => {
       expect(duelloShared(duello, a, b).sort((x, y) => x - y)).toEqual(answers)
     }
     expect(duelloShared(duello, 114, 1291)).not.toContain(6904) // Sergen's Siirt Jetpa contract
-    expect(members.get(449)?.get(114619)).toBe(59)
+    expect(clubMembers(everyone).get(449)?.get(114619)).toBe(59)
     const unused = { ...everyone.stints[0], club: 1291, player: 6904, apps: 0 }
     expect(clubMembers({ ...everyone, stints: [unused] }).size).toBe(0)
   })
@@ -74,7 +79,7 @@ describe("historical Süper Lig rosters", () => {
 
 describe("kesisim schedule", () => {
   const schedule = readSchedule<KesisimEntry>("kesisim")!
-  const members = clubMembers(everyone)
+  const members = clubMembers(rosters)
 
   it("is continuous with six distinct clubs and enough answers per cell", () => {
     continuous(schedule.days, schedule.start)

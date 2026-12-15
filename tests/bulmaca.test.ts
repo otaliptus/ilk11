@@ -44,7 +44,7 @@ import {
   generateBulmaca,
   layoutProblems,
 } from "@/pipeline/games/bulmaca"
-import { loadDataset } from "@/pipeline/games/dataset"
+import { loadDataset, withCup } from "@/pipeline/games/dataset"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
 // K A R A   1 across KARA, 1 down KOÇ, 2 down ACI; cells are numbered row * 4 + col.
@@ -198,7 +198,8 @@ describe("bulmaca grids", () => {
 describe("bulmaca schedule", () => {
   const schedule = readSchedule<BulmacaEntry>("bulmaca")!
   const entries = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
-  const context = bulmacaContext(loadDataset(), loadDataset(0))
+  const everyone = loadDataset(0)
+  const context = bulmacaContext(loadDataset(), everyone, withCup(everyone))
   const today = getTurkeyDateKey(new Date())
 
   it("runs every day from 2026-12-09 to at least 2027-12-31", () => {
@@ -223,6 +224,13 @@ describe("bulmaca schedule", () => {
       if (key < today) continue
       expect(bulmacaCheck(context, key, entry, schedule.days, true), key).toEqual([])
     }
+  })
+
+  it("checks Cup-only alternatives for squad clues without adding them to league stat tables", () => {
+    // Lincoln played a Cup match for Fenerbahçe in 2023/24. This clue alone cannot distinguish him from Fred.
+    const players = factMatches(context, { kind: "squad", club: 36, season: 2023, nat: "Brazil", group: 2 })
+    expect(players).toContain(351738)
+    expect(context.everyone.byPlayer.get(351738)?.some((s) => s.club === 36 && s.season === 2023)).toBe(false)
   })
 
   it("varies clue kinds within a day", () => {

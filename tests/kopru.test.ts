@@ -20,7 +20,7 @@ import {
 } from "@/lib/games/kopru"
 import { formatScore } from "@/lib/games/meta"
 import type { KopruPuzzle } from "@/lib/games/types"
-import { loadDataset } from "@/pipeline/games/dataset"
+import { loadDataset, playerIndex, withCup } from "@/pipeline/games/dataset"
 import { kopruCheck, kopruContext, kopruFresh, kopruGraph, kopruRoutesFrom, kopruRoutesOk, kopruSquads } from "@/pipeline/games/kopru"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
@@ -152,12 +152,15 @@ describe("kopru", () => {
 describe("kopru schedule", () => {
   const data = loadDataset()
   const everyone = loadDataset(0)
-  const context = kopruContext(data, everyone)
-  const squads = kopruSquads(data)
+  const rosters = withCup(everyone)
+  const context = kopruContext(data, rosters)
+  const squads = kopruSquads(rosters)
   const graph = kopruGraph(squads)
-  // The schedule was selected from finished seasons. Extra routes may change the
-  // fraction of familiar players without taking away any of the original options.
-  const originalGraph = kopruGraph({ ...squads, squads: squads.squads.filter(([, season]) => season <= 2025) })
+  // The original schedule was selected with the old ten-game cutoff. Keep every
+  // route playable even if a one-game or Cup link makes a shorter route possible.
+  const originalGraph = kopruGraph(kopruSquads({
+    ...data, stints: data.stints.filter(({ season, apps }) => season <= 2025 && apps >= 10),
+  }))
   const schedule = readSchedule<KopruPuzzle>("kopru")!
   const days = Object.entries(schedule.days).sort(([a], [b]) => a.localeCompare(b))
 
@@ -167,39 +170,52 @@ describe("kopru schedule", () => {
     expect(days.at(-1)![0] >= "2027-12-31").toBe(true)
   })
 
-  it("links Şenol Güneş with Hami Mandıralı and keeps the appearance threshold for every era", () => {
-    const all = kopruSquads(everyone)
-    expect(kopruLink(kopruTeams(all), 114619, 84880)).toEqual({ club: "Trabzonspor", season: 1985 })
-    const actual = all.squads.flatMap(([club, season, ...players]) => players.map((id) => [club, season, id].join(":")))
-    const expected = everyone.stints
-      .filter(({ season, apps }) => season <= 2026 && apps >= 10)
+  it("includes every appearance once, including one-match players and searchable Cup-only players", () => {
+    const teams = kopruTeams(squads)
+    expect(kopruLink(teams, 114619, 84880)).toEqual({ club: "Trabzonspor", season: 1985 })
+    const actual = squads.squads.flatMap(([club, season, ...players]) => players.map((id) => [club, season, id].join(":")))
+    const expected = rosters.stints
+      .filter(({ season, apps }) => season <= 2026 && apps >= 1)
       .map(({ club, season, player }) => [club, season, player].join(":"))
     expect(actual.sort()).toEqual(expected.sort())
+    expect(new Set(actual).size).toBe(actual.length)
+    const index = new Map(playerIndex(rosters).map(([id, name]) => [id, name]))
+    expect(index.size).toBeGreaterThan(everyone.byPlayer.size)
+    for (const id of teams.byPlayer.keys()) expect(index.get(id)).toBe(rosters.players.get(id)?.name)
   })
 
   it("publishes a shortest example in the same graph as the player sees", () => {
-    const graph = kopruGraph(kopruSquads(everyone))
     for (const [day, entry] of days) {
-      const fresh = kopruFresh(everyone, graph, entry)
+      const fresh = kopruFresh(rosters, graph, entry)
       expect(kopruCheck(graph, fresh), day).toBeNull()
       expect([fresh.a, fresh.b]).toEqual([entry.a, entry.b])
     }
-    expect(kopruFresh(everyone, graph, schedule.days["2027-03-04"]).route).toHaveLength(1)
+    expect(kopruFresh(rosters, graph, schedule.days["2027-03-04"]).route).toHaveLength(1)
   })
 
-  it("includes current squads with 10+ apps", () => {
+  it("covers full league history without filtering out one-game players", () => {
     for (const [, season, ...players] of squads.squads) {
-      expect(season).toBeGreaterThanOrEqual(2000)
+      expect(season).toBeGreaterThanOrEqual(1985)
       expect(season).toBeLessThanOrEqual(2026)
       expect(players.length).toBeGreaterThan(0)
     }
   })
 
-  it("joins famous players who never played together by many shortest routes", () => {
+  it("leads with a familiar example when new links shorten a bridge", () => {
+    const apps = (id: number) => rosters.byPlayer.get(id)!.reduce((sum, stint) => sum + stint.apps, 0)
+    for (const [day, entry] of days) {
+      const fresh = kopruFresh(rosters, graph, entry)
+      if (fresh.route.length >= entry.route.length) continue
+      const common = [...graph.get(entry.a.id)!].filter((id) => graph.get(entry.b.id)!.has(id))
+      expect(apps(fresh.route[0].id), day).toBe(Math.max(...common.map(apps)))
+    }
+  })
+
+  it("joins famous players who never played together and preserves the original routes", () => {
     // Any apps in any season; a season without a match between two at the same club counts too.
     const seasons = new Map<number, Set<string>>()
-    for (const stint of everyone.stints) {
-      const played = everyone.byPlayer.get(stint.player)!
+    for (const stint of rosters.stints) {
+      const played = rosters.byPlayer.get(stint.player)!
       const keys = (seasons.get(stint.player) ?? new Set<string>()).add(`${stint.club}:${stint.season}`)
       const gap = !played.some((other) => other.season === stint.season + 1)
       if (gap && played.some((other) => other.club === stint.club && other.season === stint.season + 2)) {
@@ -209,19 +225,25 @@ describe("kopru schedule", () => {
     }
     const pool = new Set(context.pool)
     for (const [dateKey, puzzle] of days) {
-      expect(kopruCheck(graph, puzzle), dateKey).toBeNull()
+      const chain = [puzzle.a, ...puzzle.route, puzzle.b]
+      for (let i = 1; i < chain.length; i++) expect(graph.get(chain[i - 1].id)?.has(chain[i].id), dateKey).toBe(true)
       expect([1, 2]).toContain(puzzle.route.length)
       expect(pool.has(puzzle.a.id) && pool.has(puzzle.b.id), dateKey).toBe(true)
       expect([...seasons.get(puzzle.a.id)!].some((key) => seasons.get(puzzle.b.id)!.has(key)), dateKey).toBe(false)
-      const original = kopruRoutesFrom(originalGraph, puzzle.a.id)(puzzle.b.id)!
+      for (const player of chain) expect(player.name).toBe(rosters.players.get(player.id)?.name)
       const current = kopruRoutesFrom(graph, puzzle.a.id)(puzzle.b.id)!
+      // Only the original calendar was chosen with the previous eligibility rules.
+      if (dateKey > "2027-12-31") {
+        expect(kopruRoutesOk(context, current), dateKey).toBe(true)
+        continue
+      }
+      const original = kopruRoutesFrom(originalGraph, puzzle.a.id)(puzzle.b.id)!
       expect(kopruRoutesOk(context, original), dateKey).toBe(true)
       if (original[0].length === current[0].length) {
         expect(current.map((route) => route.join("-")), dateKey).toEqual(expect.arrayContaining(original.map((route) => route.join("-"))))
       } else {
         expect(current[0].length, dateKey).toBeLessThan(original[0].length)
       }
-      for (const player of [puzzle.a, puzzle.b, ...puzzle.route]) expect(player.name).toBe(data.players.get(player.id)?.name)
     }
   })
 

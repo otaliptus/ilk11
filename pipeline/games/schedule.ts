@@ -7,7 +7,7 @@ import { getTurkeyDateKey } from "@/lib/date"
 import type { AlfabePuzzle, FazlalikPuzzle, HangisiPuzzle, HedefPuzzle, HocaEntry, KacPuzzle, KariyerPuzzle, KimPuzzle, KopruPuzzle, NewGameKey } from "@/lib/games/types"
 import { alfabeContext, generateAlfabe } from "./alfabe"
 import { type BulmacaEntry, bulmacaContext, generateBulmaca } from "./bulmaca"
-import { currentSeason, loadDataset } from "./dataset"
+import { currentSeason, loadDataset, withCup } from "./dataset"
 import { fazlalikContext, generateFazlalik } from "./fazlalik"
 import {
   type KesisimEntry,
@@ -81,11 +81,12 @@ extend<HocaEntry>("hoca", (dateKey, schedule) => {
   return generateHoca(dateKey, hoca.candidates, used)
 })
 
-const kopru = kopruContext(data, allSeasons)
+const rosters = withCup(allSeasons)
+const kopru = kopruContext(data, rosters)
 console.log(`[schedule] kopru pool: ${kopru.pool.length}`)
 extend<KopruPuzzle>("kopru", (dateKey, schedule) => generateKopru(kopru, dateKey, schedule.days))
 
-const fazlalik = fazlalikContext(data, allSeasons)
+const fazlalik = fazlalikContext(data, allSeasons, rosters)
 console.log(`[schedule] fazlalik trios: ${fazlalik.trios.length}, players: ${fazlalik.known.size}`)
 extend<FazlalikPuzzle>("fazlalik", (dateKey, schedule) => generateFazlalik(fazlalik, dateKey, schedule.days))
 
@@ -100,14 +101,14 @@ const hedef = hedefContext(data, allSeasons)
 console.log(`[schedule] hedef pairs: ${hedef.tables.length}`)
 extend<HedefPuzzle>("hedef", (dateKey, schedule) => generateHedef(hedef, dateKey, schedule.start, schedule.days))
 
-const bulmaca = bulmacaContext(data, allSeasons)
+const bulmaca = bulmacaContext(data, allSeasons, rosters)
 console.log(`[schedule] bulmaca answers: ${bulmaca.pool.size}`)
 extend<BulmacaEntry>("bulmaca", (dateKey, schedule) => generateBulmaca(bulmaca, dateKey, schedule.days))
 
-const kim = kimContext(data, allSeasons)
+const kim = kimContext(data, allSeasons, rosters)
 console.log(`[schedule] kim pool: ${kim.pool.length}`)
 extend<KimPuzzle>("kim", (dateKey, schedule) => generateKim(kim, dateKey, schedule.days))
 
-const alfabe = alfabeContext(data, allSeasons)
+const alfabe = alfabeContext(data, rosters)
 console.log(`[schedule] alfabe clubs: ${alfabe.tables.length}`)
 extend<AlfabePuzzle>("alfabe", (dateKey, schedule) => generateAlfabe(alfabe, dateKey, schedule.start, schedule.days))

@@ -62,7 +62,7 @@ export type FazlalikRound = {
   club: ClubRef
   // Every season the three played for club.
   seasons: number[]
-  // A season all three had 15+ apps for club, and the odd one's club that season.
+  // A season all three appeared for the club, and the odd one's club that season.
   season: number
   oddClub: ClubRef
 }
@@ -120,7 +120,7 @@ export type KimPuzzle = {
 
 export type AlfabeLetter = {
   letter: string
-  // Every player with a Süper Lig app for the club with a matching name initial.
+  // Every player with a Süper Lig or Turkish Cup appearance for the club with a matching name initial.
   ids: number[]
   // Up to 3 with 30+ apps or 10+ goals for the club, most apps first.
   examples: KopruPlayer[]

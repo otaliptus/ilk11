@@ -27,7 +27,7 @@ import { bothClubNames } from "@/lib/games/club-names"
 import { alfabeCheck, alfabeContext, alfabeFresh } from "./alfabe"
 import { avrupaDuello, avrupaDuelloShards, avrupaInfixShards, avrupaPlayerShards, avrupaPlayers, avrupaTeams, loadEurope, withSuperligAppearances } from "./avrupa"
 import { type BulmacaEntry, bulmacaCheck, bulmacaContext, bulmacaFresh } from "./bulmaca"
-import { clubName, loadDataset, nationIndex, playerIndex } from "./dataset"
+import { clubName, loadDataset, nationIndex, playerIndex, withCup } from "./dataset"
 import { fazlalikCheck, fazlalikContext, fazlalikFresh } from "./fazlalik"
 import { KESISIM_MIN_ANSWERS, type KesisimEntry, clubMembers, hangisiFresh, kariyerFresh, kesisimAnswers } from "./generate"
 import { hedefCheck, hedefContext, hedefFresh } from "./hedef"
@@ -45,7 +45,8 @@ const today = getTurkeyDateKey(new Date())
 const firstDate = addDays(today, -2)
 const data = loadDataset()
 const allSeasons = loadDataset(0)
-const members = clubMembers(allSeasons)
+const rosters = withCup(allSeasons)
+const members = clubMembers(rosters)
 const errors: string[] = []
 
 function writeJson(file: string, value: unknown) {
@@ -145,22 +146,23 @@ for (const [club, players] of members) duello.clubs[club] = [...players]
 for (const id of teamIds) if (!duello.clubs[id]) errors.push(`duello: team ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello.json"), duello)
 
-const { nations, playersByNation } = nationIndex(allSeasons)
+const { nations, playersByNation } = nationIndex(rosters)
 writeJson(path.join(PUBLIC, "games", "nations.json"), nations)
 const duelloUlke: DuelloUlkeData = { clubs: duello.clubs, nations: playersByNation }
 for (const [id] of nations) if (!duelloUlke.nations[id]?.length) errors.push(`duello ulke: nation ${id} has no players`)
 writeJson(path.join(PUBLIC, "games", "duello-ulke.json"), duelloUlke)
 console.log(`[games] duello ulke: ${nations.length} nations`)
-// Both pickers use the same players and namesake hints.
+// Keep league-stat games separate. All club matching uses the existing Düello index URL.
 const index = playerIndex(allSeasons)
+const clubIndex = playerIndex(rosters)
 writeJson(path.join(PUBLIC, "games", "players.json"), index)
-writeJson(path.join(PUBLIC, "games", "duello-players.json"), index)
-console.log(`[games] players: ${index.length}`)
+writeJson(path.join(PUBLIC, "games", "duello-players.json"), clubIndex)
+console.log(`[games] players: ${index.length} league, ${clubIndex.length} including the Cup`)
 
 // Düello Avrupa: 100 European clubs. Turkish clubs and players keep their Süper Lig names.
-const europe = withSuperligAppearances(loadEurope(), allSeasons)
+const europe = withSuperligAppearances(loadEurope(), rosters)
 const superligClubs = new Map([...data.clubs].map(([id, club]) => [id, club.name]))
-const superligPlayers = new Map([...data.players].map(([id, player]) => [id, player.name]))
+const superligPlayers = new Map([...rosters.players].map(([id, player]) => [id, player.name]))
 const avrupaClubShards = avrupaDuelloShards(europe, superligPlayers)
 for (const id of Object.keys(europe.clubs)) if (!avrupaClubShards[id]) errors.push(`duello avrupa: club ${id} has no players`)
 const avrupaIndex = avrupaPlayers(europe, superligPlayers)
@@ -184,10 +186,10 @@ console.log(
   `[games] duello avrupa: ${Object.keys(avrupaClubShards).length} club shards, ${avrupaIndex.length} players in ${Object.keys(avrupaSearchShards).length} letter shards`
 )
 
-const squads = kopruSquads(allSeasons)
+const squads = kopruSquads(rosters)
 const teammates = kopruGraph(squads)
 emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
-  const puzzle = kopruFresh(allSeasons, teammates, entry)
+  const puzzle = kopruFresh(rosters, teammates, entry)
   const error = kopruCheck(teammates, puzzle)
   if (error) errors.push(`kopru ${dateKey}: ${error}`)
   return puzzle
@@ -195,7 +197,7 @@ emit("kopru", load<KopruPuzzle>("kopru"), (entry, dateKey) => {
 writeJson(path.join(PUBLIC, "games", "squads.json"), squads)
 console.log(`[games] squads: ${squads.squads.length}`)
 
-const fazlalik = fazlalikContext(data, allSeasons)
+const fazlalik = fazlalikContext(data, allSeasons, rosters)
 emit("fazlalik", load<FazlalikPuzzle>("fazlalik"), (entry, dateKey) => {
   const puzzle = fazlalikFresh(fazlalik, entry)
   for (const error of fazlalikCheck(fazlalik, puzzle)) errors.push(`fazlalik ${dateKey}: ${error}`)
@@ -210,7 +212,7 @@ emit("hedef", load<HedefPuzzle>("hedef"), (entry, dateKey) => {
 })
 
 // Upcoming clues must still have one answer in the data.
-const bulmaca = bulmacaContext(data, allSeasons)
+const bulmaca = bulmacaContext(data, allSeasons, rosters)
 const bulmacaSchedule = load<BulmacaEntry>("bulmaca")
 emit("bulmaca", bulmacaSchedule, (entry, dateKey) => {
   for (const error of bulmacaCheck(bulmaca, dateKey, entry, bulmacaSchedule.days, dateKey >= today)) errors.push(`bulmaca ${dateKey}: ${error}`)
@@ -218,7 +220,7 @@ emit("bulmaca", bulmacaSchedule, (entry, dateKey) => {
 })
 
 // Upcoming answers must still match the data.
-const kim = kimContext(data, allSeasons)
+const kim = kimContext(data, allSeasons, rosters)
 const kimSchedule = load<KimPuzzle>("kim")
 emit("kim", kimSchedule, (entry, dateKey) => {
   const puzzle = kimPuzzle(kim, entry.player)
@@ -239,7 +241,7 @@ for (const [bucket, entries] of Object.entries(kimShards.shards)) {
 }
 console.log(`[games] kim players: ${kimPlayerCount} in ${Object.keys(kimShards.shards).length} shards`)
 
-const alfabe = alfabeContext(data, allSeasons)
+const alfabe = alfabeContext(data, rosters)
 emit("alfabe", load<AlfabePuzzle>("alfabe"), (entry, dateKey) => {
   for (const problem of alfabeCheck(alfabe, entry)) errors.push(`alfabe ${dateKey}: ${problem}`)
   return alfabeFresh(alfabe, entry)

@@ -44,6 +44,7 @@ import type { BulmacaPuzzle } from "@/lib/games/types"
 
 const RULES = [
   "İpuçlarındaki Süper Lig oyuncularının soyadlarını yaz. Tek isimle bilinenlerde o isim: Alex.",
+  "Kulüp ipuçlarında Süper Lig ve Türkiye Kupası maçları sayılır. İstatistikler Süper Lig'e aittir.",
   "Bir kareye dokun ve yaz. Aynı kareye yeniden dokunmak yönü değiştirir.",
   "Türkçe karakter yok: Ç, Ğ, İ, Ö, Ş, Ü yerine C, G, I, O, S, U.",
   "Doğru kelime yeşile döner. Bitir'e basınca cevaplar açılır, doğru harfler yeşil olur. Puan: bulduğun kelime sayısı.",

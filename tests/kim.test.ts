@@ -20,7 +20,7 @@ import {
 } from "@/lib/games/kim"
 import { formatScore } from "@/lib/games/meta"
 import type { KimPuzzle } from "@/lib/games/types"
-import { loadDataset } from "@/pipeline/games/dataset"
+import { loadDataset, withCup } from "@/pipeline/games/dataset"
 import { KIM_BIG, KIM_REPEAT_DAYS, kimCheck, kimContext, kimPlayerShards, kimPlayers, kimPuzzle } from "@/pipeline/games/kim"
 import { addDays, readSchedule } from "@/pipeline/games/schedule-file"
 
@@ -151,7 +151,8 @@ describe("kim logic", () => {
 describe("kim schedule", () => {
   const data = loadDataset()
   const everyone = loadDataset(0)
-  const context = kimContext(data, everyone)
+  const rosters = withCup(everyone)
+  const context = kimContext(data, everyone, rosters)
   const file = kimPlayers(context)
   const schedule = readSchedule<KimPuzzle>("kim")!
   const days = Object.entries(schedule.days).map(([key, entry]) => [key, kimPuzzle(context, entry.player)] as const).sort(([a], [b]) => a.localeCompare(b))
@@ -164,6 +165,15 @@ describe("kim schedule", () => {
 
   it("passes the build check", () => {
     for (const [dateKey, entry] of days) expect(kimCheck(context, dateKey, entry, schedule.days, true), dateKey).toEqual([])
+  })
+
+  it("counts a Cup club while keeping league seasons and totals intact", () => {
+    const row = kimRow(file, 700034)! // Uğur Kaan Yıldız
+    const league = everyone.byPlayer.get(700034)!
+    expect(row.clubs).toContain(36)
+    expect(row.first).toBe(2025)
+    expect(row.apps).toBe(league.reduce((sum, stint) => sum + stint.apps, 0))
+    expect(row.goals).toBe(league.reduce((sum, stint) => sum + stint.goals, 0))
   })
 
   it("gives a debutant his first club, season and match instead of an empty career", () => {
@@ -185,7 +195,7 @@ describe("kim schedule", () => {
       const known = big.some(([clubApps, clubGoals]) => clubApps >= 80 || (clubApps >= 45 && clubGoals >= 15))
       expect(apps >= 250 || goals >= 60 || known, `${dateKey} ${entry.name}`).toBe(true)
       expect([entry.apps, entry.goals], dateKey).toEqual([apps, goals])
-      expect(entry.clubs.map((club) => club.id).sort(), dateKey).toEqual([...new Set(done.map((stint) => stint.club))].sort())
+      expect(entry.clubs.map((club) => club.id).sort(), dateKey).toEqual([...new Set(rosters.byPlayer.get(entry.player)!.map((stint) => stint.club))].sort())
     }
   })
 
@@ -236,7 +246,7 @@ describe("kim schedule", () => {
       const all = everyone.byPlayer.get(Number(id))!
       const done = all.filter((stint) => stint.season <= KIM_LAST_SEASON)
       const last = done.length > 0 ? Math.max(...done.map((stint) => stint.season)) : Math.min(...all.map((stint) => stint.season))
-      expect([row.last, row.clubs.length], id).toEqual([last, new Set(done.map((stint) => stint.club)).size])
+      expect([row.last, row.clubs.length], id).toEqual([last, new Set(rosters.byPlayer.get(Number(id))!.map((stint) => stint.club)).size])
       expect(row.last >= row.first && row.last >= KIM_DATA_FROM, id).toBe(true)
       // Old clients read the last season as a club id, so no club id may look like a season.
       for (const club of row.clubs) expect(club >= KIM_DATA_FROM && club <= KIM_LAST_SEASON + 1, `${id} ${club}`).toBe(false)

@@ -466,43 +466,50 @@ describe("düello Takım × Ülke mode", () => {
     expect(room.usedNations).toEqual([[1], [1, 2]])
   })
 
-  it("rejects pairs with no matching players with notice='none', marks respective role used, and preserves the round number", () => {
+  it("swaps roles on every empty pair without a score, even when the IDs collide", () => {
     const room = startedUlke()
+    duelloPick(room, A, 3, 0, sharedUlke)
+    duelloPick(room, B, 3, 0, sharedUlke)
+    expect(duelloView(room, C, online, 1, 0)).toMatchObject({
+      phase: "pick", notice: "none", rejected: [3, 3], rejectedRound: 1, score: [0, 0], last: null,
+      round: { number: 2, teams: [null, null], deadline: null, picked: [false, false] },
+      used: [[3], []], usedNations: [[], [3]],
+    })
 
-    // Round 1 (odd): A picks club 3, B picks nation 3 (same numeric ID 3, 0 matches -> notice must be 'none', not 'same')
-    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(true)
-    expect(duelloPick(room, B, 3, 0, sharedUlke)).toBe(true)
-    expect(room.phase).toBe("pick")
-    expect(room.round?.number).toBe(1)
-    expect(room.notice).toBe("none")
-    expect(room.rejected).toEqual([3, 3])
-    expect(room.round?.teams).toEqual([null, null])
-    expect(room.round?.deadline).toBeNull()
-    expect(room.used).toEqual([[3], []])
-    expect(room.usedNations).toEqual([[], [3]])
+    // B can pick A's club. A now picks a nation, and the pair is empty again.
+    expect(duelloPick(room, B, 3, 1000, sharedUlke)).toBe(true)
+    expect(room.round?.deadline).toBe(1000 + DUELLO_PICK_SECONDS * 1000)
+    expect(duelloPick(room, A, 2, 2000, sharedUlke)).toBe(true)
+    expect(duelloView(room, A, online, 0, 2000)).toMatchObject({
+      phase: "pick", notice: "none", rejected: [2, 3], rejectedRound: 2, score: [0, 0], last: null,
+      round: { number: 3, teams: [null, null], deadline: null },
+      used: [[3], [3]], usedNations: [[2], [3]],
+    })
+    expect(duelloPick(room, A, 3, 3000, sharedUlke)).toBe(false)
+    expect(duelloPick(room, B, 3, 3000, sharedUlke)).toBe(false)
 
-    // Rejected picks cannot be reused by their pickers
-    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(false)
-    expect(duelloPick(room, B, 3, 0, sharedUlke)).toBe(false)
-
-    // Valid pick in the same round 1
-    expect(duelloPick(room, A, 1, 0, sharedUlke)).toBe(true)
-    expect(duelloPick(room, B, 1, 0, sharedUlke)).toBe(true)
+    duelloPick(room, A, 1, 4000, sharedUlke)
+    duelloPick(room, B, 2, 4000, sharedUlke)
     expect(room.phase).toBe("guess")
-    expect(duelloGuess(room, A, 12, 0)).toBe(true)
-    expect(room.round?.number).toBe(2)
+    expect(duelloView(room, A, online, 0, 4000).rejected).toBeNull()
+    expect(duelloGuess(room, A, 11, 5000)).toBe(true)
+    expect(room.score).toEqual([1, 0])
+    expect(room.round?.number).toBe(4)
+  })
 
-    // Round 2 (even): A picks nation 3 (empty), B picks club 2 -> rejected marks A's usedNations and B's used
-    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(true)
-    expect(duelloPick(room, B, 2, 0, sharedUlke)).toBe(true)
-    expect(room.phase).toBe("pick")
+  it("only skips a matching pair when neither seat can still use any answer", () => {
+    const room = startedUlke()
+    room.guessed = [[15], [15]]
+    duelloPick(room, A, 3, 0, sharedUlke)
+    duelloPick(room, B, 4, 0, sharedUlke)
     expect(room.round?.number).toBe(2)
-    expect(room.notice).toBe("none")
-    expect(room.rejected).toEqual([3, 2])
-    expect(room.used).toEqual([[3, 1], [2]])
-    expect(room.usedNations).toEqual([[3], [3, 1]])
-    expect(duelloPick(room, A, 3, 0, sharedUlke)).toBe(false)
-    expect(duelloPick(room, B, 2, 0, sharedUlke)).toBe(false)
+    room.guessed = [[11], []]
+    duelloPick(room, A, 2, 0, sharedUlke)
+    duelloPick(room, B, 1, 0, sharedUlke)
+    expect(room.phase).toBe("guess")
+    expect(duelloGuess(room, A, 11, 1000)).toBe(false)
+    expect(duelloGuess(room, B, 11, 1100)).toBe(true)
+    expect(room.score).toEqual([0, 1])
   })
 
   it("handles pick/guess timeouts and resets used and usedNations on rematch", () => {

@@ -8819,15 +8819,14 @@
      "col": 0,
      "dir": "down",
      "answer": "FRED",
-     "clue": "2023/24 Fenerbahçe'nin Brezilyalı orta saha oyuncusu",
+     "clue": "2023/24 Fenerbahçe'nin 35 numarası",
      "player": 191614,
      "name": "Fred",
      "fact": {
-      "kind": "squad",
+      "kind": "number",
       "club": 36,
       "season": 2023,
-      "nat": "Brazil",
-      "group": 2
+      "number": 35
      }
     },
     {
@@ -10502,15 +10501,13 @@
      "col": 0,
      "dir": "across",
      "answer": "MOSSORO",
-     "clue": "2014/15 Başakşehir'in Brezilyalı orta saha oyuncusu",
+     "clue": "2014/15 Başakşehir'in asist lideri",
      "player": 45596,
      "name": "Márcio Mossoró",
      "fact": {
-      "kind": "squad",
+      "kind": "assists",
       "club": 6890,
-      "season": 2014,
-      "nat": "Brazil",
-      "group": 2
+      "season": 2014
      }
     },
     {
@@ -13991,15 +13988,14 @@
      "col": 7,
      "dir": "down",
      "answer": "NELSSON",
-     "clue": "2022/23 Galatasaray'ın Danimarkalı defans oyuncusu",
+     "clue": "2022/23 Galatasaray'ın 25 numarası",
      "player": 422951,
      "name": "Victor Nelsson",
      "fact": {
-      "kind": "squad",
+      "kind": "number",
       "club": 141,
       "season": 2022,
-      "nat": "Denmark",
-      "group": 1
+      "number": 25
      }
     },
     {
@@ -15369,15 +15365,14 @@
      "col": 6,
      "dir": "down",
      "answer": "BAROS",
-     "clue": "2013/14 Antalyaspor'un Çek forveti",
+     "clue": "2010/11 Galatasaray'da 9 gol atan",
      "player": 3216,
      "name": "Milan Baros",
      "fact": {
-      "kind": "squad",
-      "club": 589,
-      "season": 2013,
-      "nat": "Czech Republic",
-      "group": 3
+      "kind": "goals",
+      "club": 141,
+      "season": 2010,
+      "goals": 9
      }
     },
     {
@@ -25862,15 +25857,14 @@
      "col": 3,
      "dir": "down",
      "answer": "NELSSON",
-     "clue": "2022/23 Galatasaray'ın Danimarkalı defans oyuncusu",
+     "clue": "2022/23 Galatasaray'ın 25 numarası",
      "player": 422951,
      "name": "Victor Nelsson",
      "fact": {
-      "kind": "squad",
+      "kind": "number",
       "club": 141,
       "season": 2022,
-      "nat": "Denmark",
-      "group": 1
+      "number": 25
      }
     },
     {
@@ -33574,15 +33568,14 @@
      "col": 1,
      "dir": "across",
      "answer": "NELSSON",
-     "clue": "2022/23 Galatasaray'ın Danimarkalı defans oyuncusu",
+     "clue": "2022/23 Galatasaray'ın 25 numarası",
      "player": 422951,
      "name": "Victor Nelsson",
      "fact": {
-      "kind": "squad",
+      "kind": "number",
       "club": 141,
       "season": 2022,
-      "nat": "Denmark",
-      "group": 1
+      "number": 25
      }
     },
     {
@@ -40429,15 +40422,14 @@
      "col": 3,
      "dir": "across",
      "answer": "FRED",
-     "clue": "2023/24 Fenerbahçe'nin Brezilyalı orta saha oyuncusu",
+     "clue": "2023/24 Fenerbahçe'nin 35 numarası",
      "player": 191614,
      "name": "Fred",
      "fact": {
-      "kind": "squad",
+      "kind": "number",
       "club": 36,
       "season": 2023,
-      "nat": "Brazil",
-      "group": 2
+      "number": 35
      }
     }
    ]

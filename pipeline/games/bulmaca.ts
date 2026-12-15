@@ -4,7 +4,7 @@ import { kimGroup } from "@/lib/games/kim"
 import { foldName } from "@/lib/games/normalize"
 import { seededRandom } from "@/lib/games/rng"
 import type { BulmacaPuzzle, BulmacaWord } from "@/lib/games/types"
-import { type Dataset, type Stint, clubName, seasonLabel } from "./dataset"
+import { type Appearance, type Dataset, type Rosters, type Stint, clubName, seasonLabel } from "./dataset"
 import { addDays } from "./schedule-file"
 
 // Answers: players from 2000/01 on with this many Süper Lig apps in their whole career.
@@ -22,13 +22,13 @@ export const BULMACA_FIRST_SEASON = 2000
 export const BULMACA_PLAYERS_FROM = 2010
 export const BULMACA_LAST_SEASON = 2025
 // A clue season needs this many apps from the answer.
-export const BULMACA_SEASON_APPS = 10
+export const BULMACA_SEASON_APPS = 1
 // Club top scorer and assist leader minimums; most apps needs a clear leader.
 export const BULMACA_LEADER = { goals: 7, assists: 6, apps: 25 }
 // A goal count clue needs this many goals.
 export const BULMACA_GOALS = 5
 // Each club of a two-club clue needs this many apps from the answer.
-export const BULMACA_PAIR_APPS = 10
+export const BULMACA_PAIR_APPS = 1
 // Grids: at least this many crossing cells (8 words in a tree have 7) and this many word lengths.
 export const BULMACA_MIN_CROSSINGS = 9
 export const BULMACA_MIN_LENGTHS = 3
@@ -218,7 +218,9 @@ type Leaders = { goals: number[]; assists: number[]; apps: number[] }
 export type BulmacaContext = {
   data: Dataset
   everyone: Dataset
-  // Every player in the data with a Süper Lig app for the club, any season.
+  // Club and squad clues count actual appearances in either competition.
+  rosters: Rosters
+  bySeason: Map<string, number[]>
   members: Map<number, Set<number>>
   // "club:season" -> stints, completed seasons from BULMACA_FIRST_SEASON.
   squads: Map<string, Stint[]>
@@ -248,26 +250,26 @@ function top(totals: Map<number, number>): number[] {
 // Adjective for a player's first nationality; null for Turkish players, dual nationals with Türkiye and countries
 // without an adjective.
 function nationality(context: BulmacaContext, player: number): string | null {
-  const nat = context.data.players.get(player)?.nat ?? context.everyone.players.get(player)?.nat ?? []
+  const nat = context.data.players.get(player)?.nat ?? context.rosters.players.get(player)?.nat ?? []
   if (nat.length === 0 || nat.includes("Türkiye") || !NATIONALITIES[nat[0]]) return null
   return nat[0]
 }
 
 // Players whose nationalities include one with the same adjective.
 function sharesNationality(context: BulmacaContext, player: number, nat: string): boolean {
-  return (context.everyone.players.get(player)?.nat ?? []).some((other) => NATIONALITIES[other] === NATIONALITIES[nat])
+  return (context.rosters.players.get(player)?.nat ?? []).some((other) => NATIONALITIES[other] === NATIONALITIES[nat])
 }
 
 function groupOf(context: BulmacaContext, player: number): number {
-  return kimGroup(context.everyone.players.get(player)?.pos)
+  return kimGroup(context.rosters.players.get(player)?.pos)
 }
 
 function name(context: BulmacaContext, club: number, season: number): string {
   return eraClubName(club, season) ?? clubName(context.data, club)
 }
 
-function stintsAt(context: BulmacaContext, player: number, club: number): Stint[] {
-  return (context.everyone.byPlayer.get(player) ?? []).filter((stint) => stint.club === club)
+function stintsAt(context: BulmacaContext, player: number, club: number): Appearance[] {
+  return (context.rosters.byPlayer.get(player) ?? []).filter((stint) => stint.club === club)
 }
 
 // Club names in a two-club clue: as in the answer's last season there.
@@ -302,14 +304,10 @@ export function factMatches(context: BulmacaContext, fact: BulmacaFact): number[
   if (fact.kind === "scorer") return context.leaders.get(squadKey(fact.club, fact.season))?.goals ?? []
   if (fact.kind === "assists") return context.leaders.get(squadKey(fact.club, fact.season))?.assists ?? []
   if (fact.kind === "apps") return context.leaders.get(squadKey(fact.club, fact.season))?.apps ?? []
-  const squad = context.squads.get(squadKey(fact.club, fact.season)) ?? []
-  // A squad clue counts everyone of that nationality, whatever his position.
-  const fits = (stint: Stint) =>
-    fact.kind === "number"
-      ? stint.number === fact.number
-      : fact.kind === "goals"
-        ? stint.goals === fact.goals
-        : sharesNationality(context, stint.player, fact.nat)
+  const key = squadKey(fact.club, fact.season)
+  if (fact.kind === "squad") return (context.bySeason.get(key) ?? []).filter((id) => sharesNationality(context, id, fact.nat))
+  const squad = context.squads.get(key) ?? []
+  const fits = (stint: Stint) => fact.kind === "number" ? stint.number === fact.number : stint.goals === fact.goals
   return [...new Set(squad.filter(fits).map((stint) => stint.player))]
 }
 
@@ -323,7 +321,7 @@ export function factProblems(context: BulmacaContext, fact: BulmacaFact, player:
   const seasonOk = (stint: Stint) => stint.apps >= BULMACA_SEASON_APPS
   if (!matches.includes(player)) problems.push("does not fit the player")
   if ("season" in fact && (fact.season < BULMACA_FIRST_SEASON || fact.season > BULMACA_LAST_SEASON)) problems.push("season out of range")
-  if (fact.kind === "number" || fact.kind === "squad" || fact.kind === "goals") {
+  if (fact.kind === "number" || fact.kind === "goals") {
     if (!own.some(seasonOk)) problems.push(`under ${BULMACA_SEASON_APPS} apps that season`)
   }
   if (fact.kind === "goals" && (fact.goals < BULMACA_GOALS || matches.length !== 1)) problems.push("goal count is not his alone")
@@ -376,10 +374,13 @@ function playerFacts(context: BulmacaContext, player: number, answer: string): B
     if (stint.number !== null && stint.apps >= BULMACA_SEASON_APPS) facts.push({ kind: "number", club, season, number: stint.number })
     if (stint.goals >= BULMACA_GOALS && stint.apps >= BULMACA_SEASON_APPS) facts.push({ kind: "goals", club, season, goals: stint.goals })
     facts.push({ kind: "scorer", club, season }, { kind: "assists", club, season }, { kind: "apps", club, season })
-    if (nat && stint.apps >= BULMACA_SEASON_APPS) facts.push({ kind: "squad", club, season, nat, group })
   }
   for (const season of new Set(stints.map((stint) => stint.season))) facts.push({ kind: "king", season })
-  const clubs = [...new Set(stints.map((stint) => stint.club))].sort((a, b) => a - b)
+  const appearances = (context.rosters.byPlayer.get(player) ?? []).filter(
+    (stint) => stint.season >= BULMACA_PLAYERS_FROM && stint.season <= BULMACA_LAST_SEASON
+  )
+  if (nat) for (const { club, season } of appearances) facts.push({ kind: "squad", club, season, nat, group })
+  const clubs = [...new Set(appearances.map((stint) => stint.club))].sort((a, b) => a - b)
   for (const [index, a] of clubs.entries()) {
     for (const b of clubs.slice(index + 1)) {
       if (!nat) continue
@@ -395,11 +396,17 @@ function playerFacts(context: BulmacaContext, player: number, answer: string): B
 }
 
 // data: from 2000/01; everyone: every season.
-export function bulmacaContext(data: Dataset, everyone: Dataset): BulmacaContext {
+export function bulmacaContext(data: Dataset, everyone: Dataset, rosters: Rosters): BulmacaContext {
   const members = new Map<number, Set<number>>()
+  const bySeason = new Map<string, number[]>()
+  for (const { club, player, season, apps } of rosters.stints) {
+    if (apps < 1) continue
+    members.set(club, (members.get(club) ?? new Set()).add(player))
+    const key = squadKey(club, season)
+    bySeason.set(key, [...(bySeason.get(key) ?? []), player])
+  }
   const squads = new Map<string, Stint[]>()
   for (const stint of everyone.stints) {
-    members.set(stint.club, (members.get(stint.club) ?? new Set()).add(stint.player))
     if (stint.season < BULMACA_FIRST_SEASON || stint.season > BULMACA_LAST_SEASON) continue
     const key = squadKey(stint.club, stint.season)
     squads.set(key, [...(squads.get(key) ?? []), stint])
@@ -422,16 +429,16 @@ export function bulmacaContext(data: Dataset, everyone: Dataset): BulmacaContext
     kings.set(season, top(totals))
   }
   const latest = Math.max(...everyone.seasons)
-  const active = new Set(everyone.stints.filter((stint) => stint.season >= latest - 1).map((stint) => stint.player))
+  const active = new Set(rosters.stints.filter((stint) => stint.season >= latest - 1).map((stint) => stint.player))
   const keys = new Map<number, string[]>()
-  for (const [id, player] of everyone.players) keys.set(id, answerKeys(player.name))
+  for (const [id, player] of rosters.players) keys.set(id, answerKeys(player.name))
 
   const seasons = new Map<number, number>()
   for (const key of squads.keys()) {
     const club = Number(key.split(":")[0])
     seasons.set(club, (seasons.get(club) ?? 0) + 1)
   }
-  const context: BulmacaContext = { data, everyone, members, squads, leaders, kings, active, keys, seasons, pool: new Map(), weights: new Map(), numbersOnly: new Set() }
+  const context: BulmacaContext = { data, everyone, rosters, bySeason, members, squads, leaders, kings, active, keys, seasons, pool: new Map(), weights: new Map(), numbersOnly: new Set() }
   for (const player of [...data.byPlayer.keys()].sort((a, b) => a - b)) {
     const career = everyone.byPlayer.get(player) ?? []
     const sum = (list: Stint[], field: "apps" | "goals") => list.reduce((total, stint) => total + stint[field], 0)

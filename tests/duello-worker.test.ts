@@ -839,6 +839,27 @@ describe("DuelloRoom worker optimizations and concurrency", () => {
     await room.webSocketMessage(wsB, JSON.stringify({ t: "guess", player: 12 }))
     expect(storage.peek<RoomState>("room")?.score).toEqual([1, 1])
     expect(storage.peek<RoomState>("room")?.round?.number).toBe(3)
+
+    // Club 100 has no players from nation 200. Swap without overwriting the last result.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 100 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 200 }))
+    for (const ws of [wsA, wsB]) {
+      expect(ws.sent.at(-1)).toMatchObject({
+        t: "state",
+        view: {
+          notice: "none", rejected: [100, 200], rejectedRound: 3,
+          score: [1, 1], last: { number: 2, winner: 1 },
+          round: { number: 4, teams: [null, null], deadline: null },
+        },
+      })
+    }
+    expect(storage.alarm).toBeNull()
+    // Each seat can use the other seat's previous picks with the new roles.
+    await room.webSocketMessage(wsA, JSON.stringify({ t: "pick", team: 200 }))
+    await room.webSocketMessage(wsB, JSON.stringify({ t: "pick", team: 1 }))
+    expect(storage.peek<RoomState>("room")).toMatchObject({
+      phase: "guess", round: { number: 4, teams: [200, 1], answers: [11] },
+    })
   })
 
   it("drops a stale round-1 nation pick in Takım × Ülke if an alarm advances to round 2 while loading data", async () => {

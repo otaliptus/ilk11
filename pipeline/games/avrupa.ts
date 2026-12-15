@@ -4,7 +4,7 @@ import path from "node:path"
 import type { DuelloClubRow, DuelloData } from "@/lib/games/duello"
 import { foldName, searchKey } from "@/lib/games/normalize"
 import type { PlayerIndexRow } from "@/lib/games/types"
-import { type Dataset, seasonLabel } from "./dataset"
+import { type Rosters, seasonLabel } from "./dataset"
 import { countryLabel, positionLabel } from "./labels"
 
 export type EuropeClub = { name: string; tm: string; aliases: string[] }
@@ -30,9 +30,9 @@ export function loadEurope(dir = DIR): Europe {
   }
 }
 
-// Both sources use Transfermarkt IDs. League appearances are a lower bound for all competitions.
+// Both sources use Transfermarkt IDs. League and Turkish Cup appearances together are a lower bound for all competitions.
 // Fill missing club-seasons before applying the Avrupa eligibility window, including earlier spells.
-export function withSuperligAppearances(europe: Europe, league: Dataset): Europe {
+export function withSuperligAppearances(europe: Europe, league: Rosters): Europe {
   const players = { ...europe.players }
   const stints = [...europe.stints]
   const slots = new Map<string, number>()

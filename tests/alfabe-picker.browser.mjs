@@ -19,7 +19,7 @@ try {
     [3, "Gökhan Sazdağı", ""],
     ...Array.from({ length: 80 }, (_, i) => [10 + i, `Gökhan A${i}`, ""]),
   ]
-  await page.route("**/data/games/players.json*", (route) => route.fulfill({ json: players }))
+  await page.route("**/data/games/duello-players.json*", (route) => route.fulfill({ json: players }))
   await page.route("**/data/games/alfabe/*.json*", (route) => {
     const dateKey = new URL(route.request().url()).pathname.split("/").at(-1).slice(0, 10)
     const letters = [..."ABCDEFGHIS"].map((letter) => ({
@@ -60,7 +60,7 @@ try {
 
   await input.fill("gokhan s")
   await page.getByRole("option", { name: "Gökhan Sakar" }).tap()
-  const notice = page.getByText(/bu oyuncunun Test formasıyla/)
+  const notice = page.getByText(/Test formasıyla kayıtlı Süper Lig veya Türkiye Kupası maçı yok/)
   await notice.waitFor()
   await input.fill("gök")
   await notice.waitFor({ state: "hidden" })
@@ -68,7 +68,10 @@ try {
   assert.ok((await options.count()) < players.length)
   await list.evaluate((el) => {
     el.scrollTop = el.scrollHeight
+    // Press Enter before the browser has delivered the scroll event.
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
   })
+  assert.equal(await input.inputValue(), "gök", "Enter during a scroll must not submit the old selection")
   await page.getByRole("option", { name: "Gökhan Süzen" }).waitFor()
   await input.press("Enter")
   assert.equal(await input.inputValue(), "gök", "Enter must not select an offscreen player")
