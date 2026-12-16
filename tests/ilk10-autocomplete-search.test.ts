@@ -23,7 +23,7 @@ import type { Ilk10EntityType, Ilk10Question } from "@/types/ilk10"
 const REPO_ROOT = path.resolve(__dirname, "..")
 const AUTOCOMPLETE_RUNTIME_PATH = path.join(REPO_ROOT, "registry", "output", "autocomplete-runtime.json")
 
-function legacySearchSuggestions(
+function referenceSearchSuggestions(
   pool: IndexedAutocompleteSuggestion[],
   query: string,
   limit = 8
@@ -42,7 +42,8 @@ function legacySearchSuggestions(
     .filter((entry): entry is { suggestion: IndexedAutocompleteSuggestion; rank: number } => Boolean(entry))
     .sort((left, right) => {
       if (left.rank !== right.rank) return left.rank - right.rank
-      return compareAutocompleteSuggestions(left.suggestion, right.suggestion)
+      // Stable sort preserves the full career order, including beyond the first eight matches.
+      return left.suggestion.entityType === "player" ? 0 : compareAutocompleteSuggestions(left.suggestion, right.suggestion)
     })
     .slice(0, limit)
     .map((entry) => entry.suggestion)
@@ -75,8 +76,22 @@ describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", ()
     }
   })
 
-  it("pre-sorts all four entity pools by (label.length, Turkish Intl.Collator)", () => {
+  it("ranks player matches by career, including surnames, before the result limit", () => {
+    const pool = poolsByEntity.player
+    for (const query of ["ard", "arda", "ARDA"]) {
+      expect(searchIlk10Suggestions(pool, query, 2).map((player) => player.normalizedLabel)).toEqual(["ARDATURAN", "ARDAGULER"])
+    }
+    const kim = searchIlk10Suggestions(pool, "Kim Min-jae")[0]
+    expect(kim).toEqual(searchIlk10Suggestions(pool, "Min-jae Kim")[0])
+    expect(kim.label).toBe("Min-jae Kim")
+    expect(searchIlk10Suggestions(pool, "gok", 1)[0].normalizedLabel).toBe("GOKHANINLER")
+    expect(searchIlk10Suggestions(pool, "gokhan suzen")[0].normalizedLabel).toBe("GOKHANSUZEN")
+    expect(searchIlk10Suggestions(pool, "Çalhanoğlu")[0].label).toBe("Hakan Çalhanoğlu")
+  })
+
+  it("still pre-sorts non-player entities by (label.length, Turkish Intl.Collator)", () => {
     for (const entityType of ILK10_ENTITY_TYPES) {
+      if (entityType === "player") continue
       const pool = poolsByEntity[entityType]
       expect(pool.length).toBeGreaterThan(0)
       for (let i = 1; i < pool.length; i += 1) {
@@ -88,7 +103,7 @@ describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", ()
     }
   })
 
-  it("matches legacy full-sort ranking exactly across 1-, 2-, and 3-char Turkish queries and all entity types", () => {
+  it("matches full-sort ranking exactly across 1-, 2-, and 3-char Turkish queries and all entity types", () => {
     const oneCharQueries = [
       "a",
       "b",
@@ -157,7 +172,7 @@ describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", ()
     for (const entityType of ILK10_ENTITY_TYPES) {
       const pool = poolsByEntity[entityType]
       for (const query of queriesByEntity[entityType]) {
-        const expected = legacySearchSuggestions(pool, query, 8)
+        const expected = referenceSearchSuggestions(pool, query, 8)
         const actual = searchIlk10Suggestions(pool, query, 8)
         expect(actual.map((s) => s.id), `${entityType} query="${query}"`).toEqual(
           expected.map((s) => s.id)
@@ -188,13 +203,12 @@ describe("ilk10 autocomplete pre-sorted 12-bucket search and exact-term Map", ()
     const mergedPool = buildEntityAutocompletePool(syntheticQuestion, basePool)
     expect(mergedPool.length).toBe(basePool.length + 3)
 
-    for (let i = 1; i < mergedPool.length; i += 1) {
-      expect(compareAutocompleteSuggestions(mergedPool[i - 1], mergedPool[i])).toBeLessThanOrEqual(0)
-    }
+    expect(mergedPool.slice(0, basePool.length)).toEqual(basePool)
+    expect(mergedPool.slice(-3).map((item) => item.label)).toEqual(["Åa", "Şakir Sentetik", "Zzz Çok Uzun Sentetik Oyuncu İsmi"])
 
     const queries = ["a", "aa", "şa", "şak", "şakir", "z", "zzz", "h", "ha", "hak"]
     for (const query of queries) {
-      const expected = legacySearchSuggestions(mergedPool, query, 8)
+      const expected = referenceSearchSuggestions(mergedPool, query, 8)
       const actual = searchIlk10Suggestions(mergedPool, query, 8)
       expect(actual.map((s) => s.id), `synthetic query="${query}"`).toEqual(expected.map((s) => s.id))
     }

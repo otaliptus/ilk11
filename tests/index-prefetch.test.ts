@@ -1,7 +1,7 @@
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import type { NewGameKey, PlayerIndexRow, RankedPlayerRow } from "@/lib/games/types"
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
@@ -40,7 +40,7 @@ async function flushMicrotasks() {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-function jsonResponse(rows: PlayerIndexRow[], ok = true, status = 200): Response {
+function jsonResponse(rows: (PlayerIndexRow | RankedPlayerRow)[], ok = true, status = 200): Response {
   return {
     ok,
     status,
@@ -334,13 +334,13 @@ describe("search index prefetch", () => {
     ])
   })
 
-  it("keeps all matches in Turkish order when an older player export is unsorted", async () => {
+  it("keeps the built player ranking rather than sorting it again by display name", async () => {
     globalThis.fetch = vi.fn(async () => jsonResponse([
       [1, "Gökhan Süzen"], [2, "Gökhan Sakar"], [3, "Gökhan Sazdağı"],
     ])) as unknown as typeof fetch
     const { loadIndex, searchPlayers } = await import("@/lib/games/client")
     const pool = await loadIndex("players")
-    expect(searchPlayers(pool, "gokhan s").map((player) => player.id)).toEqual([2, 3, 1])
+    expect(searchPlayers(pool, "gokhan s").map((player) => player.id)).toEqual([1, 2, 3])
   })
 
   it("lazily fetches and deduplicates Avrupa player shards with cache eviction on error", async () => {
@@ -349,7 +349,7 @@ describe("search index prefetch", () => {
       .fn<(input: RequestInfo | URL) => Promise<Response>>()
       .mockImplementationOnce(() => new Promise<Response>((resolve) => { resolveShard = resolve }))
       .mockRejectedValueOnce(new Error("network down"))
-      .mockResolvedValueOnce(jsonResponse([[10, "Hakan Şükür"]]))
+      .mockResolvedValueOnce(jsonResponse([[10, "Hakan Şükür", 88]]))
     globalThis.fetch = fetchMock as unknown as typeof fetch
 
     const { loadPlayerShard, playerShardKey, preloadPlayerIndex } = await import("@/lib/games/client")
@@ -368,12 +368,12 @@ describe("search index prefetch", () => {
     const p1 = loadPlayerShard("avrupa-players", "m")
     const p2 = loadPlayerShard("avrupa-players", "m")
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/^\/data\/games\/avrupa-players\/m\.json\?v=/)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/^\/data\/games\/avrupa-players\/ranked\/m\.json\?v=/)
 
-    resolveShard(jsonResponse([[1, "Mauro Icardi"]]))
+    resolveShard(jsonResponse([[1, "Mauro Icardi", 75]]))
     const [r1, r2] = await Promise.all([p1, p2])
     expect(r1).toHaveLength(1)
-    expect(r1[0]).toMatchObject({ id: 1, name: "Mauro Icardi", hint: "", order: 0 })
+    expect(r1[0]).toMatchObject({ id: 1, name: "Mauro Icardi", hint: "", order: 75 })
     expect(r2).toBe(r1)
 
     // Cached shard serves from memory with zero additional fetches.

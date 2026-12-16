@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Info } from "lucide-react"
+import { Check, Copy, Eye, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HomeLink } from "@/components/ui/home-link"
@@ -249,7 +249,7 @@ export function DuelloGame() {
           </Button>
         </header>
       }
-      mainClassName="w-full max-w-md mx-auto px-3 py-4 gap-4"
+      mainClassName={`w-full max-w-md mx-auto px-3 ${code ? "py-2.5 gap-2.5" : "py-4 gap-4"}`}
       dialogs={
         <Dialog open={showRules} onOpenChange={setShowRules}>
           <DialogContent className="font-mono sm:max-w-md glass rounded-2xl">
@@ -504,8 +504,10 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
     if (document.activeElement === document.body || document.activeElement === phaseRef.current) {
       const panel = phaseRef.current
       const next = panel.querySelector<HTMLElement>("input:enabled, button:enabled")
-      const target = next ?? panel
-      target.focus()
+      // A server update must not open the phone keyboard or yank a reader back to the field.
+      const touchInput = next?.tagName === "INPUT" && window.matchMedia("(pointer: coarse)").matches
+      const target = touchInput ? panel : next ?? panel
+      target.focus({ preventScroll: phase === "pick" || phase === "guess" })
     }
   }, [phase, seat, picked, guessed])
 
@@ -524,35 +526,27 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div className="flex items-center justify-between gap-1.5 text-sm">
         <span className="flex items-center gap-2 font-mono text-slate-300">
           <span>
-            Oda <span className="font-bold tracking-widest text-white">{code}</span>
+            <span className="max-[359px]:sr-only">Oda </span>
+            <span className="font-bold tracking-widest text-white">{code}</span>
           </span>
           {mode && <ModeTag mode={mode} />}
         </span>
-        <span className="ml-auto flex items-center gap-2">
-          {view && <span className="text-xs text-slate-400">İzleyici: {view.watchers}</span>}
-          <Button onClick={copy} className={`${secondary} h-8 px-3 text-xs`}>
-            {copied ? "Kopyalandı" : "Linki kopyala"}
+        <span className="flex items-center gap-2">
+          {view && (
+            <span className="flex items-center gap-1 text-xs tabular-nums text-slate-300">
+              <Eye aria-hidden="true" className="size-3.5" />
+              <span className="sr-only">İzleyici: </span>{view.watchers}
+            </span>
+          )}
+          <Button onClick={copy} className={`${secondary} h-9 min-w-9 gap-1.5 px-2.5 text-xs`}>
+            {copied ? <Check aria-hidden="true" className="size-4 text-emerald-300" /> : <Copy aria-hidden="true" className="size-4" />}
+            <span className="max-[399px]:sr-only">{copied ? "Kopyalandı" : "Linki kopyala"}</span>
           </Button>
         </span>
       </div>
-
-      <StatusMessage as="p" variant="status" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
-        {!connected && view ? "Yeniden bağlanıyor..." : null}
-      </StatusMessage>
-      <StatusMessage as="p" variant="alert" className="text-sm text-red-300 text-center">
-        {error}
-      </StatusMessage>
-      {error && (
-        <Button className={secondary} onClick={() => {
-          dismissError()
-          phaseRef.current?.focus()
-        }}>
-          Hata mesajını kapat
-        </Button>
-      )}
 
       <StatusMessage variant="status" className="glass rounded-2xl p-6 text-center">
         {!view ? <p className="text-slate-300 animate-pulse motion-reduce:animate-none">Yükleniyor...</p> : null}
@@ -562,6 +556,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
           <Scoreboard view={view} names={names} />
           <div
             ref={phaseRef}
+            className="relative z-10 rounded-2xl"
             tabIndex={-1}
             role="group"
             aria-label={{
@@ -572,10 +567,30 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
             }[view.phase]}
           >
             {view.phase === "lobby" && <Lobby view={view} send={send} />}
-            {view.phase === "pick" && <Pick view={view} send={send} names={names} offset={offset} />}
-            {view.phase === "guess" && <Guess view={view} send={send} names={names} offset={offset} />}
+            {(view.phase === "pick" || view.phase === "guess") && (
+              <RoundPanel view={view} send={send} names={names} offset={offset} />
+            )}
             {view.phase === "done" && <Done view={view} send={send} />}
           </div>
+        </>
+      )}
+      <StatusMessage as="p" variant="status" className="text-xs text-amber-300 text-center animate-pulse motion-reduce:animate-none">
+        {!connected && view ? "Yeniden bağlanıyor..." : null}
+      </StatusMessage>
+      <StatusMessage as="p" variant="alert" className="text-sm text-red-300 text-center">
+        {error}
+      </StatusMessage>
+      {error && (
+        <Button className={secondary} onClick={() => {
+          dismissError()
+          phaseRef.current?.focus({ preventScroll: true })
+        }}>
+          Hata mesajını kapat
+        </Button>
+      )}
+
+      {view && (
+        <>
           <div
             role="log"
             aria-live="polite"
@@ -584,6 +599,7 @@ function Room({ code, linkMode, onMode }: { code: string; linkMode: DuelloMode; 
           >
             {view.last ? <LastRound view={view} round={view.last} names={names} /> : null}
           </div>
+          <UsedPicks view={view} names={names} />
           {view.you !== null && (view.phase === "pick" || view.phase === "guess") ? (
             <Resign send={send} />
           ) : (
@@ -630,8 +646,6 @@ export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) 
       {view.seats.map((seat, index) => {
         const seatIndex = index as SeatIndex
         const guess = view.round?.guesses[index]
-        const usedTeams = view.used[index]
-        const usedNations = isUlke ? (view.usedNations?.[index] ?? []) : []
         let status: ReactNode = null
         if (!seat) status = <span className="text-muted-foreground">Boş</span>
         else if (!seat.online) status = <span className="text-muted-foreground">Bağlı değil</span>
@@ -660,34 +674,47 @@ export function Scoreboard({ view, names }: { view: DuelloView; names: Names }) 
         return (
           <div
             key={index}
-            className={`glass rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 shadow-md shadow-black/20 ${
+            className={`glass flex min-w-0 items-center justify-between gap-1.5 rounded-2xl px-2.5 py-2 shadow-md shadow-black/20 ${
               view.you === index ? "ring-1 ring-emerald-500/50" : ""
             }`}
           >
-            <span className="text-sm font-bold truncate max-w-full">
-              {seat?.name ?? "—"}
-              {view.you === index && <span className="text-slate-400 font-normal"> (sen)</span>}
-            </span>
+            <div className="min-w-0">
+              <div className="flex gap-1 text-sm font-bold">
+                <span className="truncate">{seat?.name ?? "—"}</span>
+                {view.you === index && <span className="text-slate-400 font-normal">(sen)</span>}
+              </div>
+              <div className="h-5 truncate text-xs leading-5 text-slate-300">{status ?? (view.phase === "guess" ? "Düşünüyor" : null)}</div>
+            </div>
             <span className="font-mono text-3xl font-extrabold">{view.score[index]}</span>
-            <span className="text-xs text-slate-300 truncate max-w-full min-h-4">{status}</span>
-            {view.phase !== "lobby" && (usedTeams.length > 0 || usedNations.length > 0) && (
-              <ul className="mt-1 w-full border-t border-white/10 pt-1.5 flex flex-col gap-0.5 text-center text-[11px] text-slate-300">
-                {usedTeams.map((team) => (
-                  <li key={`t-${team}`} className="truncate">
-                    {names.team(team)}
-                  </li>
-                ))}
-                {usedNations.map((nation) => (
-                  <li key={`n-${nation}`} className="truncate">
-                    <NationLabel name={pickName(names, "nation", nation)} flagClassName="h-2.5 w-3.5" />
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         )
       })}
     </div>
+  )
+}
+
+// Keep the growing lists below the controls so each round starts in the same place.
+export function UsedPicks({ view, names }: { view: DuelloView; names: Names }) {
+  const isUlke = view.mode === "ulke"
+  const hasPicks = view.used.some((list) => list.length) || view.usedNations?.some((list) => list.length)
+  if (view.phase === "lobby" || !hasPicks) return null
+  return (
+    <details className="glass rounded-2xl px-3 text-sm text-slate-300">
+      <summary className="cursor-pointer py-3">{isUlke ? "Kullanılan takımlar ve ülkeler" : "Kullanılan takımlar"}</summary>
+      <div className="grid grid-cols-2 gap-2 pb-3 text-xs">
+        {view.seats.map((seat, index) => (
+          <div className="min-w-0" key={index}>
+            <p className="mb-1 truncate font-bold text-white">{seat?.name ?? "—"}{view.you === index ? " (sen)" : ""}</p>
+            <ul className="space-y-1 [overflow-wrap:anywhere]">
+              {view.used[index].map((team) => <li key={team}>{names.team(team)}</li>)}
+              {isUlke && view.usedNations?.[index].map((nation) => (
+                <li key={`n-${nation}`}><NationLabel name={pickName(names, "nation", nation)} flagClassName="h-2.5 w-3.5" /></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
   )
 }
 
@@ -785,8 +812,9 @@ export function Countdown({
   }, [deadline, left, announce])
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      {urgent && <StatusIndicator status="urgent" label="Son saniyeler" variant="pill" size="xs" />}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <MeterBar
           value={left}
           min={0}
@@ -808,160 +836,126 @@ export function Countdown({
           {left}
         </span>
       </div>
-      {urgent && (
-        <div className="flex justify-end">
-          <StatusIndicator status="urgent" label="Son saniyeler" variant="pill" size="xs" />
-        </div>
-      )}
     </div>
   )
 }
 
-function Pick({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
+function RoundPanel({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
   const round = view.round!
+  const { deadline } = round
   const mode = duelloMode(view.mode)
   const isUlke = mode === "ulke"
-  const mine = view.you === null ? null : round.teams[view.you]
-  const myRole: DuelloPickRole = view.you === null ? "team" : duelloPickRole(mode, round.number, view.you)
-  const oppRole: DuelloPickRole = view.you === null ? "team" : duelloPickRole(mode, round.number, view.you === 0 ? 1 : 0)
-  const role0 = duelloPickRole(mode, round.number, 0)
-  const role1 = duelloPickRole(mode, round.number, 1)
+  const picking = view.phase === "pick"
+  const seat = view.you
+  const role = duelloPickRole(mode, round.number, seat ?? 0)
+  const nation = role === "nation"
   const rejectedRound = view.rejectedRound ?? round.number
-  const searchSource = myRole === "nation" ? SOURCES.ulke.nations : SOURCES[mode].teams
-  const excludeIds = view.you === null ? undefined : myRole === "nation" ? (view.usedNations?.[view.you] ?? []) : view.used[view.you]
-
-  return (
-    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-      <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
-      {isUlke && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
-          {view.you !== null ? (
-            <>
-              <span className="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 font-bold text-emerald-200">
-                {myRole === "nation" ? "Bu tur: Ülke seç" : "Bu tur: Takım seç"}
-              </span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-slate-300">
-                {oppRole === "nation" ? "Rakip: Ülke" : "Rakip: Takım"}
-              </span>
-              {round.number > 1 && !view.notice && (
-                <span className="rounded-full bg-slate-800/80 border border-white/10 px-2 py-0.5 text-[11px] text-slate-300">
-                  Roller değişti
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-slate-200">
-              {view.seats[0]?.name ?? "—"}: {role0 === "nation" ? "Ülke" : "Takım"} · {view.seats[1]?.name ?? "—"}: {role1 === "nation" ? "Ülke" : "Takım"}
-            </span>
-          )}
-        </div>
-      )}
-      <div className="text-center text-sm font-bold text-emerald-400">
-        <p>{DUELLO_WINS} tur kazanan maçı alır.</p>
-        <p>{isUlke ? ULKE_PICK_RULE : PICK_RULE}</p>
-      </div>
-      <StatusMessage variant="alert" className="text-sm text-amber-300 text-center">
-        {view.notice ? (
-          <>
-            {view.rejected && (
-              <p className="font-bold">
-                {pickName(names, duelloPickRole(mode, rejectedRound, 0), view.rejected[0])} ×{" "}
-                {pickName(names, duelloPickRole(mode, rejectedRound, 1), view.rejected[1])}
-              </p>
-            )}
-            <p>
-              {view.notice === "same"
-                ? "Aynı takım. Yeniden seçin."
-                : isUlke
-                  ? rejectedRound !== round.number ? "Uygun futbolcu yok. Roller değişti." : "Uygun futbolcu yok. Yeniden seçin."
-                  : "Ortak futbolcu yok. Yeni takımlar seçin."}
-            </p>
-          </>
-        ) : null}
-      </StatusMessage>
-      {view.you === null ? (
-        <p className="text-center text-sm text-slate-300">{isUlke ? "Takım ve ülke seçiliyor." : "Takımlar seçiliyor."}</p>
-      ) : mine === null ? (
-        <PlayerSearch
-          key={myRole}
-          source={searchSource}
-          hints="years"
-          placeholder={myRole === "nation" ? "Ülkeni seç" : "Takımını seç"}
-          autoFocus="if-unfocused"
-          exclude={excludeIds}
-          onSelect={(pick) => send({ t: "pick", team: pick.id })}
-        />
-      ) : (
-        <p className="text-center text-sm text-slate-300">
-          Seçimin:{" "}
-          <span className="font-bold text-white">
-            {myRole === "nation" ? <NationLabel name={pickName(names, "nation", mine)} flagClassName="h-3 w-4" /> : names.team(mine)}
-          </span>
-        </p>
-      )}
-      {round.deadline !== null && <Countdown deadline={round.deadline} offset={offset} total={DUELLO_PICK_SECONDS} />}
-    </div>
-  )
-}
-
-function Guess({ view, send, names, offset }: { view: DuelloView; send: Send; names: Names; offset: { current: number } }) {
-  const round = view.round!
-  const deadline = round.deadline
+  const selected = seat === null ? null : round.teams[seat]
+  const guess = seat === null ? null : round.guesses[seat]
   const [expiredDeadline, setExpiredDeadline] = useState<number | null>(null)
   const expired = !deadline || expiredDeadline === deadline || deadline <= Date.now() + offset.current
-  const mine = view.you === null ? null : round.guesses[view.you]
-  const mode = duelloMode(view.mode)
-  const role0 = duelloPickRole(mode, round.number, 0)
-  const role1 = duelloPickRole(mode, round.number, 1)
-  const label0 = pickName(names, role0, round.teams[0])
-  const label1 = pickName(names, role1, round.teams[1])
 
   useEffect(() => {
-    if (!deadline) return
+    if (picking || !deadline) return
     const remaining = deadline - (Date.now() + offset.current)
     if (remaining <= 0) return
     const id = setTimeout(() => setExpiredDeadline(deadline), remaining)
     return () => clearTimeout(id)
-  }, [deadline, offset])
+  }, [picking, deadline, offset])
+
+  const side = (index: SeatIndex) => {
+    const sideRole = duelloPickRole(mode, round.number, index)
+    const name = pickName(names, sideRole, round.teams[index])
+    return (
+      <span className={name.length > 16 ? "text-sm leading-4" : undefined}>
+        {sideRole === "nation" ? <NationLabel name={name} /> : name}
+      </span>
+    )
+  }
 
   return (
-    <div className="glass rounded-2xl p-4 flex flex-col gap-3">
-      <p className="text-center text-sm text-slate-400">Tur {round.number}</p>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-center [overflow-wrap:anywhere]">
-        <span className="font-extrabold text-lg leading-tight">
-          {role0 === "nation" ? <NationLabel name={label0} /> : label0}
-        </span>
-        <span className="text-muted-foreground font-bold">×</span>
-        <span className="font-extrabold text-lg leading-tight">
-          {role1 === "nation" ? <NationLabel name={label1} /> : label1}
-        </span>
+    <div data-picker-panel className="glass flex flex-col gap-2 rounded-2xl p-3">
+      <div className="flex min-h-6 items-center justify-between gap-3 text-xs text-slate-300">
+        <p className="shrink-0 font-mono font-bold text-white">Tur {round.number}</p>
+        {deadline ? (
+          <Countdown key={deadline} deadline={deadline} offset={offset} total={picking ? DUELLO_PICK_SECONDS : DUELLO_GUESS_SECONDS} />
+        ) : (
+          <p>{DUELLO_WINS} tur kazanan maçı alır.</p>
+        )}
       </div>
-      <Countdown deadline={deadline} offset={offset} total={DUELLO_GUESS_SECONDS} />
-      {view.you !== null && (
-        <>
-          <StatusMessage as="p" variant="alert" className="text-center text-sm text-red-400">
-            {mine ? (
-              <>
-                Yanlış: <span className="font-bold">{names.player(mine.player)}</span>
-                {mode === "superlig" && <span className="block">İki takımda da Süper Lig veya Türkiye Kupası maçına çıkmış olmalı.</span>}
-                {mode === "ulke" && (
-                  <span className="block">Takımda lig veya kupa maçı ve seçilen ülkenin uyruğu gerekir.</span>
-                )}
-              </>
-            ) : null}
-          </StatusMessage>
-          {!mine && (
+      <div className="grid min-h-12 items-center text-center">
+        {!picking ? (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-base font-extrabold leading-5 [overflow-wrap:anywhere]">
+            {side(0)}
+            <span className="text-muted-foreground">×</span>
+            {side(1)}
+          </div>
+        ) : !view.notice ? (
+          <p className="text-balance text-xs font-medium leading-4 text-emerald-300">{isUlke ? ULKE_PICK_RULE : PICK_RULE}</p>
+        ) : null}
+        <StatusMessage variant="alert" className="text-xs leading-4 text-amber-300">
+          {picking && view.notice ? (
+            <>
+              {view.rejected && (
+                <p className="font-bold">
+                  {pickName(names, duelloPickRole(mode, rejectedRound, 0), view.rejected[0])} ×{" "}
+                  {pickName(names, duelloPickRole(mode, rejectedRound, 1), view.rejected[1])}
+                </p>
+              )}
+              <p>
+                {view.notice === "same"
+                  ? "Aynı takım. Yeniden seçin."
+                  : isUlke
+                    ? rejectedRound !== round.number ? "Uygun futbolcu yok. Roller değişti." : "Uygun futbolcu yok. Yeniden seçin."
+                    : "Ortak futbolcu yok. Yeni takımlar seçin."}
+              </p>
+            </>
+          ) : null}
+        </StatusMessage>
+      </div>
+      {seat === null ? (
+        <p className="text-center text-sm text-slate-300">
+          {picking ? (isUlke ? "Takım ve ülke seçiliyor." : "Takımlar seçiliyor.") : "Tahminler bekleniyor."}
+        </p>
+      ) : (
+        <div className="grid min-h-[72px] items-center">
+          {picking && selected !== null ? (
+            <div className="text-center text-sm text-slate-300" role="status">
+              <p className="font-bold text-white">{side(seat)}</p>
+              <p>Rakibin seçimi bekleniyor.</p>
+            </div>
+          ) : !picking && guess ? (
+            <StatusMessage variant="alert" className="text-center text-sm text-red-300">
+              Yanlış: <span className="font-bold">{names.player(guess.player)}</span>
+              {mode === "superlig" && <span className="block text-xs">İki takımda da Süper Lig veya Türkiye Kupası maçına çıkmış olmalı.</span>}
+              {isUlke && <span className="block text-xs">Takımda lig veya kupa maçı ve seçilen ülkenin uyruğu gerekir.</span>}
+            </StatusMessage>
+          ) : picking ? (
             <PlayerSearch
+              key={`pick-${round.number}`}
+              source={nation ? SOURCES.ulke.nations : SOURCES[mode].teams}
+              label={nation ? "Ülken" : "Takımın"}
+              placeholder={nation ? "Ülkeni seç" : "Takımını seç"}
+              autoFocus="if-unfocused"
+              overlay
+              exclude={nation ? view.usedNations?.[seat] : view.used[seat]}
+              onSelect={(pick) => send({ t: "pick", team: pick.id })}
+            />
+          ) : (
+            <PlayerSearch
+              key={`guess-${round.number}`}
               source={SOURCES[mode].players}
               hints={mode === "avrupa" ? "full" : "years"}
+              label={isUlke ? "Futbolcu" : "Ortak futbolcu"}
+              placeholder="Oyuncu ara"
               autoFocus="if-unfocused"
-              exclude={view.guessed?.[view.you]}
+              overlay
               disabled={expired}
-              placeholder={mode === "ulke" ? "Oyuncu ara" : "İki takımda da oynayan oyuncu"}
+              exclude={view.guessed?.[seat]}
               onSelect={(player) => send({ t: "guess", player: player.id, name: player.name })}
             />
           )}
-        </>
+        </div>
       )}
     </div>
   )

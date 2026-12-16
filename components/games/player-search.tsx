@@ -12,6 +12,7 @@ type Props = {
   source?: SearchSource
   // "years" shows a career span for duplicate names, plus position when spans coincide.
   hints?: "full" | "years"
+  overlay?: boolean
   disabled?: boolean
   autoFocus?: boolean | "if-unfocused"
   label?: string
@@ -34,6 +35,7 @@ export function PlayerSearch({
   source = "players",
   hints = "full",
   disabled,
+  overlay = false,
   autoFocus,
   label,
   placeholder = "Oyuncu ara",
@@ -71,8 +73,9 @@ export function PlayerSearch({
     if (!input || !autoFocus || !enabled) return
     // A timed round may start while the player is reading the previous round.
     if (autoFocus === "if-unfocused" && !document.activeElement?.contains(input)) return
-    input.focus()
-  }, [autoFocus, enabled])
+    if (overlay && window.matchMedia("(pointer: coarse)").matches) return
+    input.focus({ preventScroll: overlay })
+  }, [autoFocus, enabled, overlay])
 
   const choose = (player: PlayerOption) => {
     setQuery("")
@@ -93,26 +96,27 @@ export function PlayerSearch({
       disabled={disabled || !ready}
       inputRef={mergedInputRef}
       placeholder={ready ? placeholder : error ?? "Yükleniyor..."}
-      fitViewport={showAllMatches}
-      showStatus={showAllMatches || !!error}
+      fitViewport={overlay ? "overlay" : showAllMatches}
+      showStatus={overlay || showAllMatches || !!error}
       getStatusMessage={
         error ? () => error : loading || !ready ? () => "Liste yükleniyor..." : showAllMatches ? matchStatus : undefined
       }
       onFocus={(event) => {
-        if (showAllMatches) return
+        if (showAllMatches || overlay) return
         const target = event.target
         setTimeout(() => {
           if (document.activeElement === target) scrollIntoViewRespectingMotion(target, { block: "start" })
         }, 300)
       }}
+      labelClassName={overlay ? "min-w-0 flex-1 truncate" : undefined}
       inputClassName="scroll-mt-20"
       renderOption={(player) => (
         <>
           <span className="text-sm text-white font-medium">{player.name}</span>
-          {hints === "full" ? (
-            <span className="text-[11px] text-slate-400">{player.hint}</span>
-          ) : player.duplicate ? (
-            <span className="text-[11px] text-slate-400">{player.hint.split(" · ").at(-1)}</span>
+          {player.hint && (hints === "full" || player.duplicate) ? (
+            <span className="text-[11px] text-slate-400">
+              {hints === "full" ? player.hint : player.hint.split(" · ").at(-1)}
+            </span>
           ) : null}
         </>
       )}

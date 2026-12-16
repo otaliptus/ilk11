@@ -63,7 +63,7 @@ export type IndexedAutocompleteSuggestion = AutocompleteSuggestion & {
 }
 
 const ILK10_LABEL_COLLATOR = new Intl.Collator("tr")
-const MATCH_RANK_BUCKET_COUNT = 12
+const MATCH_RANK_BUCKET_COUNT = 10
 
 export function compareAutocompleteSuggestions(
   left: Pick<AutocompleteSuggestion, "label">,
@@ -272,95 +272,15 @@ export function getSuggestionMatchRank(
   normalizedGuess: string,
   maxRank = MATCH_RANK_BUCKET_COUNT - 1
 ): number | null {
-  if (maxRank < 0) return null
-
-  const { normalizedLabel, normalizedAliases, labelTokens, aliasTokens } = suggestion
-
-  if (maxRank === 0) {
-    return normalizedLabel === normalizedGuess ? 0 : null
-  }
-
-  const labelMatchIndex = normalizedLabel.indexOf(normalizedGuess)
-  const hasLabelMatch = labelMatchIndex !== -1
-
-  if (hasLabelMatch && labelMatchIndex === 0 && normalizedLabel.length === normalizedGuess.length) {
-    return 0
-  }
-
-  const hasAliases = normalizedAliases.length > 0
-  let aliasHasMatch = false
-  let aliasStartsWith = false
-  if (hasAliases) {
-    for (let i = 0; i < normalizedAliases.length; i += 1) {
-      const alias = normalizedAliases[i]
-      const idx = alias.indexOf(normalizedGuess)
-      if (idx !== -1) {
-        aliasHasMatch = true
-        if (idx === 0) {
-          if (alias.length === normalizedGuess.length) return 1
-          aliasStartsWith = true
-        }
-      }
-    }
-  }
-
-  if (!hasLabelMatch && !aliasHasMatch) return null
-  if (maxRank < 2) return null
-
-  if (hasLabelMatch) {
-    for (let i = 0; i < labelTokens.length; i += 1) {
-      if (labelTokens[i] === normalizedGuess) return 2
-    }
-  }
-  if (maxRank < 3) return null
-
-  if (aliasHasMatch) {
-    for (let i = 0; i < aliasTokens.length; i += 1) {
-      if (aliasTokens[i] === normalizedGuess) return 3
-    }
-  }
-  if (maxRank < 4) return null
-
-  if (labelMatchIndex === 0) return 4
-  if (maxRank < 5) return null
-
-  if (aliasStartsWith) return 5
-  if (maxRank < 6) return null
-
-  if (hasLabelMatch) {
-    for (let i = 0; i < labelTokens.length; i += 1) {
-      if (labelTokens[i].startsWith(normalizedGuess)) return 6
-    }
-  }
-  if (maxRank < 7) return null
-
-  if (aliasHasMatch) {
-    for (let i = 0; i < aliasTokens.length; i += 1) {
-      if (aliasTokens[i].startsWith(normalizedGuess)) return 7
-    }
-  }
-  if (maxRank < 8) return null
-
-  if (hasLabelMatch) return 8
-  if (maxRank < 9) return null
-
-  if (aliasHasMatch) return 9
-  if (maxRank < 10) return null
-
-  if (hasLabelMatch) {
-    for (let i = 0; i < labelTokens.length; i += 1) {
-      if (labelTokens[i].includes(normalizedGuess)) return 10
-    }
-  }
-  if (maxRank < 11) return null
-
-  if (aliasHasMatch) {
-    for (let i = 0; i < aliasTokens.length; i += 1) {
-      if (aliasTokens[i].includes(normalizedGuess)) return 11
-    }
-  }
-
-  return null
+  const player = suggestion.entityType === "player"
+  let rank: number | null
+  if (suggestion.normalizedLabel === normalizedGuess) rank = 0
+  else if (suggestion.normalizedAliases.includes(normalizedGuess) && !(player && suggestion.labelTokens.includes(normalizedGuess))) {
+    rank = 1
+  } else if (!player && suggestion.labelTokens.includes(normalizedGuess)) rank = 2
+  else if (!player && suggestion.aliasTokens.includes(normalizedGuess)) rank = 3
+  else rank = getSubstringMatchRank(suggestion, normalizedGuess, maxRank)
+  return rank !== null && rank <= maxRank ? rank : null
 }
 
 type ExactRankIndex = {
@@ -403,9 +323,12 @@ function getOrCreateExactRankIndex(pool: IndexedAutocompleteSuggestion[]): Exact
 
     const aliases = suggestion.normalizedAliases
     for (let j = 0; j < aliases.length; j += 1) {
+      // The compact player files drop aliases already covered by name tokens.
+      if (suggestion.entityType === "player" && suggestion.labelTokens.includes(aliases[j])) continue
       pushUniqueToTermMap(rank1, aliases[j], suggestion)
     }
 
+    if (suggestion.entityType === "player") continue
     const labelTokens = suggestion.labelTokens
     for (let j = 0; j < labelTokens.length; j += 1) {
       pushUniqueToTermMap(rank2, labelTokens[j], suggestion)
@@ -429,60 +352,29 @@ function getSubstringMatchRank(
 ): number | null {
   const { normalizedLabel, normalizedAliases, labelTokens, aliasTokens } = suggestion
 
-  const labelMatchIndex = normalizedLabel.indexOf(normalizedGuess)
-  const hasLabelMatch = labelMatchIndex !== -1
-  if (labelMatchIndex === 0) return 4
-  if (maxRank < 5) return null
+  // For players, give first names, surnames and aliases equal weight within a
+  // match type. The build already put the entire pool in career order.
+  const player = suggestion.entityType === "player"
+  const labelMatch = normalizedLabel.indexOf(normalizedGuess)
+  if (labelMatch === 0) return 4
+  if (maxRank < (player ? 4 : 5)) return null
 
-  const hasAliases = normalizedAliases.length > 0
-  let aliasHasMatch = false
-  if (hasAliases) {
-    for (let i = 0; i < normalizedAliases.length; i += 1) {
-      const idx = normalizedAliases[i].indexOf(normalizedGuess)
-      if (idx !== -1) {
-        if (idx === 0) return 5
-        aliasHasMatch = true
-      }
-    }
+  let aliasMatch = false
+  for (const alias of normalizedAliases) {
+    const index = alias.indexOf(normalizedGuess)
+    if (index === 0) return player ? 4 : 5
+    if (index !== -1) aliasMatch = true
   }
+  if (labelMatch === -1 && !aliasMatch) return null
 
-  if (!hasLabelMatch && !aliasHasMatch) return null
-  if (maxRank < 6) return null
-
-  if (hasLabelMatch) {
-    for (let i = 0; i < labelTokens.length; i += 1) {
-      if (labelTokens[i].startsWith(normalizedGuess)) return 6
-    }
+  if (labelMatch !== -1 && (player || maxRank >= 6)) {
+    for (const word of labelTokens) if (word.startsWith(normalizedGuess)) return player ? 4 : 6
   }
-  if (maxRank < 7) return null
-
-  if (aliasHasMatch) {
-    for (let i = 0; i < aliasTokens.length; i += 1) {
-      if (aliasTokens[i].startsWith(normalizedGuess)) return 7
-    }
+  if (aliasMatch && (player || maxRank >= 7)) {
+    for (const word of aliasTokens) if (word.startsWith(normalizedGuess)) return player ? 4 : 7
   }
-  if (maxRank < 8) return null
-
-  if (hasLabelMatch) return 8
-  if (maxRank < 9) return null
-
-  if (aliasHasMatch) return 9
-  if (maxRank < 10) return null
-
-  if (hasLabelMatch) {
-    for (let i = 0; i < labelTokens.length; i += 1) {
-      if (labelTokens[i].includes(normalizedGuess)) return 10
-    }
-  }
-  if (maxRank < 11) return null
-
-  if (aliasHasMatch) {
-    for (let i = 0; i < aliasTokens.length; i += 1) {
-      if (aliasTokens[i].includes(normalizedGuess)) return 11
-    }
-  }
-
-  return null
+  if (maxRank >= 8 && (player || labelMatch !== -1)) return 8
+  return maxRank >= 9 ? 9 : null
 }
 
 export function searchIlk10Suggestions(
@@ -516,7 +408,7 @@ export function searchIlk10Suggestions(
   }
 
   const remaining = limit - results.length
-  const buckets: IndexedAutocompleteSuggestion[][] = [[], [], [], [], [], [], [], []]
+  const buckets: IndexedAutocompleteSuggestion[][] = [[], [], [], [], [], []]
   let maxRank = MATCH_RANK_BUCKET_COUNT - 1
 
   for (let i = 0; i < pool.length; i += 1) {
@@ -609,6 +501,14 @@ export function buildEntityAutocompletePool(
         return null
       }
 
+      // A trimmed alias can already be a word in the ranked name (e.g. Luciano
+      // in Fabio Luciano). Only use this shortcut for the same verified player.
+      if (
+        entityType === "player" && answer.entityId &&
+        basePool.some((s) => s.id === answer.entityId && s.labelTokens.includes(normalizedValue))
+      ) {
+        return null
+      }
       return createSyntheticSuggestion(
         `answer:${question.id}:${index}`,
         entityType,
@@ -623,6 +523,11 @@ export function buildEntityAutocompletePool(
     return basePool
   }
 
+  // Question-only names without a roster record have no recorded fee or appearances.
+  // Never merge them by label length into a pool ordered by career.
+  if (entityType === "player") {
+    return basePool.concat(syntheticSuggestions.sort((a, b) => ILK10_LABEL_COLLATOR.compare(a.label, b.label)))
+  }
   syntheticSuggestions.sort(compareAutocompleteSuggestions)
 
   const merged: IndexedAutocompleteSuggestion[] = new Array(

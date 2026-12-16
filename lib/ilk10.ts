@@ -526,7 +526,10 @@ export function matchIlk10Candidate(
   guessedEntityId?: string
 ): number {
   if (guessedEntityId) {
-    const byId = candidates.findIndex((answer) => answer.entityId === guessedEntityId)
+    const canonical = ILK10_MERGED_PLAYER_IDS.get(guessedEntityId) ?? guessedEntityId
+    const byId = candidates.findIndex(({ entityId }) =>
+      entityId && (ILK10_MERGED_PLAYER_IDS.get(entityId) ?? entityId) === canonical
+    )
     if (byId >= 0) return byId
   }
 

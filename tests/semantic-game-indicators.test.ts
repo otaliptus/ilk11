@@ -6,7 +6,7 @@ import { StatusIndicator, StatusGlyph, getStatusLabel, getStatusMeta } from "@/c
 import { LivesIndicator } from "@/components/ui/lives-indicator"
 import { GameOutcomeBanner } from "@/components/ui/game-outcome-banner"
 import { MeterBar } from "@/components/ui/meter-bar"
-import { Countdown, LastRound, Scoreboard } from "@/components/games/duello-game"
+import { Countdown, LastRound, Scoreboard, UsedPicks } from "@/components/games/duello-game"
 import type { DuelloRound, DuelloView } from "@/lib/games/duello"
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -284,8 +284,10 @@ describe("Duello Scoreboard, LastRound, and Countdown", () => {
     const boardHtml = renderToStaticMarkup(React.createElement(Scoreboard, { view: ulkeView, names: ulkeNames }))
     expect(boardHtml).toContain("Ülke seçti")
     expect(boardHtml).toContain("Takım seçiyor")
-    expect(boardHtml).toContain("Fenerbahçe")
-    expect(boardHtml).toContain("Brezilya")
+    const historyHtml = renderToStaticMarkup(React.createElement(UsedPicks, { view: ulkeView, names: ulkeNames }))
+    expect(boardHtml).not.toContain("Fenerbahçe")
+    expect(historyHtml).toContain("Fenerbahçe")
+    expect(historyHtml).toContain("Brezilya")
 
     const lastRound: DuelloRound = {
       number: 1,

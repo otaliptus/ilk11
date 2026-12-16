@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { getTurkeyDateKey } from "@/lib/date"
 import { foldName, searchKey } from "@/lib/games/normalize"
-import type { DailyPuzzle, NewGameKey, PlayerIndexRow } from "@/lib/games/types"
+import type { DailyPuzzle, NewGameKey, PlayerIndexRow, RankedPlayerRow } from "@/lib/games/types"
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev"
 const DEVICE_KEY = "games_device_id"
@@ -73,7 +73,7 @@ export function useStoredState<T>(key: string | null, initial: () => T) {
 
 export type PlayerOption = { id: number; name: string; hint: string; duplicate: boolean }
 
-export type IndexedPlayer = PlayerOption & { key: string; words: string[]; order?: number }
+export type IndexedPlayer = PlayerOption & { key: string; words: string[]; order?: number; byCareer?: true }
 
 export type SearchSource = "players" | "coaches" | "teams" | "nations" | "duello-players" | "avrupa-players" | "avrupa-teams"
 export type ShardedSearchSource = "avrupa-players"
@@ -153,6 +153,24 @@ export function buildPlayerIndex(rows: PlayerIndexRow[], options?: { presorted?:
   return indexed
 }
 
+// Player exports have one row per ID and a hint exactly when the display name is shared.
+// Namesakes need not be adjacent in career order. Team aliases still use buildPlayerIndex.
+export function buildRankedPlayerIndex(rows: (PlayerIndexRow | RankedPlayerRow)[]): IndexedPlayer[] {
+  const indexed = rows.map(([id, name, third, fourth], i): IndexedPlayer => {
+    const hint = (typeof third === "number" ? fourth : third) ?? ""
+    const folded = foldName(name)
+    return {
+      id, name, hint, duplicate: Boolean(hint),
+      key: folded.replace(/ /g, ""),
+      words: folded.split(" "),
+      order: typeof third === "number" ? third : i,
+      byCareer: true,
+    }
+  })
+  uniqueIdPools.add(indexed)
+  return indexed
+}
+
 const indexPromises = new Map<SearchSource, Promise<IndexedPlayer[]>>()
 const shardPromises = new Map<string, Promise<IndexedPlayer[]>>()
 const shardCache = new Map<string, IndexedPlayer[]>()
@@ -166,6 +184,9 @@ export function loadIndex(source: SearchSource): Promise<IndexedPlayer[]> {
         return res.json() as Promise<PlayerIndexRow[]>
       })
       .then((rows) => {
+        if (source === "players" || source === "duello-players" || source === "avrupa-players") {
+          return buildRankedPlayerIndex(rows)
+        }
         // Older exports and clients with different locale rules can disagree
         // on ordering. The rank cutoff needs a sorted pool to stay stable.
         const presorted = rows.every((row, i) => !i || turkishCollator.compare(rows[i - 1][1], row[1]) <= 0)
@@ -186,13 +207,13 @@ export function loadPlayerShard(source: ShardedSearchSource, key: string): Promi
   if (cached) return Promise.resolve(cached)
   let promise = shardPromises.get(cacheKey)
   if (!promise) {
-    promise = fetch(`/data/games/${source}/${key}.json?v=${encodeURIComponent(BUILD_ID)}`)
+    promise = fetch(`/data/games/${source}/ranked/${key}.json?v=${encodeURIComponent(BUILD_ID)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`Liste yüklenemedi (${res.status})`)
-        return res.json() as Promise<PlayerIndexRow[]>
+        return res.json() as Promise<RankedPlayerRow[]>
       })
       .then((rows) => {
-        const indexed = buildPlayerIndex(rows, { presorted: true })
+        const indexed = buildRankedPlayerIndex(rows)
         shardCache.set(cacheKey, indexed)
         return indexed
       })
@@ -217,7 +238,10 @@ export function combinePlayerShards(prefix: IndexedPlayer[], infix: IndexedPlaye
   let i = 0
   let j = 0
   while (i < prefix.length && j < infix.length) {
-    result.push(compareByName(prefix[i], infix[j]) <= 0 ? prefix[i++] : infix[j++])
+    const comparison = prefix[i].byCareer && infix[j].byCareer
+      ? prefix[i].order! - infix[j].order!
+      : compareByName(prefix[i], infix[j])
+    result.push(comparison <= 0 ? prefix[i++] : infix[j++])
   }
   const combined = result.concat(prefix.slice(i), infix.slice(j))
   if (uniqueIdPools.has(prefix) && uniqueIdPools.has(infix)) {
@@ -319,6 +343,9 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
   const key = singleWord ? folded : folded.replace(/ /g, "")
   if (key.length < 2) return []
   const presorted = players[0].order !== undefined
+  // For a player, a surname prefix is as useful as a first name. Only an
+  // exact full name jumps ahead of other prefixes in the built career order.
+  const wordRank = players[0].byCareer ? 1 : 2
   const uniqueIds = presorted && uniqueIdPools.has(players)
   const buckets: [IndexedPlayer[], IndexedPlayer[], IndexedPlayer[], IndexedPlayer[]] = [[], [], [], []]
   const bucketIds =
@@ -341,11 +368,11 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
         } else if (maxRank >= 1) {
           rank = 1
         }
-      } else if (maxRank >= 2) {
+      } else if (maxRank >= wordRank) {
         const words = player.words
         for (let j = 1; j < words.length; j += 1) {
           if (words[j].startsWith(key)) {
-            rank = 2
+            rank = wordRank
             break
           }
         }
@@ -375,8 +402,8 @@ export function searchPlayers(players: IndexedPlayer[], query: string, limit = 8
         rank = 0
       } else if (maxRank >= 1 && player.key.startsWith(key)) {
         rank = 1
-      } else if (maxRank >= 2 && matchesWords(player.words, parts)) {
-        rank = 2
+      } else if (maxRank >= wordRank && matchesWords(player.words, parts)) {
+        rank = wordRank
       } else if (maxRank >= 3 && player.key.includes(key)) {
         rank = 3
       }
