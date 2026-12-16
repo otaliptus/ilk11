@@ -14,10 +14,10 @@ try {
 
   // Keep both valid and invalid guesses independent of today's club and roster.
   const players = [
-    [1, "Gökhan Süzen", ""],
     [2, "Gökhan Sakar", ""],
     [3, "Gökhan Sazdağı", ""],
     ...Array.from({ length: 80 }, (_, i) => [10 + i, `Gökhan A${i}`, ""]),
+    [1, "Gökhan Süzen", ""],
   ]
   await page.route("**/data/games/duello-players.json*", (route) => route.fulfill({ json: players }))
   await page.route("**/data/games/alfabe/*.json*", (route) => {

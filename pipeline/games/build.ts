@@ -35,6 +35,7 @@ import { coachIndex, createHocaResolver, readCoaches, readLineups, teamIndex } f
 import { kacFresh, kacPool, readKacSources } from "./kac"
 import { kimCheck, kimContext, kimPlayers, kimPlayerShards, kimPuzzle } from "./kim"
 import { kopruCheck, kopruFresh, kopruGraph, kopruSquads } from "./kopru"
+import { playerRanking, rankPlayerShard } from "./player-ranking"
 import { addDays, dayNumber, readSchedule, type Schedule } from "./schedule-file"
 
 const MIN_DAYS_AHEAD = 30
@@ -153,33 +154,40 @@ for (const [id] of nations) if (!duelloUlke.nations[id]?.length) errors.push(`du
 writeJson(path.join(PUBLIC, "games", "duello-ulke.json"), duelloUlke)
 console.log(`[games] duello ulke: ${nations.length} nations`)
 // Keep league-stat games separate. All club matching uses the existing Düello index URL.
-const index = playerIndex(allSeasons)
-const clubIndex = playerIndex(rosters)
+const europe = withSuperligAppearances(loadEurope(), rosters)
+const ranking = playerRanking(rosters, europe)
+const index = playerIndex(allSeasons).sort(ranking.compareRows)
+const clubIndex = playerIndex(rosters).sort(ranking.compareRows)
 writeJson(path.join(PUBLIC, "games", "players.json"), index)
 writeJson(path.join(PUBLIC, "games", "duello-players.json"), clubIndex)
 console.log(`[games] players: ${index.length} league, ${clubIndex.length} including the Cup`)
 
 // Düello Avrupa: 100 European clubs. Turkish clubs and players keep their Süper Lig names.
-const europe = withSuperligAppearances(loadEurope(), rosters)
 const superligClubs = new Map([...data.clubs].map(([id, club]) => [id, club.name]))
 const superligPlayers = new Map([...rosters.players].map(([id, player]) => [id, player.name]))
 const avrupaClubShards = avrupaDuelloShards(europe, superligPlayers)
 for (const id of Object.keys(europe.clubs)) if (!avrupaClubShards[id]) errors.push(`duello avrupa: club ${id} has no players`)
 const avrupaIndex = avrupaPlayers(europe, superligPlayers)
+const rankedAvrupaIndex = [...avrupaIndex].sort(ranking.compareRows)
+const avrupaOrder = new Map(rankedAvrupaIndex.map(([id], index) => [id, index]))
 const avrupaSearchShards = avrupaPlayerShards(avrupaIndex)
 const avrupaInfix = avrupaInfixShards(avrupaIndex)
 const avrupaDuelloDir = path.join(PUBLIC, "games", DUELLO_AVRUPA_DIR)
 const avrupaPlayersDir = path.join(PUBLIC, "games", "avrupa-players")
 // Keep old clients and the independently deployed Worker working during rollout.
 writeJson(path.join(PUBLIC, "games", "duello-avrupa.json"), avrupaDuello(europe))
-writeJson(path.join(PUBLIC, "games", "avrupa-players.json"), avrupaIndex)
+writeJson(path.join(PUBLIC, "games", "avrupa-players.json"), rankedAvrupaIndex)
 fs.rmSync(avrupaDuelloDir, { recursive: true, force: true })
 fs.rmSync(avrupaPlayersDir, { recursive: true, force: true })
 for (const [clubId, rows] of Object.entries(avrupaClubShards)) {
   writeJson(path.join(avrupaDuelloDir, `${clubId}.json`), rows)
 }
 for (const [letter, rows] of Object.entries({ ...avrupaSearchShards, ...avrupaInfix })) {
+  // Older clients read the third field as a hint and merge their shards alphabetically.
   writeJson(path.join(avrupaPlayersDir, `${letter}.json`), rows)
+  const ranked = rankPlayerShard(rows, avrupaOrder)
+  if (Buffer.byteLength(JSON.stringify(ranked)) >= 250 * 1024) errors.push(`avrupa: oversized search shard ${letter}`)
+  writeJson(path.join(avrupaPlayersDir, "ranked", `${letter}.json`), ranked)
 }
 writeJson(path.join(PUBLIC, "games", "avrupa-teams.json"), avrupaTeams(europe, superligClubs))
 console.log(

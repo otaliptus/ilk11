@@ -2,6 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { ILK10_MERGED_PLAYER_IDS } from "@/data/ilk10/player-corrections"
 import { ILK10_QUESTIONS } from "@/data/ilk10-questions"
 import * as ilk10 from "@/lib/ilk10"
 import {
@@ -54,6 +55,7 @@ function rankTopSuggestions(
     .filter((entry): entry is { suggestion: IndexedAutocompleteSuggestion; rank: number } => Boolean(entry))
     .sort((left, right) => {
       if (left.rank !== right.rank) return left.rank - right.rank
+      if (left.suggestion.entityType === "player") return 0
       if (left.suggestion.label.length !== right.suggestion.label.length) {
         return left.suggestion.label.length - right.suggestion.label.length
       }
@@ -131,6 +133,9 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
         if (q.entityType !== entityType) continue
         if ((q.status ?? "live") !== "live" && !q.answers.some((a) => a.cutoffAlternatives)) continue
         const pool = buildEntityAutocompletePool(q, decoded)
+        if (entityType === "player" && (q.status ?? "live") === "live") {
+          expect(pool.length, q.id).toBe(decoded.length)
+        }
         const candidates = ilk10.getIlk10Candidates(q.answers)
         for (const [index, candidate] of candidates.entries()) {
           const label = `${q.id} · ${candidate.value}`
@@ -143,6 +148,39 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
       }
     }
   }, 20_000)
+
+  it("keeps all verified names searchable once and maps both IDs to the same answer", () => {
+    const file = path.join(artifactDir, "autocomplete", "player.json")
+    const pool = decodeTrimmedAutocomplete(JSON.parse(fs.readFileSync(file, "utf8")), "player")
+    const ids = new Set(pool.map(({ id }) => id))
+    const labels = new Map<string, string>(rawAutocomplete.byEntityType.player.map(({ id, label }: { id: string; label: string }) => [id, label]))
+    for (const [oldId, currentId] of ILK10_MERGED_PLAYER_IDS) {
+      expect(ids.has(oldId), oldId).toBe(false)
+      expect(ids.has(currentId), currentId).toBe(true)
+      const oldName = labels.get(oldId)!
+      expect(searchIlk10Suggestions(pool, oldName).map(({ id }) => id), oldName).toContain(currentId)
+      expect(ilk10.matchIlk10Candidate([{ value: labels.get(currentId)!, entityId: currentId }], oldName, oldId), oldId).toBe(0)
+    }
+  })
+
+  it("resolves both names and replays saved FBref IDs against the same person", () => {
+    const oldId = "player:fbref-56f5e78f-dimitris-goutas"
+    const currentId = "player:tm-191829-dimitrios-goutas"
+    const id = "fbref-2025-2026-minutes"
+    const raw = ILK10_QUESTIONS.find((item) => item.id === id)!
+    const current = originalEnrichedQuestions.find((item) => item.id === id)!
+    const pool = originalAutocompleteByEntity.player
+    for (const name of ["Dimitris Goutas", "Dimitrios Goutas"]) {
+      expect(searchIlk10Suggestions(pool, name)[0].id).toBe(currentId)
+    }
+    const saved = ilk10.applyIlk10Guess(raw, ilk10.createInitialIlk10State(), "Dimitris Goutas", undefined, oldId)
+    expect(saved.status).toBe("correct")
+    saved.nextState.guessEvents[0].entityId = oldId
+    const restored = ilk10.rehydrateIlk10State(current, saved.nextState)
+    expect(restored.foundIndexes).toEqual(saved.nextState.foundIndexes)
+    expect(restored.guessEvents[0].entityId).toBe(currentId)
+    expect(ilk10.applyIlk10Guess(current, restored, "Dimitrios Goutas", undefined, currentId).status).toBe("duplicate")
+  })
 
   it("finds Kartal's new players and returns one identity for both forms of a name", () => {
     const q = originalEnrichedQuestions.find((item) => item.id === "verified-under-coach-goals-under-kartal")!
@@ -256,8 +294,8 @@ describe("ilk10 prebuilt daily JSON and trimmed autocomplete", () => {
           (sum, entry) => sum + (Array.isArray(entry.aliases) ? entry.aliases.length : 0),
           0
         )
-        // Prunes the 5,948 redundant aliases in player.json, leaving only genuinely distinct aliases.
-        expect(totalTrimmedAliases).toBeLessThan(300)
+        // Allow one extra spelling per merged identity. Redundant aliases are still pruned above.
+        expect(totalTrimmedAliases).toBeLessThan(300 + ILK10_MERGED_PLAYER_IDS.size)
         expect(totalTrimmedAliases).toBeGreaterThan(0)
       }
 

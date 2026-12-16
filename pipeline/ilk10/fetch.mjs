@@ -17,7 +17,7 @@ const DELAY_MS = 2500
 const refresh = process.argv.includes("--refresh")
 
 
-async function get(url, file) {
+export async function get(url, file) {
   if (!refresh) {
     try {
       return await fs.readFile(file, "utf8")

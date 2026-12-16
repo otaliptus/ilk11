@@ -153,3 +153,4 @@ export type DailyPuzzle<G extends NewGameKey> = {
 
 // [id, name], [id, name, hint], or [id, name, hint, alias]: a row found by another name that shows `name`.
 export type PlayerIndexRow = [number, string, string?, string?]
+export type RankedPlayerRow = [id: number, name: string, order: number, hint?: string]

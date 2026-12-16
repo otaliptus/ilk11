@@ -34,7 +34,7 @@ export type ComboboxProps<T> = {
   action?: ReactNode
   listboxLabel?: string
   showStatus?: boolean
-  fitViewport?: boolean
+  fitViewport?: boolean | "overlay"
   getStatusMessage?: (count: number, query: string, isOpen: boolean) => string
   className?: string
   labelClassName?: string
@@ -95,10 +95,48 @@ export function Combobox<T>({
     if (listRef.current) listRef.current.scrollTop = 0
   }, [options])
 
+  // A timed picker stays put when results grow or the phone keyboard appears.
+  // Position the menu inside the visible part of the screen without scrolling the page.
+  useLayoutEffect(() => {
+    const field = fieldRef.current
+    const list = listRef.current
+    if (fitViewport !== "overlay" || !isOpen || !field || !list) return
+    const viewport = window.visualViewport
+    const panel = field.closest("[data-picker-panel]") ?? field
+    const toolbar = document.querySelector(".game-toolbar")
+    const place = () => {
+      const rect = field.getBoundingClientRect()
+      const top = viewport?.offsetTop ?? 0
+      const below = top + (viewport?.height ?? window.innerHeight) - rect.bottom - 12
+      // A phone can pan just the visual viewport, leaving part of the toolbar offscreen.
+      // Keep the timer and matchup visible whenever a result fits above the whole panel.
+      const visibleTop = Math.max(top, toolbar?.getBoundingClientRect().bottom ?? top)
+      const panelTop = panel.getBoundingClientRect().top
+      const anchor = panelTop - visibleTop >= 56 ? panelTop : rect.top
+      const above = anchor - visibleTop - 12
+      const flip = below < 96 && above > below
+      list.style.top = flip ? "auto" : "calc(100% + 4px)"
+      list.style.bottom = flip ? `calc(100% + ${rect.top - anchor + 4}px)` : "auto"
+      list.style.maxHeight = `${Math.max(44, Math.min(288, flip ? above : below))}px`
+    }
+    place()
+    window.addEventListener("scroll", place, { passive: true })
+    window.addEventListener("resize", place)
+    viewport?.addEventListener("scroll", place)
+    viewport?.addEventListener("resize", place)
+    return () => {
+      window.removeEventListener("scroll", place)
+      window.removeEventListener("resize", place)
+      viewport?.removeEventListener("scroll", place)
+      viewport?.removeEventListener("resize", place)
+      list.style.top = list.style.bottom = list.style.maxHeight = ""
+    }
+  }, [fitViewport, isOpen])
+
   useEffect(() => {
     const field = fieldRef.current
     const list = listRef.current
-    if (!fitViewport || !open || !field || !list) return
+    if (fitViewport !== true || !open || !field || !list) return
     // The soft keyboard can shrink the visual viewport without resizing the page.
     // Keep room for the sticky header, field label and input above the results.
     const viewport = window.visualViewport
@@ -117,10 +155,19 @@ export function Combobox<T>({
   }, [fitViewport, open, options])
 
   useLayoutEffect(() => {
-    if (isOpen && activeIndex >= 0) {
-      optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" })
+    const active = optionRefs.current[activeIndex]
+    const list = listRef.current
+    if (!isOpen || !active || !list) return
+    if (fitViewport !== "overlay") {
+      active.scrollIntoView({ block: "nearest" })
+      return
     }
-  }, [isOpen, activeIndex])
+    // scrollIntoView would also move the document, even on the first result.
+    const row = active.getBoundingClientRect()
+    const box = list.getBoundingClientRect()
+    if (row.top < box.top) list.scrollTop += row.top - box.top
+    else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom
+  }, [isOpen, activeIndex, fitViewport])
 
   const activeOutsideList = () => {
     const list = listRef.current
@@ -197,7 +244,7 @@ export function Combobox<T>({
   return (
     <div
       ref={fieldRef}
-      className={cn("w-full", fitViewport && "scroll-mt-16 scroll-mb-2", className)}
+      className={cn("w-full", fitViewport && "scroll-mt-16 scroll-mb-2", fitViewport === "overlay" && "relative", className)}
     >
       <div className={showStatus ? "flex flex-wrap justify-between gap-x-2 text-xs text-slate-300" : undefined}>
         <label
@@ -274,6 +321,7 @@ export function Combobox<T>({
           isOpen
             ? "mt-1 w-full max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-slate-900/95 shadow-2xl"
             : "hidden",
+          isOpen && fitViewport === "overlay" && "absolute -inset-x-3 z-10 mt-0 w-auto overscroll-contain border-white/30 bg-slate-900",
           isOpen && listboxClassName
         )}
       >

@@ -1,9 +1,13 @@
 import fs from "node:fs"
 import path from "node:path"
-import { ILK10_MERGED_PLAYER_IDS, ILK10_PLAYER_UPDATES } from "@/data/ilk10/player-corrections"
+import { ILK10_MERGED_PLAYER_IDS } from "@/data/ilk10/player-corrections"
+import playerUpdates from "@/data/ilk10/player-updates.json"
 import { ILK11_TEAM_AUTOCOMPLETE, type TeamAutocompleteSeed } from "@/data/ilk11-team-autocomplete"
 import { STATS_SEASON } from "@/lib/games/season"
-import { loadDataset } from "@/pipeline/games/dataset"
+import standalone from "@/data/player-search/standalone.json"
+import { loadEurope, withSuperligAppearances } from "@/pipeline/games/avrupa"
+import { loadDataset, withCup } from "@/pipeline/games/dataset"
+import { playerRanking } from "@/pipeline/games/player-ranking"
 import { getTurkeyDateKey } from "@/lib/date"
 import {
   ILK10_DATE_INSERTIONS,
@@ -129,7 +133,8 @@ function transfermarktId(id: string): number | undefined {
 function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): IndexedAutocompleteSuggestion[] {
   if (!entries.length) return []
   const players = new Map(entries.map((player) => [player.id, player]))
-  for (const { id, label, aliases = [] } of ILK10_PLAYER_UPDATES) {
+  // Include registry corrections, recent arrivals and pre-1985 answers in the same ranked pool every day.
+  for (const { id, label, aliases = [] } of playerUpdates) {
     const current = players.get(id)
     players.set(id, {
       id,
@@ -180,7 +185,15 @@ function buildPlayerAutocompleteSuggestions(entries: AutocompleteSuggestion[]): 
       labels.set(normalizeIlk10Answer(label), entry)
     }
   }
-  return Array.from(players.values(), toIndexedSuggestion).sort(compareAutocompleteSuggestions)
+  const rosters = withCup(league)
+  const ranking = playerRanking(rosters, withSuperligAppearances(loadEurope(), rosters))
+  const standaloneIds: Record<string, number> = standalone
+  return Array.from(players.values(), (entry) => ({
+    entry,
+    player: transfermarktId(entry.id) ?? standaloneIds[entry.id] ?? 0,
+  }))
+    .sort((a, b) => ranking.compare(a.player, b.player, a.entry.label, b.entry.label) || a.entry.id.localeCompare(b.entry.id))
+    .map(({ entry }) => toIndexedSuggestion(entry))
 }
 
 export function buildAutocompleteByEntity(
@@ -215,7 +228,10 @@ export function enrichQuestionsWithEntityIds(
   return questions.map((question) => {
     const termLookup = entityLookupByTerm[question.entityType]
     const enrich = (answer: Ilk10Answer): Ilk10Answer => {
-      if (answer.entityId) return answer
+      if (answer.entityId) {
+        const merged = ILK10_MERGED_PLAYER_IDS.get(answer.entityId)
+        return merged ? { ...answer, entityId: merged } : answer
+      }
       const matches = new Set<string>()
       for (const term of getExactAnswerTerms(answer)) {
         for (const id of Array.from(termLookup.get(term) ?? [])) matches.add(id)
